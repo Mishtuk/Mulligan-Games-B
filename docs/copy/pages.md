@@ -15,6 +15,8 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 - **Holding:** the button is "Ask us to hold one". Nothing says held until a person has said so.
 - **A seat** is different: the website counts it at once, so "Your seat is held" is true.
 - **Hours not confirmed:** one sentence from `src/data/store.json` for Home, Events and Visit; the short forms are in the first table.
+- **How the store pays** (D32): that the shop buys cards is known, how it pays is not. So no line says cash or credit, except the question on the sell form, which asks what the seller would rather have. The old words are second versions.
+- **Free play** (D32): the store said it once, for one Sunday. Until the owner answers we say "Nothing is booked. Come in anyway.", which is true whenever the doors are open.
 
 ## Shared: day, hours, nights
 
@@ -24,7 +26,12 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | One night in a sentence | `design/site/js/nights.js` | tonight at / today at | no change | not measured | Goes by the night’s own start, 5pm or later is tonight. Already right |
 | More on a busy card | `design/site/js/cards.js` |  more tonight | +‹3› more today / +‹3› more tonight | 33 in 1 line. Longest: 16 | Same clock rule |
 | Foot of a card with several seats | `design/site/js/cards.js` | Hold a seat for the others | More seats in the list | 36 in 1 line. Longest: 22 | It read as holding seats for other people, and the form now does exactly that |
-| Hero, open and nothing booked | `design/site/js/nights.js` | Free play tonight | Free play today / Free play tonight | 61 in 2 lines. Longest: 18 | Same clock rule |
+| Hero, open and nothing booked | `design/site/js/nights.js` | Free play tonight | Open today / Open tonight | 60 in 2 lines. Longest: 13 | D32. Today or tonight by the clock |
+| Line under it | `design/site/js/nights.js` | Nothing is booked, so the tables are yours until  | Nothing is booked. Come in anyway. / Nothing else is booked. Come in anyway. | 95 in 2 lines. Longest: 39 | D32. "Nothing else" when an event that day is over or cancelled. The closing time stands in the header |
+| Card with no event, note | `design/site/js/cards.js` | Nothing is booked. Free play, so come in and use a table. | Nothing is booked. Come in anyway. | 88 in 3 lines. Longest: 34 | D32 |
+| The same card, hidden name | `design/site/js/cards.js` | 'free play' | Pick up ‹Thursday›, nothing booked | not measured (screen readers) | D32 |
+| Week list, open day with no event | `design/site/js/week.js` | Free play. Come in and use a table. | Nothing is booked. Come in anyway. | 88 in 2 lines. Longest: 34 | D32 |
+| The same row, scripts off | `src/pages/index.astro` | Free play | Nothing is booked. Come in anyway. | 88 in 2 lines. Longest: 34 | D32 |
 | After closing | `public/js/hours.js, public/js/nights.js` | Closed for tonight | Closed for today (until 5pm) / Closed for tonight | 66 in 2 lines. Longest: 19 | A day typed as noon to 3pm is over before the night starts |
 | Name of the first part of Home (screen readers) | `design/site/index.html` | Tonight and this week | Today and this week | not measured | Same rule |
 | Open line in the header, date not confirmed | `public/js/hours.js` | Holiday hours: check our Instagram | Holiday hours: check first | 47 in 1 line. Longest: 26 | Shorter. The sentence with the link stands on the page |
@@ -55,7 +62,7 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | Set link not known | `design/site/shop/index.html` | We could not tell which one you wanted held. | no change | not measured | Good |
 | Sent, heading | `design/site/js/shop.js` | We have your list | Not held yet | 34 in 2 lines. Longest: 12 | Ruling in the order |
 | Sent, first line | `design/site/js/shop.js` | We write to you at  | The store has your request for ‹Star Trek›. | 153 in 4 lines. Longest: 76 | The website does this much by itself |
-| Sent, second line | `design/site/js/shop.js` | Want to know today? Ask at the counter. | It is yours once somebody at the counter says so. Ask there before you make a trip for it. | 157 in 4 lines. Longest: 90 | What happens next, and what to do |
+| Sent, second line | `design/site/js/shop.js` | Want to know today? Ask at the counter. | It is yours once somebody at the store says so. Message us on Instagram before you make a trip for it, or ask at the counter. | 151 in 4 lines. Longest: 125 | What happens next. Asking at the counter is the trip itself, so Instagram comes first (D32) |
 | Sent, button | `design/site/shop/index.html` | Write another list | Ask for another | 35 in 1 line. Longest: 15 | Only after a hold; after a list it stays |
 | Date on a shelf, not out | `design/site/js/shop.js` | In store  | Out ‹Jan 29›, prerelease from ‹Jan 22› | 44 in 2 lines. Longest: 33 | "In store" promises a box on the shelf. We only know the release date |
 | Card of a set, not out | `design/site/js/cards.js` | In store  | Out ‹Jan 29›. ‹line› | 100 in 3 lines. Longest: 53 | Same. "Out now" stays |
@@ -85,6 +92,10 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | Stage line, Legacy | `src/data/releases.json` | The 2027 opener, with Pre-Rift events. | Riftbound’s first set of 2027, 239 cards. | 83 in 2 lines. Longest: 41 | It read as events in our shop. Count: product-contents.md |
 | Stage line, Volume Vortex | `src/data/releases.json` | BIG3 on the packaging. | BIG3 on the pack: Subaru, Noel and Lamy. | 81 in 2 lines. Longest: 40 | Names fans know. Source: src/lib/product.js, publisher page |
 | Stage line, Nauctis | `src/data/releases.json` | A Magic set with Commander decks. | A Magic set with four Commander decks. | 79 in 2 lines. Longest: 38 | Source: refresh-2026-12-21.md |
+| Description | `design/site/index.html` | Game nights Wednesday to Sunday, new sets, and cash or credit for your cards. 445 York Road, Warminster. | Game nights Wednesday to Sunday, new sets, and a counter that buys cards. 445 York Road, Warminster. | 155 for a description. This: 100 | D32 |
+| Sell, heading | `design/site/index.html` | Your cards for cash or credit | Sell us your cards | 26 in 2 lines. Longest: 18 | D32 |
+| Sell, first text | `design/site/index.html` | We go through it with you at the counter, and you pick cash or store credit. | Bring singles, a binder or the whole closet. We go through it with you at the counter. | 179 in 4 lines. Longest: 86 | D32 |
+| Sell, second text | `design/site/index.html` | Rates are set at the counter. A list saves time. | Ask at the counter what we pay. A list saves time. | 184 in 4 lines. Longest: 50 | D32 |
 
 ## Events
 
@@ -100,7 +111,8 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | Sent, third line | `design/site/js/events.js` | (new) | No email follows, so note the date. | 152 in 4 lines. Longest: 35 | Stops people waiting for a mail |
 | Sent, link to Write to us | `design/site/js/events.js` | (new) | Cannot make it? Write to us | 34 in 1 line. Longest: 27 | How to cancel. Leads to /visit/#write |
 | Sent, button | `design/site/events/index.html` | Hold another seat | Hold a seat on another night | 35 in 1 line. Longest: 28 | The same email is refused twice on one night |
-| Waitlist, second line | `design/site/js/events.js` | If a seat opens we write to you, in the order people signed up. | The store moves people up by hand, and no email goes out. Ask at the counter before you come. | 146 in 4 lines. Longest: 93 | "Look here again" would mislead: the page shows a full night, never your own place in line |
+| Waitlist, second line | `design/site/js/events.js` | If a seat opens we write to you, in the order people signed up. | The store moves people up by hand, and no email goes out. Message us on Instagram before you come, or ask at the counter. | 147 in 4 lines. Longest: 121 | Same (D32). "Look here again" would mislead: the page shows a full night, never your own place in line |
+| Note under the name of an event (09) | `(09)` | (new) | ‹the store’s own note, as typed› | not measured. Up to 500 letters, so it wraps | D32: in full, also when the event is cancelled; only on Events, not on Home or the cards. No label of ours before it |
 
 ## Shop, singles and sets
 
@@ -124,7 +136,14 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 
 | Slot | File | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
+| Description | `design/site/sell/index.html` | List them here or bring the box, and pick cash or store credit. | Sell Magic, Pokemon and other cards at Mulligan Games, 445 York Road, Warminster. List them here or bring the box, and ask what we pay. | 155 for a description. This: 135 | D32 |
+| First lines | `design/site/sell/index.html` | We buy cards for cash or store credit. | Singles, a binder, or the box nobody has opened since school. We buy cards. Ask at the counter what we pay. | 224 in 5 lines. Longest: 107 | D32 |
 | Step two | `design/site/sell/index.html` | We look at the cards with you at the counter and make an offer. | We look at the cards with you at the counter and tell you what we can offer. | 191 in 4 lines. Longest: 86 | An offer for every card is a promise |
+| Step three | `design/site/sell/index.html` | Pick. Cash or store credit. If you would rather keep them, take them home. | **Decide.** Sell them to us, or take them home again. | 177 in 4 lines. Longest: 49 | D32 |
+| Question on the form | `design/site/sell/index.html` | Cash or credit? | What would you rather have? | 27 in 1 line. Longest: 27, exactly full | D32: the seller’s wish. The answers Cash and Store credit stay, and so does the mistake "Pick cash or store credit." |
+| Help under it | `design/site/sell/index.html` | (empty) | Your wish, not a promise. Ask at the counter what we pay. | 102 in 2 lines. Longest: 57 | D32. It must stay when the mistake shows, so it needs its own line |
+| Link under the form | `design/site/sell/index.html` | What credit buys | See the shop | 42 in 1 line. Longest: 12 | D32. Same link |
+| Sent, first line | `design/site/js/sell.js` | , for  | ‹12 lines›. You would rather have ‹cash›. / ... ‹store credit›. | 157 in 4 lines. Longest: 45 | D32. One line: "1 line. ..." |
 | Help in the wear guide | `design/site/sell/index.html` | Not sure? Pick the closest. We check each card with you anyway. | Add the wear if you know it. We look at the cards with you anyway. | 133 in 3 lines. Longest: 66 | Nothing to pick any more (05d). "Each card" is a lot of cards in a closet |
 | Sent, last line | `design/site/js/sell.js` | Bring them in when we are open and we go through them together. If we have a question first, we write to you at  | Bring them in when we are open and we go through them together. Nothing is sold until you say so. | 151 in 4 lines. Longest: 97 | Drops the promise to write. The rest was good |
 
@@ -137,6 +156,12 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | Raised card, closed once | `design/site/js/visit.js` | We rest today. | Closed today. | 83 in 3 lines. Longest: 13 | Only for a date typed as closed. "We rest today" stays on Mondays and Tuesdays |
 | Help under Your message | `design/site/visit/index.html` | (empty) | Giving up a seat? Say which night. | 104 in 2 lines. Longest: 34 | The seat panel sends people here |
 | Sent, first line | `design/site/js/visit.js` | We answer you at  | It is on the store’s list, with ‹sam@example.com›. | 105 in 4 lines. Longest: 73 | Heading "We have your message" stays, and so does "In a hurry? ..." |
+
+## Page not found (404)
+
+| Slot | File | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| Sell card, top and big word | `design/site/js/404.js` | Cash or / credit | Sell us / cards | not measured. Longest: 7 and 5, was 7 and 6 | D32. The rest of the card stays |
 
 ## Hours not confirmed, the one sentence
 
@@ -155,6 +180,7 @@ File: `design/site/privacy/index.html`. Everything else on the page stays. Sourc
 | Holding a seat, why | the seat is yours, and we can write if the night changes. | the seat is yours, and the store can reach you. | No promise to write |
 | Want list, name | Want list | Want list, or asking us to hold one | It is the same form |
 | Want list, why | we can look for it, and write if we have it. | the store knows what you are after, and can reach you. | Same |
+| Selling cards, what | your name, your email, the cards, cash or credit, and your note. | your name, your email, the cards, what you would rather have for them, and your note. | D32 |
 | Selling cards, why | we can go through the list with you. | we can go through the list with you at the counter. | Says where |
 | Writing to us, why | we can answer. | the store can read it, and can reach you. | Same |
 | Spam check; Sun and moon | (both) | no change | True: the address is used for the check and the limit of 5 a minute (`wrangler.jsonc`), and no table has a column for it |
@@ -167,7 +193,7 @@ File: `src/lib/product.js` (`COPY`). The heading stays, and so does "Contents no
 | Set | Title | Description | Letters | Summary |
 |---|---|---|---|---|
 | `mtg-star-trek` | Star Trek Magic set \| Mulligan Games | Star Trek for Magic, released Nov 13, 2026. See what is in each box, then ask us to hold one at Mulligan Games in Warminster. | 36 / 125 | Sixty years of crews, adversaries and starships come to Magic, with new cards and mechanics. |
-| `pokemon-delta-reign` | Mega Evolution: Delta Reign \| Mulligan Games | Mega Evolution: Delta Reign for Pokemon, released Nov 6, 2026. See what is in each box, then ask us to hold one. Mulligan Games, Warminster. | 44 / 140 | A Mega Evolution set of over 135 cards, built around Pokemon ex and Trainer cards. |
+| `pokemon-delta-reign` | Mega Evolution: Delta Reign \| Mulligan Games | Mega Evolution: Delta Reign for Pokemon, released Nov 6, 2026. See what is in each box, then ask us to hold one. Mulligan Games, Warminster. | 44 / 140 | A Mega Evolution set of over 135 cards, with Pokemon ex and Trainer cards. |
 | `one-piece-st37-38` | One Piece starter decks ST-37, ST-38 \| Mulligan Games | Two One Piece starter decks, released Dec 18, 2026. See what is in each, then ask us to hold one at Mulligan Games in Warminster. | 53 / 129 | ST-37 is a Red/Blue deck of fast, repeated attacks. ST-38 is a Blue/Black Baroque Works deck that cycles your hand. |
 | `riftbound-legacy` | Riftbound: Legacy \| Mulligan Games | Riftbound: Legacy, release date Jan 29, 2027. See what we know so far, then ask us to hold one at Mulligan Games in Warminster. | 34 / 127 | Riftbound’s first set of 2027 has 239 cards, 93 of them Showcase. |
 | `hololive-volume-vortex` | Hololive: Volume Vortex \| Mulligan Games | Hololive: Volume Vortex, release date Mar 19, 2027. See what we know so far, then ask us to hold one at Mulligan Games in Warminster. | 40 / 133 | BIG3 on the pack: Oozora Subaru, Shirogane Noel and Yukihana Lamy. New color variations, and cards for decks you already have. |
@@ -193,8 +219,8 @@ Why: the old descriptions said "hold one" as if it were done, and "out now at Mu
 | Avalon Hill board games at an open table | `src/data/events.json`, Wednesday 5pm | Likely |
 | Nothing is paid online | `CONTEXT.md` and the forms: the site takes no payment | Sure |
 | We buy cards | `CONTEXT.md`, "buying cards" | Sure |
-| Cash or store credit; rates are set at the counter | No source found; `docs/research/mulligan-games.md` lists it as a question | **Ask the owner** |
-| Free play when nothing is booked | The store's Sunday flyer, `docs/research/instagram.md`; other days are our guess | **Ask the owner** |
+| Cash or store credit, only as what the seller would rather have | No source that the store pays either; `docs/research/mulligan-games.md` lists it as a question | **Ask the owner**. No page says the store pays it |
+| Nothing is booked. Come in anyway. | `src/data/events.json` for the day, `src/data/store.json` for the hours | True whenever the doors are open. "Free play" stood once, on a flyer for one Sunday (`docs/research/instagram.md`) |
 | Release and prerelease dates, card counts, box contents | `src/data/releases.json`, `src/data/product-contents.json` | Each row there says how sure |
 | ST-37 and ST-38, 51 cards each | `src/data/product-contents.json` | Confirmed. Starter decks, never packs |
 | "Stop in and stay for a game." | The store's own words, `docs/research/` | Sure |
@@ -210,12 +236,38 @@ Use a row only when the owner has said yes to that form. Add a time only if the 
 | Your email, sell | the same | We write to you here if we have a question. |
 | Your email, message | the same | We answer here. |
 | Seat sent, third line | No email follows, so note the date. | We write to ‹sam@example.com› if the night changes. |
-| Waitlist sent, second line | The store moves people up by hand, and no email goes out. Ask at the counter before you come. | If a seat opens we write to ‹sam@example.com›, in the order people signed up. |
-| Hold sent, second line | It is yours once somebody at the counter says so. Ask there before you make a trip for it. | We write to ‹sam@example.com› when it is put aside. |
+| Waitlist sent, second line | The store moves people up by hand, and no email goes out. Message us on Instagram before you come, or ask at the counter. | If a seat opens we write to ‹sam@example.com›, in the order people signed up. |
+| Hold sent, second line | It is yours once somebody at the store says so. Message us on Instagram before you make a trip for it, or ask at the counter. | We write to ‹sam@example.com› when it is put aside. |
 | Want list sent, second line | Nobody has checked the shelf yet. Want to know today? Ask at the counter. | We write to you if we have it. Want to know today? Ask at the counter. |
 | Sell sent, last line | Bring them in when we are open and we go through them together. Nothing is sold until you say so. | The same, then: If we have a question first, we write to ‹sam@example.com›. |
 | Message sent, first line | It is on the store’s list, with ‹sam@example.com›. | We answer at ‹sam@example.com›. |
 | Privacy, the reasons | ... the store can reach you. | seat: and we can write if the night changes. want list: and we can write if we have it. message: we can answer. |
+
+## Second versions, for the day the owner says how they pay
+
+Only if the owner says both, cash and store credit. If it is one of the two, name that one and take the question off the form.
+
+| Slot | Second version |
+|---|---|
+| Home, description | Game nights Wednesday to Sunday, new sets, and cash or credit for your cards. 445 York Road, Warminster. |
+| Home, heading | Your cards for cash or credit |
+| Home, texts | Bring singles, a binder or the whole closet. We go through it with you at the counter, and you pick cash or store credit. / Ask at the counter what we pay. A list saves time. |
+| Sell, description | Sell Magic, Pokemon and other cards at Mulligan Games, 445 York Road, Warminster. List them here or bring the box, and pick cash or store credit. |
+| Sell, first lines | Singles, a binder, or the box nobody has opened since school. We buy cards for cash or store credit. |
+| Sell, step three | **Pick.** Cash or store credit. If you would rather keep them, take them home. |
+| Sell, question and help | Cash or credit? / (no help) |
+| Sell, link | What credit buys |
+| Sell sent, first line | ‹12 lines›, for ‹cash›. |
+| 404 card | Cash or / credit |
+| Privacy | your name, your email, the cards, cash or credit, and your note. |
+
+## Second versions, for the day the owner says tables are free on any open day
+
+| Slot | Second version |
+|---|---|
+| Hero, and the line under it | Free play today / Free play tonight. Nothing is booked, so the tables are yours until ‹10pm›. |
+| Card note, and its hidden name | Nothing is booked. Free play, so come in and use a table. / Pick up ‹Thursday›, free play |
+| Week list, also with scripts off | Free play. Come in and use a table. |
 
 ## For the coder
 
@@ -230,8 +282,9 @@ Use a row only when the owner has said yes to that form. Add a time only if the 
 | Ask us to hold one; Not held yet | We hold it until ‹day› | Do you hold things? Which ones, and for how long? |
 | Hours not confirmed | The real hours | What are your hours from Dec 24 to Jan 1? |
 | Every hour on the site | The same, without a doubt | Are Wed-Thu 2-10pm, Fri-Sat 2pm-midnight and Sun 1-10pm right? And is it 445, not 455? |
-| Cash or store credit | Credit gets you more, if so | Do you pay both, and is credit worth more? |
-| Free play, come in and use a table | The same, or with a fee | Are tables free on any open day? |
+| Ask at the counter what we pay. | The second versions; and that credit gets you more, if so | Do you pay cash, store credit or both, and is credit worth more? |
+| Nothing is booked. Come in anyway. | The second versions, or with a fee | Are tables free on any open day? |
+| Message us on Instagram | The same, without a doubt | Does somebody read the Instagram messages, and how fast? |
 | Never played? | Free, about ‹an hour›, from age ‹8› | What does Learn to Play cost, how long is it, and from what age? |
 | Hold a seat / Just come in | Fewer or more nights with seats | Which nights should take sign-ups? |
 | Prerelease here? Ask at the counter. | Prerelease here on ‹Jan 29› | Which prereleases do you run? |

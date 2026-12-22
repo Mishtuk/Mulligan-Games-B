@@ -37,7 +37,8 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 |---|---|---|---|---|---|
 | Count of a week | `design/site/admin/js/events.js` | 'night') | ‹14› events, ‹1› cancelled | 102 in 2 lines. Longest: 22 | As on the public page |
 | No coming nights | `design/site/admin/js/events.js` | No nights are coming up. | Nothing is coming up. | 87 in 2 lines. Longest: 21 | Same |
-| Notes, tag | `design/site/admin/events/index.html` | Shown on the website | Shown on the website (only once it is) / Only managers see this | 27 in 1 line. Longest: 22 | No public page shows notes today. Until the coder adds them, the tag is false |
+| Notes, tag | `design/site/admin/events/index.html` | Shown on the website | no change | 27 in 1 line. Longest: 20 | True once order 09 shows them (D32) |
+| Notes, help | `design/site/admin/events/index.html` | Up to 500 characters. | Players read this under the event on Events, so keep it short. Up to 500 characters. | 102 in 2 lines. Longest: 84 | D32. On the weekly form too |
 | Weekly form, top | `design/site/admin/js/events.js` | The day cannot change: hide this night and add a new one. | Changes reach every coming date, except dates somebody changed by hand. The day cannot change: take this night off the website and add a new one. | 232 in 5 lines. Longest: 145 | New name for hide |
 | The same, from the server | `src/admin/index.js` | The day cannot change. Hide this night and add a new one. | The day cannot change. Take this night off the website and add a new one. | 88 in 2 lines. Longest: 73 | Same |
 | Weekly night, take off: question | `design/site/admin/js/events.js` | 'Hide ' | Take ‹Pre-Modern Weekly› off the website? | 78 in 3 lines. Longest: 52 | Same |
@@ -128,11 +129,8 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | The log shows the last 500, from 180 days | `src/worker.js` deletes older lines; 500 is the screen's own text |
 | Inbox lines give a number and no name | `design/site/admin/js/words.js` |
 | Up to 500 seats; up to 100 letters in a title | `public/js/rules.js` |
+| Players read notes under the event on Events | `DECISIONS.md` D32, built in order 09 |
 | Demo: changes stay in this browser | `design/site/admin/js/ui.js` |
-
-## For the coder
-
-- **Notes:** the field says "Shown on the website", but no public page prints it (searched `design/site/js`, `public/js` and `src/pages`). Either show notes on the public list or use the second tag. A manager who types "bring a deck" there believes players can read it.
 
 ## Waiting for the owner
 
