@@ -10,6 +10,6 @@ const weekly = events.weekly.filter(isShown).map((e) => ({ ...e, game: gameId(e.
 const oneoffs = upcomingOneoffs(events.oneoffs, today).map((e) => ({ ...e, game: gameId(e.game) }));
 export const nights = (day) => weekly.filter((e) => e.day === day).map((e) => asRow({ ...e, label: e.format }, '')).sort(inOrder);
 export const champs = oneoffs.map((e) => asRow(e, e.date));
-export const eventsData = { weekly: weekly.map(({ id, day, time, game, format, fee, cap }) => ({ id, day, time, game, format, fee, cap })),
-  oneoffs: oneoffs.map(({ id, date, time, title, game, fee, cap, signup }) => ({ id, date, time, title, game, fee, cap, signup })) };
-export const shortDay = (date) => new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+export const eventsData = { weekly: weekly.map(({ id, day, time, game, format, fee, cap }) => ({ id, day, time, game, format, fee: fee ?? undefined, cap: !!cap || undefined })), // that it takes seats, never how many: only the live list knows
+  oneoffs: oneoffs.map(({ id, date, time, title, game, fee, cap, signup }) => ({ id, date, time, title, game, fee: fee ?? undefined, cap: !!cap || undefined, signup })) };
+export const shortDay = (date) => new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(' ', '\xa0');

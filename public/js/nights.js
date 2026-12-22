@@ -4,6 +4,7 @@ export { closedFor, dayWord, unsure }; // Today or Tonight: written once, in hou
 export const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const GAMES = { magic: 'Magic', pokemon: 'Pokemon', 'one-piece': 'One Piece', riftbound: 'Riftbound', hololive: 'Hololive', tabletop: 'Tabletop', dnd: 'D&D' }; // short names by the ids of games.json
 export const dayParts = (date) => ({ mon: MON[+date.slice(5, 7) - 1], dom: String(+date.slice(8)) });
+export const dateText = (d) => d.mon + NB + d.dom; // never cut in two at the end of a line
 export const money = (c) => (c === null || c === undefined ? '' : c === 0 ? 'Free' : '$' + (c % 100 ? (c / 100).toFixed(2) : c / 100));
 
 // By time, then by name: the page's own list and live data then never swap two events that start together.
@@ -35,7 +36,7 @@ export function sevenDays(rows, hours, tz, now, holiday, typed = [], from = 0) {
       shut: !h && (!!own || events.every((e) => e.cancelled)), rest: !own ? DAYS[day] + 's we rest' : i ? 'Closed' : 'Closed today', off: !h && cut[1] && cut.length === events.length ? [(cut[2] ? 'All ' + cut.length : 'Both') + ' nights are cancelled.'] : cut.map((e) => e.title + ' is cancelled.') }; });
   return days.slice(0, 7).map((d, n) => ({ ...d, back: days.slice(n + 1).find((x) => x.doors.open || x.doors.holiday) }));
 }
-export const whenText = (d) => d.mon + ' ' + d.dom + (d.own && d.hours ? ', ' + hoursText(d.hours) : '');
+export const whenText = (d) => dateText(d) + (d.own && d.hours ? ', ' + hoursText(d.hours) : '');
 // "Back on Thursday at 2pm. EDH Open Play at 5pm."
 export function backOn({ back }) {
   if (!back) return ''; if (back.doors.holiday) return back.name + '’s hours are not confirmed. Check first.';
@@ -54,7 +55,8 @@ export function state(e, isToday, min, doors) {
   return e.seats_left === 0 ? 'full' : 'free';
 }
 export const stateWord = (e, s, min) => ({ off: 'Cancelled', check: 'Check first', on: 'On now', past: e.time ? 'Started earlier' : closedFor(min) })[s];
-export const seatText = (e) => (e.seats_left === 0 ? 'full' : e.seats_left !== null && e.seats_left !== undefined && e.seats_left < e.seats ? e.seats_left + (e.seats_left === 1 ? ' seat left' : ' seats left') : e.seats ? e.seats + ' seats' : '');
+// A number only from the live list (seats_left): the page's own list says that a night takes seats, not how many.
+export const seatText = (e) => (e.seats_left === 0 ? 'full' : !e.seats || (e.seats_left ?? null) === null ? '' : e.seats_left < e.seats ? e.seats_left + (e.seats_left === 1 ? ' seat left' : ' seats left') : e.seats + ' seats');
 // Only http(s) links, whatever was typed.
 export const outside = (e) => { try { const u = new URL(e.signup_url); return /^https?:$/.test(u.protocol) ? u : null; } catch { return null; } };
 // The one test for "can you sign up here": a seat count or a fee (D26). An outside link signs up elsewhere. Any other night is a walk-in.
@@ -78,11 +80,11 @@ export function kindLine({ game, title }) {
   return /learn to play/i.test(title) ? ['Never played' + (GAMES[game] ? ' ' + GAMES[game] : '') + '? ', 'This is the one for you. Come as you are.'] : ['', ''];
 }
 
-// After you hold a seat (js/events.js) the live list is up to a minute behind, so for two minutes this tab counts yours too: { night: [left, time] }, nobody's name.
+// After you hold a seat (js/events.js) the live list is up to a minute behind, so for two minutes this tab counts yours too. For the form it also keeps how many you took: { night: [left or null, time, taken] }, nobody's name.
 export const own = {};
 export function counted(rows) {
   try { Object.assign(own, JSON.parse(sessionStorage.getItem('held'))); } catch { /* storage blocked: this page still knows */ }
-  return rows.map((e) => { const [left, at] = own[e.id] ?? []; return e.seats && Date.now() - at < 12e4 ? { ...e, seats_left: Math.min(e.seats_left ?? e.seats, left) } : e; });
+  return rows.map((e) => { const [left, at] = own[e.id] ?? []; return Number.isInteger(left) && Number.isInteger(e.seats_left) && Date.now() - at < 12e4 ? { ...e, seats_left: Math.min(e.seats_left, left) } : e; });
 }
 
 const NB = String.fromCharCode(160); // keeps "at 6" on one line
@@ -104,8 +106,7 @@ export function tonight(week, min) {
 export function teacher(rows, { date: today, min }, check = () => false) {
   const e = rows.find((x) => !x.cancelled && x.time && (x.date > today || (x.date === today && mins(x.time) > min)) && /learn to play|beginner/i.test(x.title) && !check(x.date));
   if (!e) return 'Say so at the counter. Everybody started somewhere.';
-  const { mon, dom } = dayParts(e.date);
-  return 'Learn ' + (GAMES[e.game] ?? 'to play') + ' ' + (e.date === today ? clock(e.time) : 'on ' + DAYS[addDays(e.date, 0).day] + ', ' + mon + ' ' + dom + ' at' + NB + fmtTime(e.time)) + '.';
+  return 'Learn ' + (GAMES[e.game] ?? 'to play') + ' ' + (e.date === today ? clock(e.time) : 'on ' + DAYS[addDays(e.date, 0).day] + ', ' + dateText(dayParts(e.date)) + ' at' + NB + fmtTime(e.time)) + '.';
 }
 // "Wed 7pm, Fri 7pm and Sat 6pm": when a kind of night happens, from the next four weeks.
 export const fold = (rows) => [...new Set(rows.map((e) => DAY_SHORT[addDays(e.date, 0).day] + (e.time ? ' ' + fmtTime(e.time) : '')))].slice(0, 3).join(', ').replace(/, ([^,]*)$/, ' and $1');
@@ -117,8 +118,8 @@ export function wayFoot(on, today, openDays, check = () => false) {
 }
 // After a sale's name, with a full stop when the store typed none.
 export function saleLine({ details, ends_on }) {
-  const d = (details ?? '').trim().replace(/[\s,]+$/, ''), { mon, dom } = dayParts(ends_on);
-  return (d && d + (/[.!?]$/.test(d) ? ' ' : '. ')) + 'Until ' + mon + ' ' + dom + '.';
+  const d = (details ?? '').trim().replace(/[\s,]+$/, '');
+  return (d && d + (/[.!?]$/.test(d) ? ' ' : '. ')) + 'Until ' + dateText(dayParts(ends_on)) + '.';
 }
 // Open so long that "tonight" may be wrong: a new store date, or an hour.
 export const isOld = (from, now, tz) => now - from >= 36e5 || zoned(tz, from).date !== zoned(tz, now).date;

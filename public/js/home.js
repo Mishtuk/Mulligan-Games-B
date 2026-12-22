@@ -1,6 +1,6 @@
 // Puts Home together from the page's data blocks; live data corrects it.
-import { inkFor, releaseInk, suitOf } from './art.js';
-import { card, champCards, dateBacks, dayCards } from './cards.js';
+import { inkFor, suitOf } from './art.js';
+import { card, champCard, dateBacks, dayCards } from './cards.js';
 import { setHand, startHand } from './hand.js';
 import { builtIn, champRows, counted, isOld, joins, kindLine, seatHref, seatWord, sevenDays, teacher, tonight, unsure, wayFoot } from './nights.js';
 import { releaseCard } from './releases.js';
@@ -31,10 +31,10 @@ function draw(...now) {
   $('.say-now').textContent = t.say + '.'; $('.say-more span').textContent = t.more; $('.teach').textContent = teacher(rows, { date: today, min }, check);
   const seat = t.event && joins(t.event); go.hidden = !t.event && !t.go;
   go.classList.toggle('map', !seat); go.href = seat ? seatHref(t.event) : $('.visit .btn').href; go.textContent = seat ? seatWord(t.event) : 'Get directions';
-  const titles = champRows(events.oneoffs, today, isLive && rows), champs = champCards(titles, false, check); let left = '';
+  const dates = champRows(events.oneoffs, today, isLive && rows).filter((x) => !x.cancelled), title = dates.filter((x) => x.title === dates[0].title); // the next championship; Events has them all
   setHand(2, wayCards(rows, today, Object.keys(week7).filter((d) => week7[d]).map(Number), check));
-  setHand(1, [...sets.map((r) => releaseCard(r, today, (left = releaseInk(r, left)))), ...champCards(titles.filter((x) => !x.cancelled), true, check).slice(0, 1)]);
-  $('.champs').hidden = !champs.length; $('.champs .spread').replaceChildren(...champs);
+  setHand(1, [...sets.map((r) => releaseCard(r, today)), ...(title[0] ? [champCard(title, { next: true, check })] : [])]);
+  $('.champs').hidden = !title[0]; $('.champs .spread').replaceChildren(...(title[0] ? [champCard(title, { check })] : []));
   if (isLive === undefined) dateBacks($('.hand'), week); else setHand(0, dayCards(week, min));
   drawWeek(week, min);
 }
@@ -42,8 +42,8 @@ const ours = builtIn(events, tz, at);
 draw(ours);
 startHand();
 
-// "+3 more": to that day in the list.
-document.addEventListener('click', (e) => { const a = e.target.closest('a.more[href^="#day-"]'); if (!a) return; e.preventDefault(); goTo(document.getElementById(a.hash.slice(1))); });
+// "+3 more" on the day that stands here in full: to it in the list. The other days are on Events.
+document.addEventListener('click', (e) => { const li = document.getElementById(e.target.closest('.card .more')?.hash.slice(1)); if (li) { e.preventDefault(); goTo(li); } });
 // Looked at again on another day or an hour later: start over. Only here, never on a page with a form.
 const again = () => { if (document.visibilityState === 'visible' && navigator.onLine && isOld(at, new Date(), tz)) location.reload(); };
 document.addEventListener('visibilitychange', again); addEventListener('pageshow', (e) => { again(); if (e.persisted && last[2] !== undefined) draw(...last); }); // a seat you just took on Events

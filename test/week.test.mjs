@@ -6,9 +6,9 @@ import path from 'node:path';
 import eventsData from '../src/data/events.json' with { type: 'json' };
 import store from '../src/data/store.json' with { type: 'json' };
 import { gameId } from '../src/lib/events.js';
-import { inkFor, scene, suitsOf } from '../public/js/art.js';
-import { SUITS, suitIds } from '../public/js/suits.js';
+import { SUITS, inkFor, scene, suitIds, suitsOf } from '../public/js/art.js';
 import * as N from '../public/js/nights.js';
+import { dayLine } from '../public/js/week.js';
 import { toWeek } from '../src/lib/hours.js';
 import { needsBuild, walk } from './built.mjs';
 
@@ -59,7 +59,7 @@ test('your own seats count at once: held only, for two minutes, never more than 
   N.own.League = [6, Date.now() - 121e3]; assert.deepEqual(left(), [8, 8], 'after two minutes the live number stands'); delete N.own.League;
   globalThis.sessionStorage = { getItem: () => JSON.stringify({ Other: [5, Date.now()] }) }; assert.deepEqual(left(), [8, 5], 'the next page knows it'); delete N.own.Other;
   globalThis.sessionStorage = { getItem() { throw new Error('blocked'); } }; assert.deepEqual(left(), [8, 8]); delete globalThis.sessionStorage;
-  const s = read('public/js/events.js'); assert.match(s, /if \(!waitlist && e\.seats\) \{ own\[e\.id\] = \[Math\.max\(0, \(e\.seats_left \?\? e\.seats\) - n\), Date\.now\(\)\];/); assert.equal(s.match(/sessionStorage\.setItem/g).length, 1);
+  const s = read('public/js/events.js'); assert.match(s, /if \(!waitlist\) \{ own\[e\.id\] = \[Number\.isInteger\(e\.seats_left\) \? Math\.max\(0, e\.seats_left - n\) : null, Date\.now\(\), taken\];/); assert.equal(s.match(/sessionStorage\.setItem/g).length, 1);
 });
 
 test('"is on now" only when nothing is still to come', () => {
@@ -71,7 +71,7 @@ test('"is on now" only when nothing is still to come', () => {
 test('a later week says "Closed" beside a date the store closed itself, not beside a usual closed day or a day with other hours', () => {
   const typed = [{ date: '2027-01-22', open: null, close: null }, { date: '2027-01-23', open: '12:00', close: '17:00' }], week = N.sevenDays(N.builtIn(built, tz, now), hours, tz, now, undefined, typed, 7);
   assert.deepEqual(week.filter((d) => d.own && d.shut).map((d) => d.date), ['2027-01-22']); assert.ok(week.some((d) => d.shut && !d.own));
-  assert.match(read('public/js/events.js'), /shut = d\.own && d\.shut && [^;]*;[^\n]*if \(shut\) \{[^\n]*'what', 'Closed'/);
+  assert.match(read('public/js/week.js'), /filter\(\(d\) => every \|\| d === big \|\| !d\.shut \|\| d\.own /, 'on Home such a date keeps its line');
 });
 
 test('a closed day with two nights or more says it once; one night, and an open day, keep the names', () => {
@@ -87,7 +87,7 @@ test('the filter: the kinds in the page, most nights first; a tie keeps the orde
 test('the first frame: seven backs with no day on them, the filter and one line in the page; the list keeps its place unseen', needsBuild, () => {
   for (const [f, box] of [['dist/index.html', 'hand'], ['dist/events/index.html', 'deal']]) {
     const h = read(f).split('<template')[0], ul = h.match(new RegExp('<(ul|ol)[^>]*class="' + box + '[ "][^>]*>([\\s\\S]*?)</\\1>'))[2]; assert.equal((ul.match(/class="card off/g) ?? []).length, 7, f);
-    assert.match(h, /id="getting"[^>]*>Getting this week’s nights\.</, f);
+    assert.match(h, /id="getting"[^>]*>Getting the nights\.</, f);
   }
   const h = read('dist/events/index.html'); assert.ok((h.match(/data-suit="/g) ?? []).length > 6); assert.match(h, /<h2[^>]*id="seat"[^>]*tabindex="-1"/);
   assert.match(read('src/styles/site.css'), /\.js #week:not\(\.in\) \{ visibility: hidden; \}/); assert.match(read('src/styles/events.css'), /\.your-night \{ overflow-anchor: none; \}/);
@@ -104,6 +104,25 @@ test('the theme button keeps off a cost too, and measures its own resting place'
 });
 
 test('the stage: the old headline is gone before the new one comes', () => {
-  const css = read('src/styles/site.css'), out = +css.match(/\.set \.words \{ opacity: 0; transition: opacity (\.\d+)s; \}/)[1], [, , wait] = css.match(/\.set\.on \.words \{ opacity: 1; transition: opacity (\.\d+)s (\.\d+)s; \}/);
+  const css = read('src/styles/home.css'), out = +css.match(/\.set \.words \{[^}]* opacity: 0; transition: opacity (\.\d+)s; \}/)[1], [, , wait] = css.match(/\.set\.on \.words \{ opacity: 1; transition: opacity (\.\d+)s (\.\d+)s; \}/);
   assert.ok(+wait >= out);
+});
+test('a day in one line: each kind once in order of time, the fee nights last to leave, what is cancelled never does, and the store\'s own words are not in it', (t) => {
+  t.after(() => { delete globalThis.document; });
+  globalThis.document = { createElement: () => ({ kids: [], append(...k) { this.kids.push(...k); }, set textContent(x) { this.kids = [x]; }, get textContent() { return this.kids.map((k) => k.textContent ?? k).join(''); } }) };
+  const day = { date: '2027-01-14', short: 'Thu', name: 'Thursday', mon: 'Jan', dom: '14', shut: false, doors: {} };
+  const line = (events, more) => { const a = dayLine({ ...day, events, ...more }).kids[0]; assert.equal(a.href, '/events/#day-2027-01-14'); return [a.kids[1].textContent, a.textContent.split('. ').at(-1)]; };
+  const edh = ev('EDH Open Play', { time: '14:00' }), late = ev('Commander Night'), draft = ev('Draft FNM', { fee_cents: 2000 }), learn = ev('Magic Academy: Deck Building', { time: '17:00' }), off = { cancelled: 1 };
+  assert.deepEqual(line([edh, draft]), ['Commander 2pm, Draft 7pm', 'Thursday, Jan\xa014, all 2 nights on Events']); assert.deepEqual(line([edh]), ['Commander 2pm', 'Thursday, Jan\xa014, on Events']);
+  assert.equal(line([edh, late])[0], 'Commander 2pm and 7pm'); assert.equal(line([edh, learn, draft])[0], 'Academy 5pm, Draft 7pm, +1');
+  assert.equal(line([{ ...edh, ...off }, draft])[0], 'Commander cancelled, Draft 7pm', 'the word takes the place of the time'); assert.equal(line([edh, learn, { ...draft, ...off }])[0], 'Academy 5pm, Draft cancelled, +1');
+  assert.equal(line([{ ...edh, ...off }, { ...draft, ...off }])[0], 'Both nights are cancelled.'); assert.equal(line([edh, learn, draft].map((e) => ({ ...e, ...off })))[0], 'All 3 nights are cancelled.'); assert.equal(line([{ ...edh, ...off }])[0], 'Commander cancelled');
+  assert.equal(line([ev('Commander <img src=x onerror=alert(1)>', { time: null })])[0], 'Commander (no time yet)'); assert.equal(line([])[0], 'Nothing booked. Come in anyway.');
+  assert.deepEqual(line([edh, draft], { shut: true }), ['Closed', 'Thursday, Jan\xa014, on Events']); assert.deepEqual(line([edh, draft], { doors: { holiday: true } }), ['Hours not confirmed', 'Thursday, Jan\xa014, on Events']);
+});
+test('no seat number before the live one, not in the page, its data or a place this tab took', needsBuild, () => {
+  const rows = N.builtIn(JSON.parse(read('dist/events/index.html').match(/id="events-data"[^>]*>(.*?)<\/script>/)[1]), tz, now), seated = rows.filter((e) => e.seats);
+  assert.ok(seated.length && seated.every((e) => N.takesSeats(e) && N.seatText(e) === ''));
+  N.own[seated[0].id] = [null, Date.now(), 2]; assert.equal(N.counted(rows).find((e) => e.id === seated[0].id).seats_left, null); assert.equal(N.counted([{ ...seated[0], seats: 28, seats_left: 9 }])[0].seats_left, 9, 'the live number stands where none was known'); delete N.own[seated[0].id];
+  for (const f of ['dist/index.html', 'dist/events/index.html']) assert.doesNotMatch(read(f), /\d+ seats?\b|"cap":\d/, f);
 });

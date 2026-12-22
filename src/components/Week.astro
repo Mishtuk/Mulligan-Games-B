@@ -12,12 +12,12 @@ import Seat from './Seat.astro';
 const order = [3, 4, 5, 6, 0, 1, 2], notice = today <= store.notice?.until && store.notice.text.split(' Check our ')[0];
 ---
     <div class="week-top">
-      <h2 id="week-h" tabindex="-1">This week</h2>
+      <h2 id="week-h" tabindex="-1"><span>This week</span> <small></small></h2>
       <p class="sale" id="sale" hidden><b></b> <span></span></p>
       <p class="check"><span id="check">Nights can change. </span>{notice && <span id="notice">{notice} </span>}Check our <a href={store.links.instagram}>Instagram</a> before you travel.</p>
     </div>
     <slot name="none" />
-    <p class="getting needs-js" id="getting" role="status">Getting this week’s nights.</p>
+    <p class="getting needs-js" id="getting" role="status">Getting the nights.</p>
     <ol class="week" id="week">
       {order.map((d) => <li class:list={['day', !week[d] && 'shut']}><h3><b class="dow">{DAYS[d]}</b> <span class="when">{week[d] ? hoursText(week[d]) : ''}</span></h3>{nights(d).length
         ? <ul class="rows">{nights(d).map((e) => <li class="row"><b class="time">{fmtTime(e.time)}</b><span class="what"><span class="name">{e.title}</span></span><span class="fee">{e.fee_cents ? money(e.fee_cents) : ''}</span><Seat e={e} of={`, ${e.title}, ${DAYS[d]}`} /></li>)}</ul>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ROTATE_MS, step, tabKey, shouldRun } from '../public/js/rel-logic.js';
+import { ROTATE_MS, step, tabKey, shouldRun } from '../public/js/stage.js';
 
 const idle = { paused: false, hover: false, focus: false, hidden: false, reduced: false, n: 5 };
 

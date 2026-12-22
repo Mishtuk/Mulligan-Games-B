@@ -9,8 +9,9 @@ const bytes = (f) => fs.readFileSync(path.join(dist, f));
 // The most a page may weigh (HTML, CSS and scripts gzipped; raw adds the fonts): Home and Events (a page with a form, D36) as measured on 2026-12-22 plus 5%,
 // less what the comments and spaces weighed that no longer ship (D41.10: 5,362 and 6,945 bytes gzipped). That room is speed for visitors: trim before raising a limit.
 const PLAIN = { raw: 143015, gzip: 35499 }, FORM = { raw: 165146, gzip: 44261 };
-// Home alone, for the commit of the travelling card only: what it measures. Lane B takes the lists and cards out of it and must bring this to 36,138 gzipped and 144,851 raw or less (D42).
-const HOME = { raw: 145639, gzip: 37057 };
+// Home alone: what it measures with the deal on the stage and a line for each day of the week (D42.10, once: 38,900 gzipped and 149,000 raw at most). Out went the built dates, the other days' full rows,
+// the second and third championship card, the stage's fades and two small modules.
+const HOME = { raw: 147057, gzip: 38878 };
 
 // Every CSS and JS file the page loads: linked files plus the modules they import.
 function assets(h) {

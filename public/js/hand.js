@@ -37,7 +37,7 @@ function name() {
 async function deal(to) {
   if (busy) { want = to; return; } // a press during the deal is kept, and dealt next
   if (to === now) return;
-  const from = now, show = () => { delete hands[from].dataset.now; hands[to].dataset.now = ''; now = to; name(); };
+  const from = now, show = () => { delete hands[from].dataset.now; hands[to].dataset.now = ''; now = to; name(); const n = cardsOf(to).length; document.querySelector('.redraw [role=status]').textContent = 'Dealt: ' + hands[to].dataset.title + ', ' + n + (n === 1 ? ' card.' : ' cards.'); };
   if (calm.matches || !hands[from].offsetHeight || getComputedStyle(hands[from]).getPropertyValue('--seat') === '0') { raise(to, cardsOf(to)[0]); show(); fan(to); return; }
   busy = true; const speed = (i, t) => hands[i].style.setProperty('--t', t);
   hands[from].classList.add('stack'); speed(from, '.42s'); pile(from); await wait(520);
