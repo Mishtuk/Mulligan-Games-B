@@ -1,7 +1,8 @@
 // npm run a11y [baseUrl]: accessibility and motion checks in real Chrome (CDP). Needs `npm run build` first.
 // Without a URL it serves dist/ itself on port 4399. Checks: 200% text zoom on all paths at 1280/390/320 (no sideways
 // scroll, no clipped text), tilted text stays within 3deg and nothing sits on top of text, drawn shapes are aria-hidden,
-// body text >= .8rem, headings in order and pictures with a size on the page as drawn, Home's sets and hands of cards, reduced motion emulated => 0 animations and no transitions, forms: empty submit -> focused error summary, ?sent= -> success panel, and with scripts OFF every form posted for real (good and bad email) plus every :target result panel (success, waitlist, error) visible and in view at 100% and 200% text.
+// body text >= .8rem, headings in order and pictures with a size on the page as drawn, Home's sets and hands of cards, reduced motion emulated => 0 animations and no transitions, the Events filter in the accessibility tree,
+// forms: an empty submit marks the fields and focuses the first, a good one is sent for real and focuses the "sent" panel; with scripts OFF no form control and no link that needs a script is left, only who to ask.
 import { spawn } from 'node:child_process';
 import { launch, sleep } from './cdp.mjs';
 
@@ -25,12 +26,13 @@ const ok = (c, m) => { if (!c) { fails.push(m); console.log('FAIL', m); } };
 const until = async (t, expr, ms = 3000) => { for (const end = Date.now() + ms; Date.now() < end; ) { if (await t.ev(expr).catch(() => false)) return true; await sleep(50); } return false; };
 const settle = async (t, ms = 3000) => { let last = '', same = 0; for (const end = Date.now() + ms; Date.now() < end && same < 3; ) { const v = await t.ev(`document.fonts.status + '|' + document.documentElement.scrollHeight + '|' + scrollY`).catch(() => ''); same = v === last ? same + 1 : 0; last = v; await sleep(40); } };
 
+// Not counted: on Events the seven cards, which show what fits and link to the list below, and words clipped to a point for screen readers only (.cal on a phone).
 // Not counted: the cards still held in the fan (their paper is pushed below the edge on purpose) and names cut after two lines with "..." (the list under the cards has them whole).
 // Sideways scroll, anything past the right edge outside a scroller, clipped text.
 const zoomProbe = `(() => { const out = [], de = document.documentElement;
  if (de.scrollWidth > innerWidth + 1) out.push('sideways scroll ' + de.scrollWidth + ' > ' + innerWidth);
  for (const e of document.querySelectorAll('body *')) { const cs = getComputedStyle(e), r = e.getBoundingClientRect();
-  if (!r.width || cs.visibility === 'hidden' || e.closest('[hidden],.vh,.hp,thead,.hand .card:not(.up),[inert]')) continue;
+  if (!r.width || cs.visibility === 'hidden' || e.clientWidth === 1 || e.closest('[hidden],.vh,.hp,thead,.hand .card:not(.up),[inert],.deal')) continue;
   if (r.right > innerWidth + 1) { let p = e.parentElement, scr = false; while (p && p !== document.body) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden' || (o === 'clip' && p.closest('[aria-hidden=true],section') && !e.textContent.trim())) { scr = true; break; } p = p.parentElement; } if (!scr) out.push('past right edge: ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 30)); }
   if (!e.children.length && cs.overflowX === 'hidden' && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 && cs.textOverflow !== 'ellipsis') out.push('clipped x: ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 30));
   if (cs.overflowY === 'hidden' && cs.webkitLineClamp === 'none' && e.scrollHeight > e.clientHeight + 2 && e.clientHeight > 0 && e.textContent.trim()) out.push('clipped y: ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 30)); }
@@ -42,11 +44,11 @@ const zoomProbe = `(() => { const out = [], de = document.documentElement;
 const shapeProbe = `(() => { const out = [];
  const ang = (e) => { let a = 0; for (let n = e; n && n !== document.documentElement; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.transform !== 'none') { const m = new DOMMatrix(cs.transform), f = m.a < 0 && !m.is2D ? -1 : 1; a += Math.atan2(f * m.b, f * m.a) * 180 / Math.PI; } if (cs.rotate !== 'none') a += parseFloat(cs.rotate); } return a; };
  const hasText = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
- for (const e of document.querySelectorAll('body *')) { if (!hasText(e) || e.closest('.hand .card:not(.up),.hand .back,[inert],.pick')) continue; const r = e.getClientRects()[0] ?? e.getBoundingClientRect(); if (!r.width || getComputedStyle(e).visibility === 'hidden' || e.closest('[hidden],.vh,.hp,thead') || e.closest('details:not([open]) > :not(summary)')) continue;
+ for (const e of document.querySelectorAll('body *')) { if (!hasText(e) || e.clientWidth === 1 || e.closest('.hand .card:not(.up),.hand .back,[inert],.pick,.shut .face,.off .face,.jump')) continue; const r = e.getClientRects()[0] ?? e.getBoundingClientRect(); if (!r.width || getComputedStyle(e).visibility === 'hidden' || e.closest('[hidden],.vh,.hp,thead') || e.closest('details:not([open]) > :not(summary)')) continue;
   const a = ang(e); if (Math.abs(a) > 3) out.push('text rotated ' + a.toFixed(1) + 'deg: ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 24));
   const cx = r.left + r.width / 2, cy = r.top + Math.min(r.height / 2, 12); if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) continue;
   const clipped = (() => { for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) { if (getComputedStyle(n).overflow !== 'visible') { const q = n.getBoundingClientRect(); if (cx < q.left || cx > q.right || cy < q.top || cy > q.bottom) return true; } } return false; })(); if (clipped) continue;
-  const top = document.elementFromPoint(cx, cy); if (top && top !== e && !e.contains(top) && !top.contains(e) && !(top.tagName === 'A' && top.closest('li,article,tr,.pocket')?.contains(e))) out.push('text covered by ' + top.tagName + '.' + top.className + ': ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 24)); }
+  const top = document.elementFromPoint(cx, cy); if (top && top !== e && !e.contains(top) && !top.contains(e) && getComputedStyle(top).opacity !== '0' && !top.matches('.jump, .stairs') && !(top.tagName === 'A' && top.closest('li,article,tr,.pocket')?.contains(e))) out.push('text covered by ' + top.tagName + '.' + top.className + ': ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 24)); }
  for (const e of document.querySelectorAll('.cback,.sleeve,.slots,.clip,.tape,.misprint,.box-sil,.stub-no,[class*=mp-]')) if (!e.closest('[aria-hidden=true]')) out.push('drawn shape not aria-hidden: ' + e.tagName + '.' + e.className);
  return [...new Set(out)].slice(0, 10); })()`;
 
@@ -58,7 +60,7 @@ const smallProbe = `(() => { const out = []; for (const e of document.querySelec
 // A word split across two lines (Range rects per word) in pocket titles and short labels (chips, buttons, summaries, nav).
 const wordProbe = `(() => { const out = [], sel = '.pocket-title, .chip, .btn, button, summary, nav a, label, th, .sign *, .slab > *';
  for (const e of document.querySelectorAll(sel)) { if (!e.getBoundingClientRect().width || e.closest('[hidden],.vh,.hp,.pick,thead,details:not([open]) > :not(summary)')) continue;
-  const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode()); ) { const re = /\\S+/g; for (let m; (m = re.exec(n.data)); ) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+  const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode()); ) { const re = /\\S+/g; for (let m; (m = re.exec(n.data)); ) { if (n.parentElement.closest('.vh') || n.parentElement.clientWidth === 1) break; const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
    const tops = new Set([...r.getClientRects()].filter((q) => q.width).map((q) => Math.round(q.top / 4))); if (tops.size > 1 && getComputedStyle(n.parentElement).visibility !== 'hidden') out.push(m[0] + ' in ' + e.tagName + '.' + e.className); } } }
  return [...new Set(out)].slice(0, 8); })()`;
 
@@ -69,7 +71,7 @@ const contrastProbe = `async (p) => { const f = [], im = await createImageBitmap
  c = new OffscreenCanvas(im.width, im.height).getContext('2d'), k = im.width / innerWidth; c.drawImage(im, 0, 0);
  const Y = (a) => { const [r, g, b] = a.map((v) => ((v /= 255) <= .04 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * r + .7152 * g + .0722 * b; };
  let n = 0;
- for (const e of document.querySelectorAll('header *, main *, footer *')) { if (e.closest('.hand .card:not(.up),.hand .back,.pick,[inert]') || ![...e.childNodes].some((x) => x.nodeType === 3 && x.textContent.trim()) || e.closest('[hidden],.vh,[aria-hidden=true]')) continue;
+ for (const e of document.querySelectorAll('header *, main *, footer *')) { if (e.clientWidth === 1 || e.closest('details:not([open]) > :not(summary),.hand .card:not(.up),.hand .back,.pick,[inert],.shut .face,.off .face,.jump') || ![...e.childNodes].some((x) => x.nodeType === 3 && x.textContent.trim()) || e.closest('[hidden],.vh,[aria-hidden=true]')) continue;
   const s = getComputedStyle(e), range = document.createRange(), lines = []; for (const x of e.childNodes) if (x.nodeType === 3 && x.textContent.trim()) { range.selectNodeContents(x); lines.push(...range.getClientRects()); }
   if (s.visibility === 'hidden' || !lines.length) continue; n++;
   const m = s.color.match(/[\\d.]+/g).map(Number), al = m[3] ?? 1; let worst = 99;
@@ -107,9 +109,9 @@ try {
     }
     await t.close();
   }
-  // 1d. contrast behind all text of Home but the cards still held in the fan (4.5:1, 3:1 at 24px+), 390 and 1280
-  for (const th of ['dark', 'light']) for (const w of [390, 1280]) {
-    const t = await b.page({ w, h: 800, reduce: true }); await themed(t, th); await t.go(base + '/'); // reduced motion: nothing turns between the picture and the reading
+  // 1d. contrast behind all text of Home and Events but the cards still held in the fan (4.5:1, 3:1 at 24px+), 390 and 1280
+  for (const p of ['/', '/events/'].filter(built)) for (const th of ['dark', 'light']) for (const w of [390, 1280]) {
+    const t = await b.page({ w, h: 800, reduce: true }); await themed(t, th); await t.go(base + p); // reduced motion: nothing turns between the picture and the reading
     await until(t, `document.getElementById('check').hidden`, 10000); // live data is in: it may add a line, which would move everything between the picture and the reading
     ok(await t.ev(`document.documentElement.dataset.theme`) === th, `contrast pass runs in the ${th} theme`);
     await t.ev(`document.querySelectorAll('img[src]').forEach((i) => (i.loading = 'eager')); document.querySelectorAll('header *, main *, footer *').forEach((e) => { e.style.setProperty('color', 'transparent', 'important'); e.style.setProperty('text-shadow', 'none', 'important'); e.style.setProperty('transition', 'none', 'important'); })`); await until(t, `[...document.querySelectorAll('img[src]')].every((i) => i.complete)`); await settle(t);
@@ -120,8 +122,8 @@ try {
     // colours come from the live page, so restore them for reading getComputedStyle while the screenshot holds the pixels
     await t.ev(`document.querySelectorAll('header *, main *, footer *').forEach((e) => { e.style.removeProperty('color'); e.style.removeProperty('text-shadow'); })`);
     const r = await t.ev(`(${contrastProbe})("${shot.data}")`);
-    ok(r.n >= 20, `text contrast ${th} @${w}: only ${r.n} text nodes found on Home`);
-    for (const m of r.f) ok(false, `text contrast ${th} @${w}: ${m}`);
+    ok(r.n >= 20, `text contrast ${th} @${w}: only ${r.n} text nodes found on ${p}`);
+    for (const m of r.f) ok(false, `text contrast ${p} ${th} @${w}: ${m}`);
     await t.close();
   }
   // 1b. no word broken mid-word in pocket titles, slabs and short labels at 320, 390, 430 and the two-column 768 and 1024
@@ -188,33 +190,19 @@ try {
     await u.ev(`document.querySelector('.theme').click()`); ok(await g() === 'light|Switch to dark theme', 'theme: blocked storage, click still flips for this visit');
     await u.close();
   }
-  // 2b. Events filter in the accessibility tree: every game filter => a status line with the count (or "No X nights listed"),
-  // and hidden days/rows/tickets are gone from the tree (not just painted away).
+  // 2b. Events filter in the accessibility tree: days and nights of another game are gone from it, not just painted away, and a game with none says so.
   if (built('/events/')) {
-    const games = JSON.parse((await import('node:fs')).readFileSync('src/data/games.json', 'utf8'));
+    const games = JSON.parse((await import('node:fs')).readFileSync('src/data/games.json', 'utf8')); let gone = 0, kept = 0;
     for (const g of games) {
-      const t = await b.page({ w: 1280, h: 900 }); await t.go(base + '/events/?game=' + g.id); await until(t, `!!document.getElementById('ev-status')?.textContent.trim()`);
-      await t.cdp('Accessibility.enable');
-      const { nodes } = await t.cdp('Accessibility.getFullAXTree');
-      const live = (n) => !n.ignored;
-      const names = (role) => nodes.filter((n) => live(n) && n.role?.value === role).map((n) => n.name?.value || '');
-      const dom = await t.ev(`({ rows: [...document.querySelectorAll('tbody tr[data-game]')].map((r) => ({ game: r.dataset.game, fmt: r.querySelector('th')?.textContent.trim().slice(0, 20), hidden: r.hidden || !!r.closest('[hidden]') })),
-        days: [...document.querySelectorAll('.day')].map((d) => ({ h: d.querySelector('h3').firstChild.textContent.trim(), hidden: !!d.closest('[hidden]') })),
-        tickets: [...document.querySelectorAll('.ticket[data-game]')].map((r) => ({ game: r.dataset.game, h: r.querySelector('h3').textContent.trim(), hidden: r.hidden })) })`);
-      const shown = dom.rows.filter((r) => !r.hidden).length;
-      // A game with zero listed nights shows every row (what is on instead) with its own status line and an Ask us link.
-      const empty = !dom.rows.some((r) => r.game === g.id);
-      const want = empty ? `No ${g.name} nights listed. Showing what is on instead: ` : `${shown} ${g.name} ${shown === 1 ? 'night' : 'nights'} this week`;
-      const st = nodes.filter((n) => live(n) && n.role?.value === 'status' && n.name?.value !== undefined).map((n) => n.childIds && nodes.filter((c) => n.childIds.includes(c.nodeId)).map((c) => c.name?.value).join(''));
-      ok(empty ? st.some((x) => x.startsWith(want) && x.endsWith(`Ask us about ${g.name}.`)) : st.includes(want), `events filter ${g.id}: status line "${want}" in the AX tree, got ${JSON.stringify(st)}`);
-      ok(dom.rows.every((r) => r.hidden === (!empty && r.game !== g.id)), `events filter ${g.id}: ${empty ? 'all rows stay unhidden' : 'only ' + g.id + ' rows left unhidden'}`);
-      if (empty) ok(nodes.some((n) => live(n) && n.role?.value === 'link' && n.name?.value === `Ask us about ${g.name}`), `events filter ${g.id}: "Ask us about ${g.name}" link in the AX tree`);
-      const heads = names('heading'), rowheads = names('rowheader');
-      for (const d of dom.days) ok(d.hidden === !heads.some((h) => h.startsWith(d.h)), `events filter ${g.id}: ${d.h} ${d.hidden ? 'hidden day still in' : 'shown day missing from'} the AX tree`);
-      ok(rowheads.length === shown, `events filter ${g.id}: ${rowheads.length} row headers in the AX tree, ${shown} rows shown`);
-      for (const k of dom.tickets) ok(k.hidden === !heads.includes(k.h), `events filter ${g.id}: ticket "${k.h}" ${k.hidden ? 'hidden but in' : 'shown but not in'} the AX tree`);
+      const t = await b.page({ w: 1280, h: 900 }); await t.go(base + '/events/?game=' + g.id); await until(t, `document.getElementById('check').hidden`, 10000);
+      await t.cdp('Accessibility.enable'); const { nodes } = await t.cdp('Accessibility.getFullAXTree'), names = (role) => nodes.filter((n) => !n.ignored && n.role?.value === role).map((n) => (n.name?.value || '').replace(/\s+/g, ' ').replaceAll(' ,', ',').trim());
+      const dom = await t.ev(`(() => { const s = (e) => e.textContent.replace(/\\s+/g, ' ').trim(), away = (e) => !!e.closest('[hidden]'); return { days: [...document.querySelectorAll('#week .day')].map((d) => ({ name: s(d.querySelector('h3')), away: away(d) })), nights: [...document.querySelectorAll('#week .cal')].map((c) => ({ name: s(c), away: away(c) })), none: !document.getElementById('no-night').hidden && s(document.querySelector('#no-night b')), pressed: s(document.querySelector('.suits [aria-pressed=true]')) }; })()`);
+      const heads = names('heading'), buttons = names('button');
+      for (const [what, list, tree] of [['day', dom.days, heads], ['night', dom.nights, buttons]]) for (const x of list) { x.away ? gone++ : kept++; ok(x.away === !tree.includes(x.name), `events filter ${g.id}: ${what} "${x.name}" ${x.away ? 'hidden but in' : 'shown but not in'} the AX tree`); }
+      ok(dom.none ? /^No .+ this week\.$/.test(dom.none) && buttons.includes('Show every night') && dom.nights.every((x) => x.away) : dom.nights.some((x) => !x.away), `events filter ${g.id}: nights, or a line that there are none ${JSON.stringify(dom.none)}`);
       await t.close();
     }
+    ok(gone > 0 && kept > 0, `events filter: ${gone} hidden and ${kept} shown things compared`);
   }
   // 3. reduced motion emulated => no animations, no transitions, on every path (there is no site switch; the device setting is the switch)
   const motionProbe = `(() => { let tr = 0; for (const e of document.querySelectorAll('body *')) { const d = getComputedStyle(e).transitionDuration; if (d.split(',').some((x) => parseFloat(x) > 0)) tr++; }
@@ -254,55 +242,36 @@ try {
     await t.ev(`document.querySelector('.mull').click()`); await sleep(100); r = await st(); ok(r.hand === 'New and next' && r.up === 0, 'hand: Mulligan deals New and next ' + JSON.stringify(r));
     await t.close();
   }
-  // 4. forms: an empty submit shows a focused error summary (no script error); ?sent= shows the focused success panel
-  for (const [p, name, fid] of [['/events/', 'signup', 'signup-form'], ['/shop/', 'request', 'request-form'], ['/sell/', 'buylist', 'buylist-form'], ['/visit/', 'contact', 'contact-form']].filter(([p]) => built(p))) {
-    const t = await b.page({ w: 390, h: 844 }); await t.go(base + p);
-    await t.ev(`window.__errs = []; addEventListener('error', (e) => __errs.push(e.message)); const f = document.getElementById('${fid}'); for (const el of f.querySelectorAll('input:not([type=hidden]):not([type=radio]), textarea')) el.value = ''; const s = f.querySelector('#su-event'); if (s) s.value = ''; f.querySelector('button[type=submit]').click()`); await until(t, `document.activeElement.classList.contains('form-msg')`, 5000);
-    let s = await t.ev(`(() => { const a = document.activeElement; return { errs: __errs, focus: a.id, panel: a.classList.contains('form-msg') && !a.hidden, links: a.querySelectorAll('a').length, url: location.pathname + location.search }; })()`);
-    ok(!s.errs.length && s.panel && s.links > 0 && s.url === p, `form ${p}: empty submit shows a focused error summary ${JSON.stringify(s)}`);
-    const sent = p === '/events/' ? 'signup' : name;
-    await t.go(`${base}${p}?sent=${sent}`); await until(t, `document.activeElement.id === '${name}-ok'`, 5000);
-    s = await t.ev(`({ focus: document.activeElement.id, hidden: document.getElementById('${fid}').hidden })`);
-    ok(s.focus === `${name}-ok` && s.hidden, `form ${p}: ?sent=${sent} focuses the success panel ${JSON.stringify(s)}`);
+  // 4. forms: an empty submit marks every needed field, says why and focuses the first; a good one is sent for real, and the "sent" panel takes the focus and the form's place
+  const FORMS = [['/events/', 'signup'], ['/shop/', 'request'], ['/sell/', 'buylist'], ['/visit/', 'contact']].filter(([p]) => built(p));
+  for (const [p, id] of FORMS) {
+    const t = await b.page({ w: 390, h: 844 }); await t.go(base + p); await until(t, `document.getElementById('check')?.hidden !== false`, 10000);
+    await t.ev(`window.__errs = []; addEventListener('error', (e) => __errs.push(e.message)); document.querySelector('#${id} [type=submit]').click()`); await until(t, `!!document.activeElement.closest('.field.bad')`);
+    let s = await t.ev(`(() => { const bad = [...document.querySelectorAll('#${id} .field.bad')], a = document.activeElement; return { errs: __errs, bad: bad.length, first: a.closest('.field') === bad[0], said: bad.every((x) => x.querySelector('small').textContent.trim() && x.querySelector('[aria-invalid=true]')), read: document.getElementById(a.getAttribute('aria-describedby'))?.textContent, url: location.pathname + location.search }; })()`);
+    ok(!s.errs.length && s.bad >= 3 && s.first && s.said && s.read && s.url === p, `form ${p}: empty submit marks the fields and focuses the first ${JSON.stringify(s)}`);
+    await t.ev(`(() => { const f = document.getElementById('${id}'), set = (n, v) => { const e = f.elements[n]; if (e) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } };
+      set('name', 'A11y'); set('email', 'a11y${Math.random().toString(36).slice(2, 9)}@example.com'); set('cards', 'Sol Ring'); set('message', 'Hello <b>&'); set('payout', 'cash'); set('game', 'magic'); if (f.elements.event_id) set('event_id', [...f.elements.event_id.options].at(-1).value); f.querySelector('[type=submit]').click(); })()`); await until(t, `document.activeElement.id === '${id}-sent'`, 6000);
+    s = await t.ev(`({ errs: __errs, focus: document.activeElement.id, form: document.getElementById('${id}').hidden, words: document.getElementById('${id}-sent').innerText.length, url: location.pathname + location.search })`);
+    ok(!s.errs.length && s.focus === id + '-sent' && s.form && s.words > 20 && s.url === p, `form ${p}: sent, the panel has the focus ${JSON.stringify(s)}`);
     await t.close();
   }
-  // 5. scripts OFF, end to end: post all 4 forms through the browser (good and bad email); the Worker redirects to #<form>-ok|-wait|-err,
-  // that result panel must show and sit in view, at 100% and at 200% text. Then every result panel by URL, at 390 and 1280.
-  const FORMS = [['/shop/', 'request-form'], ['/events/', 'signup-form'], ['/sell/', 'buylist-form'], ['/visit/', 'contact-form']].filter(([p]) => built(p));
-  const panelProbe = `(() => { const e = document.querySelector(':target'); if (!e) return { id: null }; const r = e.getBoundingClientRect(); return { id: e.id, disp: getComputedStyle(e).display, top: Math.round(r.top), bottom: Math.round(r.bottom), tall: Math.round(r.height), vh: innerHeight, text: e.textContent.trim().length, txt: e.textContent.trim() }; })()`;
-  const refocus = `(() => { const id = location.hash.slice(1); location.hash = ''; location.hash = '#' + id; return 0; })()`;
-  const panelOk = (r, want) => r.id && want.test(r.id) && r.disp !== 'none' && r.text > 0 && r.top >= 0 && r.bottom <= r.vh; // fully in view, under no header
+  // 5. scripts OFF: no control of any form, no link that needs a script, and the line that says who to ask is in its place, at 100% and 200% text
   const noJs = async (w) => { const t = await b.page({ w, h: 844 }); await t.cdp('Emulation.setScriptExecutionDisabled', { value: true }); return t; };
-  for (const bad of [false, true]) for (const [p, fid] of FORMS) {
-    const t = await noJs(390); await t.go(base + p);
-    const email = bad ? 'not-an-email' : `a11y${Date.now() % 1e6}${Math.random().toString(36).slice(2, 6)}@example.com`;
-    await t.ev(`(() => { const f = document.getElementById('${fid}'); f.noValidate = true;
-      const set = (n, v) => f.querySelectorAll('[name="' + n + '"]').forEach((e, i) => { if (i === 0 || n !== 'item_name[]') e.value = v; });
-      set('name', 'A11y'); set('email', '${email}'); set('cards', 'Sol Ring'); set('message', 'Hello <b>&'); set('item_name[]', 'Sol Ring');
-      f.querySelectorAll('[name="item_qty[]"]').forEach((e, i) => (e.value = i ? '' : '1'));
-      const pay = f.querySelector('[name=payout][value=cash]'); if (pay) pay.checked = true;
-      const ev = f.querySelector('[name=event_id]'); if (ev) ev.selectedIndex = ev.options.length - 1; // furthest night: never already started (the Worker refuses started nights; index 0 failed after 7pm on a Friday)
-      f.querySelector('button[type=submit]').click(); return 0; })()`);
-    
-    // wait (max 6s) for the result page to finish loading and its fonts to settle, so the fragment scroll is final
-    for (let i = 0; i < 60 && !(await t.ev(`document.readyState === 'complete' && document.fonts.status === 'loaded' && !!document.querySelector(':target')`).catch(() => false)); i++) await sleep(100);
-    await settle(t);
-    const want = bad ? /-err$/ : /-(ok|wait)$/, tag = `${bad ? 'bad email' : 'good'} ${p}`;
-    let r = await t.ev(panelProbe); ok(panelOk(r, want), `no-JS post, ${tag}: result panel ${JSON.stringify(r)}`);
-    await t.ev(`document.documentElement.style.fontSize='200%'`); await t.ev(refocus); await settle(t);
-    r = await t.ev(panelProbe); ok(panelOk(r, want), `no-JS post, ${tag}, 200% text: result panel ${JSON.stringify(r)}`);
-    await t.close();
-  }
-  const RESULTS = ['/shop/?sent=request#request-ok', '/shop/?request=error#request-err', '/events/?sent=signup#signup-ok', '/events/?sent=waitlist#signup-wait', '/events/?signup=error#signup-err', '/sell/?sent=buylist#buylist-ok', '/sell/?buylist=error#buylist-err', '/visit/?sent=contact#contact-ok', '/visit/?contact=error#contact-err'].filter((u) => built(u.split('?')[0]));
-  for (const [w, zooms] of [[390, ['', '200%']], [1280, ['200%']]]) for (const u of RESULTS) for (const z of zooms) {
-    const t = await noJs(w); await t.go(base + u);
-    if (z) { await t.ev(`document.documentElement.style.fontSize='${z}'`); await t.ev(refocus); await settle(t); }
-    const r = await t.ev(panelProbe); ok(panelOk(r, /./), `no-JS result ${u} @${w} ${z || '100%'}: ${JSON.stringify(r)}`);
+  for (const w of [390, 1280]) for (const p of PATHS) {
+    const t = await noJs(w); await t.go(base + p);
+    for (const z of ['', '200%']) {
+      if (z) { await t.ev(`document.documentElement.style.fontSize='${z}'`); await settle(t); }
+      const s = await t.ev(`(() => { const on = (e) => e.checkVisibility({ visibilityProperty: true }) && e.getClientRects().length > 0; return { left: [...document.querySelectorAll('button, input, select, textarea, .needs-js')].filter(on).map((e) => e.outerHTML.slice(0, 60)), forms: document.forms.length, ask: [...document.querySelectorAll('form .no-js')].filter((e) => on(e) && e.querySelector('a')).length }; })()`);
+      ok(!s.left.length && s.forms === s.ask, `scripts off ${p} @${w} ${z || '100%'}: ${JSON.stringify(s)}`);
+      const r = await t.ev(zoomProbe); ok(!r.length, `scripts off ${p} @${w} ${z || '100%'}: ${r.join('; ')}`);
+    }
     await t.close();
   }
   // 6. prefilled hold flow (Home/Shop ad -> /shop/?hold=<id>#request): with scripts, focus lands on the filled textarea, the status line
   // names the set and the field is in view under no header; with scripts OFF the set's own line (#hold-<id>) is the target, shown and in view, and Tab goes to the cards box; both at 200% text.
   if (built('/shop/')) {
+  const panelProbe = `(() => { const e = document.querySelector(':target'); if (!e) return { id: null }; const r = e.getBoundingClientRect(); return { id: e.id, disp: getComputedStyle(e).display, top: Math.round(r.top), bottom: Math.round(r.bottom), tall: Math.round(r.height), vh: innerHeight, text: e.textContent.trim().length, txt: e.textContent.trim() }; })()`;
+  const refocus = `(() => { const id = location.hash.slice(1); location.hash = ''; location.hash = '#' + id; return 0; })()`;
   const holdId = (await (await fetch(base + '/shop/')).text()).match(/data-hold="([^"]+)"/)[1];
   const holdUrl = base + '/shop/?hold=' + holdId + '#hold-' + holdId;
   const inView = `(() => { const e = document.activeElement, r = e.getBoundingClientRect(), h = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0; return { id: e.id, top: Math.round(r.top), bottom: Math.round(r.bottom), vh: innerHeight, hdr: Math.round(h), val: e.value, note: document.getElementById('req-hold')?.textContent, desc: e.getAttribute('aria-describedby') }; })()`;

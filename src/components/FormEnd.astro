@@ -1,0 +1,14 @@
+---
+// The end of every public form: the trap field, the spam check, what went wrong, the button. The button is off until public/js/forms.js runs.
+// The spam check is Cloudflare Turnstile, only on a build with a site key, and out of sight until it wants a tap. defer, not async: it looks up
+// its two callbacks when it starts, so forms.js, a module higher up, has to have run.
+import store from '../data/store.json';
+import { TURNSTILE_SITE_KEY } from '../lib/site.js';
+const { button } = Astro.props;
+---
+<p class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
+{TURNSTILE_SITE_KEY && <><script is:inline defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
+<div class="robot"><div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-appearance="interaction-only" data-theme="light" data-callback="spamPassed" data-error-callback="spamFailed"></div></div>
+<div class="shut-out msg ink-yellow" role="status" hidden><b>This form cannot send</b><span>The spam check did not load. What you typed is still here. Ask at the counter or message us on <a href={store.links.instagram}>Instagram</a>.</span></div></>}
+<div class="said" role="alert" tabindex="-1" hidden><b></b><span></span></div>
+<button class="btn" type="submit" disabled>{button}</button>

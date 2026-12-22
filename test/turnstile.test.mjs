@@ -47,7 +47,7 @@ test('key mode: a build with TURNSTILE_SITE_KEY puts one widget inside each form
       for (const x of own) assert.equal(x.split(`<div class="cf-turnstile" data-sitekey="${key}"`).length, 2, f);
       assert.equal((h.match(/class="cf-turnstile"/g) ?? []).length, own.length, f + ': no widget outside a form');
       const scripts = h.match(/<script[^>]+src="https:[^"]+"[^>]*>/g) ?? [];
-      assert.deepEqual(scripts.map((x) => x.match(/src="([^"]+)"/)[1]), own.length ? [API] : [], f); for (const x of scripts) assert.match(x, /\basync\b/);
+      assert.deepEqual(scripts.map((x) => x.match(/src="([^"]+)"/)[1]), own.length ? [API] : [], f); for (const x of scripts) { assert.match(x, /\bdefer\b/); assert.ok(h.indexOf('type="module"') < h.indexOf(x), 'after the page\'s own modules, which make its callbacks'); }
     }
     t.diagnostic(`${list.length} page(s), ${forms} form(s)`);
     if (fs.existsSync(path.join(out, 'privacy/index.html'))) assert.match(fs.readFileSync(path.join(out, 'privacy/index.html'), 'utf8'), /Cloudflare Turnstile/, 'Privacy names the third-party check');

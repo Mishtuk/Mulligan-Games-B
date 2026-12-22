@@ -27,7 +27,16 @@ export async function launch() {
       const ev = async (expression) => { const r = await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
       return {
         cdp, ev,
-        go: async (url) => { const p = new Promise((r) => (loaded = r)); await cdp('Page.navigate', { url }); await Promise.race([p, sleep(60000)]); await sleep(400); },
+        // Now and then Chrome never finishes a page (27 of 768 loads with four tabs): once more after 15 s, and the second time it is a failure.
+        go: async (url) => {
+          for (let n = 1; ; n++) {
+            const p = new Promise((r) => (loaded = () => r(true))), { loaderId } = await cdp('Page.navigate', { url });
+            if (!loaderId || await Promise.race([p, sleep(15000)])) break; // no loaderId: only the #part changed, so nothing loads
+            if (n === 2) throw new Error('not loaded after 2 x 15 s: ' + url);
+            console.log('not loaded after 15 s, once more: ' + url);
+          }
+          await sleep(400);
+        },
         key: async (key, code = key, vk = 0) => { for (const type of ['keyDown', 'keyUp']) await cdp('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: vk }); },
         tab: async (shift) => { for (const type of ['rawKeyDown', 'keyUp']) await cdp('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: shift ? 8 : 0 }); await sleep(60); },
         enter: async () => { await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' }); await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }); await sleep(100); },

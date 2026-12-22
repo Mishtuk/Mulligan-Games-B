@@ -1,7 +1,7 @@
 // The release stage: one set at a time. Turning rules come from the store's rel-logic.js.
 import { isOut, shownReleases } from './releases.js';
 import { ROTATE_MS, shouldRun, step, tabKey } from './rel-logic.js';
-import { el, link, pic, releaseCard, releaseInk } from './cards.js';
+import { el, holdLink, link, pic, releaseCard, releaseInk } from './cards.js';
 import { draw } from './art.js';
 import { dayParts } from './nights.js';
 
@@ -23,8 +23,8 @@ export function startStage(rows, today) {
     s.classList.add('ink-' + inks[i], r.image && r.product ? 'both' : r.image ? 'view' : r.product ? 'box' : 'card-only'); s.id = 'set-' + i; s.dataset.set = r.id; s.setAttribute('aria-labelledby', 'tab-' + i);
     q('.date').textContent = out ? 'Out now' : d.mon + ' ' + d.dom; q('h3').textContent = r.headline;
     q('.line').textContent = r.line + (pre ? ' Prerelease ' + pre.mon + ' ' + pre.dom + '.' : ''); if (r.aside) q('.aside').textContent = r.aside; else q('.aside').remove();
-    const go = q('.btn'); go.href = '/shop/?hold=' + encodeURIComponent(r.id) + '#hold-' + encodeURIComponent(r.id); go.append(el('span', 'vh', ', ' + r.headline));
-    q('.more').href = '/shop/' + encodeURIComponent(r.id) + '/'; q('.more').append(el('span', 'vh', ' about ' + r.headline));
+    holdLink(r, q('.btn'));
+    q('.more').href = '/shop/' + encodeURIComponent(r.id) + '/'; q('.more').append(el('span', 'vh', ' about ' + r.name));
     const credit = [r.image && r.credit, r.product && r.product.credit !== r.credit && r.product.credit].filter(Boolean); if (credit.length) q('.credit').textContent = credit.sort((a, b) => b.length - a.length)[0]; else q('.credit').remove();
     if (r.image) q('.window svg').remove(); else { q('.window img').remove(); draw(q('.window svg'), [['g-rays']]); q('.window svg').setAttribute('viewBox', '0 0 340 340'); }
     if (r.product) { q('.stand img').alt = r.product.alt ?? ''; q('.stand img').style.setProperty('--ar', r.product.width / r.product.height); } else if (r.image) q('.stand').remove(); else q('.stand').replaceChildren(releaseCard(r, today, inks[i] === 'blue' ? 'orange' : 'blue', false));

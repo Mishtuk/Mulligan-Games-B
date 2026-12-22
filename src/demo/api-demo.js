@@ -1,10 +1,12 @@
-// The preview's stand-in for public/js/api.js: the Worker's own admin, live and stock code over a real SQLite in this browser, saved in
+// The preview's stand-in for public/js/api.js: the Worker's own admin, form, live and stock code over a real SQLite in this browser, saved in
 // localStorage. Nothing is sent anywhere. Only tools/build-pages.mjs ships it, and it writes generated/: sql.js, its wasm, and data.js
 // (the migration and the seed as text).
 import initSqlJs from './generated/sql.js';
 import { SCHEMA, SEED, WEEKLY } from './generated/data.js';
 import { admin as adminRoute } from '../admin/index.js';
 import { seedEvents } from '../lib/seed-events.js';
+import { outcome } from '../../public/js/outcome.js';
+import worker from '../worker.js';
 import { live as liveRoute, stock as stockRoute } from '../worker/public.js';
 import { fill, storeNow } from '../worker/store-day.js';
 import { d1 } from './d1-sqljs.js';
@@ -66,6 +68,15 @@ const inTurn = (job) => (turn = turn.then(async () => {
 
 export const live = () => inTurn(async () => reply(await liveRoute(DB)));
 export const stock = () => inTurn(async () => reply(await stockRoute(DB)));
+
+// A public form through the Worker itself, so the managers' demo in this browser finds it. LOCAL: no spam check here.
+export const send = (form, data) => inTurn(async () => {
+  const { headers, body } = new Response(data); // a Request has no body stream in Firefox
+  const res = await worker.fetch({ method: 'POST', url: `${SITE}/api/${form}`, headers, body }, { DB, LOCAL: '1' });
+  const out = res.status === 303 ? outcome(form, SITE + res.headers.get('Location')) : { ok: false, data: {} };
+  if (out.ok) save();
+  return { ...out, status: res.status };
+});
 
 export const admin = (method, path, body) => inTurn(async () => {
   // A plain object, not a Request: browsers drop Origin from a Request, and the route checks it.

@@ -42,7 +42,7 @@ test('fonts: each file has its @font-face, and every page preloads both', needsB
 // Files nothing uses yet, or that are not used by a page, each with its reason. An entry that is used or gone fails too, so the list stays true.
 const FORMS = 'forms of the first build, gone with the last page that has one (order 11)', LATER = 'kept on purpose for later pages (08b)';
 const UNUSED = {
-  'public/js/events.js': 'order 09', 'public/js/hold.js': 'order 10', 'public/js/product-live.js': 'order 10', 'public/js/shop-live.js': 'order 10', 'public/js/request-form.js': 'order 10',
+  'public/js/hold.js': 'order 10', 'public/js/product-live.js': 'order 10', 'public/js/shop-live.js': 'order 10', 'public/js/request-form.js': 'order 10',
   'public/js/visit-contact.js': 'order 11', 'public/js/visit-hours.js': 'order 11', 'public/js/form-check.js': FORMS,
   'public/fonts/familjen-grotesk-LICENSE.txt': 'the licence ships with the font', 'public/fonts/protest-strike-LICENSE.txt': 'the licence ships with the font',
   ...Object.fromEntries(['public/img/logo/mulligan-games-240.webp', 'public/img/logo/mulligan-games-960.webp', 'public/img/logo/mulligan-games-1280.webp', 'src/lib/photo.js', 'src/data/instagram.json',
