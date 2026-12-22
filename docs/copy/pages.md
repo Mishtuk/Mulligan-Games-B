@@ -66,7 +66,7 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | Sent, first line | `js/shop.js` | We write to you at  | The store has your request for ‹Star Trek›. | 153 in 4 lines. Longest: 76 | The website does this much by itself |
 | Sent, lines 2 and 3 | `js/shop.js` | Want to know today? Ask at the counter. | It is yours once somebody at the store says so. / Message us on Instagram before you make a trip, or ask at the counter. | 85 in 3 lines at 320, each. Longest: 70 | What happens next. Asking at the counter is the trip itself, so Instagram comes first (D32). Two lines, so both fit at 320 |
 | Sent, button | `shop/index.html` | Write another list | Ask for another | 35 in 1 line. Longest: 15 | Only after a hold; after a list it stays |
-| Date on a shelf, not out | `js/shop.js` | In store  | Out ‹Jan 29›, prerelease from ‹Jan 22› | 44 in 2 lines. Longest: 33 | "In store" promises a box on the shelf. We only know the release date |
+| Date on a shelf, not out | `js/shop.js` | , prerelease from ‹Jan 22› | Out ‹Jan 29› | 44 in 2 lines. Longest: 10 | 15a: the prerelease date stands only on the set page, beside the question about it. "In store" promised a box on the shelf |
 | Card of a set, not out | `js/cards.js` | In store  | Out ‹Jan 29›. ‹line› | 100 in 3 lines. Longest: 53 | Same. "Out now" stays |
 | Set page, date | `js/product.js` | in store. Prerelease  | Out ‹Feb 5› + prerelease from ‹Jan 29› | not measured | Large: Out Feb 5. Small: prerelease from Jan 29. Matches "Out now, since Nov 13" |
 | Set page, under the summary (only before the prerelease) | `js/product.js` | (new) | Prerelease here? Ask at the counter. | 94 in 2 lines. Longest: 36 | We know the publisher’s dates, not whether the shop runs one |
@@ -104,7 +104,7 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | Slot | File | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
 | Count of a week | `js/events.js` |  nights | ‹14› events / 1 event | 32 in 1 line. Longest: 9 | 14 nights do not fit in one week. Count only the events that are on, not the cancelled ones |
-| Note under the list | `events/index.html` | No fee listed? Ask at the counter. Commander is four players with 100-card decks. | No fee listed? Ask at the counter. EDH and Commander are the same game: four players, 100-card decks. | 187 in 4 lines. Longest: 101 | The one line that says it |
+| Note under the list | `events/index.html` | No fee listed? Ask at the counter. Commander is four players with 100-card decks. | No fee listed? Ask at the counter. EDH and Commander are the same game. FNM is Friday Night Magic. | 187 in 4 lines. Longest: 98 | 15a: the plain line in the list says how many players and cards. FNM stands in a name and nothing explained it |
 | Championships, first line | `js/events.js` |  at our own tables. Register ahead on TopDeck. | ‹Six› dates at our own tables. cEDH is Commander, played to win. Register ahead on TopDeck. | 170 in 4 lines. Longest: 89 | Says what cEDH is. Count only the dates that are still on |
 | Note under the name of an event (09) | `(09)` | (new) | ‹the store’s own note, as typed› | not measured. Up to 500 letters, so it wraps | D32: in full, also when the event is cancelled; only on Events, not on Home or the cards. No label of ours before it |
 
@@ -118,7 +118,7 @@ All rows of this form are here; the email help is under "Shared: forms". Every l
 | More than there are | `js/events.js` | , or join the waitlist for all  | ‹2› seats left. Choose ‹2›, or join the waitlist for all ‹3›. / 1 seat left. Choose 1, or join the waitlist for both. | 74 in 2 lines. Longest: 55 | "both" for two people. The rest stays |
 | Button | `js/events.js` | Hold my seat / Hold my seats / Join the waitlist | no change | 24 in 1 line. Longest: 17 | Good |
 | Help under Anything we should know? | `events/index.html` | First time here, or coming with friends. | First time here? Say so. | 78 in 2 lines (as on Sell). Longest: 24 | Friends are counted above now |
-| Refused, one text for every cause | `events/index.html` | We could not hold that seat. The night may have changed, or that email may be on its list already. What you typed is still here. | We could not hold that seat. The night may have changed, or that email may be on its list already. What you typed is still here: try once more, or ask at the counter. | not measured. Longest: 166; 5 lines at 390 | Adds what to do. Still tells nobody whether an address is on the list |
+| Refused, one text for every cause | `events/index.html` | We could not hold that seat. The night may have changed, or that email may be on its list already. What you typed is still here. | We could not hold that seat. The night may have changed. What you typed is still here: try once more, or ask at the counter. | not measured. Longest: 124 | Adds what to do. An email that is on the list already is taken like any other (order 14) |
 | Sent, heading | `js/events.js` | Your seat is held / Your seats are held | Your seat is held / Your ‹3› seats are held | 27 in 2 lines. Longest: 21 | The website does hold them: the count goes down at once |
 | Sent, line 1 | `js/events.js` | 2 seats: Draft, Saturday, Dec 26 at 6pm. | no change | 85 in 3 lines. Longest today: 53 | Good |
 | Sent, line 2 | `js/events.js` |  at the counter.  | ‹$20› at the counter. Give your name when you come in. / ‹$20› each, at the counter. Give your name when you come in. / no fee: Give your name when you come in. | 85 in 3 lines. Longest: 58 | Two seats at $20 are not $20 |
@@ -128,7 +128,7 @@ All rows of this form are here; the email help is under "Shared: forms". Every l
 | Waitlist, line 2 | `js/events.js` |  we write to you, in the order people signed up. | The store moves people up by hand. No email goes out. | 85 in 3 lines. Longest: 53 | D32: no promise to write, for one seat or for three |
 | Waitlist, line 3 | `js/events.js` | (new) | Message us on Instagram before you come, or ask at the counter. | 85 in 3 lines. Longest: 63 | D32. "Look here again" would mislead: the page shows a full night, never your own place in line |
 | Sent, link | `events/index.html` | Plans changed? Write to us | no change | 29 in 1 line. Longest: 26 | Good, for a seat and for the waitlist |
-| Sent, button | `events/index.html` | Hold another seat | Hold a seat on another night | 29 in 1 line. Longest: 28 | The same email is refused twice on one night |
+| Sent, button | `events/index.html` | Hold another seat | Hold a seat on another night | 29 in 1 line. Longest: 28 | One form is for one night. The same email may sign up twice (D40), so this is a help, not a rule |
 
 ## Shop, singles and sets
 
@@ -144,8 +144,8 @@ All rows of this form are here; the email help is under "Shared: forms". Every l
 | Picture credits | `shop/index.html` | Product pictures: Wizards of the Coast. Star Trek is a trademark of CBS Studios / Paramount.; The Pokemon Company International; Riot Games; COVER Corp. / Bushiroad; Bandai / ONE PIECE CARD GAME. | Product pictures: Wizards of the Coast, The Pokemon Company International, Riot Games, COVER Corp. / Bushiroad, Bandai / ONE PIECE CARD GAME. Star Trek is a trademark of CBS Studios / Paramount. | not measured | ".;" in the middle. Same owners, same words |
 | Singles, description | `shop/singles/index.html` | or tell us which card you want and we look for it. | Search singles listed at Mulligan Games in Warminster, or put the card you are after on your want list. | 155 for a description. This: 103 | No promise to look |
 | Singles, no match | `js/singles.js` | It may be here and not typed in yet. Ask at the counter, or have us look for it. | It may be here and not typed in yet. Ask at the counter, or put it on your want list. | 194 in 4 lines. Longest: 85 | Same, and it names the button |
-| A set, link to its nights | `shop/hololive-diva-fever/index.html` | Hololive nights | Look for ‹Hololive› nights | 44 in 1 line. Longest: 25 | There are no Hololive nights on the calendar today, and the link said there were |
-| A set, above the boxes | `shop/mtg-star-trek/index.html` | Pick the box you want. We tell you at the counter whether it is on the shelf. | Open one to see what is in it. Ask at the counter which ones we have. | 139 in 3 lines. Longest: 69 | No promise, and it says what the rows do |
+| A set, link to its nights | `src/pages/shop/[id].astro` | Look for ‹Hololive› nights | (goes) | | 15a: one line that names a real night takes its place, see "Jury loop 1", set pages |
+| A set, above the boxes | `shop/mtg-star-trek/index.html` | Pick the box you want. We tell you at the counter whether it is on the shelf. | Open one to see what is in it. | 139 in 3 lines. Longest: 30 | 15a: the line by the button already says to ask what is on the shelf |
 
 ## Sell
 
@@ -156,7 +156,7 @@ All rows of this form are here; the email help is under "Shared: forms". Every l
 | Step two | `sell/index.html` | We look at the cards with you at the counter and make an offer. | We look at the cards with you at the counter and tell you what we can offer. | 191 in 4 lines. Longest: 86 | An offer for every card is a promise |
 | Step three | `sell/index.html` | Pick. Cash or store credit. If you would rather keep them, take them home. | **Decide.** Sell them to us, or take them home again. | 177 in 4 lines. Longest: 49 | D32 |
 | Question on the form | `sell/index.html` | Cash or credit? | What would you rather have? | 27 in 1 line. Longest: 27, exactly full | D32: the seller’s wish. The answers Cash and Store credit stay, and so does the mistake "Pick cash or store credit." |
-| Help under it | `sell/index.html` | (empty) | Your wish, not a promise. Ask at the counter what we pay. | 102 in 2 lines. Longest: 57 | D32. It must stay when the mistake shows, so it needs its own line |
+| Help under it | `sell/index.html` | (empty) | Your wish, not a promise. | 102 in 2 lines. Longest: 25 | D32. 15a: the top of the page already says to ask what we pay. It must stay when the mistake shows, so it needs its own line |
 | Link under the form | `sell/index.html` | What credit buys | See the shop | 42 in 1 line. Longest: 12 | D32. Same link |
 
 ## Visit
@@ -223,6 +223,102 @@ File: `privacy/index.html`. Everything else on the page stays. Sources: `migrati
 | Preview only, above everything: **This is a demo** | (new) | What you type stays in this browser, your name and email too, until you reset the demo or clear site data. The store does not get it. The rest of this page is about the finished site. | Order 11. 183 letters |
 | How long we keep it | (nothing) | Waits for the owner, see the end | Today nothing is deleted by itself |
 
+## Jury loop 1 (order 15a)
+
+These lines win over an older row for the same place. Paths are of today's code. "Room" is what the same place, or one built like it, held in Chrome at 390. "New" means the place is not built yet: the number is the longest text, and the designer measures.
+
+**"Ask at the counter" (5i):** at most once in the text that always stands on a page, or twice on Home, and at most one more in a message that comes and goes. A row without a price still says it (D13) and is not counted.
+
+### Lane B: what kind of night it is
+
+One list, used by the week list on Events and by Ways to play on Home. In the week list a line shows once, the first time its kind comes up in those seven days. The seats follow it: "... one card at a time. 8 seats."
+
+Pick the line by the words in the title, any letter case, not by the drawing: Modern shares its drawing with Standard, and Not-So-Pauper with Pauper, and there the line would be false. All but Tabletop and Learn to Play are for game Magic only. No row fits: no line. The store's own note stays as typed, under it.
+
+| Kind | Title holds | Line | Letters. Room: 88 in 2 lines in the list, 88 in 3 lines on a card |
+|---|---|---|---|
+| Commander | `commander` or `edh` as a word, not `cedh` | Four people at one table, each with their own deck of 100 cards. | 64 |
+| Draft | `draft` | No deck needed. You build one here from new packs, one card at a time. | 70 |
+| Pauper | `pauper`, not `not-so-pauper` | Bring a deck of common cards only, the ones packs hold most of. | 63 |
+| Standard | `standard` | Bring a deck made only of newer Magic cards. | 44 |
+| Premodern | `premodern` or `pre-modern` | Bring a deck of Magic cards that first came out from 1995 to 2003. | 66 |
+| Tabletop | game Tabletop and `avalon hill` or `board game` | Board games, not card games, at a table anybody can join. | 57 |
+| Deck Building | `deck building` | Learn how to choose the cards for a deck of your own. | 53 |
+| Learn to Play | `learn to play`, any game | **Never played ‹Magic›?** This is the one for you. Come as you are. | 61 |
+| A championship | `championship`, before every other row | A tournament, with a title for the winner. | 42 |
+
+- Learn to Play is marked by its first words, in bold. ‹Magic› is the game's short name; for "Other" it reads "Never played?".
+- No line gives an age, a price or a length. The owner has not said.
+
+| Slot | Place | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| Ways to play, card Magic Academy | `cards.js`, `WAYS` | Never played Magic? Start here. Come as you are. | Learn Magic from the start, or how to choose cards for a deck of your own. | 88 in 3 lines. Longest: 74 | Its foot counts both lessons, so the line names both. The other six cards take their line from the list above |
+| Ways to play, foot, no night of that kind | `nights.js`, `wayFoot` | Ask at the counter | None on the calendar yet | 36 in 1 line. Longest: 24 | 5i, and it says what is so |
+| Card face down | `.deal` on Events, the hand on Home | (new) | ‹Mon› ‹Dec 28› | Same places as on the open card | Day and date, no other word |
+| The same, read aloud | the same | (new) | ‹Monday, Dec 28›, not turned over yet | no limit | A blank card needs a name |
+| While the week loads, read aloud once | status line | (new) | Getting this week’s nights. | no limit | Same form as "Getting the list." |
+| Live week failed, or 4 seconds passed | `Week.astro` | Nights can change. Check our Instagram before you travel. | no change | 186 in 4 lines. Longest: 57 | Good. Only then, and with scripts off |
+| Closed date in the next three weeks | `events.js` | (new) | Closed | 29 in 1 line. Longest: 6 | Beside the date. Same word as in the week |
+| Add to calendar | Events, cards and list | Add to calendar | (leaves the screen) |  | The icon stays; its name for screen readers stays as it is |
+| Note under the list, Events | `events.astro` | No fee listed? ... | see "Events" above | 187 in 4 lines. Longest: 98 | Home keeps its own shorter note |
+| Help under the wish, Sell | `sell/index.astro` | Your wish, not a promise. Ask at the counter what we pay. | Your wish, not a promise. | 102 in 2 lines. Longest: 25 | 5i. No lane owns this file in 15a: the second coder, after the merge |
+
+### Lane A: Singles, build a hand
+
+| Slot | Place | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| Nothing picked: face-down card, big | `singles.js`, 1440 | (new) | Pick a card | New. 11 | Only when the list has cards |
+| The same, small | under it at 1440 | (new) | Up to seven, then ask for them together. | New. 40 |  |
+| The same, on a phone | 390, under the count of cards | (new) | Pick up to seven cards, then ask for them together. | New. 51, 2 lines | There is no face-down card at 390. It goes with the first pick |
+| Line under a card’s name in the list | `singles.js` | columns Set, Condition, Foil | ‹Modern Horizons 2›, ‹light play›, ‹foil› | Wraps | Leave out what is not typed in. The first word takes a capital: Light play, foil |
+| Picked card, set | open card | (new) | ‹Modern Horizons 2› | Wraps | As typed |
+| Picked card, wear | open card, by the drawing | (new) | Wear: ‹light play› | New. 17 | "Light play" alone told a parent nothing. No wear typed in: no line |
+| Picked card, foil and how many | open card | (new) | Foil / ‹3› here | New. 4 and 7 | Same words as in the list |
+| Picked card, price | open card | (new) | ‹$12› / Ask at the counter / Sold out | New. 18 | Same as in the row (D13) |
+| Put a card back | open card, and in the open row at 390 | (new) | Put it back | 28 in 1 line. Longest: 11 | Picking the row again does the same. Read aloud: Put ‹Sol Ring› back |
+| A card tucked behind, read aloud | the hand | (new) | Show ‹Sol Ring›, ‹$2› | no limit | On screen only price and suit |
+| Full: an eighth pick | by the hand; in the strip at 390 | (new) | Seven is a full hand. Put one back to pick another. | New. 51, 2 lines | The eighth card is not picked |
+| Read aloud after each pick | status line | (new) | ‹Sol Ring› picked, ‹3› in your hand. / ‹Sol Ring› put back, ‹2› in your hand. / Your hand is empty. | no limit |  |
+| Count in the strip | foot of the page, 390 | (new) | 1 card / ‹3› cards | New. 7 | May stand above the button at 320 |
+| Ask, one card | hand and strip | (new) | Ask us to hold it | 28 in 1 line. Longest: 17 | Same as on Shop |
+| Ask, several | hand and strip | (new) | Ask us to hold them | 28 in 1 line. Longest: 19 | The count stands beside it. No sum |
+| Ask, one card, sold out | hand and strip | (new) | Put it on my want list | 28 in 1 line. Longest: 22 |  |
+| Ask, several, one or more sold out | hand and strip | (new) | Put them on my want list | 28 in 1 line. Longest: 24 | True for all of them: the form is the want list |
+| Line above that button, only when some are still here | hand and strip | (new) | 1 of them is sold out. / ‹2› of them are sold out. | New. 23 | Says why the button changed |
+
+The three texts for no singles, no match and a list that failed stay as they are. Only one of them shows at a time.
+
+### Lane A: Shop, the form after a pick
+
+The head and the button go by the lines in the box that start with "Hold one: ". Nothing from the address stands in a head, a button or an answer.
+
+| Slot | Place | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| A line in the box, still here | `singles.js`, read by `shop.js` | (new) | Hold one: ‹Magic›, ‹Sol Ring›, ‹Commander Masters›, ‹light play›, ‹foil› | 100, the field’s own limit | The set is shortened first. The card’s name is never cut |
+| A line in the box, sold out | the same | (new) | ‹Magic›, ‹Sol Ring›, ‹Commander Masters›, ‹light play›, ‹foil› | 100 | It asks for nothing to be held |
+| Head, one card | `shop.js` | (new) | Ask us to hold this card | 96 in 5 lines. Longest: 24 |  |
+| Head, several, all here | `shop.js` | (new) | Ask us to hold these ‹3› cards | 96 in 5 lines. Longest: 28 |  |
+| Head, one or more sold out, or a name from a search | `shop.js` | Tell us what you are after | no change | 96 in 5 lines. Longest: 26 | Button: Send my list, no change |
+| Button of the form, one / several | `shop.js` | Ask us to hold it | Ask us to hold it / Ask us to hold them | 32 in 1 line. Longest: 19 | Under the two heads above |
+| Sent, heading, one line or more asks to hold | `shop.js` | Not held yet | no change | 34 in 2 lines. Longest: 12 | D37 |
+| Sent, first line | `shop.js` | The store has your request for ‹Star Trek›. | The store has your request for ‹1 card›. / ‹3 cards›. / ‹Star Trek› and ‹2 cards›. | 153 in 4 lines. Longest: 90 | Cards are counted, sets are named |
+| Sent, second line | `shop.js` | It is yours once somebody at the store says so. | no change for one / They are yours once somebody at the store says so. | 85 in 3 lines at 320. Longest: 50 |  |
+| Sent, a line more, only when other lines were on the list | `shop.js` | (new) | 1 more line is on your want list. / ‹2› more lines are on your want list. | 85 in 3 lines at 320. Longest: 35 | Sold-out cards and what the visitor wrote. Stands before the Instagram line, which does not change |
+
+### Lane A: set pages
+
+| Slot | Place | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| What comes next | `product.js`, under the summary | (new) | Next in ‹Hololive›, ‹Jan 29›: ‹Bouncer Bound›. | 94 in 2 lines. Longest: 58 | The name is the link. "Next in" stays true on the page of a later set. None left, or scripts off: no line |
+| A night for this set | `product.js`, `.linked` | Play it here. ‹title, when›. ‹Hold a seat›. | **Play it here.** ‹Nauctis Prerelease, Fri, Jan 29 at 6pm› | 94 in 2 lines. This one: 52 | Title and time are the link. No time typed in: the date alone |
+| No night for the set, one for its game | the same line | Look for ‹game› nights | **Play ‹Magic› here.** ‹Magic Academy: Deck Building, Thu, Dec 24 at 5pm› | 94 in 2 lines. Longest today: 65 | The next one that is on. None in the live list: no line |
+| The same, on a date with hours not confirmed | the same line | (new) | ... ‹Thu, Dec 24 at 5pm›. Check first. | 94 in 2 lines. Longest today: 79 | D30 |
+| The game’s other sets on the ledge | `product.js` | (new) | ‹Volume Vortex› / Out now / Out ‹Mar 19› | New. Longest name: 30 | Same words as on a shelf. Read aloud, name of the group: More ‹Hololive› sets |
+| Above the boxes | `[id].astro` | Open one to see what is in it. Ask at the counter which ones we have. | Open one to see what is in it. | 139 in 3 lines. Longest: 30 | 5i |
+| Below the boxes | `[id].astro` | Counts come from the publisher. No price here means ask at the counter. | Counts come from the publisher. Prices come from us, at the counter. | 139 in 3 lines. Longest: 68 | 5i. No box has a price there |
+| Delta Reign Elite Trainer Box, dice | `product-contents.json` | damage-counter dice | Damage-counter dice. The publisher gives no number. | Wraps | A note without a number, after the counted lines. Address under "Lines that state a fact" |
+| Shelf on Shop, date | `shop.js` | Out ‹Jan 29›, prerelease from ‹Jan 22› | Out ‹Jan 29› | 44 in 2 lines. Longest: 10 | 5g. On the set page the prerelease date and its question stay |
+
 ## Set pages: title, description, summary
 
 File: `src/lib/product.js` (`COPY`). The heading stays, and so does "Contents not announced yet". Titles hold 60 letters, descriptions 155; all fit. No line says we have a set, only when it came out, so none goes stale on release day. Facts: `src/data/product-contents.json` and `src/data/releases.json`; the four Nauctis decks: `docs/research/refresh-2026-12-21.md`.
@@ -251,8 +347,10 @@ Why: the old descriptions said "hold one" as if it were done, and "out now at Mu
 | Hours from Dec 24 to Jan 1 are not confirmed | `src/data/store.json` (notice) | Ours, true |
 | Weekly nights, times, fees, seats | `src/data/events.json`, from the Wizards locator | Likely |
 | Six dates at our own tables, TopDeck | `src/data/events.json` | Likely; no start time for the four cEDH dates |
-| Commander: four players, 100-card decks, one legendary creature in charge; EDH is the same game; cEDH is Commander played to win | Rules of the format, not a store fact | Sure |
-| Draft, Standard, Pauper, Premodern (1995 to 2003) in Ways to play | Rules of the format, not a store fact | Sure |
+| Commander: four players, 100-card decks; EDH is the same game; cEDH is Commander played to win; FNM is Friday Night Magic | Rules and names of the game, not a store fact | Sure |
+| Draft, Standard, Pauper, Premodern (1995 to 2003): the plain lines | Rules of the format, not a store fact | Sure |
+| Deck Building and Learn to Play: what each is for | Their names in `src/data/events.json` and nothing more | Likely |
+| Damage-counter dice in the Delta Reign Elite Trainer Box, no number | https://www.pokemon.com/us/news/pokemon-tcg-mega-evolution-delta-reign-product-showcase, read Dec 22, 2026 | Sure that the page gives none. Shops say six; that is not the publisher |
 | Avalon Hill board games at an open table | `src/data/events.json`, Wednesday 5pm | Likely |
 | Nothing is paid online | `CONTEXT.md` and the forms: the site takes no payment | Sure |
 | We buy cards | `CONTEXT.md`, "buying cards" | Sure |
@@ -308,7 +406,7 @@ Only if the owner says both, cash and store credit. If it is one of the two, nam
 
 ## For the coder
 
-- The refused-seat text says "may" for every cause, so it does not say an address is on the list. Someone who sees free seats and is refused can still guess. Words cannot fix that.
+- The refused-seat text is one for every cause. A second sign-up with the same email is stored like any other (D40), so a refusal says nothing about who is on the list.
 - Every ‹email› and ‹card› goes in as text, never as HTML.
 
 ## Waiting for the owner
@@ -326,5 +424,6 @@ Only if the owner says both, cash and store credit. If it is one of the two, nam
 | Hold a seat / Just come in | Fewer or more nights with seats | Which nights should take sign-ups? |
 | Prerelease here? Ask at the counter. | Prerelease here on ‹Jan 29› | Which prereleases do you run? |
 | Privacy: how long | We delete it after ‹30 days› | How long do you want to keep entries, and how should people ask to be taken off? |
+| The plain line of each night | For ages ‹10› and up. A parent can stay. | Which nights can children join, from what age, and can a parent stay? A parent on the jury missed this most |
 | Visit: getting here | One line on parking, one on children | Where do people park, and can children come alone? |
 | Phone and email | (nothing today) | Which ones may we publish? |

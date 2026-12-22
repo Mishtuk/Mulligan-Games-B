@@ -69,13 +69,10 @@ test('releases.json: only Confirmed rows (an ad states its date as fact, so a Li
   }
 });
 
-test('CSP: frame-src allows instagram.com and script-src does not change', () => {
+test('CSP: a frame can only be the spam check, and scripts come from here or from it', () => {
   const csp = fs.readFileSync(path.join(root, 'public/_headers'), 'utf8').match(/Content-Security-Policy:\s*(.+)/)[1];
-  assert.match(csp, /frame-src [^;]*https:\/\/www\.instagram\.com/);
-  assert.match(csp, /script-src 'self' https:\/\/challenges\.cloudflare\.com;/);
-  assert.doesNotMatch(csp.match(/script-src[^;]*/)[0], /instagram/);
-  assert.equal(csp.match(/frame-src ([^;]*)/)[1], 'https://challenges.cloudflare.com https://www.instagram.com'); // no wildcard, no extra host
-  assert.doesNotMatch(csp.replace(/frame-src [^;]*/, ''), /instagram/); // not in connect-src, img-src or default-src either
+  assert.equal(csp.match(/frame-src ([^;]*)/)[1], 'https://challenges.cloudflare.com');
+  assert.equal(csp.match(/script-src ([^;]*)/)[1], "'self' https://challenges.cloudflare.com");
 });
 
 test('releases.json: TCG sets only, each with a theme (star-trek, or the game id for a generic set)', () => {

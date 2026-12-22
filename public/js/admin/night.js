@@ -3,7 +3,7 @@ import { fmtTime } from '../hours.js';
 import { takesSeats } from '../nights.js';
 import { NOT_SURE, later, shows } from './hours.js';
 import { $, BEFORE, act, all, api, ask, chip, copyBtn, closePane, drop, h, load, openPane, problem, quiet, revive, slab, tell, useForm } from './ui.js';
-import { chips, dollars, list, mailTo, md, n, sayDay, sayWhen, taken } from './words.js';
+import { andLater, chips, dollars, list, mailTo, md, n, sayDay, sayWhen, taken, twice } from './words.js';
 
 // Everybody on these nights, oldest first: { ok, data: [rows, rows...] }
 export async function everybody(...ids) { const res = await all(...ids.map((id) => 'inbox/signups?event=' + encodeURIComponent(id))); return res.ok ? { ok: true, data: res.data.map((d) => d.rows.toReversed()) } : res; }
@@ -22,7 +22,7 @@ export function nightPane(pane, o) {
   async function send(btn, word, method, path, body, id, message) {
     const res = await act(btn, word, () => api(method, path, body));
     if (!res) return;
-    if (res.ok || (method === 'DELETE' && res.status === 404)) { if (path === 'events/' + id) Object.assign(o.night(id), res.data.row); return again(id, message); } // 404: gone already, the last try had no answer
+    if (res.ok || (method === 'DELETE' && res.status === 404)) { if (path === 'events/' + id) Object.assign(o.night(id), res.data.row); return again(id, () => message(res.data)); } // 404: gone already, the last try had no answer
     $('.said', box).replaceChildren(problem(res, (ev) => send(ev.currentTarget, word, method, path, body, id, message))); $('.said', box).scrollIntoView({ block: 'nearest' });
   }
   // After a change: the night and its people as they are now, and what was done.
@@ -35,7 +35,7 @@ export function nightPane(pane, o) {
   const link = (text, to, value, look = 'more') => (typeof to === 'string' ? h('a', { class: look, href: to + encodeURIComponent(value) }, text) : h('button', { type: 'button', class: look, onclick: () => to(value) }, text));
 
   function draw(id, message) {
-    const e = o.night(id), all = people, seated = all.filter((p) => !p.waitlist), waiting = all.filter((p) => p.waitlist), off = e.cancelled || e.shut;
+    const e = o.night(id), all = people, same = twice(all), seated = all.filter((p) => !p.waitlist), waiting = all.filter((p) => p.waitlist), off = e.cancelled || e.shut;
     title.textContent = e.title;
     const typing = form.dirty && f.event_id.value === e.id; form.hidden = !typing; // a half-typed person outlives every other change
     const word = o.word(e), says = () => (word === 'Check first' ? [NOT_SURE + ' ', link('Close or change a date', o.hours, e.date)] : later(e) ? shows(e) : 'The website says "' + word + '".');
@@ -55,11 +55,17 @@ export function nightPane(pane, o) {
       const yes = await ask({ title: 'Move ' + p.name + ' up?', ink: 'blue', body: [h('p', {}, (over ? 'This makes ' + makes + ' of ' + n(e.seats, 'seat') + '. ' : '') + p.name + ' gets ' + (p.people > 1 ? p.people + ' seats' : 'a seat') + '. It cannot be undone, and nobody is emailed.')], yes: 'Move up', other: over && seated.length ? 'Make room first' : '', no: 'Leave them waiting' });
       if (yes === 'other') return first();
       if (yes) send(btn, 'Moving', 'PATCH', 'inbox/signups/' + p.id, { waitlist: 0 }, e.id, () => slab('lime', 'Moved up', h('span', {}, p.name + ' has ' + (p.people > 1 ? p.people + ' seats' : 'a seat') + '. Nobody was emailed. '), copyBtn([p.email]))); };
+    const free = () => { const left = o.night(e.id); return left.waiting && left.seated < left.seats ? ' A seat is free: move somebody up from Waiting.' : ''; };
     const remove = async (p, btn) => {
-      if (await ask({ title: 'Remove ' + p.name + '?', body: [h('p', {}, p.email ? 'Their name and email are deleted for good. It cannot be undone, and they are not emailed.' : 'Their name is deleted for good. It cannot be undone.')], yes: 'Remove for good' })) send(btn, 'Removing', 'DELETE', 'inbox/signups/' + p.id, undefined, e.id, () => { const left = o.night(e.id); return slab('yellow', 'Removed', 'Their sign-up is deleted.' + (left.waiting && left.seated < left.seats ? ' A seat is free: move somebody up from Waiting.' : '')); }); };
+      if (await ask({ title: 'Remove ' + p.name + '?', body: [h('p', {}, p.email ? 'Their name and email are deleted for good. It cannot be undone, and they are not emailed.' : 'Their name is deleted for good. It cannot be undone.')], yes: 'Remove for good' })) send(btn, 'Removing', 'DELETE', 'inbox/signups/' + p.id, undefined, e.id, () => slab('yellow', 'Removed', 'Their sign-up is deleted.' + free())); };
+    // For made-up sign-ups that came in a row. Only who the question lists: somebody who signs up meanwhile stays.
+    const removeRun = async (p, btn) => {
+      const run = andLater(all, p), many = n(run.length, 'sign-up'), last = Math.max(...run.map((r) => r.id));
+      if (await ask({ title: 'Remove ' + many + ' from ' + e.title + '?', body: [h('p', {}, 'Their names and emails are deleted for good. It cannot be undone, and nobody is emailed.'), names(run), reach(run)], yes: 'Remove for good', no: 'Keep them' })) { await send(btn, 'Removing', 'DELETE', 'inbox/signups?event=' + encodeURIComponent(e.id) + '&from=' + p.id + '&to=' + last, undefined, e.id, ({ removed }) => slab('yellow', 'Removed', (removed ? n(removed, 'sign-up') + (removed === 1 ? ' is' : ' are') + ' deleted.' : 'They were gone already.') + free())); $('.said', box).scrollIntoView({ block: 'nearest' }); }
+    };
     // The row is one button. Email and Remove are behind it, so Remove is never beside Move up.
-    const person = (p) => { const more = h('div', { class: 'acts behind', hidden: true }, p.email ? h('a', { class: 'more', href: mailTo(p.email), 'aria-label': 'Email ' + p.name }, 'Email') : null, quiet('Remove', (ev) => remove(p, ev.currentTarget), { 'aria-label': 'Remove ' + p.name }));
-      const name = h('button', { type: 'button', class: 'info', 'aria-expanded': 'false', onclick: () => { more.hidden = !more.hidden; name.setAttribute('aria-expanded', String(!more.hidden)); } }, h('span', { class: 'who' }, h('span', { class: 'title' }, p.name), p.people > 1 ? h('span', { class: 'sub' }, n(p.people, 'seat')) : null), ' ', h('span', { class: p.email ? '' : 'sub' }, p.email || 'Added here'), p.players_note ? [' ', h('span', { class: 'sub' }, p.players_note)] : null);
+    const person = (p) => { const more = h('div', { class: 'acts behind', hidden: true }, p.email ? h('a', { class: 'more', href: mailTo(p.email), 'aria-label': 'Email ' + p.name }, 'Email') : null, quiet('Remove', (ev) => remove(p, ev.currentTarget), { 'aria-label': 'Remove ' + p.name }), p.email && andLater(all, p).length > 1 ? quiet('Remove this and later sign-ups', (ev) => removeRun(p, ev.currentTarget), { 'aria-label': 'Remove this and later sign-ups, from ' + p.name }) : null);
+      const name = h('button', { type: 'button', class: 'info', 'aria-expanded': 'false', onclick: () => { more.hidden = !more.hidden; name.setAttribute('aria-expanded', String(!more.hidden)); } }, h('span', { class: 'who' }, h('span', { class: 'title' }, p.name), p.people > 1 ? h('span', { class: 'sub' }, n(p.people, 'seat')) : null), ' ', h('span', { class: p.email ? '' : 'sub' }, p.email || 'Added here'), same.has(p.email) ? [' ', h('span', { class: 'sub' }, 'Same email more than once')] : null, p.players_note ? [' ', h('span', { class: 'sub' }, p.players_note)] : null);
       return h('li', { class: 'person' }, name,
         p.waitlist ? quiet('Move up', (ev) => up(p, ev.currentTarget), { 'aria-label': 'Move up ' + p.name }) : null, more); };
     const part = (id, head, rows) => (rows.length ? [h('h3', { id }, head + ' ', h('span', { class: 'sub' }, String(seats(rows)))), h('ul', { class: 'lines' }, rows.map(person))] : []);

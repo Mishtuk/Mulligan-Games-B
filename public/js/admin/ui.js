@@ -27,7 +27,7 @@ export const tell = (text) => { $('#tell').textContent = text; }; // for screen 
 if (DEMO) $('.desk').prepend(h('div', { class: 'demo' }, h('span', {}, 'Demo: changes stay in this browser. Nothing here reaches the store or its website.'), ' ', quiet('Start over', async () => {
   if (!(await ask({ title: 'Start the demo over?', body: [h('p', {}, 'Every change you made in this browser goes back to the sample rows.')], yes: 'Start over', no: 'Keep my changes' }))) return;
   const res = await back.reset(); if (!res.ok) { $('.demo span').textContent = res.data.error; return; }
-  late.clear(); try { for (const k of Object.keys(sessionStorage)) if (k.startsWith(DRAFT)) sessionStorage.removeItem(k); } catch { /* storage blocked */ }
+  late.clear(); late.forget();
   reload();
 })));
 
@@ -46,7 +46,7 @@ export async function counts() {
   const { ok, data } = await api('GET', 'me'); if (!ok) return null;
   const c = data.counts, sum = c.requests + c.buylists + c.contacts;
   for (const el of $$('[data-count]')) { el.textContent = sum || ''; el.hidden = !sum; }
-  $('#me').textContent = 'Signed in as ' + data.email; return c;
+  $('#me').replaceChildren('Signed in as ' + data.email, ...(DEMO || data.email === 'dev@localhost' ? [] : [' ', h('a', { class: 'more', href: '/cdn-cgi/access/logout', onclick: () => late.forget() }, 'Sign out')])); return c;
 }
 
 // ---- messages: a slab with a word first ----
@@ -100,7 +100,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('dialog:modal'
 new ResizeObserver(() => { const p = $('.pane[open]'); if (p && p.matches(':modal') === wide()) { const on = document.activeElement; p.close(); place(p); on?.focus({ preventScroll: true }); } }).observe($('.desk'));
 
 // ---- forms: checked with the back end's own rules before anything is sent; half-typed text is kept in this tab ----
-const MONEY = ['fee_cents', 'price_cents'], DRAFT = 'draft ', KEEP = DRAFT + location.pathname;
+const MONEY = ['fee_cents', 'price_cents'], KEEP = late.DRAFT + location.pathname;
 const put = (k, text) => { try { text === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, text); } catch { /* storage blocked: the question on leaving still guards the text */ } };
 export function draft() { try { return JSON.parse(sessionStorage.getItem(KEEP)); } catch { return null; } }
 export const clean = (form) => { form.dirty = false; form.sent = null; put(KEEP, null); $('.back-text', form).replaceChildren(); };

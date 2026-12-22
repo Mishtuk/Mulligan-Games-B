@@ -14,6 +14,10 @@ export const get = (id, field) => read()[id + ' ' + field];
 export const drop = ({ id, field, at }) => { if (get(id, field)?.at === at) delete notes[id + ' ' + field]; keep(); }; // a newer note of the same field stays
 export const clear = () => { notes = {}; keep(); };
 
+// Half-typed forms (ui.js) may hold a person's name: signing out and the preview's Start over take them out of the tab.
+export const DRAFT = 'draft ';
+export function forget() { try { for (const k of Object.keys(sessionStorage)) if (k.startsWith(DRAFT)) sessionStorage.removeItem(k); } catch { /* storage blocked */ } }
+
 // 'saved': it had arrived. 'send': nothing changed since, so it goes again. 'ask': somebody else may have changed it, or it is old.
 export const decide = (note, item, now) => (item?.[note.field] === note.value ? 'saved' : item?.[note.field] === note.old && now - note.at < FRESH ? 'send' : 'ask');
 export const say = ({ name, field, value }) => name + ', ' + (field === 'qty' ? 'quantity ' + value : value === null ? 'no price' : 'price ' + dollars(value));

@@ -56,6 +56,11 @@ export function siteWord(e, isToday, min, doors) {
 // Names come from people: nothing in an address may add a subject or a second reader to the mail.
 export const mailTo = (email) => 'mailto:' + email.replace(/[?&#%,]/g, encodeURIComponent);
 
+// ---- the people on one night ----
+export const twice = (rows) => new Set(rows.map((p) => p.email).filter((e, i, all) => e && all.indexOf(e) !== i));
+// This sign-up and everybody who signed up after it on the website. Who was added at the counter has no email and is not one of them.
+export const andLater = (rows, { id }) => rows.filter((p) => p.email && p.id >= id);
+
 // ---- the log, in sentences ----
 export const AREA = { weekly: 'Weekly nights', events: 'Events', days: 'Hours', items: 'Shop items', sales: 'Sales', signups: 'Sign-ups', requests: 'Want lists and holds', buylists: 'Sell lists', contacts: 'Messages' };
 const ONE = { signups: 'sign-up', buylists: 'sell list', requests: 'want list', contacts: 'message' };
@@ -73,6 +78,7 @@ function value(k, v) {
 // A weekly night's date is the end of its id, so the log can say which one.
 const which = (r) => { if (r.area === 'days') return shortDay(r.label); const d = r.area === 'events' && /-(\d{4}-\d\d-\d\d)$/.exec(r.row_id)?.[1]; return r.label + (d ? ' on ' + shortDay(d) : ''); };
 export function sentence(r) {
+  if (r.action === 'delete run') return 'Removed ' + n(r.before.count, 'sign-up') + ' from ' + r.label + ' on ' + shortDay(r.before.date) + '.';
   if (ONE[r.area]) return { add: 'Added sign-up ' + r.row_id + ' by hand.', 'put aside': 'Put want list ' + r.row_id + ' aside.', 'not put aside': 'Want list ' + r.row_id + ' is no longer put aside.', done: 'Marked ' + ONE[r.area] + ' ' + r.row_id + ' done.', 'not done': 'Marked ' + ONE[r.area] + ' ' + r.row_id + ' not done.', delete: 'Deleted ' + ONE[r.area] + ' ' + r.row_id + ' for good.', 'move up': 'Moved sign-up ' + r.row_id + ' up from the waitlist.' }[r.action] ?? r.action;
   const name = which(r), keys = Object.keys(r.after ?? {}), only = keys.length === 1 && keys[0];
   if (r.area === 'days') { // a date's hours, in words

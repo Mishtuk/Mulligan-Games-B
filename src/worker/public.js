@@ -3,7 +3,19 @@
 import { json } from './http.js';
 import { SEATS_LEFT, SHUT, storeNow } from './store-day.js';
 
-const fresh = (data) => json(data, 200, { 'Cache-Control': 'public, max-age=60' });
+const KEEP = 60, AT = 'X-Read-At', age = (left) => ({ 'Cache-Control': 'public, max-age=' + left }); // seconds
+const fresh = (data) => json(data, 200, age(KEEP));
+
+// One read a minute for everybody, in Cloudflare's cache where there is one (not here, not in the preview). Whatever follows the ? is the same answer.
+// The visitor keeps it for what is left of the minute, so nobody sees seats older than that. A cache that fails counts as none.
+export async function aMinute({ origin, pathname }, read) {
+  const cache = globalThis.caches?.default, key = new Request(origin + pathname), old = await cache?.match(key).catch(() => null);
+  const left = old ? Math.ceil(KEEP - (Date.now() - Number(old.headers.get(AT))) / 1000) : 0;
+  if (left > 0) return json(await old.json(), 200, age(left));
+  const res = await read();
+  if (cache && res.status === 200) { const copy = new Response(res.clone().body, res); copy.headers.set(AT, String(Date.now())); await cache.put(key, copy).catch(() => {}); }
+  return res;
+}
 
 export async function live(db) {
   const { today } = storeNow();

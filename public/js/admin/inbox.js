@@ -1,11 +1,11 @@
 // Inbox: what players sent. Everything is open in the list, so an answer is one tap: put a card aside, copy the email, or mark it done.
 import { fmtTime } from '../hours.js';
 import { $, $$, act, all, api, ask, asked, chip, copyBtn, counts, did, h, isWide, load, now, problem, quiet, tell, today } from './ui.js';
-import { GAME, ago, at, mailTo, n, plus, sayDay, shortDay } from './words.js';
+import { AREA, GAME, ago, at, mailTo, n, plus, sayDay, shortDay } from './words.js';
 
 const KIND = { requests: ['Want list or hold', 'blue', 'want list'], buylists: ['Sell list', 'lime', 'sell list'], contacts: ['Message', 'orange', 'message'] }, T = today();
 // last: the row just moved ({ r, from, text, undo, email }) or not saved ({ r, res, again }). dating: the want list whose date is being chosen ({ r, date, wrong })
-let rows = [], signups = [], show = 'all', last = null, dating = null;
+let rows = [], gaps = [], signups = [], show = 'all', last = null, dating = null;
 const key = (r) => r.kind + r.id, place = (r) => (r.done ? 'done' : r.until ? 'aside' : 'new');
 
 // Cards as they were typed, one per line.
@@ -56,13 +56,20 @@ async function remove(r, one, btn) {
   if (!res.ok && res.status !== 404) { last = { r, res, again: () => remove(r, one, btn) }; return draw(); }
   last = { r, from: place(r), text: 'Deleted for good.' }; r.gone = true; draw(); counts(); tell('Deleted for good.');
 }
+// gaps: kinds with more open rows than the list holds ({ kind, left, id: the last of the oldest ones }). A line stands where they are left out.
+function withGaps(fresh) {
+  const cards = fresh.map(entry('new')), out = [...cards];
+  for (const { kind, left, id } of gaps) { if (show !== 'all' && show !== kind) continue; const next = fresh.find((r) => r.kind === kind && r.id > id), line = h('li', { class: 'entry' }, h('b', {}, AREA[kind] + ': '), left + ' more not shown here. Finish some of these, then reload the page.'); out.splice(next ? out.indexOf(cards[fresh.indexOf(next)]) : out.length, 0, line); }
+  return out;
+}
 function draw() {
   rows = rows.filter((r) => !r.gone || last?.r === r);
   for (const b of $$('.filter button')) { const k = b.dataset.show, c = rows.filter((r) => (place(r) === 'new' || (place(r) === 'aside' && r.until < T)) && !r.gone && (k === 'all' || r.kind === k)).length; b.setAttribute('aria-pressed', String(k === show)); $('span', b).textContent = c ? ' ' + c : ''; }
   const people = show === 'signups', mine = rows.filter((r) => show === 'all' || r.kind === show), here = (at) => mine.filter((r) => (!r.gone && place(r) === at) || (last?.r === r && last.from === at));
   $('#done').hidden = $('#new').hidden = people; $('#signups').hidden = !people; $('.desk').classList.toggle('one', people); if (people) { $('#aside').hidden = true; return drawSignups(); }
   const fresh = here('new').sort((a, b) => at(a.created) - at(b.created)), aside = here('aside').sort((a, b) => ((a.until ?? '') < (b.until ?? '') ? -1 : 1)), old = here('done').sort((a, b) => at(b.created) - at(a.created));
-  $('#new').replaceChildren(h('h2', {}, 'New'), fresh.length ? h('ul', { class: 'lines' }, fresh.map(entry('new'))) : h('p', { class: 'wait' }, 'Nothing is waiting.'));
+  const list = withGaps(fresh);
+  $('#new').replaceChildren(h('h2', {}, 'New'), list.length ? h('ul', { class: 'lines' }, list) : h('p', { class: 'wait' }, 'Nothing is waiting.'));
   const kept = mine.filter((r) => place(r) === 'aside' && !r.gone), past = kept.filter((r) => r.until < T).length; $('#aside').hidden = !aside.length;
   $('#aside summary .sub').textContent = kept.length + (past ? ' (' + past + ' past the date)' : ''); $('#aside .lines').replaceChildren(...aside.map(entry('aside')));
   $('#done summary .sub').textContent = old.length ? String(mine.filter((r) => r.done && !r.gone).length) : 'none yet'; $('#done .lines').replaceChildren(...old.map(entry('done')));
@@ -78,5 +85,5 @@ for (const b of $$('.filter button')) b.onclick = () => { show = b.dataset.show;
 const q = asked('show'); if (KIND[q.show] || q.show === 'signups') show = q.show;
 $('#done').open = isWide(); counts();
 load($('#new'), 'the inbox', () => all('inbox/requests', 'inbox/buylists', 'inbox/contacts', 'inbox/signups'), ([a, b, c, s]) => {
-  rows = Object.entries({ requests: a, buylists: b, contacts: c }).flatMap(([kind, d]) => d.rows.map((r) => ({ ...r, kind }))); signups = s.rows; $('.filter').hidden = false; draw();
+  rows = Object.entries({ requests: a, buylists: b, contacts: c }).flatMap(([kind, d]) => d.rows.map((r) => ({ ...r, kind }))); gaps = Object.entries({ requests: a, buylists: b, contacts: c }).filter(([, d]) => d.left).map(([kind, d]) => ({ kind, left: d.left, id: d.rows[249].id })); signups = s.rows; $('.filter').hidden = false; draw();
 });

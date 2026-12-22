@@ -1,14 +1,14 @@
 // One field checker for the Worker, the forms and the demo. Pure: no DOM, no fetch. src/lib/rules.js re-exports it.
-import { emailOk } from './form-state.js';
+import { BLANK, emailOk } from './form-state.js';
 
 export const GAMES = ['magic', 'pokemon', 'one-piece', 'riftbound', 'hololive', 'tabletop', 'dnd', 'other']; // games.json ids plus other (tested equal)
 export const CONDS = ['NM', 'LP', 'MP', 'HP', 'DMG'];
 
-// opt: may be empty (stored as '' for words, null for numbers, dates and times). def: value when nothing is sent. multi: line breaks allowed. midnight: 24:00 allowed.
+// opt: may be empty (stored as '' for words, null for numbers, dates and times). def: value when nothing is sent. multi: line breaks allowed. midnight: 24:00 allowed. seen: at least one character that shows.
 const text = (max, more) => ({ type: 'text', max, ...more });
 const int = (min, max, more) => ({ type: 'int', min, max, ...more });
 const pick = (of, more) => ({ type: 'pick', of, ...more });
-const opt = { opt: 1 }, notes = text(500, { opt: 1, multi: 1 }), flag = int(0, 1, { def: 0 }), email = { type: 'email' }, people = int(1, 4, { def: 1 }), cards = { type: 'lines', max: 50, line: 100 };
+const opt = { opt: 1 }, notes = text(500, { opt: 1, multi: 1 }), flag = int(0, 1, { def: 0 }), email = { type: 'email' }, people = int(1, 4, { def: 1 }), cards = { type: 'lines', max: 50, line: 100 }, name = text(80, { seen: 1 });
 
 export const RULES = {
   // Manager tables: the keys are also the column names.
@@ -22,16 +22,17 @@ export const RULES = {
   // What a manager may change on an inbox row. A sign-up can only move up off the waitlist.
   signups: { waitlist: int(0, 0) },
   buylists: { done: int(0, 1) }, requests: { done: int(0, 1), until: { type: 'date', opt: 1 } }, contacts: { done: int(0, 1) },
-  walkin: { event_id: text(150), name: text(80), people },
+  walkin: { event_id: text(150), name, people },
   // Public forms.
-  signup: { event_id: text(150), name: text(80), email, people, players_note: text(200, { opt: 1, multi: 1 }) },
-  buylist: { name: text(80), email, payout: pick(['cash', 'credit']), cards, note: notes },
-  request: { name: text(80), email, game: pick(GAMES), cards },
-  contact: { name: text(80), email, message: text(1000, { multi: 1 }) },
+  signup: { event_id: text(150), name, email, people, players_note: text(200, { opt: 1, multi: 1 }) },
+  buylist: { name, email, payout: pick(['cash', 'credit']), cards, note: notes },
+  request: { name, email, game: pick(GAMES), cards },
+  contact: { name, email, message: text(1000, { multi: 1 }) },
 };
 
 const realDate = (s) => { const t = new Date(s + 'T00:00:00Z'); return /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(t) && t.toISOString().startsWith(s); };
 const httpsUrl = (s) => { try { const u = new URL(s); return /^https:\/\/[^\s\\]+$/i.test(s) && u.protocol === 'https:' && !u.username && !u.password; } catch { return false; } };
+const SEEN = new RegExp('[^' + BLANK + ']', 'u');
 const tooLong = (s, max) => s.length > max && `Up to ${max} characters`;
 
 // Each takes the trimmed text and its rule; returns a message, or a falsy value when it is fine.
@@ -56,7 +57,7 @@ export function check(name, b) {
     if (typeof raw === 'object') { errors[k] = 'Not valid'; continue; }
     if (f.type === 'email') s = s.toLowerCase();
     if (f.type === 'lines') s = s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join('\n');
-    if (!s) {
+    if (!s || (f.seen && !SEEN.test(s))) {
       if (!f.opt) errors[k] = 'Fill this in';
       v[k] = ['int', 'date', 'time'].includes(f.type) ? null : '';
       continue;

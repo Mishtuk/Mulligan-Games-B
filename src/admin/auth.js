@@ -14,6 +14,7 @@ export async function verifyAccess(req, env, now = Date.now()) {
     if (head.alg !== 'RS256') return null; // never 'none' or HS256
     // Unknown key id (Access changed keys) or an hour old: fetch, but at most every 5 minutes, so made-up key ids cannot force a fetch each time.
     // With no keys at all, always fetch: a manager's first page sends several requests at once and all of them must pass.
+    if (now - keys.at > 864e5) keys = { at: 0, list: [] }; // a day old: not trusted any more, also when the new list cannot be loaded
     const stale = !keys.list.some((k) => k.kid === head.kid) || now - keys.at > 3600e3;
     if (stale && (!keys.list.length || now - tried >= 300e3)) {
       tried = now;

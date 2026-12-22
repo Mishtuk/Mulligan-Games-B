@@ -13,7 +13,7 @@ import { addDays, doors, inDates, openState, toWeek, zoned } from '../src/lib/ho
 import { jsonBlock, LOGO } from '../src/lib/site.js';
 import { asRow, backOn, builtIn, champLine, champRows, isOld, joins, outside, seatWord, sevenDays, state, stateWord, tonight } from '../src/lib/nights.js';
 import { suitOf } from '../public/js/art.js';
-import { needsBuild } from './built.mjs';
+import { needsBuild, walk } from './built.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const TZ = store.timezone, week = toWeek(store.hours);
@@ -208,8 +208,11 @@ test('hostile data: only http(s) sign-up links, text stays text, no data block c
   }
   assert.equal(jsonBlock({ t: '</script><img src=x onerror=alert(1)>' }).includes('<'), false);
   assert.deepEqual(JSON.parse(jsonBlock({ t: '</script>' })), { t: '</script>' });
-  for (const f of ['calendar', 'cards', 'events', 'forms', 'hand', 'home', 'nights', 'shell', 'stage', 'week', 'art']) assert.doesNotMatch(read(`public/js/${f}.js`), /innerHTML|outerHTML|insertAdjacentHTML|document\.write/, f);
-  for (const f of ['src/layouts/Base.astro', 'src/pages/index.astro', 'src/pages/events.astro', ...fs.readdirSync(path.join(root, 'src/components')).map((x) => 'src/components/' + x)]) for (const m of read(f).matchAll(/set:html=\{(\w+)/g)) assert.equal(m[1], 'jsonBlock', f);
+  const code = ['public/js', 'src'].flatMap((d) => walk(path.join(root, d))).filter((f) => /\.(?:js|astro)$/.test(f)); assert.ok(code.length > 60);
+  for (const f of code) {
+    const s = fs.readFileSync(f, 'utf8'); assert.doesNotMatch(s, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|createContextualFragment|setHTML|DOMParser|\beval\(|new Function/, f);
+    for (const m of s.matchAll(/set:html\s*=\s*(.{11})/g)) assert.equal(m[1], '{jsonBlock(', f);
+  }
 });
 
 test('built Home: head, data blocks and the page that shows with scripts off', { skip: !fs.existsSync(path.join(root, 'dist/index.html')) }, () => {

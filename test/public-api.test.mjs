@@ -65,6 +65,33 @@ test('stock: singles only while there are some, sealed and other always, hidden 
     { id: 'box', kind: 'sealed', game: 'magic', name: 'Booster box', set_name: '', cond: '', foil: 0, price_cents: null, qty: 0, release_id: 'mtg-star-trek' }] });
 });
 
+// Stands in for Cloudflare's cache: keeps bodies and headers, and the Worker's own clock decides what is old.
+function standIn(t) {
+  const kept = new Map(), put = async (req, res) => { kept.set(req.url, { body: await res.text(), headers: [...res.headers] }); };
+  t.after(() => { delete globalThis.caches; }); globalThis.caches = { default: { put, match: async (req) => { const k = kept.get(req.url); return k && new Response(k.body, { headers: k.headers }); } } }; return kept;
+}
+const counting = (env) => { const { DB } = env; let n = 0; env.DB = { prepare: (sql) => { n++; return DB.prepare(sql); } }; return () => { const was = n; n = 0; return was; }; };
+
+test('live and stock: read once a minute for everybody, whatever stands behind the ?; the visitor keeps it for what is left of that minute', async (t) => {
+  at(t, '2027-01-15T17:00:00Z'); const kept = standIn(t), env = newEnv(), reads = counting(env), age = (r) => r.headers.get('cache-control');
+  for (const p of ['/api/live', '/api/stock']) {
+    t.mock.timers.setTime(+new Date('2027-01-15T17:00:00Z'));
+    const first = await get(env, p); assert.equal(age(first), 'public, max-age=60'); assert.ok(reads() > 0);
+    t.mock.timers.tick(20500); const next = await get(env, p + '?x=1'); assert.equal(reads(), 0, p); assert.equal(age(next), 'public, max-age=40');
+    assert.equal(await next.text(), await first.text()); assert.deepEqual([...next.headers.keys()], [...first.headers.keys()]);
+    t.mock.timers.tick(39000); assert.equal(age(await get(env, p)), 'public, max-age=1'); assert.equal(reads(), 0); t.mock.timers.tick(500); assert.equal(age(await get(env, p)), 'public, max-age=60'); assert.ok(reads() > 0, 'a minute later');
+  }
+  assert.deepEqual([...kept.keys()], ['https://mulligan.test/api/live', 'https://mulligan.test/api/stock']);
+  await worker.fetch(new Request('https://other.test/api/live'), env); assert.ok(reads() > 0, 'another address has its own');
+});
+
+test('live and stock: only a good answer is kept, and a cache that fails is as good as none', async (t) => {
+  const kept = standIn(t), env = newEnv(), reads = counting(env), DB = env.DB; t.mock.method(console, 'error', () => {});
+  env.DB = null; assert.equal((await get(env, '/api/live')).status, 500); assert.equal(kept.size, 0); assert.equal((await get(env, '/api/live', { method: 'POST', body: 'x' })).status, 405);
+  env.DB = DB; assert.equal((await get(env, '/api/live')).status, 200); assert.ok(reads() > 0); assert.equal(kept.size, 1);
+  globalThis.caches.default = { match: async () => { throw new Error('down'); }, put: async () => { throw new Error('down'); } }; assert.equal((await get(env, '/api/live')).status, 200); assert.ok(reads() > 0);
+});
+
 test('live and stock: GET only, no input is read, and a database fault gives a plain 500 that is not cached', async () => {
   const env = newEnv();
   item(env, 'a');

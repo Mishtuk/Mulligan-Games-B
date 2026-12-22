@@ -8,7 +8,7 @@ import { TZ, addDays } from '../src/lib/seed-events.js';
 
 const schema = fs.readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
 const ORIGIN = 'http://localhost:4321'; // LOCAL only counts at this address
-const LIVE = 'https://mulligan.test';
+const LIVE = 'https://mulligan.test', OPEN_DOOR = { limit: async () => ({ success: true }) };
 const XSS = '<script>alert(1)</script>';
 const SQLI = "' OR 1=1 --";
 
@@ -36,7 +36,7 @@ const loc = (r) => r.headers.get('location');
 // Per form: route, form name, valid fields, a hostile variant, and the table/column that must hold the literal text.
 const FORMS = [
   { path: '/api/signup', form: 'signup', home: '/events/', table: 'registrations', col: 'name',
-    setup: (env) => addEvent(env, 'fri-draft-1', null),
+    setup: (env) => addEvent(env, 'fri-draft-1', null, { fee_cents: 1500 }),
     valid: { event_id: 'fri-draft-1', name: 'Sam', email: 'sam@example.com', players_note: '2 players' },
     hostile: (s) => ({ event_id: 'fri-draft-1', name: s, email: 'h@example.com', players_note: s }) },
   { path: '/api/buylist', form: 'buylist', home: '/sell/', table: 'buylists', col: 'name',
@@ -136,7 +136,7 @@ const seatsLeft = async (env) => Object.fromEntries((await (await worker.fetch(n
 test('signup: a party is seated only if all of it fits, else it waits together; 1 to 4 people, 1 when not sent', async () => {
   const env = newEnv(), go = async (event_id, email, people) => loc(await post(env, '/api/signup', { event_id, name: 'P', email: email + '@example.com', ...(people === undefined ? {} : { people }) }));
   const YES = '/events/?sent=signup#signup-ok', WAIT = '/events/?sent=waitlist#signup-wait', NO = '/events/?signup=error#signup-err';
-  addEvent(env, 'three', 3); addEvent(env, 'two', 2); addEvent(env, 'any', null);
+  addEvent(env, 'three', 3); addEvent(env, 'two', 2); addEvent(env, 'any', null, { fee_cents: 500 });
   assert.deepEqual((await Promise.all([go('three', 'a', '2'), go('three', 'b', '2')])).sort(), [YES, WAIT].sort(), 'two parties of 2 for the last 3 seats');
   assert.equal(await go('two', 'a', '4'), WAIT, 'four people, an empty night, two seats');
   assert.equal(await go('any', 'a', '4'), YES); assert.equal(await go('any', 'b'), YES);
@@ -155,12 +155,18 @@ test('signup: refused on a date typed as closed and outside typed hours; open ag
   env.DB.raw.exec('UPDATE days SET hidden = 1'); assert.deepEqual(await open(), ['early', 'in', 'late', 'none']);
 });
 
-test('signup: duplicate email makes no second row and is an error', async () => {
-  const env = newEnv(); addEvent(env, '7', 5);
-  await post(env, '/api/signup', { event_id: '7', name: 'P', email: 'a@example.com' });
-  const r = await post(env, '/api/signup', { event_id: '7', name: 'P', email: 'A@Example.com' });
-  assert.equal(loc(r), '/events/?signup=error#signup-err');
-  assert.equal(rows(env, 'SELECT * FROM registrations').length, 1);
+test('signup: an email that is on the list gets the same answer as a new one and takes the same seats, on an open and on a full night', async () => {
+  const env = newEnv(); addEvent(env, 'open', 9); addEvent(env, 'full', 2);
+  const go = async (id, email, people = 2) => { const before = (await seatsLeft(env))[id], r = await post(env, '/api/signup', { event_id: id, name: 'P', email, people: String(people) }); return [r.status, loc(r), before - (await seatsLeft(env))[id]]; };
+  for (const id of ['open', 'full']) { await go(id, 'a@example.com'); const fresh = await go(id, 'b@example.com'); assert.deepEqual(await go(id, 'A@Example.com'), fresh, id); assert.match(fresh[1], id === 'open' ? /sent=signup/ : /sent=waitlist/); }
+  assert.deepEqual(rows(env, 'SELECT event_id, count(*) AS n FROM registrations GROUP BY event_id'), [{ event_id: 'full', n: 3 }, { event_id: 'open', n: 3 }]);
+});
+
+test('signup: each answer is about its own row, and 30 parties at once never take more seats than there are', async () => {
+  const env = newEnv(); addEvent(env, 'n', 10);
+  const said = await Promise.all(Array.from({ length: 30 }, async (_, i) => /sent=waitlist/.test(loc(await post(env, '/api/signup', { event_id: 'n', name: 'P' + i, email: 'same@example.com', people: String(1 + (i % 4)) }))) ? 1 : 0));
+  const kept = rows(env, 'SELECT name, people, waitlist FROM registrations'), seated = kept.filter((r) => !r.waitlist).reduce((n, r) => n + r.people, 0);
+  assert.equal(kept.length, 30); assert.ok(seated > 0 && seated <= 10, String(seated)); for (const r of kept) assert.equal(said[r.name.slice(1)], r.waitlist, r.name);
 });
 
 test('signup: unknown, cancelled, hidden and past events are errors', async () => {
@@ -181,6 +187,14 @@ test('signup: an event registered on TopDeck is refused and not in the seat coun
   assert.equal(await go('weekly'), '/events/?sent=signup#signup-ok');
   assert.deepEqual(rows(env, 'SELECT event_id FROM registrations'), [{ event_id: 'weekly' }]);
   assert.deepEqual(await seatsLeft(env), { weekly: 4 });
+});
+
+test('signup: only a night with a seat count or a fee takes one, as the pages say', async () => {
+  const env = newEnv(), go = async (id) => loc(await post(env, '/api/signup', { event_id: id, name: 'P', email: 'a@example.com' }));
+  addEvent(env, 'walk', null); addEvent(env, 'free', null, { fee_cents: 0 }); addEvent(env, 'fee', null, { fee_cents: 500 }); addEvent(env, 'seats', 4);
+  for (const id of ['walk', 'free']) assert.equal(await go(id), '/events/?signup=error#signup-err', id);
+  for (const id of ['fee', 'seats']) assert.equal(await go(id), '/events/?sent=signup#signup-ok', id);
+  assert.deepEqual(rows(env, 'SELECT event_id FROM registrations ORDER BY id').map((r) => r.event_id), ['fee', 'seats']);
 });
 
 test('signup: with somebody already waiting a new person waits too, even when a seat has come free', async () => {
@@ -210,8 +224,8 @@ test('request: every game on the site can be picked, D&D too', async () => {
   assert.match(loc(await post(env, '/api/request', { ...FORMS[2].valid, game: 'dnd' })), /sent=request/);
 });
 
-test('signup: an event without seats never fills', async () => {
-  const env = newEnv(); addEvent(env, '3', null);
+test('signup: a night with a fee and no seat count never fills', async () => {
+  const env = newEnv(); addEvent(env, '3', null, { fee_cents: 500 });
   for (const e of ['a', 'b', 'c']) await post(env, '/api/signup', { event_id: '3', name: 'P', email: `${e}@example.com` });
   assert.deepEqual(rows(env, 'SELECT DISTINCT waitlist FROM registrations'), [{ waitlist: 0 }]);
 });
@@ -224,6 +238,24 @@ test('unknown /api/* is a 404 JSON; other paths go to assets', async () => {
   assert.equal(await (await worker.fetch(new Request(ORIGIN + '/'), env)).text(), 'asset');
 });
 
+test('rate limit: the live site stores nothing while its count is not set up, and answers as for a failed spam check', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ success: true })); t.mock.method(console, 'error', () => {});
+  for (const f of FORMS) for (const [more, n] of [[{}, 0], [{ FORM_LIMIT: OPEN_DOOR }, 1]]) {
+    const env = { ...newEnv(), LOCAL: undefined, TURNSTILE_SECRET: 'real', ...more }; f.setup?.(env);
+    const r = await post(env, f.path, { ...f.valid, 'cf-turnstile-response': 'x' }, {}, LIVE);
+    assert.deepEqual([r.status, loc(r), rows(env, `SELECT * FROM ${f.table}`).length], [303, f.home + (n ? `?sent=${f.form}#${f.form}-ok` : `?${f.form}=error#${f.form}-err`), n]);
+  }
+});
+
+test('rate limit: one count for an address, and for an IPv6 one for its first four groups', async () => {
+  const seen = [], env = { ...newEnv(), FORM_LIMIT: { limit: async ({ key }) => { seen.push(key); return { success: false }; } } };
+  const key = async (ip, path = '/api/contact') => { await post(env, path, {}, { 'CF-Connecting-IP': ip }); return seen.at(-1); };
+  const home = await key('2001:db8::1');
+  for (const ip of ['2001:db8::2', '2001:db8:0:0:ffff::9', '2001:DB8:0:0:1:2:3:4', '2001:0db8:0000:0000::1']) assert.equal(await key(ip), home, ip);
+  const others = ['2001:db8:0:1::1', '2001:db8:1::1', '2001:db9::1', '::1', '1::', '1:2:3:4:5:6:7::', '203.0.113.7', '203.0.113.8', '::ffff:203.0.113.7', ''], keys = [home]; for (const ip of others) keys.push(await key(ip));
+  assert.equal(new Set(keys).size, keys.length); assert.equal(await key('203.0.113.7'), '203.0.113.7/api/contact'); assert.notEqual(await key('2001:db8::1', '/api/request'), home);
+});
+
 test('rate limit: a blocked caller gets 429 and nothing is stored', async () => {
   const env = { ...newEnv(), FORM_LIMIT: { limit: async () => ({ success: false }) } };
   const r = await post(env, '/api/contact', FORMS[3].valid);
@@ -234,11 +266,11 @@ test('rate limit: a blocked caller gets 429 and nothing is stored', async () => 
 test('turnstile: with a real secret and no token the post is refused; missing secret outside local fails closed', async () => {
   const env = { ...newEnv(), TURNSTILE_SECRET: 'other' };
   assert.equal(loc(await post(env, '/api/contact', FORMS[3].valid)), '/visit/?contact=error#contact-err');
-  const prod = { ...newEnv(), LOCAL: undefined };
+  const prod = { ...newEnv(), LOCAL: undefined, FORM_LIMIT: OPEN_DOOR };
   assert.equal(loc(await post(prod, '/api/contact', FORMS[3].valid)), '/visit/?contact=error#contact-err');
   // Both local passes (no secret, the public test secret) stop working on any other address, even with LOCAL set by mistake.
   for (const secret of [undefined, '1x0000000000000000000000000000000AA']) {
-    const env = { ...newEnv(), TURNSTILE_SECRET: secret };
+    const env = { ...newEnv(), TURNSTILE_SECRET: secret, FORM_LIMIT: OPEN_DOOR };
     assert.match(loc(await post(env, '/api/contact', FORMS[3].valid)), /sent=contact/);
     assert.match(loc(await post(env, '/api/contact', { ...FORMS[3].valid, 'cf-turnstile-response': 'x' }, {}, LIVE)), /contact=error/);
     assert.equal(rows(env, 'SELECT * FROM contacts').length, 1);

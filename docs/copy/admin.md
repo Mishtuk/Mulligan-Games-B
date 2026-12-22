@@ -158,6 +158,21 @@ Limits from `.work/05e/report.md`; some are the designer's estimates. A longer t
 | Log, search | `admin/log/index.html` | Find | no change | 34 / 41 | Good |
 | Log lines | `admin/js/words.js` | Added sign-up ‹64› by hand. / Set ‹Fri, Jan 1› to closed. / ‹Fri, Jan 1› has its usual hours again. / Put want list ‹2› aside. | no change | free | Good. Off and back: the table "Log" |
 
+## Order 14, new lines (the coder's words, for the writer to read)
+
+| Slot | File | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| Beside "Signed in as" | `admin/js/ui.js` | Sign out |  |  | Not in the preview |
+| Under a name on a night | `admin/js/night.js` | Same email more than once |  |  | Also when it is there three times |
+| Behind a name on a night | `admin/js/night.js` | Remove this and later sign-ups |  |  | Only when somebody signed up later |
+| ... its question | `admin/js/night.js` | Remove ‹23 sign-ups› from ‹Pauper Night›? |  |  |  |
+| ... its text | `admin/js/night.js` | Their names and emails are deleted for good. It cannot be undone, and nobody is emailed. |  |  | Names and Copy emails stand under it |
+| ... its answers | `admin/js/night.js` | Remove for good / Keep them |  |  |  |
+| ... its result | `admin/js/night.js` | Removed: ‹23 sign-ups are› deleted.‹ A seat is free: move somebody up from Waiting.› |  |  |  |
+| ... in the log | `admin/js/words.js` | Removed ‹23 sign-ups› from ‹Pauper Night› on ‹Fri, Dec 25›. |  |  |  |
+| ... its result, somebody else removed them first | `admin/js/night.js` | Removed: They were gone already. |  |  |  |
+| Inbox, more than 500 of one kind waiting: between the 250 oldest and the 250 newest | `admin/js/inbox.js` | ‹Messages›: ‹103› more not shown here. Finish some of these, then reload the page. |  |  | The kind stands first, because All mixes three. It said nothing about reloading. Right for 1 as well |
+
 ## Lines that go
 
 - `night.js`: "‹N› older sign-ups not in this list. It holds the newest 200." After order 08c the list holds everybody.

@@ -57,7 +57,7 @@ CREATE TABLE sales (
   ends_on TEXT NOT NULL,
   hidden INTEGER NOT NULL DEFAULT 0
 );
--- Who changed what. at is UTC; before and after are JSON of the changed fields. Inbox rows hold the row id only.
+-- Who changed what. at is UTC; before and after are JSON of the changed fields. Inbox rows hold the row id only; a run of sign-ups removed at once holds the night and how many.
 CREATE TABLE log (
   id INTEGER PRIMARY KEY,
   at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
@@ -71,7 +71,7 @@ CREATE TABLE log (
 );
 
 -- Public forms. AUTOINCREMENT: a deleted row's number is never used again, so a log line keeps meaning the same row.
--- people = seats this sign-up takes. email NULL = a walk-in a manager added.
+-- people = seats this sign-up takes. email NULL = a walk-in a manager added. The same email may stand here twice: the form never says who is on a list.
 CREATE TABLE registrations (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   event_id TEXT NOT NULL REFERENCES events(id),
@@ -80,9 +80,9 @@ CREATE TABLE registrations (
   people INTEGER NOT NULL DEFAULT 1 CHECK (people BETWEEN 1 AND 4),
   players_note TEXT NOT NULL DEFAULT '',
   waitlist INTEGER NOT NULL DEFAULT 0,
-  created TEXT DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE (event_id, email)
+  created TEXT DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX registrations_event ON registrations(event_id);
 -- cards: one per line, as in requests.
 CREATE TABLE buylists (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

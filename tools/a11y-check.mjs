@@ -241,6 +241,12 @@ try {
     await t.ev(`document.querySelector('#${id} [type=submit]').click()`); await until(t, `document.activeElement.id === '${id}-sent'`, 6000);
     s = await t.ev(`({ errs: __errs, focus: document.activeElement.id, form: document.getElementById('${id}').hidden, words: document.getElementById('${id}-sent').innerText.length, url: location.pathname + location.search })`);
     ok(!s.errs.length && s.focus === id + '-sent' && s.form && s.words > 20 && s.url === p, `form ${p}: sent, the panel has the focus ${JSON.stringify(s)}`);
+    // on a shared phone the next person who goes Back finds an empty form (Chrome keeps the page here; forms.js also empties it on leaving, for a browser that does not); a form not sent keeps its text
+    const back = async () => { await t.go(base + '/privacy/'); await t.ev('history.back()').catch(() => {}); await until(t, `location.pathname === '${p}' && document.readyState === 'complete' && !document.documentElement.dataset.wait`, 8000); await sleep(300); return t.ev(`(() => { const f = document.getElementById('${id}'), panel = document.getElementById('${id}-sent'); return { kept: !!window.__kept, form: !f.hidden, panel: !panel.hidden, left: [f.elements.name.value, f.elements.email.value, (f.elements.message ?? f.elements.cards ?? f.elements.players_note).value, panel.querySelector('.lines').textContent].join(''), focus: document.activeElement.tagName }; })()`); };
+    const fill = `(() => { const e = document.querySelector('#${id} [name=name]'); e.value = 'Halfway'; e.dispatchEvent(new Event('input', { bubbles: true })); })()`;
+    await t.ev('window.__kept = 1'); s = await back();
+    ok(s.kept && s.form && !s.panel && !s.left && s.focus === 'BODY', `form ${p}: Back after sending, page kept ${JSON.stringify(s)}`);
+    await t.ev(fill); s = await back(); ok(s.left === 'Halfway', `form ${p}: Back keeps what was not sent ${JSON.stringify(s)}`);
     await t.close();
   }
   // 5. scripts OFF: no control of any form, no link that needs a script, and the line that says who to ask is in its place, at 100% and 200% text

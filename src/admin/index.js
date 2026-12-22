@@ -7,16 +7,6 @@ import { SHUT, TAKEN, fill, storeNow } from '../worker/store-day.js';
 import { verifyAccess } from './auth.js';
 
 const MAX_BODY = 16 * 1024;
-// Same as public/_headers (tested equal): Cloudflare does not promise that file when the Worker answers first.
-export const HEADERS = {
-  'Content-Security-Policy': "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://www.instagram.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
-  'Strict-Transport-Security': 'max-age=31536000',
-  'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'X-Frame-Options': 'DENY',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-  'Cross-Origin-Opener-Policy': 'same-origin',
-};
 
 // Thrown from anywhere below; admin() sends it.
 const refuse = (status, error, fields = {}, headers = {}) => { throw json({ error, fields }, status, headers); };
@@ -34,7 +24,6 @@ export async function admin(req, env) {
     res = err instanceof Response ? err : json({ error: 'That did not work. Nothing was saved.', fields: {} }, 500);
   }
   res = new Response(res.body, res);
-  for (const [k, v] of Object.entries(HEADERS)) res.headers.set(k, v);
   res.headers.set('Cache-Control', 'no-store');
   return res;
 }
@@ -54,8 +43,14 @@ async function route(req, env, who) {
 
   const [, form, row] = pathname.match(/^\/admin\/api\/inbox\/(signups|buylists|requests|contacts)(?:\/(\d{1,15}))?$/) ?? [];
   if (form && !row) {
-    allow(req, 'GET', ...(form === 'signups' ? ['POST'] : []));
-    return req.method === 'GET' ? json({ rows: await INBOX[form](db, searchParams.get('event')) }) : walkIn(db, await body(req, 'walkin'), who);
+    allow(req, 'GET', ...(form === 'signups' ? ['POST', 'DELETE'] : []));
+    if (req.method === 'GET') {
+      const rows = await INBOX[form](db, searchParams.get('event')); if (form === 'signups') return json({ rows });
+      const { n } = await db.prepare(`SELECT count(*) AS n FROM ${TABLE[form]} WHERE done = 0`).first();
+      return json({ rows, left: Math.max(0, n - 500) });
+    }
+    if (req.method === 'POST') return walkIn(db, await body(req, 'walkin'), who);
+    await body(req, form); return removeRun(db, searchParams, who);
   }
   if (form) {
     allow(req, 'PATCH', 'DELETE');
@@ -155,18 +150,21 @@ async function change(db, area, id, b, who) {
 
 // ---- inbox: what the public forms brought in ----
 const TABLE = { signups: 'registrations', buylists: 'buylists', requests: 'requests', contacts: 'contacts' };
-const newest = async (db, cols, table) => (await db.prepare(`SELECT ${cols} FROM ${table} ORDER BY id DESC LIMIT 200`).all()).results;
+// What waits, longest first, then the newest done ones. Past 500 open rows: the oldest 250 and the newest 250; left = how many are not in the list.
+const waiting = async (db, cols, table) => (await db.prepare(`SELECT * FROM (SELECT ${cols} FROM ${table} WHERE done = 0 AND (id IN (SELECT id FROM ${table} WHERE done = 0 ORDER BY id LIMIT 250)
+    OR id IN (SELECT id FROM ${table} WHERE done = 0 ORDER BY id DESC LIMIT 250)) ORDER BY id)
+  UNION ALL SELECT * FROM (SELECT ${cols} FROM ${table} WHERE done = 1 ORDER BY id DESC LIMIT 200)`).all()).results;
 const INBOX = {
   // event = one night's id: everybody on it, or somebody is not told that it is cancelled.
   signups: async (db, event) => (await db.prepare(`SELECT r.id, r.event_id, e.title, e.date, e.time, e.seats, (${TAKEN}e.id) AS seated, r.name, r.email, r.people, r.players_note, r.waitlist, r.created
     FROM registrations r JOIN events e ON e.id = r.event_id WHERE ${event === null ? 'e.date >= ? ORDER BY r.id DESC LIMIT 200' : 'e.id = ? ORDER BY r.id DESC'}`)
     .bind(event ?? addDays(storeNow().today, -7)).all()).results,
-  buylists: (db) => newest(db, 'id, name, email, payout, cards, note, done, created', 'buylists'),
-  requests: (db) => newest(db, 'id, name, email, game, cards, until, done, created', 'requests'),
-  contacts: (db) => newest(db, 'id, name, email, message, done, created', 'contacts'),
+  buylists: (db) => waiting(db, 'id, name, email, payout, cards, note, done, created', 'buylists'),
+  requests: (db) => waiting(db, 'id, name, email, game, cards, until, done, created', 'requests'),
+  contacts: (db) => waiting(db, 'id, name, email, message, done, created', 'contacts'),
 };
 
-// Log rows for the inbox hold the row id only, never a name or email.
+// Log rows for the inbox hold the row id only, or for a run of sign-ups the night and how many. Never a name or email.
 // Somebody at the counter: seated at once, also over the seats.
 async function walkIn(db, b, who) {
   const { errors, v } = check('walkin', b);
@@ -195,6 +193,20 @@ async function mark(db, form, id, b, who) {
     ]));
   }
   return json({ row: { id, ...v } });
+}
+
+// Everybody who signed up on the website for one night, from one number up to another: what the page listed, so nobody newer. Added at the counter = no email = stays.
+const RUN = 'event_id = ? AND id BETWEEN ? AND ? AND email IS NOT NULL';
+async function removeRun(db, q, who) {
+  const event = q.get('event') ?? '', [from, to] = ['from', 'to'].map((k) => (/^[1-9]\d{0,14}$/.test(q.get(k) ?? '') ? Number(q.get(k)) : 0));
+  const night = await db.prepare('SELECT title, date FROM events WHERE id = ?').bind(event).first();
+  refuseFields({ ...(!night && { event: 'Not a night' }), ...(!from && { from: 'A sign-up number' }), ...((!to || to < from) && { to: 'A sign-up number, not before the first' }) });
+  const [, gone] = await db.batch([
+    db.prepare(`INSERT INTO log (who, action, area, row_id, label, before) SELECT ?, 'delete run', 'signups', ?, ?, json_object('count', n, 'date', ?)
+      FROM (SELECT count(*) AS n FROM registrations WHERE ${RUN}) WHERE n > 0`).bind(who, event, night.title, night.date, event, from, to),
+    db.prepare(`DELETE FROM registrations WHERE ${RUN}`).bind(event, from, to),
+  ]);
+  return json({ removed: gone.meta.changes });
 }
 
 async function remove(db, form, id, who) {

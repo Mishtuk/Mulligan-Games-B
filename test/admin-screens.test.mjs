@@ -6,8 +6,8 @@ import worker from '../src/worker.js';
 import { makeD1 } from '../src/worker/d1-shim.js';
 import { storeNow } from '../src/worker/store-day.js';
 import { addDays, seedEvents } from '../src/lib/seed-events.js';
-import { decide, settle } from '../public/js/admin/late.js';
-import { asLive, cents, chips, itemCents, mailTo, sentence, siteWord, spans } from '../public/js/admin/words.js';
+import { DRAFT, decide, forget, put, settle } from '../public/js/admin/late.js';
+import { andLater, asLive, cents, chips, itemCents, mailTo, sentence, siteWord, spans, twice } from '../public/js/admin/words.js';
 import { sampleRows } from '../src/demo/sample-rows.js';
 
 const SCHEMA = fs.readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
@@ -58,9 +58,20 @@ test('on a date nobody confirmed a night is not called Open, and the dates are n
   assert.equal(spans(['2026-12-24', '2026-12-25', '2026-12-27', '2026-12-30', '2026-12-31', '2027-01-01']), 'Dec 24 to 25, Dec 27 and Dec 30 to Jan 1'); assert.equal(spans(['2026-12-24']), 'Dec 24');
 });
 
+test('a night: which emails are there more than once, and who came after somebody', () => {
+  const p = (id, email, waitlist = 0) => ({ id, email, waitlist }), rows = [p(1, 'a@example.com'), p(2, null), p(3, 'b@example.com', 1), p(5, 'a@example.com'), p(6, null)];
+  assert.deepEqual([...twice(rows)], ['a@example.com'], 'people without an email are not the same person');
+  assert.deepEqual(andLater(rows, rows[2]).map((r) => r.id), [3, 5]); assert.deepEqual(andLater(rows, rows[0]).map((r) => r.id), [1, 3, 5]);
+});
+
 test('an address cannot add a reader or a subject to the mail', () => {
   assert.equal(mailTo('ann@example.com'), 'mailto:ann@example.com');
   assert.doesNotMatch(mailTo('a?bcc=b@example.com&subject=x,c@example.com#'), /[?&,#]/);
+});
+
+test('the log says how many sign-ups went at once, and from which night', () => {
+  const line = (count) => sentence({ area: 'signups', action: 'delete run', row_id: 'w-2026-12-26', label: 'Pauper Night', before: { count, date: '2026-12-26' }, after: null });
+  assert.equal(line(23), 'Removed 23 sign-ups from Pauper Night on Sat, Dec 26.'); assert.equal(line(1), 'Removed 1 sign-up from Pauper Night on Sat, Dec 26.');
 });
 
 test('the log says what a player typed as it is', () => {
@@ -76,6 +87,15 @@ test('a note: saved, sent again, or asked about', () => {
   assert.equal(decide({ ...note, at: NOW - 599e3 }, { qty: 2 }, NOW), 'send'); assert.equal(decide({ ...note, at: NOW - 6e5 }, { qty: 2 }, NOW), 'ask', 'ten minutes old');
   assert.equal(decide({ ...note, field: 'price_cents', old: null, value: 300 }, { price_cents: null }, NOW), 'send', 'it had no price');
 });
+test('signing out: no half-typed text stays in the tab, a note of a price or a quantity does; never offered in the preview or on this computer', (t) => {
+  class Tab { getItem(k) { return this[k] ?? null; } setItem(k, v) { this[k] = String(v); } removeItem(k) { delete this[k]; } }
+  t.after(() => { delete globalThis.sessionStorage; }); globalThis.sessionStorage = new Tab(); put({ ...note, at: Date.now() });
+  for (const p of ['/admin/events/', '/admin/shop/', '/admin/']) sessionStorage.setItem(DRAFT + p, '{"values":{"name":"Ann"}}');
+  forget(); assert.deepEqual(Object.keys(sessionStorage), ['late']); assert.doesNotMatch(JSON.stringify(sessionStorage), /Ann/);
+  const ui = fs.readFileSync(new URL('../public/js/admin/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /KEEP = late\.DRAFT \+/); assert.match(ui, /DEMO \|\| data\.email === 'dev@localhost' \? \[\] : \[[^\n]*href: '\/cdn-cgi\/access\/logout', onclick: \(\) => late\.forget\(\)/);
+});
+
 test('settling a note looks first, and never sends over a change of somebody else', async () => {
   const run = async (qty, patch = { ok: true }) => {
     const calls = [], api = async (method, path, body) => { calls.push(method); return method === 'GET' ? { ok: true, data: { rows: [{ id: 'i1', qty }] } } : { ...patch, data: { row: { id: 'i1', ...body } } }; };

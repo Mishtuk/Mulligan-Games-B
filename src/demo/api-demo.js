@@ -14,6 +14,7 @@ import { sampleRows } from './sample-rows.js';
 
 const KEY = 'mulligan-demo-db', SITE = 'http://localhost'; // localhost: the Worker's own local mode, so no sign-in
 const NOT_SAVING = 'This browser is not saving the demo. Your changes last until you leave this page.';
+const SETTINGS = 'PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON'; // secure_delete: deleted text is overwritten, so it is not in the save
 let SQL, sqlite, DB, last = null, note = '', turn = Promise.resolve();
 
 const toText = (bytes) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
@@ -24,12 +25,12 @@ function read() { try { return localStorage.getItem(KEY); } catch { note = NOT_S
 // The save carries its table layout: one from an older preview does not fit this code and counts as unreadable.
 function save() {
   const text = JSON.stringify({ schema: SCHEMA, db: toText(sqlite.export()) });
-  sqlite.run('PRAGMA foreign_keys = ON'); // export() resets it
+  sqlite.run(SETTINGS); // export() resets them
   try { localStorage.setItem(KEY, text); last = text; note = ''; } catch { note = NOT_SAVING; }
 }
 
 async function use(db) {
-  db.run('PRAGMA foreign_keys = ON');
+  db.run(SETTINGS);
   const d = d1(db);
   await fill(d).run();
   sqlite = db; DB = d;

@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import worker from '../src/worker.js';
-import { HEADERS } from '../src/admin/index.js';
+import { HEADERS } from '../src/worker/http.js';
 import { makeD1 } from '../src/worker/d1-shim.js';
 import { addDays, seedEvents } from '../src/lib/seed-events.js';
-import { GAMES } from '../src/lib/rules.js';
+import { GAMES, RULES, check } from '../src/lib/rules.js';
 import { seedSql } from '../tools/seed-d1.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
@@ -80,6 +80,16 @@ test('sign-in: only a valid Access token gets in; every other kind is 403', asyn
   assert.equal((await (await send(env, 'GET', '/admin/api/me')).json()).email, 'manager@example.com');
 });
 
+test('sign-in: signing keys count for a day after they were loaded, whatever happens to the next load; then one good load lets everybody in at once', async (t) => {
+  const { verifyAccess } = await import('../src/admin/auth.js?keys'), now = Date.now(), H = 3600e3, env = { ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const look = (h) => verifyAccess(new Request(SITE + '/admin/', { headers: { 'Cf-Access-Jwt-Assertion': TOKEN } }), env, now + h * H);
+  let up = true; t.mock.method(globalThis, 'fetch', async () => { if (!up) throw new TypeError('Failed to fetch'); return Response.json(jwks); });
+  assert.equal(await look(0), 'manager@example.com');
+  up = false; assert.equal(await look(23), 'manager@example.com'); assert.equal(await look(25), null); assert.equal(await look(25), null);
+  up = true; assert.deepEqual(await Promise.all([look(25), look(25), look(25)]), Array(3).fill('manager@example.com'), 'no wait of five minutes');
+  assert.deepEqual(await Promise.all([look(75), look(75), look(75)]), Array(3).fill('manager@example.com'), 'the first page after a quiet weekend');
+});
+
 test('sign-in: the local bypass works at localhost and 127.0.0.1 only, and only with LOCAL', async () => {
   const get = (env, site) => worker.fetch(new Request(site + '/admin/api/me'), env);
   for (const site of ['http://localhost:4321', 'http://127.0.0.1:4321']) {
@@ -108,10 +118,22 @@ test('/admin pages: guarded before the files are read; security headers and no-s
   }
 });
 
+test('/api: the same headers on every answer: JSON, back to a page, refused, unknown, wrong method, over the limit', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const env = newEnv({ FORM_LIMIT: { limit: async ({ key }) => ({ success: !key.startsWith('9.') }) } }), form = 'application/x-www-form-urlencoded', seen = [];
+  const ask = async (path, method = 'GET', headers = {}, e = env) => { const r = await worker.fetch(new Request(SITE + path, { method, headers, body: method === 'POST' ? 'a=1' : undefined }), e); for (const [k, v] of Object.entries(HEADERS)) assert.equal(r.headers.get(k), v, r.status + ' ' + path + ' ' + k); seen.push(r.status); return r; };
+  for (const p of ['/api/live', '/api/stock']) assert.equal((await ask(p)).headers.get('Cache-Control'), 'public, max-age=60');
+  const back = await ask('/api/contact', 'POST', { 'Content-Type': form }); assert.equal(back.headers.get('Location'), '/visit/?contact=error#contact-err');
+  await ask('/api/contact', 'POST', { 'Content-Type': form, Origin: 'https://evil.example' }); await ask('/api/nope'); assert.equal((await ask('/api/contact')).headers.get('Allow'), 'POST'); await ask('/api/live', 'POST');
+  await ask('/api/contact', 'POST', { 'Content-Type': 'text/plain' }); await ask('/api/contact', 'POST', { 'Content-Type': form, 'CF-Connecting-IP': '9.9.9.9' }); await ask('/api/live', 'GET', {}, { ...env, DB: null });
+  assert.deepEqual(seen, [200, 200, 303, 403, 404, 405, 405, 415, 429, 500]);
+});
+
 // ---- every route ----
 const ROUTES = [['GET', '/me'], ['GET', '/log'],
   ['POST', '/inbox/signups', { event_id: 'e1', name: 'Cy', people: 2 }], ['GET', '/inbox/signups?event=e1'], ['PATCH', '/inbox/requests/1', { until: '2099-01-01' }], ['PATCH', '/days/ID', { open: '10:00', close: '24:00' }],
   ...['weekly', 'events', 'items', 'sales', 'days'].flatMap((a) => [['GET', '/' + a], ['POST', '/' + a, VALID[a]], ['PATCH', '/' + a + '/ID', { hidden: 1 }]]),
+  ['DELETE', '/inbox/signups?event=e1&from=1&to=2', {}],
   ...['signups', 'buylists', 'requests', 'contacts'].flatMap((f) => [['GET', '/inbox/' + f], ['PATCH', '/inbox/' + f + (f === 'signups' ? '/2' : '/1'), f === 'signups' ? { waitlist: 0 } : { done: 1 }], ['DELETE', '/inbox/' + f + '/1', {}]])];
 
 test('every admin route: 403 without a token; every write also refuses a wrong or missing Origin, another site, non-JSON, unknown fields', async () => {
@@ -210,6 +232,18 @@ test('field rules: lengths, ranges, real dates, https links, sale order; the gam
   const sale = (await api(env, 'POST', '/sales', { ...VALID.sales, starts_on: '2026-12-05', ends_on: '2026-12-10' })).row;
   assert.ok((await api(env, 'PATCH', '/sales/' + sale.id, { ends_on: '2026-12-04' }, 422)).fields.ends_on); // checked against the stored start
   assert.deepEqual(GAMES, [...JSON.parse(read('src/data/games.json')).map((g) => g.id), 'other']);
+});
+
+test('an email has none of the signs that split an address list and nothing unseen; a name has something to see', () => {
+  const mail = (email) => !check('contact', { name: 'Ann', email, message: 'Hi' }).errors.email;
+  for (const c of '"(),:;<>[]\\') for (const e of ['a' + c + 'b@example.com', 'a@ex' + c + 'ample.com']) assert.ok(!mail(e), e);
+  for (const c of [0, 7, 0x7f, 0xad, 0x200b, 0x202e, 0x2066, 0xfeff, 0x3164, 0x115f, 0x2800, 0x34f, 0xfe0f]) assert.ok(!mail('a' + String.fromCharCode(c) + 'b@example.com'), c.toString(16));
+  for (const e of ['o\'brien+shop@example.com', 'ann.lee@mail.example.co.uk', 'jose@ejemplo.example']) assert.ok(mail(e), e);
+  const forms = Object.keys(RULES).filter((k) => k === 'walkin' || RULES[k].email); assert.equal(forms.length, 5);
+  for (const form of forms) {
+    for (const c of [0x200b, 0x202e, 0x3164, 0x2800, 0xfe0f]) assert.equal(check(form, { name: String.fromCharCode(c).repeat(3) }).errors.name, 'Fill this in', form + ' ' + c.toString(16));
+    for (const name of ['Ann', '李', '7', 'Ann' + String.fromCharCode(0x200d) + 'a']) assert.equal(check(form, { name }).errors.name, undefined, form + ' ' + name);
+  }
 });
 
 // ---- changes and the log ----
@@ -329,6 +363,18 @@ test('inbox: lists, done, move up, delete one person; the log keeps the row id o
   assert.ok(log.every((l) => l.label === '' && l.before === null && l.after === null));
 });
 
+test('inbox: what is not done is listed, longest waiting first, however much is done after it; past 500 the oldest 250, the newest 250 and how many are left out; with the newest 200 done', async () => {
+  const INTO = { buylists: "(name, email, payout, cards, done) SELECT 'P', 'p@example.com', 'cash', 'x', ? FROM n", requests: "(name, email, game, cards, until, done) SELECT 'P', 'p@example.com', 'magic', 'x', NULL, ? FROM n", contacts: "(name, email, message, done) SELECT 'P', 'p@example.com', 'x', ? FROM n" };
+  for (const [table, into] of Object.entries(INTO)) {
+    const env = newEnv(), put = (count, done) => env.DB.raw.prepare('INSERT INTO ' + table + ' ' + into.replace('SELECT', 'WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ' + count + ') SELECT')).run(done);
+    const list = () => api(env, 'GET', '/inbox/' + table), ids = async (done) => (await list()).rows.filter((r) => r.done === done).map((r) => r.id);
+    put(1, 0); put(210, 1); if (table === 'requests') env.DB.raw.exec("UPDATE requests SET until = '2099-01-01' WHERE id = 1"); // put aside
+    assert.deepEqual(await ids(0), [1], table); const old = await ids(1); assert.deepEqual([old.length, old[0], old.at(-1)], [200, 211, 12]);
+    put(499, 0); assert.deepEqual([(await ids(0)).length, (await list()).left], [500, 0], '500 open: all of them');
+    put(600, 0); put(1, 0); const open = await ids(0); assert.deepEqual([open.length, open[0], open[249], open[250], open.at(-1), (await list()).left], [500, 1, 460, 1062, 1311, 601], 'a flood: the row before it and the row after it are both there');
+  }
+});
+
 test('people, not rows: lists, the check on fewer seats, moving up over the seats, and a weekly change of seats that skips fuller dates', async (t) => {
   at(t, '2026-12-21T17:00:00Z'); // Monday
   const env = newEnv(), id = (await api(env, 'POST', '/weekly', VALID.weekly)).row.id, night = id + '-2027-01-01';
@@ -360,6 +406,25 @@ test('walk-in: seated at once, also over the seats and twice on one night withou
   const log = (await api(env, 'GET', '/log')).rows.filter((l) => l.area === 'signups');
   assert.deepEqual(log.map((l) => [l.action, l.row_id, l.label, l.before, l.after]), ['6', '5', '4', '3'].map((id) => ['add', id, '', null, null]));
   assert.doesNotMatch(JSON.stringify(log), /Dee/);
+});
+
+test('a run of sign-ups on one night goes in one step: only who was listed, only that night, never somebody added at the counter; one log line without a name', async () => {
+  const env = newEnv(), live = async () => (await (await worker.fetch(new Request(SITE + '/api/live'), env)).json()).events.find((e) => e.id === 'big').seats_left, left = () => rows(env, 'SELECT id, event_id, name FROM registrations ORDER BY id');
+  env.DB.raw.exec("INSERT INTO events (id, date, game, title, seats) VALUES ('big', '2099-01-01', 'magic', 'Pauper Night', 20), ('other', '2099-01-02', 'magic', 'Other', 20)");
+  const put = (name, event = 'big', email = name.toLowerCase() + '@example.com', waitlist = 0) => env.DB.raw.prepare('INSERT INTO registrations (event_id, name, email, waitlist) VALUES (?, ?, ?, ?)').run(event, name, email, waitlist).lastInsertRowid;
+  for (let i = 1; i <= 5; i++) put('Real' + i);
+  let from, to; for (let i = 1; i <= 74; i++) { to = put('Fake' + i, 'big', 'f' + i + '@example.com', Number(i > 15)); from ??= to; if (i === 30) { put('Counter', 'big', null); put('Elsewhere', 'other'); } }
+  assert.equal(await live(), 0); const all = left(), go = (q, status, more) => api(env, 'DELETE', '/inbox/signups' + q, more, status);
+  for (const q of ['', '?event=big', '?event=big&from=' + from, '?event=big&to=' + to, '?from=' + from + '&to=' + to, '?event=&from=' + from + '&to=' + to, '?event=nope&from=' + from + '&to=' + to, ...['0', '-1', '1.5', '6x', '%20', '1e3', '6%20OR%201=1', '9'.repeat(20)].flatMap((x) => ['?event=big&from=' + x + '&to=' + to, '?event=big&from=' + from + '&to=' + x]), '?event=big&from=' + to + '&to=' + from, "?event=big'%20OR%201=1--&from=" + from + '&to=' + to]) assert.ok(Object.keys((await go(q, 422)).fields).length, q);
+  const range = '?event=big&from=' + from + '&to=' + to, raw = (headers) => send(env, 'DELETE', '/admin/api/inbox/signups' + range, undefined, headers);
+  for (const headers of [{ 'Cf-Access-Jwt-Assertion': null }, { Origin: 'https://evil.example' }, { Origin: null }, { 'Sec-Fetch-Site': 'cross-site' }]) assert.equal((await raw(headers)).status, 403);
+  assert.deepEqual(left(), all, 'nothing was deleted'); assert.deepEqual(rows(env, 'SELECT * FROM log'), []);
+
+  put('Newer'); assert.deepEqual(await go(range), { removed: 74 });
+  assert.deepEqual(left().map((r) => r.name), ['Real1', 'Real2', 'Real3', 'Real4', 'Real5', 'Counter', 'Elsewhere', 'Newer']); assert.equal(await live(), 13);
+  assert.deepEqual(await go(range), { removed: 0 }); const { rows: log } = await api(env, 'GET', '/log'); assert.equal(log.length, 1, 'nothing to remove: nothing to log');
+  assert.deepEqual([log[0].action, log[0].area, log[0].row_id, log[0].label, log[0].before, log[0].after], ['delete run', 'signups', 'big', 'Pauper Night', { count: 74, date: '2099-01-01' }, null]); assert.doesNotMatch(JSON.stringify(log), /Fake|f\d+@/);
+  env.DB.raw.exec("CREATE TRIGGER no_log BEFORE INSERT ON log BEGIN SELECT RAISE(ABORT, 'log is broken'); END"); const quiet = console.error; console.error = () => {}; try { await go('?event=big&from=1&to=999', 500); } finally { console.error = quiet; } assert.equal(left().length, 8, 'no log line, no removal');
 });
 
 test('inbox numbers are never used again, so a log line cannot come to mean somebody else', async () => {

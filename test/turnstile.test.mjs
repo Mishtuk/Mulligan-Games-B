@@ -49,6 +49,9 @@ test('key mode: a build with TURNSTILE_SITE_KEY puts one widget inside each form
       const scripts = h.match(/<script[^>]+src="https:[^"]+"[^>]*>/g) ?? [];
       assert.deepEqual(scripts.map((x) => x.match(/src="([^"]+)"/)[1]), own.length ? [API] : [], f); for (const x of scripts) { assert.match(x, /\bdefer\b/); assert.ok(h.indexOf('type="module"') < h.indexOf(x), 'after the page\'s own modules, which make its callbacks'); }
     }
+    // Every other host the policy lets in is one a page loads something from.
+    const policy = fs.readFileSync(new URL('../public/_headers', import.meta.url), 'utf8').match(/Content-Security-Policy: (.+)/)[1], loads = new Set(list.flatMap((f) => [...fs.readFileSync(f, 'utf8').matchAll(/\ssrc="(https?:\/\/[^/"]+)/g)].map((m) => m[1])));
+    assert.deepEqual(new Set(policy.match(/https?:\/\/[^\s;]+/g)), loads);
     t.diagnostic(`${list.length} page(s), ${forms} form(s)`);
     assert.match(fs.readFileSync(path.join(out, 'privacy/index.html'), 'utf8'), /Cloudflare checks that a person is sending the form/, 'Privacy names the third-party check');
   } finally { fs.rmSync(out, { recursive: true, force: true }); }
@@ -63,7 +66,7 @@ test('CSP in public/_headers lets the widget run: script-src, frame-src and conn
 
 test('Worker reads the field the widget posts (cf-turnstile-response) and sends it to siteverify', async () => {
   const schema = fs.readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
-  const env = { DB: makeD1(schema), TURNSTILE_SECRET: 'real-secret', ASSETS: { fetch: () => new Response('') } };
+  const env = { DB: makeD1(schema), TURNSTILE_SECRET: 'real-secret', FORM_LIMIT: { limit: async () => ({ success: true }) }, ASSETS: { fetch: () => new Response('') } };
   const real = globalThis.fetch; const seen = [];
   globalThis.fetch = async (u, init) => { seen.push([String(u), init.body.get('response'), init.body.get('secret')]); return Response.json({ success: init.body.get('response') === 'good' }); };
   try {
