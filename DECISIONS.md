@@ -105,3 +105,9 @@ used in two rounds gets deleted.
 - **D23** (2026-12-21, boss): What goes in the data refresh (order 04)? **Ruling:** Nauctis, Bouncer Bound, Diva Fever, EB-06 and OP-19 join the five sets we have; Darkhold Destiny, PEB-01, The Reckoning and
   Flowing Fists wait until nearer or confirmed. cEDH dates carry no start time, because the store's flyer and Wizards disagree about Sundays at 2pm. The two championships show noon and $15 / $30, the store's own
   post. An event registered on TopDeck takes no sign-ups on our site. **Why:** two lists for one event would lose players; found while writing the order.
+- **D24** (2026-12-21, judge; reading by the boss): Which direction wins? **Ruling:** a, the opening hand (4.07; c 3.85, b 3.80). The ten conditions and five grafts in `docs/jury/01-directions-verdict.md` are binding.
+  **How condition 2 is read (design advisor's rule):** from `shownReleases`, sets with `image` or `product` first, then the nearest date counting a coming prerelease, ties by `releases.json`; six at most, shown in
+  `shownReleases` order, opening on the first with full-frame art. **Why:** nearest dates alone put four sets without a picture on the stage and drop Star Trek and Delta Reign; the owner wants products shown large, and
+  each picture approved later moves its set up by itself. Checked by the boss on five dates from Dec 21 to Feb 12.
+- **D25** (2026-12-21, boss): Must forms send with scripts off? **Ruling:** no. On the real site the Worker refuses a form without the spam check's token, and that check needs scripts. With scripts off the page shows nights and hours
+  as built, and each form hides its fields and says to ask at the counter or on Instagram; the same help shows if the check is blocked. This replaces "forms work with and without scripts" in PLAN's technical gate. **Why:** a form that looks ready and always fails is worse.

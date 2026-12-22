@@ -57,4 +57,4 @@ Stop after 6 loops or when two loops in a row gain under 0.1, and say which.
 
 ## Technical gate
 Build and tests pass; no console errors; no sideways scroll 320 to 1920; 4.5:1 text in both themes; keyboard and
-200% text; forms work with and without scripts; hostile input stays inert; reduced motion stops all auto motion.
+200% text; forms send, and say where to go with scripts off (D25); hostile input stays inert; reduced motion stops all auto motion.
