@@ -325,7 +325,7 @@ The final words, slot by slot: `docs/copy/pages.md` (public) and `docs/copy/admi
 | Ask at the counter what we pay | how the store pays, until the owner says so | cash or credit, best prices |
 | starter deck | ST-37, ST-38 | pack |
 | Near mint, Light play, Medium play, Heavy play, Damaged | wear, on every screen | lightly played |
-| Take off the website; Put it back on the website | managers: players do not see it | hide, show, delete |
+| Take off the website; Put back on the website | managers: players do not see it | hide, show, delete |
 | Cancel; Bring this night back | managers: players see it with the word Cancelled | take off |
 | Remove, Delete for good | managers: it is gone and cannot come back | |
 | Put aside until | managers: a held thing on the shelf | reserved |
