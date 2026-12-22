@@ -1,4 +1,6 @@
 # Design: Manager area ("Back office")
+
+**Amended 2026-12-21: "Look" is void (D17, DESIGN.md will replace it); "Sign in", roles, item photos and bulk paste are cut (D19).**
 Owner 2026-11-20: managers sign in and make minute changes to events, sales and shop items, and see logs, without a developer. Users: busy non-technical staff, phone at the counter or laptop. Hard rules 1, 2, 3, 13 apply (escaped output, prepared statements, a test per form). Dark and light follow `docs/meeting/spec-dark.md`.
 
 ## Look

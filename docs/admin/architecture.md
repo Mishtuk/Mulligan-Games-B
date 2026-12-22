@@ -1,5 +1,7 @@
 # Admin, live data and logs: architecture plan
 
+**Amended 2026-12-21 by D19 in `DECISIONS.md`, which cuts parts of this plan. Where they differ, D19 wins.**
+
 Advisor plan, 2026-11-20, for the boss. Nothing is built yet. Owner goal (CONTEXT 2026-11-20): managers sign in, add singles,
 shop items, events and sales, make small changes, and see the site's logs, without a developer. Binding: hard rules 1, 3, 5,
 6; D3; D5 (Astro static + one Worker + D1); D10/D11 (the Pages preview never fakes a send or real data).

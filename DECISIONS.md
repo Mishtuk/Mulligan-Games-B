@@ -70,3 +70,26 @@ used in two rounds gets deleted.
 
 - **D17** (2026-12-21, owner + main session): Keep or restart? **Ruling:** restart the whole look on branch `rebuild`; the first build stays at tag `v1-first-build`. Look rulings D4, D6-D9, D11, D12, D14-D16 and any later look or budget ruling above are void. D1, D2, D3, D5, D10 (preview build) and D13 (admin architecture) stand. **Why:** owner is not set on the look and asked for a major overhaul, from scratch if better.
 - **D18** (2026-12-21, main session): Small publisher pictures? **Ruling:** the ones already in the repo are enlarged with Real-ESRGAN (owner-approved method, no invented content); tiny legal text on boxes is not legible at large size, so replace with publisher originals once the owner OKs the downloads. **Why:** products must be shown large.
+- **D19** (2026-12-21, boss; amends D13): Is `docs/admin/architecture.md` the right size for one shop, a handful of staff and a few hundred singles? **Ruling:** the core stands, the rest
+  is cut. Where this entry and `architecture.md` or `docs/admin/design.md` differ, this entry wins.
+  **Kept:** Cloudflare Access with the token checked again in the Worker, prepared statements, escaped output, a log row in the same batch as every change, cross-site request
+  checks, a hostile-input test per route, demo mode, weekly nights and dated nights as separate tables, a daily job.
+  **Cut, and why:**
+  1. *Worker-written page regions, the `h()` writer, parity tests, page cache.* Every region would be drawn twice (Astro and Worker) and kept equal by tests. Instead pages load `/api/live`
+     and `/api/stock` and fill in with `textContent`. This also lets the preview show a manager's change on the public page.
+     **Settled with the technical advisor, binding on the Home and Events orders:** the built HTML itself carries, beside the nights: "Nights can change. Check our Instagram before you
+     travel." (linked; phone once confirmed). Script removes it only after `/api/live` succeeds; give up after 4 seconds. Live data replaces dated nights in its 28 days, so hidden
+     nights disappear and cancelled ones say Cancelled. No HTML rewriting in the Worker: it would put Home behind the Worker and D1 and only help visitors whose scripts fail.
+  2. *Staff table, owner and staff roles, Staff screen, settings.* Two lists of the same people drift apart. The Access list is the only one; everyone on it is a manager; the log names who did what.
+  3. *Sign-in table, form counts, hashed network addresses, `LOG_SALT`.* Access logs sign-ins, the Inbox shows what forms brought in, Workers logs show errors. Less personal data held.
+  4. *Edit counters and "changed by someone else" errors.* Only changed fields are sent, last write wins, the log holds before and after.
+  5. *Server search, wildcard escaping, search and admin rate limits, paging.* A few hundred singles go to the browser in one small list and are searched there. Revisit past about 2,000.
+  6. *Releases in the database, image list, Releases screen.* A new set needs a picture, a credit and checked box contents, which is our job. Managers add the product as a sealed item.
+     Cost: new release pages still need us and a rebuild. Revisit after the public site is accepted.
+  7. *Verbatim first migration plus ALTERs, UTC start times, number ids by list order.* No database exists yet, so one clean file. Store-clock date and time, and ids made from the night
+     itself, so an edited list can never sign someone up for the wrong night.
+  8. *Password sign-in screen (design.md), bulk paste, item photos, item card number and language, sale links, separate hide and cancel routes.* Nobody asked, or one field does it.
+  **Against the research refresh:** the cEDH dates have no published time and sign up on TopDeck, so an event's time may be empty and an event may carry an https sign-up link.
+  Wed Dec 30 has no Standard Showdown, which confirms single dates must be cancellable.
+  **Technical advisor's points on order 02:** all taken: store-clock dates, one local-mode guard, weekly changes that spare one-night changes, one-transaction writes, a seed without samples,
+  no automatic deletion of form rows until the owner picks a period (advice: 12 months; replaces D13's 180 days), backup steps in the README.
