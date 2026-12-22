@@ -3,7 +3,7 @@ import { live, now } from './fixtures.js';
 import { openState, toWeek, zoned } from '/public/js/hours.js';
 import { champCards, dayCards, releaseCard, releaseInk, wayCards } from './cards.js';
 import { setHand, startHand } from './hand.js';
-import { builtIn, seatHref, seatWord, sevenDays, teacher, tonight } from './nights.js';
+import { builtIn, joins, seatHref, seatWord, sevenDays, teacher, tonight } from './nights.js';
 import { drawRest, startStage } from './stage.js';
 import { checkTheme } from './theme.js';
 import { drawSale, drawWeek } from './week.js';
@@ -18,7 +18,8 @@ for (const tr of document.querySelectorAll('.hours tr')) tr.classList.toggle('to
 function draw(rows) {
   const week = sevenDays(rows, week7, tz, at), t = tonight(week, min), go = $('.go-seat');
   $('.say-now').textContent = t.say + '.'; $('.say-more').textContent = t.more; $('.teach').textContent = teacher(rows, today);
-  go.hidden = !t.event; if (t.event) { go.href = seatHref(t.event); go.textContent = seatWord(t.event); }
+  const seat = t.event && joins(t.event); go.hidden = !t.event && !t.go;
+  go.href = seat ? seatHref(t.event) : $('.visit .btn').href; go.textContent = seat ? seatWord(t.event) : 'Get directions';
   setHand(0, dayCards(week, min)); setHand(2, wayCards(rows, Object.keys(week7).filter((d) => week7[d]).map(Number)));
   drawWeek(week, min);
 }

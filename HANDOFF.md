@@ -15,10 +15,10 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 04 | [x] Data refresh from `docs/research/refresh-2026-12-21.md` (accepted 2026-12-21, f0bf9fb) | coder | - | Past nights gone, cEDH and championship dates, Discord and new sets in; an event without a time breaks nothing |
 | 05a | Home to the verdict, `site.css`, DESIGN.md (checked, D26; three small changes in its "Fix round" are open) | designer of a | 01 | Ten conditions and five grafts each proved by a picture; both themes measured at 4.5:1 |
 | 05b | Every other public page (edited after 05a, ready) | same designer | 05a fix round | A stranger can tell the pages apart; every form and list state drawn |
-| 05c | Managers' screens (edited after 05a, ready) | designer of c, beside 05b | 05a | Tonight cancelled in three taps; ten singles by keyboard alone |
+| 05c | Managers' screens (sent) | designer of c, beside 05b | 05a | Tonight cancelled in three taps; ten singles by keyboard alone |
 | 06 | Words for every page and message | writer, with designer | 05b, 05c | No page needs a made-up line; every fact has a source |
 | 07 | Pictures for the new sets | designer picks, coder prepares | owner's OK to download | Each new set has a large credited picture, or a designed look without one |
-| 08 | Shell and Home; clear out the first build (written, waits for the technical advisor) | coder, beside 05b and 05c | 04, 05a fix round | `npm test` has no failures; Home passes the technical gate at 390, 768, 1280, 1600; carries the "Nights can change" line (D19) |
+| 08 | Shell and Home; clear out the first build (advisor-checked, two parts, D27; starts at the commit of 05a's fix round) | coder, beside 05b and 05c | 04, 05a fix round | `npm test` has no failures; Home passes the technical gate at 390, 768, 1280, 1600; carries the "Nights can change" line (D19) |
 | 09 | Events and sign-up, live | coder | 05b, 08 | A cancelled night shows cancelled within a minute; "Nights can change" line stays unless live data loads (D19); with scripts off the page says how to sign up instead (D25); `/api/seats` gone |
 | 10 | Shop, product pages, singles search | coder | 05b, 08 | A card added by staff is found by name; an empty search leads to the want list |
 | 11 | Sell, Visit, Privacy, 404 | coder | 05b, 08 | Both forms send, and with scripts off say where to go (D25); Privacy says what is kept and how long |
@@ -34,6 +34,7 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 - 12: showing a weekly night again also shows coming dates that were hidden one by one; a cancelled date stays cancelled. The screen says so and offers Cancel for a single night.
 - 09 to 11: the Sunday flyer (`ig-series`) says cEDH starts at 2pm; do not show it until the owner answers the Sunday question below.
 - 09 to 11: bring over the "Carry over" list from 05b's report, and delete the first build's scripts for the pages built. `design/site/` goes after 13.
+- 09 to 11: a page with a form never reloads itself (D27); only Home does.
 - 09: `/events/?night=<id>#seat` picks from known nights only (D26); the word per night comes from `nights.js`.
 - 06: Home says "Tonight" over a day whose events start at noon or 2pm; decide when it should say "Today".
 - 15: weak spots of Home named in D26 point 3; nobody has tried Safari, Firefox, a real phone or a screen reader.

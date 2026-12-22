@@ -1,5 +1,5 @@
 // The only place with test rows. The coder points home.js at api.js (live) and the real clock instead, and deletes this file.
-// ?case=busy|long|empty|closed|cancelled|full|notime|sale|nolive|picture|few    ?text=200 doubles the root text size.
+// ?case=busy|long|empty|closed|cancelled|full|notime|sale|nolive|picture|few    ?text=200 doubles the root text size.   ?day=2027-09-01 is that afternoon.
 import { eventsToday } from '/public/js/hours.js';
 
 const q = new URLSearchParams(location.search), what = q.get('case');
@@ -7,7 +7,7 @@ if (q.get('text') === '200') document.documentElement.classList.add('text-200');
 const block = (id) => document.getElementById(id);
 const data = JSON.parse(block('events-data').textContent), tz = 'America/New_York';
 
-export const now = () => new Date(what === 'closed' ? '2026-12-28T15:30:00-05:00' : '2026-12-26T15:30:00-05:00');
+export const now = () => new Date((q.get('day') ?? (what === 'closed' ? '2026-12-28' : '2026-12-26')) + 'T20:30:00Z');
 
 // Rows in the shape of /api/live: 28 days from today.
 const start = Date.parse(now().toLocaleDateString('en-CA', { timeZone: tz }) + 'T17:00:00Z');

@@ -1,7 +1,7 @@
 // The week list. Rows come from the same two templates the scripts-off list was written with.
 import { fmtTime } from '/public/js/hours.js';
 import { suitOf } from './art.js';
-import { money, seatHref, seatText, seatWord, state } from './nights.js';
+import { joins, money, seatHref, seatText, seatWord, state } from './nights.js';
 
 const $ = (id) => document.getElementById(id);
 const PLAIN = { crown: 'Four players, 100-card decks.', pack: 'Open packs, build a deck from what you keep.' };
@@ -21,8 +21,8 @@ export function drawWeek(week, min) {
       const bits = [PLAIN[suit] && !told.has(suit) && !/cedh/i.test(e.title) ? PLAIN[suit] : '', s === 'free' && e.seats ? seatText(e).replaceAll(' ', '\xa0') + '.' : ''].filter(Boolean); told.add(suit);
       if (bits.length) at('.plain').textContent = bits.join(' '); else at('.plain').remove();
       const a = at('.seat');
-      if (s === 'free' || s === 'full') { a.href = seatHref(e); a.textContent = s === 'full' ? 'Full: join the waitlist' : /TopDeck/.test(seatWord(e)) ? 'Register on TopDeck' : 'Hold a seat'; const v = document.createElement('span'); v.className = 'vh'; v.textContent = ', ' + e.title + ', ' + d.name; a.append(v); }
-      else { const t = document.createElement('span'); t.className = 'word'; t.textContent = { off: 'Cancelled', on: 'On now', past: 'Started earlier' }[s]; a.replaceWith(t); }
+      if (joins(e) && (s === 'free' || s === 'full')) { a.href = seatHref(e); a.textContent = seatWord(e).replace('Join the', 'Full: join the'); const v = document.createElement('span'); v.className = 'vh'; v.textContent = ', ' + e.title + ', ' + d.name; a.append(v); }
+      else { const t = document.createElement('span'); t.className = 'word'; t.textContent = { off: 'Cancelled', on: 'On now', past: 'Started earlier' }[s] ?? seatWord(e); a.replaceWith(t); }
       return r;
     }));
     li.classList.toggle('tall', today && d.events.length > 3); return li;

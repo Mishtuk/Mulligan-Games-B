@@ -106,7 +106,7 @@ Number of suits on a night decides the arrangement: none is the empty table (`s-
 
 ### Make a new suit
 
-1. Draw `i-name`, `o-name` and `s-name` as `<symbol>` in `art.svg`. Use straight cuts, 5 to 9 points a shape, nothing on a perfect grid.
+1. Draw `i-name`, `o-name` and `s-name` at the very end of `tools/art.mjs` and run `node tools/art.mjs design/site/art.svg`. Earlier in the file it would redraw the rest. Use straight cuts, 5 to 9 points a shape, nothing on a perfect grid.
 2. Fill only with variables: `--k` black, `--n` lifted black, `--p` paper, `--q` paper in shade, `--g --d --l` ground, `--a --b` partners. Then it works in every ink.
 3. Light comes from the top left. Give each big shape one shaded side, not a gradient.
 4. Keep the top left 110 by 130 of a scene free: the date sits there. The bottom 90 may be covered by paper.
@@ -148,6 +148,8 @@ At very large text the hand becomes a plain column of cards.
 ## Week list
 
 `.week-sheet .paper` holds `ol.week`. Each `.day` has `h3` and `.rows`; each `.row` has `.time`, `.what` (`.name`, `.plain`), `.fee` and `.seat` or `.word`. Columns are a subgrid, so times and prices line up down the whole day.
+
+One test decides the last column everywhere, `takesSeats` in `js/nights.js`: a seat count or a fee above $0. Such a night says "Hold a seat" (`.seat`), or "Join the waitlist" when full. A night with its own link says "Register on TopDeck" for topdeck.gg and "Register online" for any other host. Every other night says "Just come in" (`.word`), plain text and no link. When a walk-in leads the hero the orange button is "Get directions".
 
 - Today is first and is the only large day (`.today`; `.tall` when it has four or more).
 - Closed days take one line.

@@ -122,3 +122,6 @@ used in two rounds gets deleted.
   5. *Card art source:* `tools/art.mjs`, kept in git. It reproduces `art.svg` byte for byte (checked).
   6. *Three orders at once:* 05b, 05c and 08 run side by side. `design/site/` is the designers' workshop; 08 copies from it, and 09 to 11 carry over later changes to shared files. It is deleted after 13.
   7. *Order 08 no longer waits for the words (06):* Home's words come from the verdict; the writer corrects them in place later.
+- **D27** (2026-12-21, boss, on the technical advisor's advice): Order 08 in one pass? **Ruling:** two parts: Home and its eight faults, then clearing out the first build. The coder copies from the named commit, never from the folder the
+  designers are changing. **May a page reload itself?** Home only, when it is looked at again on a new day or after an hour, and only while online. A page with a form never does, so nothing half-typed is lost. **Changed from the advice:**
+  the header follows live data only on pages that load it anyway; otherwise Privacy or Sell would fetch it, with about 330 KB of demo code in the preview, for one line.
