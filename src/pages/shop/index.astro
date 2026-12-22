@@ -29,7 +29,7 @@ const wide = (r) => r.product && r.product.width / r.product.height > 1.5, sizes
   </section>
 
   <div class="shelves" id="shelves" tabindex="-1">
-  {Object.entries(INK).map(([g, ink]) => { const goods = sets.filter((r) => r.gameId === g); return <section class:list={['shelf', 'ink-' + ink]} id={g} data-game={g} aria-labelledby={'g-' + g} hidden={!goods.length}><h2 id={'g-' + g}>{GAMES[g]}</h2><ul class="goods">
+  {Object.entries(INK).map(([g, ink]) => { const goods = sets.filter((r) => r.gameId === g); return <section class:list={['shelf', 'ink-' + ink, g === 'magic' && goods.length < 3 && 'across']} id={g} data-game={g} aria-labelledby={'g-' + g} hidden={!goods.length}><h2 id={'g-' + g}>{GAMES[g]}</h2><ul class="goods">
       {goods.map((r) => <li class:list={['good', r.product && 'boxed', wide(r) && 'wide']} data-set={r.id}><a class="on-edge" href={productHref(r.id)} tabindex="-1" aria-hidden="true"><SetCard r={r} sizes={sizes(r)} first={r === big} /></a><div class="words"><h3><a href={productHref(r.id)}>{shortSet(r)}</a></h3><p class="date">{shortDay(r.releaseDate)}</p><a class="all needs-js" href={holdHref(r.id)}>Ask us to hold one<span class="vh">, {shortSet(r)}</span></a></div></li>)}
     </ul></section>; })}
   </div>

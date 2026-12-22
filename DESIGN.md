@@ -21,7 +21,7 @@ Set on `:root`, changed by `[data-theme="light"]`. The theme key in localStorage
 | `--text` | #f4eee0 | #14110d | text on the table |
 | `--dim` | #bdb5a5 | #3c4a52 | second line on the table |
 | `--rule` | #3a362f | #9dbccb | hairline on the table |
-| `--stock` | #050504 | #fff | card border |
+| `--stock` | #050504 | same | card border. Black in light too: it goes with the black words and stands off every ink |
 | `--main` / `--main-text` | #f58b4c / #16130f | same | the one main button |
 | `--second` | #7cc3ea | #16130f | Mulligan button, current hand line |
 | `--good` | #8bc53f | #2f7d1f | open dot only |
@@ -57,7 +57,7 @@ Put `.ink-orange .ink-blue .ink-lime .ink-yellow .ink-red .ink-jade .ink-night` 
 
 Text goes on `--g` or `--l`, never on `--d`. That is why the date on a card has a plain corner of `--g` cut behind it.
 
-Game inks: Magic blue, Pokemon yellow, One Piece red, Riftbound lime, Hololive orange, everything else jade. A set's card always has its game's ink, also on a ground of the same ink: its black (white in light) edge and its shadow set it off. The second choice is for a stage slide beside one of the same game.
+Game inks: Magic blue, Pokemon yellow, One Piece red, Riftbound lime, Hololive orange, everything else jade. A set's card always has its game's ink, also on a ground of the same ink: its black edge and its shadow set it off. The second choice is for a stage slide beside one of the same game.
 
 ## Type
 
@@ -114,7 +114,7 @@ The paper never cuts the scene: `fit()` in `js/cards.js` measures the free heigh
 ### Make a new suit
 
 1. Draw `i-name`, `o-name` and `s-name` at the very end of `tools/art.mjs` and run `node tools/art.mjs public/img/art.svg`. Earlier in the file it would redraw the rest. Use straight cuts, 5 to 9 points a shape, nothing on a perfect grid.
-2. Fill only with variables: `--k` black, `--n` lifted black, `--p` paper, `--q` paper in shade, `--g --d --l` ground, `--a --b` partners. Then it works in every ink.
+2. Fill only with variables: `--k` black, `--n` lifted black, `--p` paper, `--q` paper in shade, `--g --d --l` ground, `--a --b` partners. Then it works in every ink. Black lies on black only at Visit: there the crown's band and the pack's body take `--body` and `--fold` (`visit.css`). Both are unset everywhere else, and then they are `--k` and `--n`.
 3. Light comes from the top left. Give each big shape one shaded side, not a gradient.
 4. Keep the top left 110 by 130 of a scene free: the date sits there. The bottom 90 may be covered by paper.
 5. Fill the frame. The subject is at least 60% of the width and runs behind the paper, never floats in the middle.
@@ -156,7 +156,7 @@ One object wherever a set stands: a card in its game's ink with date and game ma
 | Shop's shelf, the set's own page | `SetCard.astro` and `set-card.css`, built, no paper | stands on the card's lower edge and steps out of the frame to the right and below |
 | hand, Other sets, the stage's `.card-only` | `releaseCard`, with paper and words | stands on the paper, inside the frame |
 
-- **Rays** in `--d` and `--l`, never `--g`: the page behind has that. A plain corner of `--g` lies under date and mark, and neither the box nor a ray comes into it.
+- **Rays** in `--d` and `--l`, never `--g`: the page behind has that. Behind a tall box they start lower and reach the card's lower left corner. A plain corner of `--g` lies under date and mark, and neither the box nor a ray comes into it.
 - **The left edge of the card stays whole,** so the box never makes it another shape. Star Trek's box is as wide as the card allows: its shuttle looks past the left edge, low down.
 - **No box wider than in its publisher's file.** Star Trek 510px (`max-width` in `site.css`). A new picture: measure the box in the file, not the file.
 - **No soft shadow, no blur, no floor.** A picture with ragged edges gets a `clip-path` by its `data-set`.
@@ -216,7 +216,7 @@ Hover grows the slab a little, press shrinks it. Every target is 48px high; in l
 
 **Focus** is one ring in two lines, everywhere: 3px of `--bone` between two lines of `--ink`, 2px off the part, so one of them shows on any ground. One rule in `site.css` (`:root :focus-visible`) does it and outranks the pages; do not write another. A card you pick up has the ring round the card (`.pick`). What a script puts the focus on (`tabindex="-1"`) has none.
 
-Theme button `.theme`: bottom right, away while scrolling down, back on scroll up, on keyboard focus and at the page end. It is never at rest on a control, a price (`.fee`, `.cost`) or a time, and reads its resting place from its own `bottom`. It looks when the page has loaded; a script that writes a line later calls `checkTheme()`.
+Theme button `.theme`: bottom right, and on a phone the running text of a set's ledge and of Sell's three steps ends before its corner (`padding-right: calc(60px - var(--gut))`), away while scrolling down, back on scroll up, on keyboard focus and at the page end. It is never at rest on a control, a price (`.fee`, `.cost`) or a time, and reads its resting place from its own `bottom`. It looks when the page has loaded; a script that writes a line later calls `checkTheme()`.
 
 ## Forms and messages
 
@@ -320,7 +320,8 @@ Every page loads `js/shell.js` first: the open line, the hours table, the holida
 - **Events on a phone:** the seven cards shrink to their corners (day, date, suits) and jump to the day in the list. Full cards from 40rem, four and three to a row; all seven in one row from 75rem.
 - **A link to one night** is `/events/?night=<id>#seat`, to a set `/shop/?hold=<id>#hold-<id>` (with `&box=<product>` for one box). An id that is unknown, over, cancelled or a walk-in chooses nothing and says so. The id is never shown. The name of a set comes from the page's data, never from the drawn card. The page opens at the form with the focus on its heading (`h2#seat`, `#want-h`) and keeps it in place until the visitor does something. A weekly night that is over keeps the place of its message until the live list is in. `.your-night` has `overflow-anchor: none`, so its new card does not move the form. On Shop `js/asks.js` hides the shelves until the form is there.
 - **A set** says nothing about contents we do not know. A count is a big number and its thing small under it; a line without a number is a note. One bracket at the end of a line goes small; a line with brackets anywhere else stays whole.
-- **Shop on a laptop:** a ledge has room for a two-line name and a two-line date. A longer name in the data needs a look at 1024 and 1280.
+- **Shop on a laptop:** a ledge has room for a two-line name and a two-line date. A longer name in the data needs a look at 1024 and 1280. No shelf has a hole. Magic lies across the page (`.across`, for one or two sets): its word is as large as the sets and stands on the edge beside them, the g hanging over it. With three sets it is a shelf like the others. A game with one set shows it larger, so the rows under it go one and three, twice.
+- **Shop on a phone:** the edge runs between the date and "Ask us to hold one", never through either. A wide box has its name left and the link right, in one row.
 - **Names taken by `site.css`:** `.line .big .back .set .date .words .week .first .when`. A page that needs one of these words picks another.
 - **Events filter** by suit. `.suits` has two rows, and one from 88rem with up to nine buttons, so one more game never moves the cards. On a phone what does not fit is reached sideways; the button pressed or in focus comes wholly into sight. A link can ask for a whole game with `?game=magic`; that game then gets its own button.
 
@@ -352,10 +353,12 @@ On Home the shop deals you a hand; on Singles you build your own. Nothing here i
 
 ### A set's ledge
 
-The set's card stands there whole, never cut by the ledge, with or without a box. The game's other sets without a box stand smaller on the same ledge (`.kin`, from `#kin-t`: the card without `.txt` and `.back`), soonest first, each with `.name` and `.out`. On a phone they have a shelf of their own under it. The `li` carries `data-set`, because the crop of one picture hangs on it.
+The set's card stands there whole, never cut by the ledge, with or without a box. The game's other sets without a box stand smaller on the same ledge (`.kin`, from `#kin-t`: the card without `.txt` and `.back`), soonest first, each with `.name` and `.out`. On a phone they have a shelf of their own under it; one alone has its name beside it. The `li` carries `data-set`, because the crop of one picture hangs on it.
 
 - The card is in the page as built, so it is there without scripts.
-- `.alone`: it has a box, is the only one of its game without, or the others are no longer on the shelves. Card and title grow, and the words take the middle.
+- A box and a sibling share the ledge when the title is short (Star Trek with Nauctis): words, the smaller card, the box. That fills the field between the words and the box.
+- `.alone`: a box and a long name, no other set of its game without a box, or the others are no longer on the shelves. Card and title grow, and the words take the middle.
+- `.next` shows only on `.alone`: otherwise the next set stands there with its date.
 - `.next` and `.linked` are one line each and stay `hidden` without a set or a night to name. `.linked` comes last, because its night arrives late: nothing under it may jump. `.date` keeps the height of today's words from the start.
 - Sets on the ledge are left out of "Other sets".
 - A word in a publisher's picture is whole or out of the crop, never cut through.
