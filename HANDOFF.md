@@ -13,22 +13,23 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 02 | [x] Managers' back end (accepted 2026-12-21, D20) | coder | - | Every admin route refuses strangers and hostile text in tests; a change shows in `/api/live` and the log |
 | 03 | [x] Demo mode for the preview (accepted 2026-12-21, D22) | coder | 02 | The Worker's own code runs in the preview, an added item survives a reload, and the real build has no demo code (D21) |
 | 04 | [x] Data refresh from `docs/research/refresh-2026-12-21.md` (accepted 2026-12-21, f0bf9fb) | coder | - | Past nights gone, cEDH and championship dates, Discord and new sets in; an event without a time breaks nothing |
-| 05a | Home to the verdict, `site.css`, DESIGN.md (checked, D26; three small changes in its "Fix round" are open) | designer of a | 01 | Ten conditions and five grafts each proved by a picture; both themes measured at 4.5:1 |
-| 05b | Every other public page (edited after 05a, ready) | same designer | 05a fix round | A stranger can tell the pages apart; every form and list state drawn |
-| 05c | Managers' screens (sent) | designer of c, beside 05b | 05a | Tonight cancelled in three taps; ten singles by keyboard alone |
+| 05a | [x] Home to the verdict, `site.css`, DESIGN.md (accepted 2026-12-22, D26, 145f98e) | designer of a | 01 | Ten conditions and five grafts each proved by a picture; both themes measured at 4.5:1 |
+| 05b | Every other public page (being drawn) | same designer | 05a | A stranger can tell the pages apart; every form and list state drawn |
+| 05c | Managers' screens (being drawn) | designer of c, beside 05b | 05a | Tonight cancelled in three taps; ten singles by keyboard alone |
 | 06 | Words for every page and message | writer, with designer | 05b, 05c | No page needs a made-up line; every fact has a source |
 | 07 | Pictures for the new sets | designer picks, coder prepares | owner's OK to download | Each new set has a large credited picture, or a designed look without one |
-| 08 | Shell and Home; clear out the first build (advisor-checked, two parts, D27; starts at the commit of 05a's fix round) | coder, beside 05b and 05c | 04, 05a fix round | `npm test` has no failures; Home passes the technical gate at 390, 768, 1280, 1600; carries the "Nights can change" line (D19) |
-| 09 | Events and sign-up, live | coder | 05b, 08 | A cancelled night shows cancelled within a minute; "Nights can change" line stays unless live data loads (D19); with scripts off the page says how to sign up instead (D25); `/api/seats` gone |
-| 10 | Shop, product pages, singles search | coder | 05b, 08 | A card added by staff is found by name; an empty search leads to the want list |
-| 11 | Sell, Visit, Privacy, 404 | coder | 05b, 08 | Both forms send, and with scripts off say where to go (D25); Privacy says what is kept and how long |
+| 08 | [x] Shell and Home (accepted 2026-12-22 with six fixes, D28, 1adcc57) | coder | 04, 05a | Home shows live data; its eight faults are fixed, one test each |
+| 08b | Six fixes to Home, then clear out the first build (ready to send) | coder, beside 05b and 05c | 08 | `npm test` has no failures; Home passes the technical gate at 390, 768, 1280, 1600; carries the "Nights can change" line (D19) |
+| 09 | Events and sign-up, live, and the shared form code (drafted) | coder | 05b, 08b | A cancelled night shows cancelled within a minute; "Nights can change" line stays unless live data loads (D19); with scripts off the page says how to sign up instead (D25); `/api/seats` gone |
+| 10 | Shop, product pages, singles search (drafted) | coder | 09 | A card added by staff is found by name; an empty search leads to the want list |
+| 11 | Sell, Visit, Privacy, 404 (drafted) | coder, may run beside 10 | 09 | Both forms send, and with scripts off say where to go (D25); Privacy says what is kept and how long |
 | 12 | Admin: Today, Events, Log | coder | 03, 05c, 08 | On a phone, cancelling tonight takes three taps and shows on the public page |
 | 13 | Admin: Shop items, Sales, Inbox | coder | 12 | Ten singles added without touching the mouse; a want list marked done |
 | 14 | Security check of the whole site | technical advisor, coder fixes | 09 to 13 | No open finding above low; each fix has a test |
 | 15 | Loops: jury, judge, fixes, technical gate (up to 6) | jury, judge, designer, coder | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
 | 16 | Hand-over: README, owner launch steps, restore drill, new preview | coder, boss | 15 | The owner can follow it alone; publishing and merging wait for the owner |
 
-09, 10 and 11 can run side by side only if no two touch the same file.
+09 goes first: it brings the shared forms. 10 and 11 can then run side by side. The drafts are checked against 05b's report, then by the technical advisor, before they go out.
 
 **Carry into the orders when they are written (found while checking 02):**
 - 12: showing a weekly night again also shows coming dates that were hidden one by one; a cancelled date stays cancelled. The screen says so and offers Cancel for a single night.
@@ -37,7 +38,7 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 - 09 to 11: a page with a form never reloads itself (D27); only Home does.
 - 09: `/events/?night=<id>#seat` picks from known nights only (D26); the word per night comes from `nights.js`.
 - 06: Home says "Tonight" over a day whose events start at noon or 2pm; decide when it should say "Today".
-- 15: weak spots of Home named in D26 point 3; nobody has tried Safari, Firefox, a real phone or a screen reader.
+- 15: weak spots of Home named in D26 point 3; a sliver of the next line shows under a title cut at two lines on phones; nobody has tried Safari, Firefox, a real phone or a screen reader.
 - 10: product pages take titles and summaries from `copyFor(r)`, never `COPY[id]`; `D4` ("Contents not announced yet") only for a set that is not out.
 - 10: run `npm run build:pages` once pages exist; the demo and "no demo code in `dist/`" checks are only complete then.
 - 12: managers can set an outside sign-up link (TopDeck); the site then takes no sign-ups for that event, so the field warns when people already signed up here.
@@ -48,11 +49,11 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 - 14 and 16: real Cloudflare Access, real D1, the daily job and `wrangler.jsonc` are untested until the owner has a Cloudflare account; the first deploy proves each.
 
 ## Run
-`npm ci`, `npm run dev` (no pages until stage 3). Screenshots: `node tools/shot.mjs` (usage at the top of the file).
+`npm ci`, `npm run dev` (Home only so far). Screenshots: `node tools/shot.mjs` (usage at the top of the file).
 `npm run serve`: the Worker with an in-memory database, real nights and "Sample:" rows at http://localhost:4321; `/admin/api/*` is open there, on this computer only.
 
 ## Waiting on the owner
-Phone and email to publish; hours, and any closed days over the holidays (none are published); which sets are stocked; shop photos; OK to download larger publisher pictures.
+Phone and email to publish; hours, and above all the hours from Dec 24 to Jan 1 (until then the site says they are not confirmed, D28); which sets are stocked; shop photos; OK to download larger publisher pictures.
 Sundays at 2pm: the store's flyer says cEDH, Wizards lists Commander Open Play; which is right, and what time do the monthly cEDH championships start?
 Which nights should people sign up for? Until then: those with a seat count or a fee (D26).
 Are noon and $15 / $30 right for the Feb 20 and Mar 14 championships, and do the doors open at 11am as the flyer says (usual opening is 2pm and 1pm)? The store's flyer for them misspells February as "Feburary".

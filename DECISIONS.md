@@ -125,3 +125,14 @@ used in two rounds gets deleted.
 - **D27** (2026-12-21, boss, on the technical advisor's advice): Order 08 in one pass? **Ruling:** two parts: Home and its eight faults, then clearing out the first build. The coder copies from the named commit, never from the folder the
   designers are changing. **May a page reload itself?** Home only, when it is looked at again on a new day or after an hour, and only while online. A page with a form never does, so nothing half-typed is lost. **Changed from the advice:**
   the header follows live data only on pages that load it anyway; otherwise Privacy or Sell would fetch it, with about 330 KB of demo code in the preview, for one line.
+- **D28** (2026-12-22, boss): Order 08 part 1, shell and Home? **Ruling:** accepted, with six fixes that go out together with the clearing out as order 08b. Checked by the boss: all 82 failing tests read, a night cancelled through the
+  back end and seen by a new visitor, nine dates and times, low windows, headings and pictures on the drawn page, `a11y-check` run again.
+  1. *Are the 82 failures only old pages?* Yes: 48 stop at a file that no longer exists and 34 look for first-build content. But many stop before they reach Home's questions, so the boss asked those of the drawn page. That found
+     headings jumping from h1 to h3 and script-made pictures without a size.
+  2. *After closing time* the hero still said "On now. Come in and join." and offered tables "until 10pm" at 11:30pm. The design has the same fault. From closing time the day is over.
+  3. *Closed day:* the next day the doors open takes the large place in the week list. The design's empty column would show two days of every seven.
+  4. *Holiday line:* shown when any listed day is inside its dates, above the list; on those dates no page says "Open now". **Why:** nobody has confirmed the hours, and a wasted drive on Christmas Day is the worst thing this site can cause.
+  5. *Changes to `a11y-check`:* right. Cards in the fan overlap by design and each is checked when raised, the list has every name in full, and the old menu is gone. Contrast now covers Home's whole main part, and 08b adds header and
+     footer. Leaving out pages not built yet ends with order 11.
+  6. *"No fee listed? Ask at the counter"* stays. The old rule was against a sticker on every night.
+  7. *Green dot on a closed day with an event:* four hours from the start, the same time an event counts as "on now". Fine until a manager can set an end.

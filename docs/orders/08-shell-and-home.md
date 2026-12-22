@@ -41,15 +41,7 @@ to Mulligan Games. Managers can change events, stock and sales themselves.
 - [ ] Tonight cancelled through `/admin/api` shows Cancelled on a reload over a minute later (live data is cached for 60 seconds). With `/api/live` failing, "Nights can change" stays. A title `<img src=x onerror=alert(1)>` is
   plain text; a `javascript:` sign-up address never becomes a link. Your server is stopped.
 
-## Part 2, after the boss accepts part 1: clear out the first build
-- Delete what only the old Home and shell used: `home-live, motion-boot, open-chip, rel-tabs, site, today` in `public/js`, the old fonts, and the old small release pictures nothing names. The other pages'
-  old scripts go with their own orders (09 to 11).
-- Keep every test of logic, Worker, admin, demo and hostile input. A test of the old look, or of a page not built yet, is deleted, or rewritten for Home where the rule still holds (no inline code, no "The" headings, image sizes,
-  page data). Page tests run over the pages that exist and print which; the weight budget is Home as measured plus 5%.
-- `build-pages.mjs`: preview banner in the new colours, no purple; every path still works under the preview's folder, including those inside scripts.
-
-**Part 2 is done when**
-- [ ] `npm run build`, then `npm test`: no failures. The report names each deleted test with its reason and each skipped one. Home still passes every line of part 1.
-- [ ] `npm run build:pages`: Home works under `/Mulligan-Games-B/` with cards, pictures and demo data. `dist/` holds no demo code, fixtures or `/design/` path.
+## Part 2
+Part 1 was accepted with six fixes on 2026-12-22 (D28). The fixes and the clearing out are order 08b.
 
 **Out of scope:** other pages and forms, new words, design changes, the Worker, publishing, committing. **Do not repeat:** a test loosened to pass; a silent skip; date or hours maths written twice; `innerHTML`.
