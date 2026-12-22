@@ -1,0 +1,244 @@
+# Mulligan Games design
+
+Cut paper on a dark table. Every night, set and championship is a printed card from one deck, and the visitor holds the hand.
+The finished example is `design/site/` (Home). Class names below are in `design/site/site.css`. If this file and Home disagree, Home wins and this file gets fixed.
+
+## Four ideas to keep
+
+1. **Hand and mulligan.** Seven days are seven cards. The blue Mulligan button deals another hand.
+2. **Own drawings.** Flat shapes with straight, slightly wrong cuts. No publisher's logo or symbol, ever.
+3. **Paper for facts.** Times, prices, hours and forms sit on bone paper in dark ink, in rows that line up.
+4. **Black is the ground.** Colour comes from cards and from at most three full-width ink areas a page.
+
+## Tokens
+
+Set on `:root`, changed by `[data-theme="light"]`. The theme key in localStorage is `theme`; `js/theme-init.js` sets it before paint, with `meta theme-color`.
+
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `--table` | #0c0b0a | #cde3ee | page ground |
+| `--lamp` | #2b2823 | #eef7fb | soft pool of light behind the hand |
+| `--text` | #f4eee0 | #14110d | text on the table |
+| `--dim` | #bdb5a5 | #3c4a52 | second line on the table |
+| `--rule` | #3a362f | #9dbccb | hairline on the table |
+| `--stock` | #050504 | #fff | card border |
+| `--main` / `--main-text` | #f58b4c / #16130f | same | the one main button |
+| `--second` | #7cc3ea | #16130f | Mulligan button, current hand line |
+| `--good` | #8bc53f | #2f7d1f | open dot only |
+
+Same in both themes: `--ink` #16130f, `--bone` #f4eee0, `--paper` #f4eee0, `--paper-dim` #5a5142, `--paper-rule` #cfc5ae, `--paper-link` #8a3305. Error text on paper is #a8240f.
+
+### Measured contrast
+
+| Pair | Dark | Light |
+|---|---|---|
+| text on table / on lamp | 17.0 / 12.7 | 14.2 / 17.3 |
+| dim on table / on lamp | 9.7 / 7.2 | 6.9 / 8.4 |
+| text on main button | 7.7 | 7.7 |
+| main button on table | 8.1 | 1.8, so it gets a 1.5px ink line |
+| Mulligan button on table | 10.2 | 14.0 |
+| open dot on table | 9.5 | 3.9 |
+
+On paper: text 16.0, dim 6.8, link 7.1, card foot 7.2, error 6.2.
+
+### Inks
+
+Put `.ink-orange .ink-blue .ink-lime .ink-yellow .ink-red .ink-jade .ink-night` on a card, a stage slide or a message. Each sets a ground `--g`, its shade `--d`, its light `--l` and two partners `--a --b` for the drawing.
+
+| Ink | `--g` | Ink text on g | on l | on d |
+|---|---|---|---|---|
+| orange | #f58b4c | 7.7 | 9.8 | 5.7 |
+| blue | #7cc3ea | 9.6 | 12.2 | 6.8 |
+| lime | #8bc53f | 9.0 | 11.4 | 6.2 |
+| yellow | #f5c33b | 11.2 | 13.6 | 8.4 |
+| red | #ea5138 | 5.1 | 6.9 | 3.7 |
+| jade | #2fa37c | 5.9 | 8.0 | 4.4 |
+| night | #1f2a33 | bone text 12.6 | | |
+
+Text goes on `--g` or `--l`, never on `--d`. That is why the date on a card has a plain corner of `--g` cut behind it.
+
+Game inks: Magic blue, Pokemon yellow, One Piece red, Riftbound lime, Hololive orange, everything else jade. The second choice is used when a neighbour has the first.
+
+## Type
+
+| Role | Font | Size (phone to wide) |
+|---|---|---|
+| `h1` | Protest Strike | 2.2rem to 9rem, by width |
+| `h2` | Protest Strike | 2.5rem to 6.25rem |
+| stage name, date | Protest Strike | 2.4rem to 7rem |
+| tonight's sentence `.say-now` | Protest Strike | 1.5rem to 3rem |
+| times, prices, buttons, nav | Protest Strike | 1.25rem to 1.4rem, today 1.6rem to 2.8rem |
+| body | Familjen Grotesk 400 | 1.125rem, line 1.5 |
+| names, links | Familjen Grotesk 600 to 700 | 1rem to 1.8rem |
+| smallest text anywhere | Familjen Grotesk | .875rem (14px) |
+
+Protest Strike has one weight. Never bold it, stretch it, track it out or set it in capitals. Line height .94 for headings. Lines of body text stop at 28rem to 34rem.
+
+## Layout
+
+- Everything sits in `.page`, a size container. Breakpoints are `@container page` in rem, so doubled text gets the phone layout: 19rem and under (very large text), 22rem, 40rem, 60rem (wide).
+- One side margin, `--gut`: 1rem to 5rem. Text starts on it in every section.
+- Wide sections are two uneven columns (5 to 7, 5 to 8, 6 to 7). Never three equal boxes in a row.
+- Never put overflow clipping on `html`, `body` or `main`. Clip the part itself with `overflow-x: clip`.
+- Page order carries itself: the hand tucks behind the paper, the paper lies on the stage, and the stage is cut onto the table.
+
+## Cut edges
+
+- Every edge is a `clip-path: polygon()` with one high point off centre and 2 to 3cqi of drop. No two neighbours share the same high point.
+- A sheet overlaps the part above by the height of its cut (`margin-top: -2.4cqi`). It gets a flat shade strip above it, not a blur.
+- Buttons, tabs and tags use the same cut at small size: about 6% off square, never rounded.
+- Only cards have round corners.
+
+## Suits and card art
+
+`art.svg` holds four kinds of symbol. `js/art.js` picks and places them.
+
+| Prefix | Box | What |
+|---|---|---|
+| `i-` | 120 | small suit, one colour |
+| `o-` | 200 | one object, clear at 90px |
+| `g-` | 340 | ground for several objects |
+| `s-` | 340 | full scene for a card with one suit |
+
+Titles pick the suit for Magic nights: crown Commander and cEDH, pack Draft and FNM, banner Standard, coin Pauper, glass Premodern, book Academy, head Legacy, hat any other Magic night. Games pick the rest: beast Pokemon, ship One Piece, rift Riftbound, mic Hololive, die tabletop, d20 D&D, fan other.
+
+Number of suits on a night decides the arrangement: none is the empty table (`s-open`), one is a full scene, two has three arrangements that alternate, three is a stage, four is a table, five and more is a crowd. A championship puts the crown on the cup (`s-crown-champ`, `s-coin-champ`).
+
+### Make a new suit
+
+1. Draw `i-name`, `o-name` and `s-name` as `<symbol>` in `art.svg`. Use straight cuts, 5 to 9 points a shape, nothing on a perfect grid.
+2. Fill only with variables: `--k` black, `--n` lifted black, `--p` paper, `--q` paper in shade, `--g --d --l` ground, `--a --b` partners. Then it works in every ink.
+3. Light comes from the top left. Give each big shape one shaded side, not a gradient.
+4. Keep the top left 110 by 130 of a scene free: the date sits there. The bottom 90 may be covered by paper.
+5. Fill the frame. The subject is at least 60% of the width and runs behind the paper, never floats in the middle.
+6. Add the word to `TITLES` or the game to `GAMES`, and two inks to `INKS`, in `js/art.js`. If the scene ends in a colour other than black, add it to `FLOOR`.
+7. Look at it at 90px in the fan and at 360px raised, in two inks.
+
+## Cards
+
+`.card` is 34em by 47.5em and everything in it is in em. Set `--cw` for its width. Parts: `.face`, `.art`, `.idx` (date and `.pips`), `.txt` (paper), `.lead`, `.ev` rows, `.foot`. `js/cards.js` builds them from the `card-t` template with `textContent`.
+
+| State | Class | Looks like |
+|---|---|---|
+| tonight | `.night.up` | raised, paper up, title "Tonight" |
+| other day | `.night` | in the fan; date and suits show |
+| busy | `.n4`, `.n5` | art gives up height, text one step smaller, one link plus "+3 more tonight" to the day in the list |
+| empty | `.n0` | lamp over a free table, "Free play" |
+| closed | `.shut` | in the fan it is face down with a paper `.tag`; raised it is the sleeping cat on night ink |
+| no time | `.untimed` | comes last, "Time to be announced" |
+| cancelled | `.st-off` | name struck through, the word "Cancelled" stays |
+| full | `.st-full` | "Full" and "Join the waitlist" |
+| already on, or over | `.st-on`, `.st-past` | "On now" or "Started earlier", no link |
+| set with key art | `.photo` | picture fills the card |
+| set with a cut-out box | `.boxcard` | box stands on ink rays |
+| set without a picture | `.nopic` | scene for its game, suit, name, date, "Hold one for me" |
+| way to play | `.way` | name runs up the side on a plain strip |
+| championship | `.champ` | crown on cup, all dates on one card |
+
+`.night`, `.boxcard`, `.nopic`, `.champ` and the stage kinds are set by the scripts; those without a rule in the CSS are there as names to style from.
+
+The date never moves, whatever the night holds. Names take two lines at most on a card and full length in the list. Neighbouring cards never share an ink.
+
+### Held hand
+
+`.table` sets the fan: `--cw` card width, `--seat` size of held cards, `--step` degrees between them, `--shift` and `--dip`. `.hands-row` names the three hands as buttons, the current one with `aria-pressed`. `.mull` keeps its name and says what it deals next. Drag a thumb along the fan or use the arrow keys to look; tap or Enter to raise.
+
+At very large text the hand becomes a plain column of cards.
+
+## Week list
+
+`.week-sheet .paper` holds `ol.week`. Each `.day` has `h3` and `.rows`; each `.row` has `.time`, `.what` (`.name`, `.plain`), `.fee` and `.seat` or `.word`. Columns are a subgrid, so times and prices line up down the whole day.
+
+- Today is first and is the only large day (`.today`; `.tall` when it has four or more).
+- Closed days take one line.
+- No price in the data means no price on the page. The note under the list says to ask.
+- `.sale` is one line above the list and leaves no gap when there is none.
+- `.check` ("Nights can change") shows until live events have loaded.
+- With scripts off the same list names weekdays only: no date, no "tonight".
+
+## Release stage
+
+`.stage` takes the ink of the open set. `.tabs` switch, `.pause` stops, `.set` slides share one grid cell so the height never changes.
+
+| Kind | Class | Data in `releases.json` |
+|---|---|---|
+| box in front of key art | `.both` | `image` and `product` |
+| box on ink | `.box` | `product` |
+| key art only | `.view` | `image` |
+| cut-paper card | `.card-only` | neither |
+
+Naming an approved picture in the data is the whole change. Six sets at most: pictures first, then the nearest date. The rest go in `.later`, a dated list that leads to Shop. Every set has **Hold one for me**. Boxes stand on `.floor` with a contact shadow; they never float.
+
+## Buttons and links
+
+| Part | Class | Rule |
+|---|---|---|
+| main button | `.btn` | orange, one in view at a time |
+| button on an ink ground | `.btn.dark` | black slab, bone text |
+| Mulligan | `.mull` | blue in dark, black in light |
+| sending | `.btn[aria-disabled="true"]` | grey paper slab, the word "Sending" |
+| quiet link | `.all`, `.more`, `.seat` | bold, underlined |
+
+Hover grows the slab a little, press shrinks it. Focus is a 3px line in the text colour. Every target is 48px high; in lists and on cards the whole row is the target.
+
+Theme button `.theme`: bottom right, away while scrolling down, back on scroll up, on keyboard focus and at the page end. It hides instead of resting on a control, price or time.
+
+## Forms and messages
+
+Always on `.paper`, one column, `.field` around each label and input. Label above, help under it in `small`. White input, 2px ink border, square corners, 3.25rem high.
+
+- Wrong answer: `.field.bad`, `aria-invalid`, and `small` says how to fix it.
+- `.msg.ink-lime` ok, `.msg.ink-red` error, `.msg.ink-yellow` waiting. Each starts with a bold line, so colour is never the only sign.
+- Use `role="status"` for ok and waiting, `role="alert"` for errors.
+- An error keeps everything the visitor typed.
+
+## Picture slots
+
+| Slot | Shape | Notes |
+|---|---|---|
+| `.window` | wide, cut on all sides, right edge off the page | key art, at least 1600px wide |
+| `.stand > img` | free, on the floor | transparent box picture; `--ar` is its width over height |
+| `.photo .pic` | top of a card | same key art, focus left of centre |
+| `.boxcard .pic` | inside a card | same box picture |
+
+Credit line in `.credit` under every publisher picture. Real shop photos follow the `.window` cut. No generated people, no stretched small pictures.
+
+## Motion
+
+| What | Time | With reduced motion |
+|---|---|---|
+| card rises or sits down | .75s spring | instant |
+| paper slides up on a card | .45s | instant |
+| mulligan: gather, cut, deal | about 2.6s; a press during it is dealt next | new hand at once |
+| stage changes set and ink | .5s and .9s fade | instant, by hand only |
+| stage turns by itself | every 8s while seen | never, and no Pause button |
+| button hover | .18s | none |
+
+Anything that moves by itself has a visible Pause and stops on hover and focus. Nothing flashes. Things move because a hand moved them, so there are no entrance fades on scroll.
+
+## Other pages
+
+- **Events:** seven cards open in a row, suits as the filter, then the week list. Each night has Hold a seat or TopDeck, and Add to calendar.
+- **Shop:** boxes standing on cut edges, one ink a game. Singles are a plain search list. An empty search leads to the want list.
+- **Product:** one box very large on its game's cut edge, contents as a counted list, Hold one for me, other sets as a small fan.
+- **Sell:** the orange area with the loose pile is the header. List builder and condition guide are on plain paper.
+- **Visit:** giant address, today's hours raised like tonight's card, directions, the newcomer line.
+- **404:** one face-down card, "Not in this hand", a Mulligan button that deals a real page, and the four main links.
+- **Managers' screens:** same type, inks and suits on flat rows. No fan, tilt or shuffle.
+
+One page has one big thing. If a page does not need a card, do not deal one.
+
+## Words
+
+Sentence case, no exclamation marks, 20 words at most. "Hold one for me", "at the counter". Times as 6pm. A tournament without a confirmed time says so. Headings and labels do not start with "The".
+
+## Never
+
+- Boxes inside boxes, or a screen of equal dark boxes.
+- Purple grounds, gradient text, glass, glow, foil, emoji, capitals with wide tracking.
+- A publisher's logo as decoration, or a card back that looks like a real game's.
+- A picture cut off in mid-air, or a floating box shadow.
+- A hand that hides tonight.
+- Text under 14px, text on `--d`, or colour as the only sign.
+- Inline styles, inline scripts or `innerHTML`. Data goes in with `textContent`; names never go into a class or a link.
+- A made-up time, price or seat count.
