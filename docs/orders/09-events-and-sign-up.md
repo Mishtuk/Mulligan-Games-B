@@ -1,45 +1,42 @@
 # Order 09: Events and sign-up, live
 
-DRAFT (boss, 2026-12-22): check against 05b's report and name its commit before sending.
-
 **Goal:** Local players can see what is on this week, find a product or card, sell their cards and know when to come in, on a site that could only belong
 to Mulligan Games. Managers can change events, stock and sales themselves.
 
-**To:** coder. **Needs:** 05b and 08b accepted. **Task:** the Events page on live data, a sign-up that sends, and the shared parts Shop, Sell and Visit will use.
-**Read:** 05b's report ("Carry over"), `DESIGN.md` (forms, messages, lists), DECISIONS D19 point 1 and D25 to D28, the Events files of the named commit, `src/worker.js`, `src/worker/public.js`, `public/js/{api,rules,form-state}.js`.
-**May touch:** `src/{pages,components,layouts,styles,lib}/`, `public/js/`, `test/`, `tools/{build-pages,a11y-check,check-site}.mjs`, `src/demo/api-demo.js`,
-  `src/worker.js` (only to remove `/api/seats`).
+**To:** coder. **Needs:** 08c and 05d accepted. **Task:** the Events page on live data, a sign-up that sends, and the shared parts Shop, Sell and Visit will use.
+**Design files:** commit f774811, then 05d's commit on top (the coordinator names it). **Read:** `.work/05b/report.md` ("Carry over", "For the coder"), `DESIGN.md` (forms, lists, inner pages), DECISIONS D19 point 1, D25 to D31,
+`src/worker.js`, `public/js/{api,rules,form-state}.js`, `docs/copy/pages.md` if it is there: its words win over the drawn ones.
+**May touch:** `src/{pages,components,layouts,styles,lib}/`, `public/js/`, `public/img/art.svg`, `test/`, `tools/{build-pages,a11y-check,check-site,cdp}.mjs`, `src/demo/api-demo.js`, `src/worker.js` (only to remove `/api/seats`).
 
 ## Moving a page (also holds for 10 and 11)
-- Take design files from the named commit, never the live folder. Same markup, classes and words. Page styles go in their own file, loaded by that page only. No fixtures and no test switch ship.
-- For shared scripts `public/js` is the truth: what 08b fixed in `hours`, `nights`, `week` and `shell` stays. Bring the designer's later changes into them by hand and list each. The design's `shell.js` joins ours; it does not replace it.
+- Take design files from the named commit, never the live folder. Same markup, classes and words; the words on a night come from `nights.js`. Page styles in their own file, loaded by that page only; `shared.css` by every inner page. No
+  fixtures and no test switch ship.
+- For shared scripts `public/js` is the truth. Bring over from the design: `art.svg`, `SCENE` and the exported `card()` in `cards.js`, `forms.js`, `shell.js` (joins ours). Our `state()`, `sevenDays()` and `openState()` also take the
+  day's doors, typed days and holiday dates; the design's calls do not, so add them. List each hand-made change.
 - The built page carries what we know from `src/data`, so it is true with scripts off. Live data corrects it, always with `textContent`; only http(s) links; ids from the address only pick from known entries.
-- Bring in `forms.js` and `shared.css` here. Keep `form-state.js` (`rules.js` needs it); drop only what nothing uses.
-- Delete the first build's scripts and tests for that page. No `git stash`, `checkout`, `restore`, `reset` or `clean`.
+- **The open line is true on every page:** each page asks `/api/live` once and the header follows it, because a manager can now close a date (replaces that part of D27). The holiday line stands on Events as on Home.
+- **Nothing to tap that leads nowhere.** Links that need a script (Hold a seat, Ask us to hold one) are `needs-js`. A form's button is disabled in the HTML until its script is ready; without scripts the help text stands there (D25).
+- Delete the first build's scripts and tests for that page; keep `form-state.js` (`rules.js` needs it). No `git stash`, `checkout`, `restore`, `reset` or `clean`.
 
 ## Events
-- Seven cards, filter, list, the weeks after, championships, all from `/api/live`. "Nights can change" stays until it loads.
-- **On a date whose hours are not confirmed** (D28 point 4) a night keeps its name, time and fee, but its word is "Check first", on Home, in the list and on the cards: no "Hold a seat", "Just come in" or "Started earlier". Cancelled stays
-  Cancelled, and an outside sign-up link stays. One rule in `nights.js`, one test. The form leaves these nights out.
-- `pickStage` (D24) has no test: add one, with the days Dec 22, Dec 25, Feb 5 and Feb 12.
-- The form offers only nights that take sign-ups here. `/events/?night=<id>#seat` picks one, or says that night takes no sign-ups.
-- **Sending, for all four forms:** `send(form, data)` in `api.js` posts to the Worker and reads the address it is redirected to: `sent=signup`, `sent=waitlist` or `signup=error`. The Worker's answers do not change. No connection, 403
-  and 429 have their own words. The Worker gives one error for every other refusal, so sign-up has one text for all causes: "That did not go through. If you signed up before, you already have your place." Nothing typed is ever lost, or
-  put in an address.
-- **In the preview** the stand-in for `api.js` also exports `send`. It runs the Worker's own form code on the demo database in this browser, so a sign-up then shows in the managers' demo. The "forms don't send" script and page go. Fields
-  keep their names, and forms get `method="dialog"` as the managers' pages do, so nothing typed reaches an address with scripts off. The banner, a line by the button and the "sent" panel all say: "Demo: this stays in your browser. The
-  store does not get it." Nobody may leave the preview believing they hold a real seat.
-- **Spam check:** one component, drawn only when the site key is set. Its token works once, so it is reset after every failed send. Blocked or not loaded: the help text shows and typed text stays. The hidden `website` field stays.
-- **One calendar file maker:** the page's own (`calendar.js`), because a night a manager adds exists only in live data. Move every `.ics` test in `test/events.test.mjs` to it, as strict as now: escaping, 75-byte
-  folding, line ends, hostile title, all-day entry without a time, store time zone. One difference is allowed: a line break in a title becomes a space. From `src/lib/events.js`
-  remove only the calendar part.
+- Seven cards, filter, list, the three weeks after from 08c's one list of 28 dates, championships. "Nights can change" stays until live data loads.
+- The form offers only nights that take sign-ups here. `/events/?night=<id>#seat` picks one, or says that night takes none. The focus must end on the heading: today the browser takes it away again when the address has `#seat`.
+- **Sending, for all four forms:** `send(form, data)` in `api.js` posts to the Worker and reads the address it is sent back to: `sent=signup`, `sent=waitlist` or `signup=error`. The Worker's answers do not change. No connection, 403 and 429 have
+  their own words; every other refusal has the page's one text. Nothing typed is lost, or put in an address.
+- **In the preview** the stand-in for `api.js` also exports `send`. It runs the Worker's own form code on the demo database in this browser, so a sign-up shows in the managers' demo (D29). The "forms don't send" script and page go. Fields keep
+  their names, and forms get `method="dialog"`, so nothing typed reaches an address. The banner, a line by the button and the sent panel say: "Demo: this stays in your browser. The store does not get it."
+- **Spam check:** one component, drawn only when the site key is set. Its token works once, so it is reset after every failed send. Blocked: the help text shows and typed text stays. The hidden `website` field stays.
+- **One calendar file maker:** the page's own `calendar.js`, because a night a manager adds exists only in live data. Move every `.ics` test in `test/events.test.mjs` to it, as strict as now: escaping, 75-byte folding, line ends, hostile
+  title, all-day entry without a time, store time zone. One difference is allowed: a line break in a title becomes a space.
+- **Sale line,** one function in `nights.js`, for Home, Shop and the managers: details, a full stop if there is none, "Until Jan 2."
 - Remove `/api/seats`, its test and its line in `build-pages.mjs`.
+- **Test browser:** now and then a page never finishes loading (27 of 768 loads with four tabs at once; the server and the disk were idle in a second run). `go()` in `cdp.mjs` gives up after 15 s, loads once more, says so, and fails the second time.
 
 ## Done when
-- [ ] On `npm run serve`: a seat is taken, the last seat gives a waitlist place, a second try with the same email gets the refusal text. Each shows in `/admin/api`.
-- [ ] A night cancelled by a manager says Cancelled on a reload over a minute later and leaves the form. A hostile name, note and title stay plain text on the page, in the calendar file and in `/admin/api`.
+- [ ] On `npm run serve`: 2 seats are taken in one go, a party that does not fit waits, a second try with the same email gets the refusal text. Each shows in `/admin/api`.
+- [ ] A night cancelled, or its date closed, says so on a reload over a minute later and leaves the form. A hostile name, note and title stay plain text on the page, in the calendar file and in `/admin/api`.
 - [ ] In the preview build a sign-up appears in the managers' demo of the same browser, with no request to another host and nothing typed in any address, scripts on or off; every demo notice shows.
-- [ ] Every form state from `DESIGN.md` has a picture at 390 from the built site. With scripts off the page says how to sign up instead.
+- [ ] Every form state from `DESIGN.md` has a picture at 390 from the built site. With scripts off, or blocked, no link or button leads nowhere.
 - [ ] Build, `npm test`, `a11y-check`, `check-site` and `build:pages` pass; no console or policy error; 320 to 1920, both themes, 200% text. Differences from the design are named.
 
 **Out of scope:** Shop, Sell, Visit, new Worker routes, emails to players, committing. **Do not repeat:** a second copy of hours, nights or form code; a form that looks ready and always fails.

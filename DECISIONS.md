@@ -144,3 +144,16 @@ used in two rounds gets deleted.
   1. *Nights on a date whose hours are not confirmed:* the word is "Check first", never "Hold a seat", "Just come in" or "Started earlier" (built in 09). **Why:** a held seat is a promise, and nobody has said the doors open.
   2. *Should a coming set beat one already out when neither has a picture?* No, D24 stays. Counted day by day to April: Nauctis takes the sixth place by itself from Dec 25. The other rule would push out sets in their first two weeks: on Feb 5
      Hololive's Bouncer Bound, a week old, would lose to a One Piece set a month away. A picture for Nauctis (07) settles it for good.
+- **D31** (2026-12-22, boss): Orders 05b and 05c, and the faults two early jurors found? **Ruling:** both accepted. Checked by the boss in Chrome: 17 pages at four widths and with doubled text (136 views, no error, no sideways scroll), all four
+  forms in four failure states, hostile text, links with known and unknown ids. That check found the wrong names on holds (05d) and lost days at a clock change (08c). What must be right first goes out as 08c, 05d and 05e.
+  1. *Yes, now, from the store manager:* the lost quantity; add a walk-in; closed or different hours on a date; holds put aside until a date; waiting list on top; Remove behind the name; Bcc and a ready message; "Take off the website"; a sale
+     says it changes no price; Find in the Log, and from an item to its changes. **No:** a second Undo in the Log. The line shows the old price and leads to the item.
+  2. *Yes, now, from usability:* how many seats (1 to 4); the hold heading; the broken contents line; "Open now" and the holiday line true on every page (09); no link or button that leads nowhere without scripts (09); what the page says after a
+     hold or a seat, "14 events", Commander (06). **Owner first:** age, cost and length of Learn to Play. A manager can already type them as a note on that night.
+  3. *Sell is one box, one card per line,* not a row per card (replaces the "buylist builder" in PLAN.md). **Why:** twelve cards took twelve forms on a phone, every card is looked at on the counter anyway, and it removes a table, a script and a
+     size limit. The wear guide stays as help.
+  4. *A typed day wins* over weekly hours and over the holiday dates in `store.json`. Nights on a closed date show as cancelled without being changed, so opening the date brings them back. So every page reads live data for its open line, which
+     replaces that part of D27: the 330 KB is demo code and exists only in the preview.
+  5. *Singles and Diva Fever* stay as drawn. The first fills up when managers type cards; the second needs a picture (07). An empty page that says so is better than decoration.
+  6. *"Every day we are open"* goes. It is true today, but the store never promised it, and one cancelled night makes it false (06).
+  7. *Pages that never finish loading:* seen in the test browser with several tabs at once, while our server and the disk were idle. Cause not proven. `cdp.mjs` now fails loudly instead of waiting a minute (09).

@@ -14,33 +14,35 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 03 | [x] Demo mode for the preview (accepted 2026-12-21, D22) | coder | 02 | The Worker's own code runs in the preview, an added item survives a reload, and the real build has no demo code (D21) |
 | 04 | [x] Data refresh from `docs/research/refresh-2026-12-21.md` (accepted 2026-12-21, f0bf9fb) | coder | - | Past nights gone, cEDH and championship dates, Discord and new sets in; an event without a time breaks nothing |
 | 05a | [x] Home to the verdict, `site.css`, DESIGN.md (accepted 2026-12-22, D26, 145f98e) | designer of a | 01 | Ten conditions and five grafts each proved by a picture; both themes measured at 4.5:1 |
-| 05b | Every other public page (being drawn) | same designer | 05a | A stranger can tell the pages apart; every form and list state drawn |
-| 05c | Managers' screens (being drawn) | designer of c, beside 05b | 05a | Tonight cancelled in three taps; ten singles by keyboard alone |
-| 06 | Words for every page and message | writer, with designer | 05b, 05c | No page needs a made-up line; every fact has a source |
+| 05b | [x] Every other public page (accepted 2026-12-22, D31, f774811) | same designer | 05a | A stranger can tell the pages apart; every form and list state drawn |
+| 05c | [x] Managers' screens (accepted 2026-12-22, D31, f774811) | designer of c | 05a | Tonight cancelled in three taps; ten singles by keyboard alone |
+| 08c | What the forms and screens need underneath (ready) | coder, first | 08b | Two parties cannot share the last seats; a date typed as closed shows on Home and takes no sign-ups |
+| 05d | Six fixes to the public pages (ready) | designer of 05b, beside 08c | 05b | Every set is held under its own name; one box to sell; how many seats |
+| 05e | Eleven fixes to the managers' screens (ready) | designer of 05c, beside 08c | 05c | A quantity is never lost; walk-ins; closed dates |
+| 06 | Words for every page and message (ready) | writer, beside 08c | 05b, 05c | No page needs a made-up line; every fact has a source; nothing promises an email |
 | 07 | Pictures for the new sets | designer picks, coder prepares | owner's OK to download | Each new set has a large credited picture, or a designed look without one |
 | 08 | [x] Shell and Home (accepted 2026-12-22 with six fixes, D28, 1adcc57) | coder | 04, 05a | Home shows live data; its eight faults are fixed, one test each |
 | 08b | [x] Six fixes to Home, first build cleared out (accepted 2026-12-22, D30, f746994) | coder, beside 05b and 05c | 08 | `npm test` has no failures; Home passes the technical gate at 390, 768, 1280, 1600; carries the "Nights can change" line (D19) |
-| 09 | Events and sign-up, live, and the shared form code (drafted) | coder | 05b, 08b | A cancelled night shows cancelled within a minute; "Nights can change" line stays unless live data loads (D19); with scripts off the page says how to sign up instead (D25); `/api/seats` gone |
+| 09 | Events and sign-up, live, and the shared form code (ready) | coder | 08c, 05d | A cancelled night or closed date shows within about a minute; "Nights can change" stays unless live data loads (D19); scripts off says how to sign up (D25); `/api/seats` gone |
 | 10 | Shop, product pages, singles search (drafted) | coder | 09 | A card added by staff is found by name; an empty search leads to the want list |
 | 11 | Sell, Visit, Privacy, 404 (drafted) | coder | 10 | Both forms send, and with scripts off say where to go (D25); Privacy says what is kept and how long |
-| 12 | Admin: Today, Events, Log | coder | 03, 05c, 08 | On a phone, cancelling tonight takes three taps and shows on the public page |
+| 12 | Admin: Today, Events, Log | coder | 03, 05e, 08c | On a phone, cancelling tonight takes three taps and shows on the public page |
 | 13 | Admin: Shop items, Sales, Inbox | coder | 12 | Ten singles added without touching the mouse; a want list marked done |
 | 14 | Security check of the whole site | technical advisor, coder fixes | 09 to 13 | No open finding above low; each fix has a test |
 | 15 | Loops: jury, judge, fixes, technical gate (up to 6) | jury, judge, designer, coder | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
 | 16 | Hand-over: README, owner launch steps, restore drill, new preview | coder, boss | 15 | The owner can follow it alone; publishing and merging wait for the owner |
 
-09 goes first: it brings the shared forms. Then 10, then 11: they share built folders, styles and tests. The drafts are checked against 05b's report, then by the technical advisor, before they go out.
+09 goes first: it brings the shared forms. Then 10, then 11: they share built folders, styles and tests. An advisor reads each before it goes out.
 
 **Carry into the orders when they are written (found while checking 02):**
 - 12: showing a weekly night again also shows coming dates that were hidden one by one; a cancelled date stays cancelled. The screen says so and offers Cancel for a single night.
 - 09 to 11: the Sunday flyer (`ig-series`) says cEDH starts at 2pm; do not show it until the owner answers the Sunday question below.
-- 09 to 11: bring over the "Carry over" list from 05b's report, and delete the first build's scripts for the pages built. `design/site/` goes after 13.
-- 09 to 11: a page with a form never reloads itself (D27); only Home does.
-- 09: `/events/?night=<id>#seat` picks from known nights only (D26); the word per night comes from `nights.js`.
-- 06: Home says "Tonight" over a day whose events start at noon or 2pm; decide when it should say "Today".
+- `design/site/` goes after 13.
+- 09 to 11: a page with a form never reloads itself (D27); only Home does. Words from `docs/copy/` go in with each page; what comes later goes in before 15.
 - 15: weak spots of Home named in D26 point 3; the hours table says "Holiday hours: check our Instagram" on up to five rows; a sliver of the next line shows under a title cut at two lines on phones; nobody has tried Safari, Firefox, a real phone or a screen reader.
 - 10: product pages take titles and summaries from `copyFor(r)`, never `COPY[id]`; `D4` ("Contents not announced yet") only for a set that is not out.
 - 10: run `npm run build:pages` once pages exist; the demo and "no demo code in `dist/`" checks are only complete then.
+- 12, 13: `.work/05c/report.md` "Needed from others" lists what to swap when the screens are wired; the sale line comes from `nights.js` (09).
 - 12: managers can set an outside sign-up link (TopDeck); the site then takes no sign-ups for that event, so the field warns when people already signed up here.
 - 12: the demo log names the manager `dev@localhost`; the screen shows "you (demo)" there.
 - 12: an event's notes are public in `/api/live`, so the field is labelled "Shown on the website".
@@ -53,9 +55,10 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 `npm run serve`: the Worker with an in-memory database, real nights and "Sample:" rows at http://localhost:4321; `/admin/api/*` is open there, on this computer only.
 
 ## Waiting on the owner
-Phone and email to publish; hours, and above all the hours from Dec 24 to Jan 1 (until then the site says they are not confirmed, D28); which sets are stocked; shop photos; OK to download larger publisher pictures.
+Phone and email to publish; hours, and above all the hours from Dec 24 to Jan 1 (until then the site says they are not confirmed, D28; managers will be able to type them, 08c); which sets are stocked; shop photos; OK to download larger publisher pictures.
 Sundays at 2pm: the store's flyer says cEDH, Wizards lists Commander Open Play; which is right, and what time do the monthly cEDH championships start?
+Learn to Play: from what age, what does it cost, how long is it? Who answers the forms, and how fast? How long is a hold kept? May one person take up to four seats?
 Which nights should people sign up for? Until then: those with a seat count or a fee (D26).
 Are noon and $15 / $30 right for the Feb 20 and Mar 14 championships, and do the doors open at 11am as the flyer says (usual opening is 2pm and 1pm)? The store's flyer for them misspells February as "Feburary".
 For the manager area: are singles already kept in a till or online system (if so, link to it rather than type twice); who reads the Inbox and how
-often (nothing emails the store when a form arrives); how long to keep customers' form details (advice: 12 months); should managers also post closed days; domain on Cloudflare.
+often (nothing emails the store when a form arrives); how long to keep customers' form details (advice: 12 months); domain on Cloudflare.
