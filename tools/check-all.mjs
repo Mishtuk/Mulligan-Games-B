@@ -35,8 +35,8 @@ if (results[0].pass) {
   let up = false;
   for (let i = 0; i < 40 && !up; i++) { try { up = (await fetch(BASE + '/')).ok; } catch { await sleep(250); } }
   const night = up && (await fetch(BASE + '/admin/api/events').then((r) => r.json()).catch(() => ({}))).rows?.find((e) => e.seated), both = [];
-  if (night) for (const theme of ['dark', 'light']) both.push(await step(`${SITE}, ${theme}`, ['tools/check-site.mjs', BASE, ...PATHS, ...MANAGERS, '/admin/events/?night=' + encodeURIComponent(night.id), '--theme', theme], 420000));
-  results.push({ name: SITE, pass: both.length === 2 && both.every((r) => r.pass), secs: both.reduce((n, r) => n + r.secs, 0), note: !up ? 'server did not start' : !night ? 'no night with sign-ups to open' : both.map((r) => r.note).join(', ') });
+  if (night) both.push(...await Promise.all(['dark', 'light'].map((theme) => step(`${SITE}, ${theme}`, ['tools/check-site.mjs', BASE, ...PATHS, ...MANAGERS, '/admin/events/?night=' + encodeURIComponent(night.id), '--theme', theme], 600000)))); // both at once: that pays for measuring the ring
+  results.push({ name: SITE, pass: both.length === 2 && both.every((r) => r.pass), secs: Math.max(0, ...both.map((r) => r.secs)), note: !up ? 'server did not start' : !night ? 'no night with sign-ups to open' : both.map((r) => r.note).join(', ') });
   kill(server);
   await sleep(500); // a11y and gaps start their own servers on other ports; keep ours stopped first
 } else for (const n of [SITE]) results.push({ name: n, pass: false, secs: 0, note: 'skipped: build failed' });

@@ -1,8 +1,8 @@
 ---
-// The set's card without paper: Shop's shelf and the set's own page. js/cards.js draws the one with paper.
+// The set's card without paper: Shop's shelf and the set's own page. js/releases.js draws the one with paper.
 import '../styles/set-card.css';
-import { suitOfGame } from '../../public/js/art.js';
-import { OBJECT, RAYS, releaseArt, releaseInk, releaseKind } from '../../public/js/cards.js';
+import { releaseInk, suitOfGame } from '../../public/js/art.js';
+import { OBJECT, RAYS, releaseArt, releaseKind } from '../../public/js/releases.js';
 import { dayParts } from '../lib/nights.js';
 // own: the one this page is about; it has the words for the picture, and key art when there is no box.
 const { r, own = false, sizes, first = false } = Astro.props;
