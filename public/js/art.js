@@ -12,6 +12,8 @@ export const suitOf = (e) => (e.game && e.game !== 'magic' ? GAMES[e.game] ?? 'f
 export const suitOfGame = (g) => GAMES[g] ?? 'fan';
 // First ink nobody next to it is using; then its second; then any that is free.
 export const inkFor = (suit, taken = []) => [...INKS[suit], 'orange', 'blue', 'lime', 'yellow', 'red', 'jade'].find((k) => !taken.includes(k));
+const gameInk = { magic: ['blue', 'orange'], pokemon: ['yellow', 'jade'], 'one-piece': ['red', 'blue'], riftbound: ['lime', 'jade'], hololive: ['orange', 'blue'] };
+export const releaseInk = (r, left) => (gameInk[r.gameId] ?? ['jade', 'lime']).find((k) => k !== left);
 // The suits on a night, the rarest first: a championship or cEDH, a fee, the others, plain Commander.
 export function suitsOf(events) {
   const rank = (e) => (/championship|cedh/i.test(e.title) ? 0 : suitOf(e) === 'crown' ? 3 : e.fee_cents > 0 ? 1 : 2);

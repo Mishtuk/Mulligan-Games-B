@@ -1,4 +1,8 @@
-// Is a set out, coming or too old (90 days)? Dates are YYYY-MM-DD, today is the store's.
+// The sets: which are out, coming or too old (90 days), and the set's card. Dates are YYYY-MM-DD, today is the store's. Events does not load this file.
+import { releaseInk, suitOfGame } from './art.js';
+import { card, el, pic } from './cards.js';
+import { dayParts } from './nights.js';
+
 const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const n = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)) / 864e5;
 export const fmtDate = (d, t) => `${M[+d.slice(5, 7) - 1]} ${+d.slice(8)}${d.slice(0, 4) === t.slice(0, 4) ? '' : ', ' + d.slice(0, 4)}`;
@@ -11,3 +15,17 @@ export const shownReleases = (rows, t) => rows.filter((r) => !isStale(r.releaseD
   const x = isOut(a.releaseDate, t), y = isOut(b.releaseDate, t);
   return x !== y ? (x ? -1 : 1) : x ? b.releaseDate.localeCompare(a.releaseDate) : a.releaseDate.localeCompare(b.releaseDate);
 });
+
+const SCENE = { 'one-piece-op19': 's-ship-b', 'hololive-bouncer-bound': 's-mic-b', 'hololive-volume-vortex': 'o-mic' }; // another drawing where one game has more sets without a box
+// The set's card, for the build too (SetCard.astro): its classes and its drawing. Rays stand behind a box or one large object.
+export const RAYS = '43 59 272 392', OBJECT = { x: 58, y: 138, width: 290, height: 290 }, releaseArt = (r) => (r.product ? 'g-rays' : SCENE[r.id] ?? (/sunken|deep|sea|ocean|tide/i.test(r.name) ? 's-deep' : 's-' + suitOfGame(r.gameId)));
+export const releaseKind = (r, p = r.product) => (!p ? 'nopic' : p.width / p.height > 1.5 ? 'boxcard wide' : p.width / p.height < .8 ? 'boxcard tall' : 'boxcard') + (releaseArt(r)[0] === 's' ? '' : ' rays');
+export const holdLink = (r, a = el('a', 'seat')) => { a.href = '/shop/?hold=' + encodeURIComponent(r.id) + '#hold-' + encodeURIComponent(r.id); a.replaceChildren('Ask us to hold one', el('span', 'vh', ', ' + r.name)); return a; };
+export function releaseCard(r, today, _, pick = true) { // always in its game's ink; the callers still send one
+  const { mon, dom } = dayParts(r.releaseDate), out = isOut(r.releaseDate, today), art = releaseArt(r), p = r.product;
+  const c = card({ cls: releaseKind(r), ink: releaseInk(r), top: mon, big: dom, suits: [suitOfGame(r.gameId)], art: [[art[0] === 's' ? art : 'g-rays']], lead: r.headline, note: (out ? 'Out now. ' : 'Out ' + mon + ' ' + dom + '. ') + r.line,
+    foot: holdLink(r), pick: pick && 'Pick up ' + r.name + ', ' + (out ? 'out now' : mon + ' ' + dom) });
+  if (art[0] !== 's') { const a = c.querySelector('.art'), u = a.lastChild; a.setAttribute('viewBox', RAYS); a.firstChild.remove(); if (!p) { const o = u.cloneNode(); for (const [k, v] of Object.entries({ href: '/img/art.svg#' + art, ...OBJECT })) o.setAttribute(k, v); a.append(o); } }
+  if (p) { const i = el('img', 'pic'), b = el('span', 'cut-out'); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.sizes = '300px'; Object.assign(i, pic(p)); b.append(i); c.querySelector('.txt').prepend(b); } // it stands on the paper
+  c.dataset.card = ''; return c;
+}

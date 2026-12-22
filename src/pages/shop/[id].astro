@@ -33,7 +33,7 @@ const lines = (b) => b.lines.map((s) => ({ ...splitLine(s), soon: /not announced
     <div class="thing" aria-hidden={p ? undefined : 'true'}><SetCard r={r} own sizes={sizes} first /></div>
     <div class="ledge" id="ledge" tabindex="-1">
       <p class="date">{day}</p>
-      <div class="tell"><p class="line">{summary}</p>{!out && !boxes.length && <p data-soon>{D4}</p>}<p class="next" hidden></p></div>
+      <div class="tell"><p class="line">{summary}</p>{!out && r.prereleaseDate && <p class="asks" data-soon>Prerelease here? Ask at the counter.</p>}{!out && !boxes.length && <p data-soon>{D4}</p>}<p class="next" hidden></p></div>
       <div class="act"><a class="btn dark needs-js" href={holdHref(r.id)}>Ask us to hold one<span class="vh">, {name}</span></a><p class="shelf-line">You pay at the counter. Ask there what is on the shelf.</p></div>
       <p class="linked" hidden></p>
       {credit && <p class="credit">{credit}</p>}

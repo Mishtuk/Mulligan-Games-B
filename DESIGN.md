@@ -360,7 +360,7 @@ The set's card stands there whole, never cut by the ledge, with or without a box
 - A box and a sibling share the ledge when the title is short (Star Trek with Nauctis): words, the smaller card, the box. That fills the field between the words and the box.
 - `.alone`: a box and a long name, no other set of its game without a box, or the others are no longer on the shelves. Card and title grow, and the words take the middle.
 - `.next` shows only on `.alone`: otherwise the next set stands there with its date.
-- `.next` and `.linked` are one line each and stay `hidden` without a set or a night to name. `.linked` comes last, because its night arrives late: nothing under it may jump. `.date` keeps the height of today's words from the start.
+- `.next` and `.linked` are one line each and stay `hidden` without a set or a night to name. `.linked` comes last, because its night arrives late: nothing under it may jump. `.date` keeps the height of today's words from the start, and from 60rem the ledge of `.alone` keeps room for one of the two.
 - "Other sets" are the six nearest to today, in the order of their dates. Sets on the ledge are left out.
 - A word in a publisher's picture is whole or out of the crop, never cut through.
 

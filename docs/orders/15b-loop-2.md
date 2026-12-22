@@ -10,7 +10,7 @@
    - Home's list has the week again, so its heading stays "This week" and "What is on" goes. New: the form of a day's one line, like "Thu 14: Commander 5pm, Deck Building 7pm", from the names the filter already has (`SUITS`), 16 px, 390 wide, one line: what a third or fourth night, a cancelled one and a closed date look like.
    - Stage heads (5d): as written, in `headline`. `name` does not change (D42.5).
 2. **Foundation: page designer, then first coder** (the technical advisor's working throwaway, to read first: `.work/15b/travel/`, not in git), in `V:/MulliganGamesB`, one commit. What both lanes stand on: the set's card, the travelling card, the ring. Proved on two journeys before anybody splits off: Shop to Star Trek and back, Home's "Hold a seat" to the form.
-3. **Lanes A and B side by side** from that commit. The coordinator makes branch `loop2-a` in `V:/MulliganGamesB-managers`.
+3. **Lanes A and B side by side** from that commit. Lane A in `V:/MulliganGamesB-sets` (`loop2-a`), lane B in `V:/MulliganGamesB-managers` (`loop2-b`).
 4. **Lane B goes in first;** the second coder takes it into lane A, runs the whole gate, lane A goes in. The boss drives both; then loop 3.
 
 ## Who owns which file
@@ -49,9 +49,9 @@ The travelling card adds 789 zipped to Home (measured), which has 16 left. First
 ## Done when
 - [ ] Usual week (clock on Jan 13) and Dec 22: Events at 1440 under 4,200 px; at 390 the form starts above 3,000 px; Home at 390 under 6,400 px. Next Saturday in one tap from the first screen. Say the numbers.
 - [ ] Films or picture rows at 390 and 1440, both themes: Shop, stage and Other sets to a set and Back; "Hold a seat", also of a night a manager added, to the form, also while the week is held back 3 s. One card moves, 0.4 s at most, never stretched, never black. On a slow phone the first paint of a set's page is not later than at 28ebf85, that of the seat form at most 50 ms (measure both). Reduced motion: none.
-- [ ] Ring 3:1 on every control, both themes; both planted faults fail. Layout shift under 0.02 on Home, Events, Shop and Star Trek, also after dealing.
+- [ ] Ring 3:1 on every control, both themes; both planted faults fail. Layout shift under 0.02 on Home, Events, Shop and Star Trek, also after dealing; one exception, Shop's sale line on a phone (D42.8).
 - [ ] Every set as one card, side by side before and after; no box wider than its publisher's file; no soft shadow. All four weeks with a cancelled night, a closed date, a full night, nine kinds, scripts off, list refused; `<img src=x onerror=alert(1)>` as a title in week three stays text.
-- [ ] No seat number before the live one. A second seat is told before and after. "Sol Ring" typed while Singles loads stays. "Take one off" makes it 1 less on the public list, once, and Undo gives it back.
+- [ ] No seat number before the live one. A second seat is told before and after. "Sol Ring" typed while Singles loads stays. "Take one off" makes it 1 less on the public list, once per screen (D42.9), and Undo gives it back.
 - [ ] The three Keeps before and after. `npm run check:all`, `npm run build:pages`, only Home's limit moved, inside D39.5. Servers stopped.
 
 **Out of scope:** new drawings, pages, routes or pictures; what the verdict set aside (section 7) or gives to the owner (section 8); committing.

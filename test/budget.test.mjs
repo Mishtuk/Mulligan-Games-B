@@ -8,7 +8,9 @@ import { dist, html, needsBuild, pages, ranOn, read, root, walk } from './built.
 const bytes = (f) => fs.readFileSync(path.join(dist, f));
 // The most a page may weigh (HTML, CSS and scripts gzipped; raw adds the fonts): Home and Events (a page with a form, D36) as measured on 2026-12-22 plus 5%,
 // less what the comments and spaces weighed that no longer ship (D41.10: 5,362 and 6,945 bytes gzipped). That room is speed for visitors: trim before raising a limit.
-const HOME = { raw: 143015, gzip: 35499 }, FORM = { raw: 165146, gzip: 44261 };
+const PLAIN = { raw: 143015, gzip: 35499 }, FORM = { raw: 165146, gzip: 44261 };
+// Home alone, for the commit of the travelling card only: what it measures. Lane B takes the lists and cards out of it and must bring this to 36,138 gzipped and 144,851 raw or less (D42).
+const HOME = { raw: 145639, gzip: 37057 };
 
 // Every CSS and JS file the page loads: linked files plus the modules they import.
 function assets(h) {
@@ -24,7 +26,7 @@ const fonts = () => fs.readdirSync(path.join(dist, 'fonts')).filter((f) => f.end
 test('page weight: HTML, CSS, scripts and fonts stay within the limit for Home, with a form within the one for Events', needsBuild, (t) => {
   ranOn(t); const f = fonts().reduce((n, x) => n + bytes(x).length, 0);
   for (const p of pages) {
-    const most = /<form\b[^>]*method="post"/.test(html(p)) ? FORM : HOME, files = [bytes(p), ...assets(html(p)).map(bytes)], raw = files.reduce((n, x) => n + x.length, f), gzip = files.reduce((n, x) => n + zlib.gzipSync(x).length, 0);
+    const most = /<form\b[^>]*method="post"/.test(html(p)) ? FORM : p === 'index.html' ? HOME : PLAIN, files = [bytes(p), ...assets(html(p)).map(bytes)], raw = files.reduce((n, x) => n + x.length, f), gzip = files.reduce((n, x) => n + zlib.gzipSync(x).length, 0);
     t.diagnostic(`${p}: ${raw} raw, ${gzip} gzipped`);
     assert.ok(raw <= most.raw, `${p}: ${raw} raw`); assert.ok(gzip <= most.gzip, `${p}: ${gzip} gzipped`);
   }

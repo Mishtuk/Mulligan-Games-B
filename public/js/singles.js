@@ -1,7 +1,7 @@
 // Singles: the whole list comes once and is searched here, in the page. The cards you pick stand in your hand and go to Shop's form together. The hand is stored nowhere.
 import { stock } from './api.js';
-import { icon, suitOfGame } from './art.js';
-import { el, link, releaseInk } from './cards.js';
+import { icon, releaseInk, suitOfGame } from './art.js';
+import { el, link } from './cards.js';
 import { WEAR, askHref, bones, go, left, none, oneLine, price } from './items.js';
 import { $, $$ } from './shell.js';
 import { checkTheme } from './theme.js';

@@ -54,8 +54,8 @@
       "sourceUrl": "https://magic.wizards.com/en/products/star-trek"
     },
     "tab": "Star Trek",
-    "headline": "Star Trek has landed",
-    "line": "Magic meets Star Trek, with Commander decks."
+    "headline": "Magic: Star Trek",
+    "line": "Crews and starships, with Commander decks."
   },
   {
     "id": "pokemon-delta-reign",
@@ -108,8 +108,8 @@
       "credit": "Image: The Pokemon Company International",
       "sourceUrl": "https://www.pokemon.com/us/news/pokemon-tcg-mega-evolution-delta-reign-product-showcase"
     },
-    "tab": "Delta Reign",
-    "headline": "Mega Evolution: Delta Reign",
+    "tab": "Pokemon",
+    "headline": "Pokemon: Delta Reign",
     "line": "A Mega Evolution set of over 135 cards."
   },
   {
@@ -214,7 +214,7 @@
       "sourceUrl": "https://en.onepiece-cardgame.com/products/st37.html"
     },
     "tab": "One Piece",
-    "headline": "Two new starter decks",
+    "headline": "One Piece: two starter decks",
     "line": "ST-37 and ST-38, 51 cards each."
   },
   {
@@ -232,7 +232,7 @@
     "gameId": "magic",
     "product": null,
     "tab": "Nauctis",
-    "headline": "Nauctis: The Sunken Realm",
+    "headline": "Magic: Nauctis",
     "line": "A Magic set with four Commander decks."
   },
   {
