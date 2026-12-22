@@ -31,7 +31,7 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 15 | Loops: jury, judge, fixes, technical gate (up to 6; order written, D38) | jury, judge, designer, coder | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
 | 16 | Hand-over: README, owner launch steps, restore drill, new preview | coder, boss | 15 | The owner can follow it alone; publishing and merging wait for the owner |
 
-Next: check 11 and 12 as they land, merge 12, then 14, then 15. The technical advisor reads 14 and the design advisor 15 before they go out.
+Next: check 11 and 12 as they land, merge 12, then 14, then 15. Both have their advisor's changes in and are final.
 
 **Carry into the orders when they are written (found while checking 02):**
 - 09 to 11: the Sunday flyer (`ig-series`) says cEDH starts at 2pm; do not show it until the owner answers the Sunday question below.
@@ -47,7 +47,7 @@ Next: check 11 and 12 as they land, merge 12, then 14, then 15. The technical ad
 `npm run serve`: the Worker with an in-memory database, real nights and "Sample:" rows at http://localhost:4321; `/admin/api/*` is open there, on this computer only.
 
 ## Waiting on the owner
-Phone and email to publish; hours, and above all the hours from Dec 24 to Jan 1 (until then the site says they are not confirmed, D28; managers will be able to type them, 08c); which sets are stocked; shop photos; OK to download larger publisher pictures.
+Phone and email to publish; hours, and above all the hours from Dec 24 to Jan 1 (until then the site says they are not confirmed, D28; managers will be able to type them, 08c); which sets are stocked; shop photos; OK to download larger publisher pictures; OK to download wrangler, Cloudflare's own tool, to test the managers' door as it will really run (14).
 Sundays at 2pm: the store's flyer says cEDH, Wizards lists Commander Open Play; which is right, and what time do the monthly cEDH championships start?
 Learn to Play: from what age, what does it cost, how long is it? Do you answer people who use the website: which forms, who, and how fast? Does somebody read the Instagram messages? The site sends people there. Do you hold things, which ones, and for how long? May one person take up to four seats?
 From the words (06, D32). Each has a sentence ready in `docs/copy/`; until the answer the site says nothing it cannot keep:
