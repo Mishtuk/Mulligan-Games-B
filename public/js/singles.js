@@ -11,7 +11,7 @@ const look = $('#look'), box = $('#cards'), q = $('#q'), tally = $('#tally'), ur
 // Any letter case, without accents, and the straight apostrophe for the curly one a phone types.
 const plain = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’‘]/g, "'").toLowerCase();
 let all = null, show = STEP, game = buttons.some((b) => b.dataset.game === url.get('game')) ? url.get('game') : '', timer = 0;
-q.value = oneLine(url.get('q')); look.method = 'get'; // the preview takes it off every form
+if (!q.value) q.value = oneLine(url.get('q')); look.method = 'get'; // typed before this file was here: that stays. "get": // the preview takes it off every form
 for (const b of buttons) { b.ariaPressed = b.dataset.game === game; b.addEventListener('click', () => { game = b.dataset.game; for (const x of buttons) x.ariaPressed = x === b; show = STEP; draw(); }); }
 q.addEventListener('input', () => { show = STEP; draw(); });
 look.addEventListener('submit', (e) => { if (look.className === 'bare') return; e.preventDefault(); $('#found').scrollIntoView(); });

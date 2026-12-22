@@ -42,7 +42,7 @@ export function chips(e, site) {
 }
 export function taken(e) {
   if (!takesSeats(e) && !e.seated) return { 'Just come in': 'Just come in, no sign-ups', 'Register on TopDeck': 'Sign-ups are on TopDeck' }[seatWord(e)] ?? 'Sign-ups are on another site';
-  return e.seats === null ? e.seated + ' signed up, no seat limit' : e.seated + ' of ' + n(e.seats, 'seat') + ' taken';
+  return e.seats === null ? n(e.seated, 'seat') + ' taken, no limit' : e.seated + ' of ' + n(e.seats, 'seat') + ' taken';
 }
 
 // ---- the night as the public pages have it ----

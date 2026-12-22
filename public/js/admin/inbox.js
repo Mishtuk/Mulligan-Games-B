@@ -1,6 +1,8 @@
 // Inbox: what players sent. Everything is open in the list, so an answer is one tap: put a card aside, copy the email, or mark it done.
 import { fmtTime } from '../hours.js';
 import { $, $$, act, all, api, ask, asked, chip, copyBtn, counts, did, h, isWide, load, now, problem, quiet, tell, today } from './ui.js';
+import { say } from './late.js';
+import { again, itemOf, step } from './take.js';
 import { AREA, GAME, ago, at, mailTo, n, plus, sayDay, shortDay } from './words.js';
 
 const KIND = { requests: ['Want list or hold', 'blue', 'want list'], buylists: ['Sell list', 'lime', 'sell list'], contacts: ['Message', 'orange', 'message'] }, T = today();
@@ -8,14 +10,35 @@ const KIND = { requests: ['Want list or hold', 'blue', 'want list'], buylists: [
 let rows = [], gaps = [], signups = [], show = 'all', last = null, dating = null;
 const key = (r) => r.kind + r.id, place = (r) => (r.done ? 'done' : r.until ? 'aside' : 'new');
 
+// ---- "Take one off": beside a line that is exactly one item on the website, once the want list is put aside ----
+// Made once for each line, so what is being saved there outlives a redraw. One change at a time, each from the number the last one left.
+let items = [], turn = Promise.resolve(); const spots = new Map();
+function spot(r, i, line) {
+  const k = key(r) + ' ' + i; if (spots.has(k)) return spots.get(k).box;
+  const box = h('div', { class: 'take' }), show = (...what) => box.replaceChildren(...what); let still = false, first = ''; // still: taken off, saving or not saved, so nobody else's change is painted over it
+  function paint() {
+    if (still) return; const it = itemOf(line, items), text = first + (it ? 'The website says ' + it.qty + ' here.' : '');
+    show(...(text ? [h('span', {}, text)] : []), ...(it ? [quiet('Take one off', (e) => move(it, -1, e.currentTarget), { 'aria-label': 'Take one off: ' + it.name })] : []));
+  }
+  async function move(it, by, btn, note) {
+    if (btn.getAttribute('aria-disabled')) return; still = true;
+    const res = await act(btn, by < 0 ? 'Taking off' : 'Saving', () => (turn = turn.then(async () => { const got = await (note ? again(note, items, api) : step(items.find((x) => x.id === it.id) ?? it, by, line, api)); items = got.rows ?? items; return got; })));
+    if (res.bad) return show(problem(res.bad, (e) => move(it, by, e.currentTarget, res.note)));
+    const { row, unsure } = res; still = !!unsure || (!!row && by < 0); first = row ? 'Put back. ' : 'Nothing was changed. ';
+    if (unsure) show(h('span', {}, 'One change may not have saved: ' + say(unsure) + '. '), h('a', { class: 'more', href: '/admin/shop/?item=' + encodeURIComponent(it.id) }, 'Check it.'));
+    else if (still) show(did('Taken off. ' + (row.qty ? row.qty + ' left on the website.' : row.kind === 'single' ? 'That was the last one, so it left the website.' : 'The website says Sold out.'), (e) => move(it, 1, e.currentTarget)));
+    for (const s of spots.values()) s.paint(); tell($('span', box).textContent); ($('button, a', box) ?? $('#' + key(r) + ' h3'))?.focus({ preventScroll: true });
+  }
+  spots.set(k, { box, paint }); paint(); return box;
+}
 // Cards as they were typed, one per line.
-function lines(text) {
-  const all = text.split('\n').filter(Boolean).map((c, i) => h('li', { hidden: i > 5 }, c));
+function lines(text, more) {
+  const all = text.split('\n').filter(Boolean).map((c, i) => h('li', { hidden: i > 5 }, c, more && more(i, c)));
   return [h('ul', { class: 'wants' }, all), all.length > 6 ? quiet('Show all ' + all.length + ' lines', (e) => { for (const li of all) li.hidden = false; e.currentTarget.remove(); }) : null];
 }
 function body(r) {
   if (r.kind === 'contacts') return h('p', { class: 'says' }, r.message);
-  if (r.kind === 'requests') return [h('p', { class: 'sub' }, 'For ' + (GAME[r.game] ?? r.game)), lines(r.cards), r.until && !r.done ? h('p', { class: 'until' }, h('b', {}, 'Put aside until ' + sayDay(r.until) + '. '), r.until < T ? chip(['Date passed', 'yellow']) : null) : null];
+  if (r.kind === 'requests') return [h('p', { class: 'sub' }, 'For ' + (GAME[r.game] ?? r.game)), lines(r.cards, r.until && !r.done && ((i, c) => spot(r, i, c))), r.until && !r.done ? h('p', { class: 'until' }, h('b', {}, 'Put aside until ' + sayDay(r.until) + '. '), r.until < T ? chip(['Date passed', 'yellow']) : null) : null];
   return [h('p', { class: 'says' }, h('b', {}, r.payout === 'cash' ? 'Wants cash. ' : 'Wants store credit. '), r.note), lines(r.cards)];
 }
 // The one button is the next step: put aside, then done. Everything else is a link.
@@ -77,13 +100,14 @@ function draw() {
 function drawSignups() {
   const when = (e) => e.date + (e.time ?? '~'), nights = [...new Set(signups.map((s) => s.event_id))].map((id) => signups.filter((s) => s.event_id === id)).sort(([a], [b]) => (when(a) < when(b) ? -1 : 1));
   $('#signups').replaceChildren(...(nights.length ? nights.map((rs, i) => { const [e] = rs, seats = (some) => some.reduce((sum, r) => sum + r.people, 0), wait = seats(rs.filter((r) => r.waitlist)), some = e.seated > seats(rs) - wait; // this list stops at the newest 200; the night itself has everybody
-    return h('details', { open: !i }, h('summary', {}, h('h2', {}, e.title), h('span', { class: 'sub' }, shortDay(e.date) + (e.time ? ', ' + fmtTime(e.time) : '') + '. ' + e.seated + ' signed up' + (wait ? ', ' + wait + ' waiting' : ''))),
+    return h('details', { open: !i }, h('summary', {}, h('h2', {}, e.title), h('span', { class: 'sub' }, shortDay(e.date) + (e.time ? ', ' + fmtTime(e.time) : '') + '. ' + n(e.seated, 'seat') + ' taken' + (wait ? ', ' + wait + ' waiting' : ''))),
       h('div', { class: 'acts' }, h('a', { class: 'more', href: '/admin/events/?night=' + encodeURIComponent(e.event_id) }, 'Open this night'), some ? h('span', { class: 'sub bcc' }, 'Not everybody is in this list. Open the night for all of them.') : copyBtn(rs.map((r) => r.email))),
       h('ul', { class: 'lines' }, rs.map((r) => h('li', { class: 'person' }, h('span', { class: 'info' }, h('b', {}, r.name), r.email ? h('a', { href: mailTo(r.email) }, r.email) : h('span', { class: 'sub' }, 'Added here'), h('span', { class: 'sub' }, [r.people > 1 && n(r.people, 'seat'), r.players_note, ago(r.created, now())].filter(Boolean).join('. '))), r.waitlist ? chip(['Waiting', 'blue']) : null)))); }) : [h('p', { class: 'wait' }, 'Nobody has signed up yet.')]));
 }
 for (const b of $$('.filter button')) b.onclick = () => { show = b.dataset.show; last = dating = null; draw(); };
 const q = asked('show'); if (KIND[q.show] || q.show === 'signups') show = q.show;
 $('#done').open = isWide(); counts();
-load($('#new'), 'the inbox', () => all('inbox/requests', 'inbox/buylists', 'inbox/contacts', 'inbox/signups'), ([a, b, c, s]) => {
+// Without the list of items the inbox is whole, only nothing can be taken off here.
+load($('#new'), 'the inbox', async () => { const [res, stock] = await Promise.all([all('inbox/requests', 'inbox/buylists', 'inbox/contacts', 'inbox/signups'), api('GET', 'items')]); if (stock.ok) items = stock.data.rows; return res; }, ([a, b, c, s]) => {
   rows = Object.entries({ requests: a, buylists: b, contacts: c }).flatMap(([kind, d]) => d.rows.map((r) => ({ ...r, kind }))); gaps = Object.entries({ requests: a, buylists: b, contacts: c }).filter(([, d]) => d.left).map(([kind, d]) => ({ kind, left: d.left, id: d.rows[249].id })); signups = s.rows; $('.filter').hidden = false; draw();
 });

@@ -5,7 +5,6 @@ import '../../styles/shop.css';
 import FormEnd from '../../components/FormEnd.astro';
 import NoForm from '../../components/NoForm.astro';
 import SetCard from '../../components/SetCard.astro';
-import Templates from '../../components/Templates.astro';
 import games from '../../data/games.json';
 import { shortDay, today } from '../../lib/listed.js';
 import { GAMES } from '../../lib/nights.js';
@@ -60,7 +59,6 @@ const wide = (r) => r.product && r.product.width / r.product.height > 1.5, sizes
   <p class="credit pics">Product pictures: Wizards of the Coast, The Pokemon Company International, Riot Games, COVER Corp. / Bushiroad, Bandai / ONE PIECE CARD GAME. Star Trek is a trademark of CBS Studios / Paramount.</p>
 
 <Fragment slot="end">
-<Templates card />
 <script type="application/json" id="releases-data" is:inline set:html={jsonBlock(releasesData)}></script>
 <script type="application/json" id="sets-data" is:inline set:html={jsonBlock(setsData)}></script>
 </Fragment>

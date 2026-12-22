@@ -22,7 +22,7 @@ export const shows = (row) => 'The website shows it' + (later(row) ? ' from ' + 
 export function hoursPane(o) {
   const pane = $('#day'), form = $('form', pane), f = form.elements; let flash = null;
   const nights = (d) => o.events().filter((e) => !e.cancelled && !e.hidden && outside(d, e)), heads = (e) => e.seated + e.waiting;
-  const label = (e) => (e.time ? fmtTime(e.time) + ' ' : '') + e.title + (heads(e) ? ', ' + heads(e) + ' signed up' : '');
+  const label = (e) => (e.time ? fmtTime(e.time) + ' ' : '') + e.title + (heads(e) ? ', ' + n(heads(e), 'seat') : '');
 
   const unsure = (date) => doorsOf(date, o.events(), o.days()).holiday;
   function draw() {
@@ -65,7 +65,7 @@ export function hoursPane(o) {
       if (v.date < T) { mark(form, 'date', 'Pick today or later'); f.date.focus(); return false; }
       const off = nights(v).filter(heads); if (!off.length) return true;
       const res = await everybody(...off.map((e) => e.id));
-      return ask({ title: (v.open ? 'Change ' : 'Close ') + sayDay(v.date) + '?', body: [h('p', {}, 'The website will show ' + (off.length > 1 ? 'these nights' : 'this night') + ' as Cancelled, with ' + n(off.reduce((sum, e) => sum + heads(e), 0), 'person', 'people') + ' signed up or waiting. Nobody is emailed, so write to them yourself.'), h('ul', { class: 'off' }, off.map((e) => h('li', {}, label(e)))),
+      return ask({ title: (v.open ? 'Change ' : 'Close ') + sayDay(v.date) + '?', body: [h('p', {}, 'The website will show ' + (off.length > 1 ? 'these nights' : 'this night') + ' as Cancelled, with ' + n(off.reduce((sum, e) => sum + heads(e), 0), 'seat') + ' taken or waiting. Nobody is emailed, so write to them yourself.'), h('ul', { class: 'off' }, off.map((e) => h('li', {}, label(e)))),
         res.ok ? h('div', { class: 'acts' }, copyBtn(res.data.flat().map((p) => p.email))) : null], yes: v.open ? 'Save these hours' : 'Close that day', no: 'Go back' });
     }
     useForm(form, own); if (kept) revive(form, kept); else if (!d) f.date.focus();

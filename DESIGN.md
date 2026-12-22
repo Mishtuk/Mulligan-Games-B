@@ -180,7 +180,7 @@ One test decides the last column everywhere, `takesSeats` in `js/nights.js`: a s
 - Today is first and is the only large day (`.today`; `.tall` when it has four or more).
 - Closed days take one line. Two cancelled nights or more are one sentence there, on the card and in tonight's line: "All 3 nights are cancelled." ("Both nights are cancelled." for two). One night keeps its name.
 - No price in the data means no price on the page. The note under the list says to ask.
-- `.sale` is one line above the list and leaves no gap when there is none.
+- `.sale` is one line above the list and leaves no gap when there is none. On Shop it stands beside the heading from 60rem, where it moves nothing when it comes.
 - While the live week is on its way (4 seconds at most) the list keeps its height, unseen, and `#getting` says "Getting this week’s nights." Everything under it stays in sight. Tonight's line never waits. After that the live list shows, or the page's own list with `.check` ("Nights can change"). The holiday line is a second `.check` with `data-from` and `data-until`, beside "This week". It goes when every open day left in those dates has hours of its own.
 - **A date with its own hours** wins over the usual ones: header, hero, cards, list and table. Closed looks like any closed day; its title is "Closed" or "Closed today", because "Mondays we rest" is a habit. Other hours stand where the hours stand, and a night outside them says "Cancelled". In `.hours` such a row has its date in `small`; dates after the seven go in `.other-days` under it on Visit. `?case=days`.
 - Each kind of night has one plain line, `KINDS` in `js/nights.js`, shown at its first night of the week on Events and on Ways to play. On Home only the large day has them, so New and next stays high. A kind without a sure line has none. The store's own note stands above it, unchanged.
@@ -252,7 +252,7 @@ Stock, singles and the stock on a set's page. A name is plain text, a price is t
 
 | State | Class | Looks like | `?case=` |
 |---|---|---|---|
-| loading | `.bones` | cut strips of paper and "Getting the list." Nothing moves | `loading` |
+| loading | `.bones` | cut strips of paper and "Getting the list." Nothing moves. On Singles the sentence is in the page as built | `loading` |
 | loaded | `.lot` (Shop, a set), `table.singles` | hairline rows: name, price or "Ask at the counter", how many. On Singles each row starts with a small card | `stock` |
 | empty | `.none` | a heading and one sentence. On Singles the yellow field changes (`#look.bare`): no game buttons, and its button puts the typed name on the want list | |
 | failed | `.none` | "The list did not load", Try again | `failed` |
@@ -318,7 +318,7 @@ Every page loads `js/shell.js` first: the open line, the hours table, the holida
 | Managers' screens | rows | | same type, inks and suits. No fan, tilt or shuffle |
 
 - **Events on a phone:** the seven cards shrink to their corners (day, date, suits) and jump to the day in the list. Full cards from 40rem, four and three to a row; all seven in one row from 75rem.
-- **A link to one night** is `/events/?night=<id>#seat`, to a set `/shop/?hold=<id>#hold-<id>` (with `&box=<product>` for one box). An id that is unknown, over, cancelled or a walk-in chooses nothing and says so. The id is never shown. The name of a set comes from the page's data, never from the drawn card. The page opens at the form with the focus on its heading (`h2#seat`, `#want-h`) and keeps it in place until the visitor does something. A weekly night that is over keeps the place of its message until the live list is in. `.your-night` has `overflow-anchor: none`, so its new card does not move the form. On Shop `js/asks.js` hides the shelves until the form is there.
+- **A link to one night** is `/events/?night=<id>#seat`, to a set `/shop/?hold=<id>#hold-<id>` (with `&box=<product>` for one box). An id that is unknown, over, cancelled or a walk-in chooses nothing and says so. The id is never shown. The name of a set comes from the page's data, never from the drawn card. The page opens at the form with the focus on its heading (`h2#seat`, `#want-h`) and keeps it in place until the visitor does something. A weekly night that is over keeps the place of its message until the live list is in. `.your-night` has `overflow-anchor: none`, so its new card does not move the form. On Shop `js/asks.js` hides the shelves until the form is there, and the set asked for stands in `.held`: a copy of its card on the shelf, without `data-card`.
 - **A set** says nothing about contents we do not know. A count is a big number and its thing small under it; a line without a number is a note. One bracket at the end of a line goes small; a line with brackets anywhere else stays whole.
 - **Shop on a laptop:** a ledge has room for a two-line name and a two-line date. A longer name in the data needs a look at 1024 and 1280. No shelf has a hole. Magic lies across the page (`.across`, for one or two sets): its word is as large as the sets and stands on the edge beside them, the g hanging over it. With three sets it is a shelf like the others. A game with one set shows it larger, so the rows under it go one and three, twice.
 - **Shop on a phone:** the edge runs between the date and "Ask us to hold one", never through either. A wide box has its name left and the link right, in one row.
@@ -343,6 +343,7 @@ On Home the shop deals you a hand; on Singles you build your own. Nothing here i
 | a line by the button | `.note` | full hand. Else `hidden` |
 
 - **Nothing picked:** the static card `li.start` lies face down. `.first-pick`, `.up-to` and `.how-to` show only when there is a list. There is no strip. Keep the `li.start` node: it comes back when the hand is empty.
+- **The search field belongs to the visitor:** `?q=` goes in only while it is empty. What was typed before the script was here stays, and is searched for when the list comes.
 - **None listed, or the list failed:** `#mine` is `hidden`, and the search takes the full width again.
 - **A name fits its card:** try `f1` to `f8` on `.name` until its text, in a `span`, stops overflowing, after the fonts have loaded, and again when the page crosses 60rem (the strip has no names to measure). A point before a capital may break ("Monkey. D.Luffy"). "Jace, Vryn's Prodigy // Jace, Telepath Unbound" lands on `f6`.
 - **The ask is a link** to Shop's form: one `want` for each card, and their `game` (`other` for two games). `askHref` in `js/items.js` writes it. The hand is stored nowhere.
@@ -360,7 +361,7 @@ The set's card stands there whole, never cut by the ledge, with or without a box
 - `.alone`: a box and a long name, no other set of its game without a box, or the others are no longer on the shelves. Card and title grow, and the words take the middle.
 - `.next` shows only on `.alone`: otherwise the next set stands there with its date.
 - `.next` and `.linked` are one line each and stay `hidden` without a set or a night to name. `.linked` comes last, because its night arrives late: nothing under it may jump. `.date` keeps the height of today's words from the start.
-- Sets on the ledge are left out of "Other sets".
+- "Other sets" are the six nearest to today, in the order of their dates. Sets on the ledge are left out.
 - A word in a publisher's picture is whole or out of the crop, never cut through.
 
 ## Words

@@ -1,6 +1,6 @@
 // One set. The page is whole without this file; it adds today's words, what comes next, the game's other sets on the ledge, the night and the stock that go with the set, and the fan at the end.
 import { stock } from './api.js';
-import { el, link, pic, releaseCard, releaseInk } from './cards.js';
+import { el, link, releaseCard } from './cards.js';
 import { DAY_SHORT, fmtTime } from './hours.js';
 import { itemRow } from './items.js';
 import { GAMES, dayParts, seatHref, state, takesSeats, unsure } from './nights.js';
@@ -17,20 +17,18 @@ const page = (r) => '/shop/' + encodeURIComponent(r.id) + '/', shown = shownRele
 const next = kin.find((r) => !isOut(r.releaseDate, today)); // the game's next set after today, also on the page of a later one
 if (next) { $('.next').append('Next in ' + GAMES[me.gameId] + ', ' + say(next.releaseDate) + ': ', link(page(next), next.short), '.'); $('.next').hidden = false; }
 
-// The game's other sets on the ledge, soonest first: a box, or the set's card. One that has left the shelves is not here either.
-const ledge = $('.kin'), here = ledge ? kin.filter((r) => shown.includes(r)) : [];
+// The game's other sets without a box on the ledge, soonest first; one with a box is under Other sets. One that has left the shelves is not here either.
+const ledge = $('.kin'), here = ledge ? kin.filter((r) => !r.product && shown.includes(r)) : [];
 for (const r of here) {
   const li = $('#kin-t').content.firstElementChild.cloneNode(true), box = $('.stands', li); li.dataset.set = r.id; $('a', li).href = page(r); $('.name', li).textContent = r.short; $('.out', li).textContent = isOut(r.releaseDate, today) ? 'Out now' : 'Out ' + say(r.releaseDate);
-  if (r.product) { const i = el('img'); i.alt = ''; i.sizes = '(min-width: 60rem) 23vw, 40vw'; Object.assign(i, pic(r.product)); box.append(i); }
-  else { const c = releaseCard(r, today, releaseInk(r, one.className.match(/ink-(\w+)/)[1]), false), s = el('span', c.className), i = $('.pic', c); for (const x of $$('.txt, .back, .sheen', c)) x.remove(); if (i) { i.loading = 'eager'; i.sizes = '(min-width: 60rem) 34vw, 95vw'; } s.append(...c.childNodes); box.append(s); }
+  const c = releaseCard(r, today, '', false), s = el('span', c.className); for (const x of $$('.txt, .back, .sheen', c)) x.remove(); s.append(...c.childNodes); box.append(s);
   ledge.append(li);
 }
 if (ledge && !here.length) { ledge.remove(); one.classList.add('alone'); }
 
-// The rest in a small fan, each without the small print.
-const bare = (r, ink) => { const c = releaseCard(r, today, ink, false); for (const x of $$('.foot, .back, .sheen, .note', c)) x.remove(); return c; };
-const others = shown.filter((r) => r !== me && !here.includes(r)), near = (r) => Math.abs(Date.parse(r.releaseDate) - Date.parse(today)); let left = '';
-$('.small-fan').replaceChildren(...[...others].sort((a, b) => near(a) - near(b)).slice(0, 6).sort((a, b) => others.indexOf(a) - others.indexOf(b)).map((r) => { const c = bare(r, (left = releaseInk(r, left))); const i = c.querySelector('.pic'); if (i) i.sizes = r.image ? '(min-width: 60rem) 34vw, 68vw' : '(min-width: 60rem) 15vw, 30vw'; c.append(link(page(r), r.headline, 'jump')); return c; }));
+// The rest in a small fan, the six nearest to today, in the order of their dates, each without the small print.
+const near = (r) => Math.abs(Date.parse(r.releaseDate) - Date.parse(today));
+$('.small-fan').replaceChildren(...shown.filter((r) => r !== me && !here.includes(r)).sort((a, b) => near(a) - near(b)).slice(0, 6).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate)).map((r) => { const c = releaseCard(r, today, '', false), i = $('.pic', c); for (const x of $$('.foot, .back, .sheen, .note', c)) x.remove(); if (i) i.sizes = '(min-width: 60rem) 10vw, 20vw'; c.append(link(page(r), r.headline, 'jump')); return c; }));
 
 // One night: the set's own, when a night of its game has the set's short name in the title, else the game's next. Not one that is cancelled or has started.
 const short = me.short.replace(/ \(.*/, '').split(':')[0].toLowerCase();

@@ -1,6 +1,6 @@
 // Shop: shelves by game, what the store has typed in, and the want list that also asks for a set.
 import { stock } from './api.js';
-import { el, pic, releaseCard, releaseInk } from './cards.js';
+import { el } from './cards.js';
 import { startForm } from './forms.js';
 import { HOLD, bones, go, itemRow, none, oneLine } from './items.js';
 import { dayParts } from './nights.js';
@@ -13,14 +13,12 @@ const rows = read('releases-data'), sets = read('sets-data'), shown = shownRelea
 const GAMES = Object.fromEntries([...$('#f-game').options].slice(1).map((o) => [o.value, o.textContent]));
 Object.assign($('.find'), { method: 'get', action: '/shop/singles/' }); // the preview takes both off every form
 
-/* ---------- shelves: what is out first, then what comes next; a set without a box stands there as a card ---------- */
+/* ---------- shelves: what is out first, then what comes next. The cards are in the page as built ---------- */
 const say = (date) => { const d = dayParts(date); return d.mon + ' ' + d.dom; };
 for (const shelf of $$('.shelf')) {
   const list = shown.filter((r) => r.gameId === shelf.dataset.game && shelf.querySelector('[data-set="' + r.id + '"]')); shelf.hidden = !list.length;
   shelf.querySelector('.goods').replaceChildren(...list.map((r) => { const li = shelf.querySelector('[data-set="' + r.id + '"]');
-    li.querySelector('.date').textContent = isOut(r.releaseDate, today) ? 'Out now' : 'Out ' + say(r.releaseDate);
-    if (!r.product) { const c = releaseCard(r, today, releaseInk(r, shelf.className.match(/ink-(\w+)/)[1]), false); for (const x of c.querySelectorAll('.txt, .back, .sheen')) x.remove(); const box = el('div', c.className); box.append(...c.childNodes); li.querySelector('.on-edge').replaceChildren(box); }
-    return li; }));
+    li.querySelector('.date').textContent = isOut(r.releaseDate, today) ? 'Out now' : 'Out ' + say(r.releaseDate); return li; }));
 }
 
 /* ---------- at the counter now ---------- */
@@ -73,8 +71,9 @@ function hold(id, boxId) {
   const line = (HOLD + (b || GAMES[r.gameId] + ', ' + name)).replaceAll('‑', '-'); // the page's hyphen does not break, but nobody can type it in a search
   asked.set(line, b || name); if (!old.split('\n').includes(line)) lines.value = (old ? old + '\n' : '') + line; game.value = old && game.value && game.value !== r.gameId ? 'other' : r.gameId;
   for (const f of [lines, game]) f.dispatchEvent(new Event('input', { bubbles: true })); // as if typed: an old mistake or refusal goes
-  let x; if (r.product) { x = el('li', 'held-box'); const i = el('img'); const tall = r.product.width / r.product.height; i.sizes = '(min-width: 60rem) ' + Math.round(tall * 352) + 'px, min(80vw, ' + Math.round(tall * 288) + 'px)'; i.alt = ''; Object.assign(i, pic(r.product)); x.append(i); } else { x = releaseCard(r, today, releaseInk(r, ''), false); x.querySelector('.foot').remove(); }
-  held.replaceChildren(x); land(head);
+  // The same card as on the shelf; one that has left it goes by its name alone. Without the mark: only the card on the shelf can travel.
+  const c = $('[data-set="' + CSS.escape(id) + '"] .card')?.cloneNode(true), li = el('li'); if (c) { delete c.dataset.card; li.dataset.set = id; li.append(c); }
+  held.replaceChildren(...(c ? [li] : [])); land(head);
 }
 document.addEventListener('click', (e) => { const a = e.target.closest('a[href*="/shop/?hold="]'); if (a) { e.preventDefault(); const q = new URL(a.href).searchParams; hold(q.get('hold'), q.get('box')); } });
 

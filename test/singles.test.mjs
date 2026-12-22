@@ -44,6 +44,11 @@ test('Singles as built: the list and the hand have what the script fills, the as
   assert.match(h, /<button class="take" type="button" aria-pressed="false">/); assert.match(h, /<button class="put-back" type="button">Put it back<\/button>/);
 });
 
+test('what somebody typed before the script was here stays, and the page itself says that the list is on its way', { skip }, () => {
+  assert.match(html('shop/singles/index.html'), /<p class="needs-js" id="tally" role="status">Getting the list\.<\/p>/, 'needs-js: not with scripts off');
+  assert.deepEqual(code('singles.js').match(/^.*\bq\.value = .*$/gm).map((l) => l.trim().slice(0, 14)), ['if (!q.value) ', 'if (!hits.leng'], 'from the address only into an empty field, and emptied only by "Show every card"');
+});
+
 test('somebody who comes for the form on Shop sees the form first: asks.js stands in the head of Shop, before the paint, and on no other page', { skip }, () => {
   for (const p of pages) { const h = html(p), head = h.slice(0, h.indexOf('</head>')), at = p === 'shop/index.html'; assert.equal(h.includes('asks.js'), at, p); if (at) assert.match(head, /<script src="\/js\/asks\.js"><\/script>/); }
   assert.match(code('shop.js'), /classList\.remove\('asks'\); aim\(first\)/, 'shop.js shows the page again');
