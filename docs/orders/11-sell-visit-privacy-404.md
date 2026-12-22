@@ -11,6 +11,7 @@ to Mulligan Games. Managers can change events, stock and sales themselves.
   report.
 
 - **Sell:** one box, one card per line (D31, 08c point 6), up to 50 lines. No rates, and nothing asks for a condition; the wear guide is help. Until the owner answers, no page (Sell, 404) says how the store pays; the choice on the form is a wish (D32.2).
+  "Your wish, not a promise. Ask at the counter what we pay." gets a line of its own: a mistake message takes the place of a field's help, and this one must stay.
 - **Visit:** hours from `hours.js`, with today, championship days, dates with their own hours (08c) and the holiday line. Phone, email, parking and kids stay out until the owner confirms them.
 - **Privacy** says only what is true of the code: each field each form stores, the spam check by Cloudflare, the network address used to limit tries and for that check and not
   stored by us, the theme saved in the browser, no tracking. How long it is kept waits for the owner: leave it out and name it in the report.

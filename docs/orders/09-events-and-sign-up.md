@@ -4,7 +4,7 @@
 to Mulligan Games. Managers can change events, stock and sales themselves.
 
 **To:** coder. **Needs:** 08c and 05d accepted. **Task:** the Events page on live data, a sign-up that sends, and the shared parts Shop, Sell and Visit will use.
-**Design files:** commit f774811, then 05d's commit on top (the coordinator names it). **Read:** `.work/05b/report.md` ("Carry over", "For the coder"), `DESIGN.md` (forms, lists, inner pages), DECISIONS D19 point 1, D25 to D32,
+**Design files:** commit f774811, then 05d's commit on top (the coordinator names it). **Read:** `.work/05b/report.md` ("Carry over", "For the coder"), `DESIGN.md` (forms, lists, inner pages), DECISIONS D19 point 1, D25 to D33,
 `src/worker.js`, `public/js/{api,rules,form-state}.js`, `docs/copy/pages.md`.
 **May touch:** `src/{pages,components,layouts,styles,lib}/`, `public/js/`, `public/img/art.svg`, `test/`, `tools/{build-pages,a11y-check,check-site,cdp}.mjs`, `src/data/releases.json` (its `line` texts only), `src/demo/api-demo.js`, `src/worker.js` (only to remove `/api/seats`).
 
@@ -23,6 +23,11 @@ to Mulligan Games. Managers can change events, stock and sales themselves.
 - **Today or Tonight** (D32.1): one function in `nights.js` for cards, list, hero, "+3 more" and "Closed for", tested at 4:59pm and 5pm. An event in a sentence keeps going by its own start.
 - **Not known, so not said** (D32.2), also in the page built for scripts off: no "free play", "use a table" or "the tables are yours", and Home does not say how the store pays. If the deck still has no line for one: "Open today" / "Open tonight",
   "Nothing is booked. Come in anyway.", "Sell us your cards", "Ask at the counter what we pay."
+
+## Dates with their own or no hours (D33; Home and Events, a test each)
+- A day with typed hours shows them beside its date in the week list, large or not: "Thursday Dec 24, noon to 5pm", also when every night on it is cancelled or nothing is booked.
+- `champLine` says "Check first" on an unconfirmed date when there is no outside link. `teacher()` and "of the next 7 days" skip unconfirmed dates.
+- The header: after closing or on a closed day, with the next day unconfirmed, "Closed for tonight" / "Closed today"; "Holiday hours: check first" only when today is unconfirmed.
 
 ## Events
 - **Notes** (D32.3): under the event's name in the seven-day list and in the weeks after, in full, also when cancelled; not on Home, the cards or in the calendar file. `textContent`, line breaks become spaces, nothing drawn when empty. 500 letters

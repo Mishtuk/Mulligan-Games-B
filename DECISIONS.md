@@ -168,3 +168,10 @@ used in two rounds gets deleted.
   4. *"Out Jan 29"* replaces "In store Jan 29": yes. We know the publisher's date, not the shelf.
   5. *Waitlist* without "look here again": yes. But "Ask at the counter before you come" and "Ask there before you make a trip" cannot be done: asking there is the trip, and no phone or email is published. Both name Instagram too, as the blocked form does.
   6. *Delta Reign* is "with", not "built around", Pokemon ex and Trainer cards; the publisher does not say the second.
+- **D33** (2026-12-22, boss): Order 08c? **Ruling:** accepted (6629b2b). Checked by the boss on a running server: two pairs for three seats, one seated and one waiting; 15 nights with 30 parties at once, none oversold, no sign-up lost; walk-ins over the
+  seats, twice on one night, refused on a cancelled, hidden, past or shut night, no name in the log, no number used twice; Dec 25 closed and Dec 24 noon to 5pm on Home, to the minute at 5pm, and back when hidden. Four things that go wrong around unconfirmed
+  dates are small and go into 09, because it opens the same files:
+  1. *A day with typed hours says them in the week list,* not only on the large day. **Why:** three cancelled nights and no hours read as a closed shop.
+  2. *A championship without an outside link* follows the same rule as any night: "Check first" on an unconfirmed date.
+  3. *Who teaches* skips unconfirmed dates: today it would name Sunday, Dec 27 at 4pm while the list says "Check first" for that very lesson. "Of the next 7 days" does not count them either.
+  4. *After closing or on a closed day* the header says so ("Closed for tonight", "Closed today") when the next day is unconfirmed; "Holiday hours: check first" is only for an unconfirmed today.
