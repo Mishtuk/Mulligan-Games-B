@@ -136,3 +136,6 @@ used in two rounds gets deleted.
      footer. Leaving out pages not built yet ends with order 11.
   6. *"No fee listed? Ask at the counter"* stays. The old rule was against a sticker on every night.
   7. *Green dot on a closed day with an event:* four hours from the start, the same time an event counts as "on now". Fine until a manager can set an end.
+- **D29** (2026-12-22, boss, on the technical advisor's advice): Orders 08b to 11. **Ruling:** his points are in, one changed: "a day whose only event is cancelled counts as closed" holds for Monday and Tuesday only, because on other days
+  the shop is open for free play. On holiday dates no page prints usual hours. 11 follows 10. **Do forms work in the preview?** Yes, through the demo database in the visitor's own browser, so the store can see a sign-up reach the
+  managers' side. This replaces the preview's "forms don't send" rule. Nothing typed leaves the browser, and the banner, the form and the "sent" panel each say it is a demo, so nobody thinks they hold a real seat.

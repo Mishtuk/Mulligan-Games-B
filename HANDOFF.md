@@ -19,17 +19,17 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 06 | Words for every page and message | writer, with designer | 05b, 05c | No page needs a made-up line; every fact has a source |
 | 07 | Pictures for the new sets | designer picks, coder prepares | owner's OK to download | Each new set has a large credited picture, or a designed look without one |
 | 08 | [x] Shell and Home (accepted 2026-12-22 with six fixes, D28, 1adcc57) | coder | 04, 05a | Home shows live data; its eight faults are fixed, one test each |
-| 08b | Six fixes to Home, then clear out the first build (ready to send) | coder, beside 05b and 05c | 08 | `npm test` has no failures; Home passes the technical gate at 390, 768, 1280, 1600; carries the "Nights can change" line (D19) |
+| 08b | Six fixes to Home, then clear out the first build (ready, advisor-checked) | coder, beside 05b and 05c | 08 | `npm test` has no failures; Home passes the technical gate at 390, 768, 1280, 1600; carries the "Nights can change" line (D19) |
 | 09 | Events and sign-up, live, and the shared form code (drafted) | coder | 05b, 08b | A cancelled night shows cancelled within a minute; "Nights can change" line stays unless live data loads (D19); with scripts off the page says how to sign up instead (D25); `/api/seats` gone |
 | 10 | Shop, product pages, singles search (drafted) | coder | 09 | A card added by staff is found by name; an empty search leads to the want list |
-| 11 | Sell, Visit, Privacy, 404 (drafted) | coder, may run beside 10 | 09 | Both forms send, and with scripts off say where to go (D25); Privacy says what is kept and how long |
+| 11 | Sell, Visit, Privacy, 404 (drafted) | coder | 10 | Both forms send, and with scripts off say where to go (D25); Privacy says what is kept and how long |
 | 12 | Admin: Today, Events, Log | coder | 03, 05c, 08 | On a phone, cancelling tonight takes three taps and shows on the public page |
 | 13 | Admin: Shop items, Sales, Inbox | coder | 12 | Ten singles added without touching the mouse; a want list marked done |
 | 14 | Security check of the whole site | technical advisor, coder fixes | 09 to 13 | No open finding above low; each fix has a test |
 | 15 | Loops: jury, judge, fixes, technical gate (up to 6) | jury, judge, designer, coder | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
 | 16 | Hand-over: README, owner launch steps, restore drill, new preview | coder, boss | 15 | The owner can follow it alone; publishing and merging wait for the owner |
 
-09 goes first: it brings the shared forms. 10 and 11 can then run side by side. The drafts are checked against 05b's report, then by the technical advisor, before they go out.
+09 goes first: it brings the shared forms. Then 10, then 11: they share built folders, styles and tests. The drafts are checked against 05b's report, then by the technical advisor, before they go out.
 
 **Carry into the orders when they are written (found while checking 02):**
 - 12: showing a weekly night again also shows coming dates that were hidden one by one; a cancelled date stays cancelled. The screen says so and offers Cancel for a single night.
