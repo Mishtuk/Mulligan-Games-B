@@ -1,0 +1,38 @@
+/* Home only, loaded after site.css: the week in short, the deal on the stage, one championship. */
+@import './set-card.css';
+/* The next open day in full, then one line for each other day; the whole line is the link */
+.day-line { border-top: 1px solid var(--paper-rule); } .day-line a { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr) .5rem; align-items: center; min-height: 3rem; padding: .3rem 0; font-size: 1rem; line-height: 1.25; text-decoration: none; } .week .day-line a { color: var(--on-paper); }
+.today + .day-line { border-top: 2px solid var(--on-paper); }
+.day-line b { font: 400 1.25rem/1 var(--display); white-space: nowrap; } .day-line .nights { overflow-wrap: anywhere; } .day-line a::after { content: ""; width: .5rem; height: .8rem; background: var(--paper-link); clip-path: polygon(0 0, 100% 50%, 0 100%); } .day-line a:hover .nights { text-decoration: underline; }
+
+.redraw p { text-wrap: balance; max-width: 19rem; }
+/* On a phone the one thing to press on today's card is the orange button (the word is a link in the row's small print, so it is laid at the row's end) */
+@container page (min-width: 22rem) and (max-width: 59.99rem) { .hand .up .ev li:has(.seat) { padding-right: 4.9rem; } .hand .up .ev .seat { position: absolute; right: 0; top: 50%; translate: 0 -50%; isolation: isolate; display: grid; align-content: center; min-height: 2.7rem; width: 4.6rem; padding: .3rem .3rem .2rem; text-wrap: balance; font: 400 1.0625rem/1 var(--display); text-align: center; white-space: normal; text-decoration: none; } .hand .up .ev .seat::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--main); clip-path: polygon(0 9%, 99% 0, 100% 92%, 1.5% 100%); } .hand .up .ev .seat::after { inset: -.4rem 0 -.4rem -12rem; } }
+
+/* as on Events: how to join stands under the night, so its name has the whole width */
+@container page (min-width: 19.01rem) and (max-width: 39.99rem) { .week .day .row:has(> .fee:empty) > .what { grid-column: 2 / 4; } .week .day .fee:empty + .word { grid-area: 3 / 2 / auto / 4 !important; justify-self: start; max-width: none; text-align: left; } }
+
+/* The stage deals: the old set is swept off to the left, the next one slides in and its card lands on it. Without motion they change places at once */
+.stage { transition-duration: .45s; } .set.set { opacity: 1; transition: none; } /* the pictures never mix */ .stand { filter: none !important; } .stand .card.card { --cw: 47cqi; left: -3em; } .stand .card.wide { left: -1em; } .stand .card:is(.nopic, .photo) { left: 0; } .stand .boxcard:not(.wide, .tall) .cut-out { width: 42em; height: 40em; right: -15.6em; }
+/* key art fills the card of a set without a box, as on its own page */
+.photo .pic { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 44% 40%; } [data-set="hololive-volume-vortex"] .photo .pic { height: 160%; object-position: 50% 0; } .set.view { grid-template-rows: 78cqi auto; } .view .window { height: 66cqi; } .stand:has(.card) { rotate: none; } .stand:has(.card)::before, .stand:has(.card)::after { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .was { z-index: 1; animation: stay .42s; } .was :is(.floor, .words) { display: none; } .was .window { animation: swept .4s cubic-bezier(.5,0,.8,.5) both; } .was .stand { animation: tossed .36s cubic-bezier(.5,0,.8,.5) both; }
+  .slides:has(.was) .on .window { animation: slid .45s cubic-bezier(.2,.7,.3,1) .16s both; } .slides:has(.was) .on .stand { animation: dealt .6s var(--spring) .26s both; }
+}
+@keyframes stay { from, 99% { visibility: visible; } } @keyframes swept { to { translate: -110cqi; } } @keyframes tossed { to { translate: -100cqi 6cqi; rotate: -22deg; } } @keyframes slid { from { translate: 110cqi; } } @keyframes dealt { from { translate: 80cqi -10cqi; rotate: 20deg; } }
+
+@container page (min-width: 60rem) {
+  .week.week { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: repeat(7, auto) 1fr; column-gap: 5cqi; } .week.week .day.today { grid-column: 1; grid-row: 1 / 9; } .day-line { grid-column: 2; } .week.week .notes { grid-column: 2; grid-row: 8; align-self: start; }
+  .day-line a { grid-template-columns: clamp(5rem, 6.6cqi, 6.4rem) minmax(0, 1fr) .6rem; min-height: 4rem; font-size: clamp(1.0625rem, 1.4cqi, 1.375rem); } .day-line b { font-size: clamp(1.375rem, 1.8cqi, 1.75rem); }
+  .set .words { padding-right: 3.6cqi; }
+  .stand .card.card { --cw: min(26cqi, 25rem); } .set.view { grid-template-rows: auto; } .view .window { left: 36%; height: 74%; clip-path: polygon(4% 2%, 60% 0, 100% 3%, 100% 96%, 44% 100%, 0 94%); } .view .floor { height: 34%; }
+  /* the other way round than the sections above and below: the card first, then the words, large */
+  html:not(.js) .champs { display: block; } .champs { grid-template-columns: 34cqi minmax(0, 1fr); gap: 0 3cqi; padding-top: 5cqi; } .champs .words { order: 1; } .champs h2 { font-size: 8.4cqi; } .champs .words p { font-size: 1.25rem; } .champs .spread { justify-content: center; } .champs .spread .card:nth-child(n) { --cw: 26cqi; rotate: -4deg; }
+}
+
+/* very large text: a day over its nights; the set's card has no words that need room, so it keeps its shape */
+@container page (max-width: 19rem) {
+  .day-line a { grid-template-columns: minmax(0, 1fr) .5rem; padding: .6rem 0; } .day-line .nights { grid-area: 2 / 1; } .day-line a::after { grid-area: 1 / 2; }
+  .stand.stand:has(.card) { width: auto; padding: 0; } .stand .card.card { font-size: calc(var(--cw) / 34); width: 34em; height: 47.5em; left: 0; } .stand .card :is(.turn, .face) { position: absolute; inset: 0; } .stand .card .face { inset: 1.15em; }
+}

@@ -21,40 +21,46 @@
 .deal .card.shut:first-child .art { width: 78%; left: auto; right: -7%; } .deal .closed { font: 400 max(2.6em, 1rem)/1 var(--display); }
 .deal .card:first-child .tag { right: auto; width: max-content; max-width: calc(100% - 1.6em); }
 
+/* ---------- The deck: the other three weeks, face down, in order. The slab deals the next seven off it ----------
+   On a phone under the hand, where your thumb is; from 40rem in the place of an eighth card; from 75rem beside the heading. In the page it stands before the cards it changes. */
+.open-week { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); } .draw { order: 1; position: relative; display: flex; align-items: center; min-height: 6rem; margin-top: .4rem; }
+.draw .mull { z-index: 2; display: block; width: 62cqi; padding: .85rem .8rem .8rem var(--gut); font-size: 2.1rem; } .draw .mull small { display: block; margin-top: .15rem; }
+.deck.deck { --cw: 8.2rem; position: absolute; right: 1.4rem; top: .1rem; rotate: 9deg; cursor: pointer; transition: translate .25s; } .draw .mull:hover ~ .deck, .deck.deck:hover { translate: 0 -.4rem; }
+.deck .back { box-shadow: 0 0 0 1px var(--rim), .6em .7em 0 var(--stock), .6em .7em 0 1px var(--rim), 1.2em 1.4em 0 var(--stock), 1.2em 1.4em 0 1px var(--rim); }
+.dealt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* .away: the seven lie on the deck, face down (--dx, --dy: the way there, from the script). .at-once: without a trip. .comes: dealt one after another */
+.deal { position: relative; z-index: 1; } .deal .card { --n: 0; --lag: .02s; --trip: .4s; transition: translate var(--trip) cubic-bezier(.5,0,.3,1), rotate var(--trip), scale var(--trip), z-index var(--trip); } .deal .card, .deal .turn { transition-delay: calc(var(--n) * var(--lag)); }
+.deal .card:nth-child(2) { --n: 1; } .deal .card:nth-child(3) { --n: 2; } .deal .card:nth-child(4) { --n: 3; } .deal .card:nth-child(5) { --n: 4; } .deal .card:nth-child(6) { --n: 5; } .deal .card:nth-child(7) { --n: 6; }
+.deal.away { z-index: 0; } .deal.away .card.card { z-index: calc(9 - var(--n)); /* the first one dealt lay on top */ translate: var(--dx) var(--dy); rotate: 9deg; scale: var(--ds, 1); } .deal.away .card .turn.turn { transform: rotateY(180deg); } .deal.comes .card { --trip: .55s; --lag: .07s; } .deal.at-once :is(.card, .turn) { transition: none; }
+
 /* ---------- Week list: one night a line, both things you can do beside it ---------- */
 #week .rows { grid-template-columns: minmax(3.4rem, auto) minmax(0, 1fr) auto; }
 #week .row { row-gap: 0; padding: .55rem 0 0; } #week .row .time, #week .row .what { grid-row: 1; } #week .row .time { align-self: start; padding-top: .12rem; } #week .fee { align-self: start; }
 #week .row > :is(.seat, .word) { grid-column: 2 / 4; grid-row: 2 !important; justify-self: start; text-align: left; max-width: none; min-height: 3rem; display: flex; align-items: center; font-size: 1.0625rem; }
 #week .cal { grid-column: 2 / 4; justify-self: end; justify-content: flex-end; grid-row: 2; position: relative; z-index: 1; font-size: 1rem; color: var(--on-paper); }
+/* nothing to pay and nothing to press: the calendar button stands beside both lines, on a phone only */
+@container page (min-width: 19.01rem) and (max-width: 47.99rem) { #week .row:has(> .fee:empty + .word) { padding-bottom: .55rem; } #week .fee:empty + .word { min-height: 0; } #week .fee:empty + .word + .cal { grid-column: 3; grid-row: 1 / 3; align-self: center; } }
 #week .time.none { width: min-content; }
 /* What the store wrote about a night, in full */
 .told { display: block; font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
 #week .row:not(:has(.cal)) > .word { min-height: 0; padding-bottom: .55rem; }
+#no-night { margin-top: 1rem; } #week-h small { display: inline-block; font: 400 1.125rem/1.2 var(--body); color: var(--paper-dim); }
 
-/* ---------- Three weeks after: small print on the table ---------- */
-.after { padding: 4rem var(--gut) 3rem; } .weeks { min-height: calc(12rem + 7px); } .after h2 { font-size: clamp(min(2rem, 10cqi), 3.6cqi, 3.5rem); margin-bottom: 1rem; }
-.week-after { border-top: 2px solid var(--text); } .week-after:last-child { border-bottom: 1px solid var(--rule); } .week-after summary { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; list-style: none; } .week-after summary::-webkit-details-marker { display: none; }
-.week-after h3 { font-size: 1.625rem; } .count { color: var(--dim); font-size: 1rem; } .count::after { content: ""; display: inline-block; width: .8rem; height: .55rem; margin-left: .7rem; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); } [open] .count::after { rotate: 180deg; }
-.week-after li { position: relative; display: grid; grid-template-columns: 4rem 2.7rem minmax(0, 1fr) 3rem; column-gap: .5rem; align-items: center; min-height: 3rem; } .week-after .new-day { border-top: 1px solid var(--rule); }
-.week-after li > * { grid-row: 1; } .week-after .dom { grid-column: 1; } .week-after .time { grid-column: 2; } .week-after .what { grid-column: 3; } .week-after .cal { grid-column: 4; } .week-after .dom + .what { grid-column: 2 / -1; } /* Closed, beside its date */
-.week-after :is(.dom, .time) { font: 400 1.125rem/1 var(--display); } .week-after .time { color: var(--dim); } .week-after .what { line-height: 1.2; padding: .4rem 0; font-size: 1.0625rem; } .week-after small { display: block; font-size: .9375rem; color: var(--dim); } .week-after .seat { display: inline; min-height: 0; color: var(--text); } .week-after .seat::after { content: ""; position: absolute; inset: 0 3.2rem 0 0; }
-.week-after .st-off .name { text-decoration: line-through; } .week-after .st-off { color: var(--dim); } .week-after .cal { justify-content: center; color: var(--dim); } .week-after .cal:hover { color: var(--text); } .week-after .rest { padding: 0 0 1rem; color: var(--dim); }
+/* ---------- Championships: level cards beside their heading ---------- */
+.titles { position: relative; background: var(--g); color: var(--ink); overflow: clip; clip-path: polygon(0 3cqi, 63% 0, 100% 4cqi, 100% 100%, 0 100%); padding: calc(3cqi + 3rem) var(--gut) 3rem; } .titles .words p { margin-top: .9rem; max-width: 24rem; } .titles .plain-date { border-color: var(--ink); }
+.titles .spread { gap: 1rem; } .titles .spread .card:nth-child(n) { --cw: min(24rem, 91cqi); rotate: none; translate: none; margin: 0; min-height: 0; } .titles .spread .txt { margin-top: 15em; }
 
-/* ---------- Championships climb a flight of steps ---------- */
-.climb { position: relative; background: var(--g); color: var(--ink); overflow: clip; clip-path: polygon(0 3cqi, 63% 0, 100% 4cqi, 100% 100%, 0 100%); padding: calc(3cqi + 3rem) var(--gut) calc(2.4cqi + 3rem); }
-.climb .words p { margin-top: .9rem; max-width: 24rem; } .climb .plain-date { border-color: var(--ink); }
-.stairs .card:nth-child(n) { --cw: min(17rem, 70cqi); rotate: none; translate: none; margin: 0; } .stairs .card:nth-child(1) { justify-self: start; rotate: -1.4deg; } .stairs .card:nth-child(2) { margin-top: -.4em; rotate: 1.2deg; } .stairs .card:nth-child(3) { justify-self: end; margin-top: -2.6em; rotate: -1deg; } .stairs .txt { margin-top: 20em; } .stairs .card:has(li:nth-of-type(4)) .pips { display: none; } /* four dates leave no room for it */
-
-/* ---------- Seat form: the night you pick turns over ---------- */
-.seat-sheet { margin-top: -2.4cqi; } .seat-sheet .paper { padding: calc(2.4cqi + 2.5rem) var(--gut) 4rem; clip-path: polygon(0 0, 34% 2.2cqi, 100% .4cqi, 100% 100%, 0 100%); }
-.your-night { --cw: 13rem; width: var(--cw); margin: 0 auto 1.6rem; perspective: 1500px; rotate: -3deg; } .your-night .turn { transform-style: preserve-3d; transition: transform .7s var(--spring); } .your-night :is(.face, .back) { backface-visibility: hidden; } .your-night .off .turn { transform: rotateY(180deg); }
+/* ---------- Seat form: a paper slip on the table, and the night you pick turns over on its corner ---------- */
+.seat-slip { position: relative; padding: 3rem .5rem 3.5rem; } .seat-slip .paper { padding: 2.2rem calc(var(--gut) - .5rem) 2.2rem; clip-path: polygon(0 .7rem, 34% 0, 100% 1.1rem, 99% 100%, .8% calc(100% - .8rem)); }
+.your-night { --cw: 7.8rem; position: absolute; z-index: 1; right: 1.1rem; top: 1.6rem; width: var(--cw); perspective: 1500px; rotate: 4deg; } .your-night .turn { transform-style: preserve-3d; transition: transform .7s var(--spring); } .your-night :is(.face, .back) { backface-visibility: hidden; } .your-night .off .turn { transform: rotateY(180deg); }
+@container page (max-width: 59.99rem) { .seat-slip :is(h2, .lede) { padding-right: 8rem; } .your-night .txt { display: none; } } /* so small, the card keeps its date and drawing; the list beside it says the rest */
 .lede { margin-top: .8rem; max-width: 34rem; } .where { margin-top: 1.6rem; } .where a { color: var(--paper-link); margin-left: .3rem; } /* The card here is replaced when the live list comes: the page must not hold on to it, or the form jumps */
 .your-night { overflow-anchor: none; }
 .page:has(#getting:not(:empty)) #not-that { visibility: hidden; }
-#seat:focus, #week-h:focus { outline: none; } @container page (max-width: 59.9rem) { #seat { scroll-margin-top: 21.5rem; } } /* the card that came with you is in view, above the form */ .field label span { font-weight: 400; }
+#seat:focus, #week-h:focus { outline: none; } #seat { scroll-margin-top: 5rem; } /* the card that came with you is in view, beside the form */ .field label span { font-weight: 400; }
 
-@container page (max-width: 19rem) { .suits.suits { grid: auto / repeat(auto-fit, minmax(min(100%, 5.3rem), 1fr)); } .stairs .lead { font-size: 1.5em; } .deal { grid-template-columns: minmax(0, 1fr); } .deal .card, .deal .card:first-child { grid-column: 1; height: 5.2rem; } .week-after li { grid-template-columns: minmax(0, 1fr) 48px; padding: .4rem 0; } .week-after li > * { grid-column: 1; } .week-after .cal { grid-column: 2; grid-row: 1 / 4; } .week-after .dom:empty { display: none; } .your-night { --cw: min(9rem, 70cqi); } #week .rows { grid-template-columns: minmax(0, 1fr) auto; } #week .row.row > .what { grid-area: 2 / 1 / auto / 3; } #week .row.row > :is(.seat, .word) { grid-area: 3 / 1 !important; } #week .row.row > .cal { grid-area: 3 / 2; } #week .time.none { width: auto; } }
-@container page (max-width: 22rem) { .deal .tag b { font-size: 2em; } .deal .tag span { font-size: max(1.9em, .875rem); } .deal .card:not(:first-child) .pips svg:nth-child(n+3) { display: none; } }
+@container page (max-width: 19rem) { .suits.suits { grid: auto / repeat(auto-fit, minmax(min(100%, 5.3rem), 1fr)); } .deal { grid-template-columns: minmax(0, 1fr); } .deal .card, .deal .card:first-child { grid-column: 1; height: 5.2rem; } .your-night { --cw: min(9rem, 70cqi); } #week .rows { grid-template-columns: minmax(0, 1fr) auto; } #week .row.row > .what { grid-area: 2 / 1 / auto / 3; } #week .row.row > :is(.seat, .word) { grid-area: 3 / 1 !important; } #week .row.row > .cal { grid-area: 3 / 2; } #week .time.none { width: auto; } .your-night.your-night { display: none; } .seat-slip.seat-slip :is(h2, .lede) { padding-right: 0; } }
+@container page (max-width: 22rem) { .suits button { font-size: .875rem; } .deal .tag b { font-size: 2em; } .deal .tag span { font-size: max(1.9em, .875rem); } .deal .card:not(:first-child) .pips svg:nth-child(n+3) { display: none; } }
 
 @container page (min-width: 40rem) {
   #week .time.none { width: auto; }
@@ -62,33 +68,43 @@
   .deal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; padding: 1.2rem 0 0; --cw: 25.5cqi; } .deal .card, .deal .card:first-child { flex: none; width: 34em; height: 47.5em; font-size: calc(var(--cw) / 34); margin: 0 -.9em 1.2em; } .deal .card:not(:first-child) .art { display: block; } .deal .card .art { width: 100% !important; left: 0 !important; height: 100% !important; } .deal .txt { display: block; } .deal .back > img { display: block; }
   .deal :is(.face, .back) { border-width: 1.15em; } .deal .idx { left: 1.3em; top: 1.1em; } .deal .idx h3 { font-size: 4em; } .deal .pips { display: grid; grid-template-columns: repeat(3, 2.7em); gap: .3em; margin-top: 1em; } .deal .tag { width: 13em; right: auto; left: .7em; top: .9em; padding: .9em .3em .7em .9em; } .deal .tag b { font-size: 3.6em; } .deal .tag span { font-size: max(2.6em, .875rem); }
   .deal .closed { display: none; } .deal .shut:not(.off) .turn { transform: none; } .deal .shut + .shut:not(.off) .turn { transform: rotateY(180deg); }
+  .draw { position: absolute; z-index: 2; left: calc(50cqi + 31.3em); bottom: calc(2.4cqi + .4rem + 1.2em); font-size: calc(25.5cqi / 34); width: 34em; height: 47.5em; min-height: 0; margin: 0; align-items: end; } .deal { justify-content: flex-start; padding-left: calc(50cqi - .483 * 100cqi) !important; } .deck.deck { --cw: 25.5cqi; right: 0; top: .5em; rotate: 3deg; } .draw .mull { width: 100%; margin: 0 0 4cqi -.9cqi; padding: 1.2rem 1rem 1rem 1.4rem; font-size: clamp(1.75rem, 4.4cqi, 2.9rem); }
   .deal .card:nth-child(1) { rotate: -1.6deg; z-index: 3; } .deal .card:nth-child(2) { rotate: .9deg; translate: 0 .5rem; } .deal .card:nth-child(3) { rotate: -.7deg; } .deal .card:nth-child(4) { rotate: 1.8deg; translate: 0 .8rem; } .deal .card:nth-child(5) { rotate: -1.2deg; translate: 0 -.2rem; } .deal .card:nth-child(6) { rotate: .6deg; translate: 0 .6rem; } .deal .card:nth-child(7) { rotate: 2.1deg; }
-  .deal .card { transition: translate .25s; } .deal .card:has(.jump:is(:hover, :focus-visible)) { translate: 0 -.8rem; z-index: 6; }
+  .deal .card:has(.jump:is(:hover, :focus-visible)) { translate: 0 -.8rem; z-index: 6; }
   #week { columns: auto; }
 }
-/* one night on one line: under 48rem the name would have no room left */
+/* one night on one line, three championships in a row: under 48rem a name or a link would have no room left */
 @container page (min-width: 48rem) {
+  .titles .spread { flex-wrap: nowrap; align-items: stretch; gap: 1.6cqi; } .titles .spread .card:nth-child(n) { --cw: 29.2cqi; } .titles .spread :is(.card, .turn) { display: grid; }
   #week .row { padding: .2rem 0; } #week .rows { grid-template-columns: 4.5rem minmax(0, 1fr) 3.5rem minmax(9.6rem, auto) auto; column-gap: 1.2rem; } #week .row > :is(.time, .what, .fee, .seat, .word, .cal) { grid-row: 1 !important; align-self: center; padding-top: 0; } #week .row > .fee { grid-column: 3; display: block; } #week .row > :is(.seat, .word) { grid-column: 4; } #week .row > .cal { grid-column: 5; }
 }
 @container page (min-width: 60rem) {
-  .open-week { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 4cqi; align-items: end; padding: 1rem 0 calc(2.4cqi + 1.4rem); } .open-week h1 { padding-right: 0; font-size: clamp(4rem, 9cqi, 9.5rem); } .open-week .first { margin: 0 0 .9rem; padding-left: 0; font-size: clamp(1.25rem, 1.45cqi, 1.6rem); max-width: 30em; } .suits, .deal { grid-column: 1 / -1; }
-  .suits.suits { grid-template-rows: repeat(2, 3rem); gap: 0 1.6rem; padding-top: 1.2rem; } .suits.suits:has(button:nth-child(9)) { gap: 0 .6rem; } .suits button { justify-content: start; grid-auto-flow: column; align-items: center; gap: .55rem; min-height: 3rem; font: 400 1.375rem/1 var(--display); padding: .3rem .4rem; } .suits button svg { width: 1.7rem; height: 1.7rem; }
+  .open-week { padding: 1rem 0 calc(2.4cqi + .4rem); } .open-week h1 { font-size: clamp(4rem, 9cqi, 9.5rem); } .open-week .first { font-size: clamp(1.25rem, 1.45cqi, 1.6rem); max-width: none; }
+  .suits.suits { grid-template-rows: repeat(2, 3rem); gap: 0 1.4rem; padding-top: .8rem; } .suits.suits:has(button:nth-child(9)) { gap: 0 .6rem; } .suits button { justify-content: start; grid-auto-flow: column; align-items: center; gap: .55rem; min-height: 3rem; font: 400 1.375rem/1 var(--display); padding: .3rem .4rem; } .suits button svg { width: 1.7rem; height: 1.7rem; }
   /* a board: the day at size on the left, its nights in lines on the right */
   #week { display: block; } #week .day { display: grid; grid-template-columns: 22cqi minmax(0, 1fr); padding: .9rem 0; } #week .day h3 { font-size: 2.6rem; padding: .2rem 0 0; } #week .day h3 .when { display: block; font-size: 1.125rem; margin: .3rem 0 0; } #week .day.today .dow { font-size: 5.5rem; } #week .day.today h3 { padding: 0; } #week .day.today .open { display: block; font-size: 1.125rem; }
   #week .day > .rest:has(~ h3) { grid-column: 1 / -1; } /* the closed days above the large one, which then has a longer name: Tomorrow, Wednesday */
   #week .day.today:has(> .rest ~ h3) .dow { font-size: min(5.5rem, 4.3cqi); }
-  #week .rows, #week .today:not(.tall) .rows, #week .tall .rows { grid-template-columns: 6rem minmax(0, 1fr) 4.5rem minmax(9.6rem, auto) auto; column-gap: 1.6rem; } #week .row .time.time { font-size: 1.6rem; } #week .row .fee.fee { font-size: 1.6rem; } #week .name.name { font-size: 1.3rem; } #week .row.row { padding: .5rem 0; border-top: 1px solid var(--paper-rule); } #week .row.row:first-child { border-top: 0; } #week .day.today .row > :is(.seat, .word) { grid-column: 4; font-size: 1.0625rem; } #week .today .time.time { font-size: 2.4rem; } #week .today .fee.fee { font-size: 2.4rem; } #week .today .name.name { font-size: 1.75rem; } #week .today .row.row { padding: .7rem 0; } #week .plain { font-size: 1.0625rem; margin: 0; }
+  #week .rows, #week .today:not(.tall) .rows, #week .tall .rows { grid-template-columns: 6rem minmax(0, 1fr) 4.5rem minmax(9.6rem, auto) 3rem; column-gap: 1.6rem; } #week .row .time.time { font-size: 1.6rem; } #week .row .time.none.none { font-size: 1rem; } #week .row .fee.fee { font-size: 1.6rem; } #week .name.name { font-size: 1.3rem; } #week .row.row { padding: .5rem 0; border-top: 1px solid var(--paper-rule); } #week .row.row:first-child { border-top: 0; } #week .day.today .row > :is(.seat, .word) { grid-column: 4; font-size: 1.0625rem; } #week .today .time.time { font-size: 2.4rem; } #week .today .fee.fee { font-size: 2.4rem; } #week .today .name.name { font-size: 1.75rem; } #week .today .row.row { padding: .7rem 0; } #week .plain { font-size: 1.0625rem; margin: 0; }
   #week .day.shut { grid-template-columns: 22cqi 1fr; align-items: center; padding: .5rem 0; } #week .day.shut h3 { font-size: 1.75rem; padding: 0; } #week .shut h3 .when { display: inline; margin-left: .6rem; } #week .shut .rest { text-align: left; } #week .notes { max-width: none; margin-top: 1.4rem; border-top: 2px solid var(--on-paper); padding-top: 1rem; }
+  #week-h small { font-size: 1.5rem; margin-left: .6rem; }
 
-  .weeks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 3cqi; align-items: start; } .week-after:last-child { border-bottom: 0; } .week-after summary { pointer-events: none; } .week-after .count::after { display: none; }
-  .climb { min-height: calc(66cqi + 6rem); /* the sentence is over the lowest card, not behind it */ padding: calc(3cqi + 5rem) var(--gut) 0; margin-top: 2rem; } .climb .words { max-width: 40cqi; } .climb h2 { font-size: clamp(4rem, 8.4cqi, 8.5rem); } .climb .words p { font-size: 1.375rem; }
-  .stairs { position: absolute; inset: 0 var(--gut) 0 auto; display: flex; justify-content: flex-end; align-items: flex-end; gap: 2.6cqi; padding: 0; overflow: visible; }
-  .stairs .card:nth-child(n) { --cw: 22.6cqi; --up: 4; rotate: none; translate: none; margin: 0 0 calc(var(--up) * 1cqi); height: 47.5em; min-height: 0; } .stairs :is(.turn, .face) { position: absolute; inset: 0; } .stairs .txt { position: absolute; margin: 0; } .stairs .card:nth-child(2) { --up: 12; } .stairs .card:nth-child(3) { --up: 20; } .stairs .card:nth-child(n+4) { display: none; }
-  .stairs .card::after { content: ""; position: absolute; z-index: -1; left: -1.96em; right: -1.96em; top: calc(100% - 1em); height: 60cqi; background: var(--step, #cb3a23); clip-path: polygon(0 .5em, 60% 0, 100% .9em, 100% 100%, 0 100%); } .stairs .card:last-child::after { right: -20cqi; }
-  .seat-sheet .paper { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 4cqi; padding-top: calc(2.4cqi + 4rem); padding-bottom: 6rem; } .your-night { --cw: 27cqi; margin: 1rem auto 0; position: sticky; top: 3rem; align-self: start; } .lede { font-size: 1.25rem; }
+  .seat-slip { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); padding: 4.5rem var(--gut) 5rem; } .seat-slip .paper { grid-column: 2; padding: 2.8rem 3.4cqi 2rem; } .your-night { --cw: 25cqi; right: auto; left: calc(var(--gut) + 4.6cqi); top: 7rem; rotate: -5deg; }
+  .form > .needs-js { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.4cqi; align-items: start; } .form > .needs-js > :not(.field), .form .field:has(textarea) { grid-column: 1 / -1; } .form .btn { justify-self: start; } .seat-slip .form { max-width: none; } .form textarea { min-height: 5.2rem; }
+  .titles { padding: calc(3cqi + 3rem) var(--gut) calc(1cqi + 4rem); } .titles .words { display: flex; align-items: end; gap: 4cqi; } .titles .words p { font-size: 1.25rem; }
+  .titles .spread { padding-top: 2rem; }
 }
 /* the line gets shorter when the script names the day; the cards stay where they are */
 @container page (min-width: 30rem) and (max-width: 40rem) { .open-week .first { min-height: 2lh; } }
 /* seven in a row: below this the paper would lie over the dates */
-@container page (min-width: 75rem) { .deal { flex-wrap: nowrap; --cw: min(14.2cqi, 19rem); } .deal .card, .deal .card:first-child { margin: 0 -.38em; } .deal .card:first-child { margin-top: -1.2em; } }
-@container page (min-width: 88rem) { .suits.suits:not(:has(button:nth-child(10))) { grid-template-rows: 3rem; } .suits.suits:has(button:nth-child(9)) { gap: 0 .2rem; } }
+@container page (min-width: 75rem) {
+  .open-week { grid-template-columns: minmax(0, 1fr) 39cqi; column-gap: 1cqi; padding-bottom: calc(2.4cqi + 1.4rem); } .deal { grid-column: 1 / -1; }
+  .draw { --cw: 13.8cqi; position: relative; inset: auto; grid-area: 1 / 2 / 4; order: 0; width: auto; height: auto; font-size: inherit; align-items: start; padding-top: 5.4cqi; } .draw .mull { width: 24cqi; margin: 0; padding: 1.7cqi 0 1.4cqi 1.8cqi; font-size: 4.6cqi; } .draw .mull small { margin-top: .3cqi; font: 400 1.9cqi/1.1 var(--display); }
+  .deck.deck { --cw: inherit; right: 4.8cqi; top: .2cqi; rotate: 7deg; } .dealt { left: 1.8cqi; top: 16.6cqi; width: 18cqi; height: auto; clip-path: none; color: var(--dim); font-size: 1rem; line-height: 1.35; }
+  .deal { flex-wrap: nowrap; justify-content: center; padding-left: 0 !important; --cw: min(14.6cqi, 20rem); } .deal .card, .deal .card:first-child { margin: 0 -1.2em; } .deal .card:first-child { margin-top: -1.2em; }
+  .titles { display: grid; grid-template-columns: minmax(0, 3.2fr) minmax(0, 8fr); gap: 2cqi; align-items: center; } .titles .words { display: block; } .titles .spread { position: relative; gap: 1.2cqi; } .titles .spread .card:nth-child(n) { --cw: 20.4cqi; }
+  .titles .spread { padding: 0; }
+  html:not(.js) .titles::before { display: none; } /* the plain dates have no ledge: no words on the dark ink */
+  .titles::before { content: ""; position: absolute; left: 29cqi; right: 0; bottom: 0; height: 12cqi; background: var(--d); clip-path: polygon(0 1.2cqi, 46% 0, 100% 1.5cqi, 100% 100%, 1.4cqi 100%); } /* the ledge they stand on */
+}
+@container page (min-width: 86rem) { .deal .txt { padding-inline: 1.7em; } .deal :is(.ev, .note, .foot, .ev small) { font-size: 1rem; } } /* below this a card has no room for 16px and its date */
