@@ -64,14 +64,17 @@ export function dayCards(week, min) {
 
 const gameInk = { magic: ['blue', 'orange'], pokemon: ['yellow', 'jade'], 'one-piece': ['red', 'blue'], riftbound: ['lime', 'jade'], hololive: ['orange', 'blue'] };
 export const releaseInk = (r, left) => (gameInk[r.gameId] ?? ['jade', 'lime']).find((k) => k !== left);
-const SCENE = { 'one-piece-op19': 's-ship-b', 'hololive-bouncer-bound': 's-mic-b' }; // a second scene where one game has two sets without a picture
-export const releaseArt = (r) => [[SCENE[r.id] ?? (/sunken|deep|sea|ocean|tide/i.test(r.name) ? 's-deep' : 's-' + suitOfGame(r.gameId))]];
+const SCENE = { 'one-piece-op19': 's-ship-b', 'hololive-bouncer-bound': 's-mic-b', 'hololive-volume-vortex': 'o-mic' }; // another drawing where one game has more sets without a box
+// The set's card, for the build too (SetCard.astro): its classes and its drawing. Rays stand behind a box or one large object.
+export const RAYS = '43 59 272 392', OBJECT = { x: 58, y: 138, width: 290, height: 290 }, releaseArt = (r) => (r.product ? 'g-rays' : SCENE[r.id] ?? (/sunken|deep|sea|ocean|tide/i.test(r.name) ? 's-deep' : 's-' + suitOfGame(r.gameId)));
+export const releaseKind = (r, p = r.product) => (!p ? 'nopic' : p.width / p.height > 1.5 ? 'boxcard wide' : p.width / p.height < .8 ? 'boxcard tall' : 'boxcard') + (releaseArt(r)[0] === 's' ? '' : ' rays');
 export const holdLink = (r, a = el('a', 'seat')) => { a.href = '/shop/?hold=' + encodeURIComponent(r.id) + '#hold-' + encodeURIComponent(r.id); a.replaceChildren('Ask us to hold one', el('span', 'vh', ', ' + r.name)); return a; };
-export function releaseCard(r, today, ink, pick = true) {
-  const { mon, dom } = dayParts(r.releaseDate), out = isOut(r.releaseDate, today), p = r.image ?? r.product;
-  const c = card({ cls: r.image ? 'photo' : r.product ? 'boxcard' : 'nopic', ink, top: mon, big: dom, suits: p ? [] : [suitOfGame(r.gameId)], art: r.image ? null : r.product ? [['g-rays']] : releaseArt(r), lead: r.headline, note: (out ? 'Out now. ' : 'Out ' + mon + ' ' + dom + '. ') + r.line,
+export function releaseCard(r, today, _, pick = true) { // always in its game's ink; the callers still send one
+  const { mon, dom } = dayParts(r.releaseDate), out = isOut(r.releaseDate, today), art = releaseArt(r), p = r.product;
+  const c = card({ cls: releaseKind(r), ink: releaseInk(r), top: mon, big: dom, suits: [suitOfGame(r.gameId)], art: [[art[0] === 's' ? art : 'g-rays']], lead: r.headline, note: (out ? 'Out now. ' : 'Out ' + mon + ' ' + dom + '. ') + r.line,
     foot: holdLink(r), pick: pick && 'Pick up ' + r.name + ', ' + (out ? 'out now' : mon + ' ' + dom) });
-  if (p) { const i = el('img', 'pic'); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.sizes = '380px'; Object.assign(i, pic(p)); c.querySelector('.face').prepend(i); }
+  if (art[0] !== 's') { const a = c.querySelector('.art'), u = a.lastChild; a.setAttribute('viewBox', RAYS); a.firstChild.remove(); if (!p) { const o = u.cloneNode(); for (const [k, v] of Object.entries({ href: '/img/art.svg#' + art, ...OBJECT })) o.setAttribute(k, v); a.append(o); } }
+  if (p) { const i = el('img', 'pic'), b = el('span', 'cut-out'); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.sizes = '300px'; Object.assign(i, pic(p)); b.append(i); c.querySelector('.txt').prepend(b); } // it stands on the paper
   return c;
 }
 // One card per championship, with all its dates.

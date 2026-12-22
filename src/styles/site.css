@@ -7,7 +7,7 @@
 :root {
   --ink: #16130f; --bone: #f4eee0;
   --table: #0c0b0a; --lamp: #2b2823; --text: #f4eee0; --dim: #bdb5a5; --rule: #3a362f;
-  --stock: #050504; --rim: rgb(255 255 255 / .2); --shade: rgb(0 0 0 / .62);
+  --stock: #050504; --rim: rgb(255 255 255 / .2); --shade: rgb(0 0 0 / .62); --cast: rgb(12 11 10 / .38);
   --paper: #f4eee0; --on-paper: #16130f; --paper-dim: #5a5142; --paper-rule: #cfc5ae; --paper-link: #8a3305;
   --main: #f58b4c; --main-text: #16130f; --second: #7cc3ea;
   --good: #8bc53f;
@@ -45,7 +45,8 @@ h2 { font-size: clamp(min(2.5rem, 12cqi), 5.6cqi, 6.25rem); }
 img { display: block; height: auto; max-width: 100%; }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .08em; }
 button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+/* One ring in two lines, so one of them shows on any ground: a cream line with a black one on both sides. It outranks a page's own rules; what a script gives the focus (tabindex -1) has none. */
+:root :focus-visible:not([tabindex="-1"]) { outline: 3px solid var(--bone); outline-offset: 2px; box-shadow: 0 0 0 7px var(--ink); }
 [hidden] { display: none !important; }
 html:not(.js) :is(.needs-js, .stage) { display: none !important; } /* a page's own rule for the same link must not bring it back */ html:not(.js) .table { padding-bottom: 7rem; } html:not(.js) .spread { display: block; justify-items: stretch; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -109,7 +110,7 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 .idx { position: absolute; left: 1.3em; top: 1.1em; width: 9em; }
 /* A plain corner of the card's own ink under the date, so no ray or shade of the drawing runs behind it */
 .idx::before { content: ""; position: absolute; z-index: -1; left: -1.3em; top: -1.1em; width: 10.4em; height: 13em; background: var(--g); clip-path: polygon(0 0, 100% 0, 88% 88%, 0 100%); } .idx { isolation: isolate; }
-.idx h3 { font-size: 4em; line-height: .86; } .idx .top { display: block; white-space: nowrap; } .idx .big { display: block; font-weight: 400; font-size: 1.3em; }
+.idx :is(h3, p) { font: 400 4em/.86 var(--display); } .idx .top { display: block; white-space: nowrap; } .idx .big { display: block; font-weight: 400; font-size: 1.3em; }
 .pips { display: grid; grid-template-columns: repeat(2, 3em); gap: .5em; margin-top: 1em; } .pips svg { width: 3em; height: 3em; fill: var(--k); }
 .pips svg:only-child { width: 3.6em; height: 3.6em; }
 .txt { position: absolute; inset: auto 0 0; padding: 3.4em 2em 1.1em; isolation: isolate; transition: transform .45s var(--spring); }
@@ -137,14 +138,15 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 /* Ways to play: the name runs down the side, where a rank would be */
 .way .idx::before { top: -1.6em; width: 6em; height: 34em; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); } .way .idx { top: 1.6em; } .way .top { display: none; } .way .idx { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 1em; width: auto; } .way .pips { margin: 0; display: block; }
 .way .idx h3 { writing-mode: vertical-rl; font-size: 3em; line-height: 1; white-space: nowrap; }
-/* Two picture slots: .photo fills the card, .boxcard stands a cut-out on the ink */
-.photo .pic { position: absolute; left: 0; top: 0; width: 100%; height: 34em; object-fit: cover; object-position: 44% 40%; max-width: none; }
-.boxcard .pic { position: absolute; left: 5em; top: 2.5em; width: 27em; height: 24em; object-fit: contain; object-position: 60% 60%; max-width: none; z-index: 1; filter: drop-shadow(0 .8em .7em rgb(0 0 0 / .45)); }
-.boxcard .txt { z-index: 2; }
-.photo .idx { isolation: isolate; left: 0; top: 0; padding: 1.1em 0 1.1em 1.3em; width: 10em; } .photo .idx::before { content: ""; position: absolute; inset: 0; width: auto; height: auto; z-index: -1; background: var(--g); clip-path: polygon(0 0, 97% 0, 100% 88%, 0 100%); }
+/* The set's card: one object wherever a set stands, in its game's ink, with date and game mark. .boxcard has the publisher's box in front, .nopic our drawing.
+   With paper, here, the box stands on the paper, inside the frame. Without: set-card.css. */
+:is(.boxcard, .nopic, .photo) .face { box-shadow: 0 0 0 1px var(--rim), .9em 1.1em 0 var(--cast); } :is(.boxcard, .nopic, .photo) .idx::before { height: 16em; } /* the mark stands on it too */
+.rays .face { background: linear-gradient(var(--d), var(--d)) padding-box, var(--stock); } .rays .art { --d: var(--l); border-radius: .6em; }
+.cut-out { position: absolute; right: 1em; bottom: calc(100% - 2em); z-index: -2; width: 26em; height: 21em; filter: drop-shadow(.9em .6em 0 var(--cast)); } .cut-out .pic { width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: 100% 100%; }
+[data-set="pokemon-delta-reign"] .cut-out .pic { clip-path: polygon(.6% 6.7%, 23% .95%, 99.2% 9.8%, 99.2% 89.7%, 23% 98.8%, .6% 92.6%); } /* this file has ragged edges */ [data-set="mtg-star-trek"] .cut-out { max-width: 510px; } /* the box in the publisher's own file */
 
 .pick { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 1.75em; background: none; color: transparent; font-size: 1em; overflow: hidden; }
-.pick:focus-visible { outline: none; } .card:has(.pick:focus-visible) :is(.face, .back) { outline: 4px solid var(--text); outline-offset: 3px; }
+:root .pick:focus-visible:focus-visible { outline: none; box-shadow: none; } .card.card:has(.pick:focus-visible) :is(.face, .back) { outline: 3px solid var(--bone); outline-offset: 2px; box-shadow: 0 0 0 7px var(--ink); }
 .sheen { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / .2), transparent 46%); pointer-events: none; }
 
 /* A held hand */
@@ -264,7 +266,7 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 /* ---------- Footer, theme button ---------- */
 .foot-bar { padding: 2.5rem var(--gut) 5.5rem; border-top: 1px solid var(--rule); } .foot-bar img { width: 13rem; max-width: 100%; } .foot-bar nav { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin: .8rem 0; } .foot-bar nav a { display: flex; align-items: center; min-height: 3rem; min-width: 3rem; } .foot-bar p { max-width: 46rem; color: var(--dim); font-size: 1rem; }
 .theme { position: fixed; z-index: 40; right: .5rem; bottom: .6rem; width: 48px; height: 48px; padding: 6px; border: 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1px rgb(255 255 255 / .22), 0 .5rem 1.2rem rgb(0 0 0 / .4); transition: transform .3s; }
-.theme.away:not(:focus-visible) { transform: translateY(150%); } /* not visibility: hidden, or Tab passes it by */ .theme svg { display: block; } .theme:focus-visible { outline-color: var(--text); }
+.theme.away:not(:focus-visible) { transform: translateY(150%); } /* not visibility: hidden, or Tab passes it by */ .theme svg { display: block; }
 .theme path { transform-origin: 50% 50%; transition: transform .5s var(--spring); } .sun { fill: #f5c33b; } .moon { fill: #7cc3ea; transform: scale(0) rotate(-90deg); }
 [data-theme="light"] .sun { transform: scale(0) rotate(90deg); } [data-theme="light"] .moon { transform: none; }
 
@@ -277,7 +279,7 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
   .hand .card { transform: none; } /* on its own: the build's minifier folds it into the two above and turns the cards back */
   .hand :is(.turn, .face), .stand :is(.turn, .face), .spread .face { position: relative; inset: auto; transform: none; } .hand :is(.back, .pick), .hands .pips { display: none; } .hand .off .back { display: block; position: relative; transform: none; height: 60em; }
   .hand .card .txt, .hand .card:not(.up) .txt, .stand .txt { position: relative; transform: none; margin-top: 15em; } .hand .card:not(.up) .txt a { visibility: visible; } .hand-wrap:first-child .card:not(.up) { display: none; }
-  .way .txt { margin-top: 26em !important; } .photo .pic, .boxcard .pic { height: 24em; } .spread .txt { margin-top: 17em; } .spread { padding-inline: 0; grid-template-columns: minmax(0, 1fr); } .lead { font-size: 2.3em; } .spread .lead { font-size: min(1.85em, 8cqi); } .ev { grid-template-columns: minmax(0, 1fr); } .stand:has(.card) { width: 100%; padding: 0 var(--gut); rotate: none; }
+  .way .txt { margin-top: 26em !important; } .spread .txt { margin-top: 17em; } .spread { padding-inline: 0; grid-template-columns: minmax(0, 1fr); } .lead { font-size: 2.3em; } .spread .lead { font-size: min(1.85em, 8cqi); } .ev { grid-template-columns: minmax(0, 1fr); } .stand:has(.card) { width: 100%; padding: 0 var(--gut); rotate: none; }
   .rows { grid-template-columns: minmax(0, 1fr) auto; } .row { align-content: start; padding: .5rem 0; } .row > .time { grid-area: 1 / 1; } .row > .fee { grid-area: 1 / 2; } .row > .what { grid-area: 2 / 1 / auto / 3; } .row > :is(.seat, .word) { grid-area: 3 / 1 / auto / 3 !important; justify-self: start; max-width: none; text-align: left; min-height: 48px; }
   .later li, .day.shut { display: block; } .hours, .hours :is(tbody, tr, th, td, caption) { display: block; } .hours :is(th, td, .today th, .today td) { text-align: left; border: 0; padding: 0; } .hours tr { border-top: 1px solid var(--paper-rule); padding: .5rem 0; }
   .note-card { margin-top: 4rem; } .cat { width: 5rem; height: 5rem; top: -4.1rem; } .set.card-only { grid-template-rows: auto auto; } .card-only .stand { margin-top: 12cqi; }
@@ -327,3 +329,11 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+
+/* ---------- One card travels to the next page ----------
+   travel.js switches the page transition on and names the card; without it these rules do nothing. The card lifts, tips to the left and lands: it scales and turns, never stretches. */
+:root { view-transition-name: none; } ::view-transition { pointer-events: none; }
+::view-transition-group(card) { z-index: 9; animation-duration: .38s; animation-timing-function: cubic-bezier(.4,.1,.15,1); } ::view-transition-image-pair(card) { animation: tip .38s cubic-bezier(.4,.1,.15,1); } @keyframes tip { 40% { rotate: -5deg; scale: 1.06; } }
+::view-transition-old(card), ::view-transition-new(card) { animation: none; height: 100%; object-fit: cover; object-position: 50% 100%; overflow: visible; } ::view-transition-old(card), :root:active-view-transition-type(late)::view-transition-new(card) { display: none; }
+:root:active-view-transition-type(cut)::view-transition-image-pair(card) { clip-path: inset(0); animation: tip .38s cubic-bezier(.4,.1,.15,1), open .38s; } @keyframes open { to { clip-path: inset(-35%); } } /* cut: the other end has another shape. It crops the card, and lets go as it lands */
+:root:active-view-transition-type(late)::view-transition-old(card) { display: block; } :root:active-view-transition-type(late)::view-transition-image-pair(card) { animation-name: tip; } /* late: the new picture is not here yet, the old card makes the trip and stays cropped */

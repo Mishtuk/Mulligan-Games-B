@@ -316,6 +316,106 @@ The head and the button go by the lines in the box that start with "Hold one: ".
 | Delta Reign Elite Trainer Box, dice | `product-contents.json` | damage-counter dice | Damage-counter dice. The publisher gives no number. | Wraps | A note without a number, after the counted lines. Address under "Lines that state a fact" |
 | Shelf on Shop, date | `shop.js` | Out ‹Jan 29›, prerelease from ‹Jan 22› | Out ‹Jan 29› | 44 in 2 lines. Longest: 10 | 5g. On the set page the prerelease date and its question stay |
 
+## Jury loop 2 (order 15b)
+
+These lines win over every older row for the same place. "Room" and "New" as in loop 1. Each line is true with scripts off, with the live list refused and in the fourth week; where it needs a script, it is not there without one. What this tab remembers is said in the past tense.
+
+### Events: four hands
+
+‹week› is This week, Next week, In two weeks or In three weeks: the words the seat form already uses for the same seven days. ‹dates› is "Dec 29 to Jan 4" or "Jan 5 to 11".
+
+| Slot | Place | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| Button that deals, weeks 1 to 3 | Under the hand, form of Home’s Mulligan | (new) | **Next week** / Deals ‹Jan 5 to 11› | 28 in 1 line, each. Longest: 9 and 21 | The dates say which week, so it is right from the second and third hand too |
+| The same, week 4 | the same | (new) | **This week** / Deals ‹Dec 22 to 28› | 28 in 1 line, each. Longest: 9 and 21 | Back to the start |
+| Heading of the list | `#week-h` | This week | ‹week›, and small under it ‹dates› | 29 in 1 line. Longest: 14 and 15 | Scripts off: This week, no dates, over the weekdays, as now |
+| The hand, read aloud | `.deal` | This week, one card a day | ‹week›, one card a day | no limit |  |
+| After a deal, read aloud | status line | (new) | Dealt: ‹next week›, ‹Jan 5 to 11›. ‹13› events. / 1 event. / Nothing booked yet. | no limit | Cancelled nights are not counted |
+| The same, a filter on | status line | (new) | Dealt: ‹next week›, ‹Jan 5 to 11›. ‹2› with ‹Draft›. / No ‹Draft›. | no limit |  |
+| The same, the live list not in yet | status line | (new) | Dealt: ‹next week›, ‹Jan 5 to 11›. Getting the nights. | no limit | Then the line above, once |
+| While nights load | `Week.astro` | Getting this week’s nights. | Getting the nights. | no limit | True for all four hands, and on Home |
+| Filter, none in the week shown, heading | `#no-night` | No ‹Draft› this week. | No ‹Draft› in these seven days. | 96 in 5 lines. Longest: 34 | One line for all four hands: "No Draft in three weeks" would say something else |
+| The same, text, another week has one | `#no-night` | Next one is ‹...›. It is in the list below. | There is one on ‹Wednesday, Jan 7›. | 193 in 4 lines. Longest: 35 | The first after the week shown, else the first before it. Never a cancelled one |
+| The same, button | `#no-night` | (new) | Show that week | 28 in 1 line. Longest: 14 | Stands before "Show every night", which stays. The filter stays on |
+| The same, text, none in all four | `#no-night` | None in the next four weeks either. Tell us at the counter that you want one. | None in these four weeks. Tell us at the counter that you want one. | 193 in 4 lines. Longest: 67 | "Either" and "next" were wrong from a later hand. No week button |
+| Live list refused | `Week.astro` | Nights can change. Check our Instagram before you travel. | no change | 186 in 4 lines. Longest: 57 | Above all four weeks |
+| Later weeks, heading | `events.astro` | Next three weeks | (goes) |  | The button says it |
+
+### Home
+
+| Slot | Place | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| Heading of the list | `#week-h` on Home | This week | no change | 29 in 1 line. Longest: 9 | The week stands under it, with scripts on and off |
+| Championship, head | `index.astro`, `.champs` | Bring your good deck | no change | 96 in 5 lines. Longest: 20 | Names no date, so it is true without one |
+| Championship, text | the same | Play for the title at our own tables. Register ahead on TopDeck. | no change | 170 in 4 lines. Longest: 64 | Same |
+| Championship, link to the rest | the same | See the store on TopDeck | All championship dates | 35 in 1 line. Longest: 22 | To the championships on Events. It also stands with scripts off |
+| Mulligan, read aloud after the deal | status line | (new) | Dealt: ‹New and next›, ‹7› cards. / 1 card. | no limit | Also after a press on one of the three hand names |
+
+**One line for each other open day.** Under the day in full, on Home, scripts on. 16 px, 48 px high, room for about 42 letters at 390; with doubled text it may take a second line. The whole line is the link to that day on Events.
+
+- **The name** is the word on the filter's button for that night (`SUITS[suitOf(e)]`). Nothing the store typed stands here.
+- **What leaves first:** the night that comes last in the order the day's card already uses for its drawing (`suitsOf`): a night with a fee stays longest, Commander goes first, because it is on every open day. Of two equals the later one goes.
+
+| Day | Line | Letters | Why |
+|---|---|---|---|
+| Two nights that fit | Thu 14: Commander 5pm, Academy 7pm | 34 | The form: short day, date, colon, then each night in order of time |
+| Two of one kind | Sat 16: Commander 2pm and 7pm | 29 | The kind is said once |
+| Three or four that do not fit | Wed 13: Tabletop 5pm, Standard 7pm, +2 | 38 | Whole nights leave, never part of a word. "+2" is how many left |
+| One is cancelled | Fri 15: Commander 5pm, Draft cancelled | 38 | The word takes the place of the time. It never leaves the line and is never in the "+" |
+| All are cancelled, the store is open | Fri 15: Both nights are cancelled. | 34 | Three or more: All ‹3› nights are cancelled. |
+| No time typed in | Sun 17: Commander (no time yet) | 31 | Stands last |
+| Closed against the usual hours | Thu 14: Closed | 14 | Nothing after it, also when nights were planned. The usual closed days have no line |
+| Hours not confirmed | Thu 24: Hours not confirmed | 27 | No nights: a time here would read as a promise |
+| Open, nothing booked | Thu 14: Nothing booked. Come in anyway. | 39 |  |
+
+- **Read aloud:** the line as it stands, then a hidden end: ". ‹Thursday, Jan 14›, all ‹3› nights on Events". Fewer than two nights, closed or not confirmed: ". ‹Thursday, Jan 14›, on Events". The words on screen come first, so somebody who speaks to their phone can say them.
+- **Limit:** the filter calls a Modern night "Standard". None is on the calendar; if one comes, the filter needs its own word first, and this line follows.
+
+**Stage heads (5d).** Field `headline` in `releases.json`. It also names the set in New sets, More sets and on its card, so those name the game as well. Room: wraps, 27 letters today.
+
+| Set | Head now | New head | Letters |
+|---|---|---|---|
+| `mtg-star-trek` | Star Trek has landed | Magic: Star Trek | 16 |
+| `pokemon-delta-reign` | Mega Evolution: Delta Reign | Pokemon: Delta Reign | 20 |
+| `riftbound-legacy` | Riftbound: Legacy | no change | 17 |
+| `hololive-volume-vortex` | Hololive: Volume Vortex | no change | 23 |
+| `one-piece-st37-38` | Two new starter decks | One Piece: two starter decks | 28 |
+| `mtg-nauctis` | Nauctis: The Sunken Realm | Magic: Nauctis | 14 |
+| `hololive-bouncer-bound` | Hololive: Bouncer Bound | no change | 23 |
+| `hololive-diva-fever` | Hololive: Diva Fever | no change | 20 |
+| `one-piece-eb06` | One Piece: East Blue | no change | 20 |
+| `one-piece-op19` | One Piece: Come In, World | no change | 25 |
+
+- Star Trek's line said the game a second time: "Magic meets Star Trek, with Commander decks." becomes "Crews and starships, with Commander decks." (42; room 72 in 2 lines).
+- The tab "Delta Reign" becomes "Pokemon" (7), like the tabs Riftbound, Hololive and One Piece: a parent looks for that word. The other tabs stay.
+
+### A second seat for the same night (4c)
+
+| Slot | Place | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| Before sending | seat form, under How many seats? | (new) | You took 1 seat for this night. This takes ‹1› more. / You took ‹2› seats for this night. This takes ‹3› more. | 74 in 2 lines. Longest: 51 | Only when this tab took a seat for the night that is picked. The number follows the choice |
+| The same, the choice does not fit | the same | (new) | You took ‹2› seats for this night. | 74 in 2 lines. Longest: 34 | First sentence alone, then the waitlist sentence that is there now |
+| Sent, heading | `events.js` | Your seat is held / Your ‹3› seats are held | no change | 27 in 2 lines. Longest: 21 | It is about the seats just sent |
+| Sent, a line after line 1 | `events.js` | (new) | You took ‹3› seats for this night in all. | 85 in 3 lines at 320. Longest: 39 | Past tense: the store may have removed one since. Not after a waitlist answer: a place there is not a seat |
+| Sent, calendar button (4f) | `events.js` | (new) | Add to calendar | 29 in 1 line. Longest: 15 | With its icon. Read aloud as in the rows, with the night. Not on the waitlist. The line "No email follows, so note the date." stays |
+| Privacy, new part before Sun and moon: **Seats you took** | `privacy/index.astro` | (new) | This tab remembers which nights you took seats for, and how many, until you close it. No name and no email, and it is not sent to us. | Running text. 133 | Names what the tab stores and nothing else |
+
+### Diva Fever (5f)
+
+| Slot | Place | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| Summary on its page | `src/lib/product.js` | A Hololive booster set. | A Hololive booster set with 125 card types. | 94 in 2 lines. Longest: 43 | Same form as EB-06 and OP-19 |
+| Its line in the list of sets | `releases.json` | A Hololive booster set. | A booster set with 125 card types. | 72 in 2 lines. Longest: 34 | The head names the game |
+
+### Shorter lines on Home and Events
+
+| Page and place | Words now | Shorter | Letters | Why nothing is lost |
+|---|---|---|---|---|
+| Home, by Mulligan | Don’t like your hand? Shuffle up and draw again. Mulligans are free here. | Don’t like your hand? Mulligans are free here. | 73 to 46 | The button does the shuffling |
+| Home, sell | Bring singles, a binder or the whole closet. We go through it with you at the counter. / Ask at the counter what we pay. A list saves time. | Bring singles, a binder or the whole closet. A list saves time. / Ask at the counter what we pay. | 136 to 95 | Sell tells the rest |
+| Events, championships | ‹Six› dates at our own tables. cEDH is Commander, played to win. Register ahead on TopDeck. | ‹Six› dates at our own tables. cEDH is Commander, played to win. | 89 to 63 | Each date has "Register on TopDeck" |
+| Events, above the seat form | For nights with a fee or a seat count. Every other night, just come in. You pay at the counter. | For nights with a fee or a seat count. You pay at the counter. | 95 to 62 | Every other night says "Just come in" in the list, also with scripts off |
+
 ## Set pages: title, description, summary
 
 File: `src/lib/product.js` (`COPY`). The heading stays, and so does "Contents not announced yet". Titles hold 60 letters, descriptions 155; all fit. No line says we have a set, only when it came out, so none goes stale on release day. Facts: `src/data/product-contents.json` and `src/data/releases.json`; the four Nauctis decks: `docs/research/refresh-2026-12-21.md`.
@@ -329,7 +429,7 @@ File: `src/lib/product.js` (`COPY`). The heading stays, and so does "Contents no
 | `hololive-volume-vortex` | Hololive: Volume Vortex \| Mulligan Games | Hololive: Volume Vortex, release date Mar 19, 2027. See what we know so far, then ask us to hold one at Mulligan Games in Warminster. | 40 / 133 | BIG3 on the pack: Oozora Subaru, Shirogane Noel and Yukihana Lamy. New color variations, and cards for decks you already have. |
 | `mtg-nauctis` | Nauctis: The Sunken Realm \| Mulligan Games | Nauctis: The Sunken Realm for Magic, release date Feb 5, 2027. See what is in each box, then ask us to hold one at Mulligan Games in Warminster. | 42 / 144 | A Magic set with four Commander decks. |
 | `hololive-bouncer-bound` | Hololive: Bouncer Bound \| Mulligan Games | Hololive: Bouncer Bound, release date Jan 29, 2027. See what we know so far, then ask us to hold one at Mulligan Games in Warminster. | 40 / 133 | A Hololive booster set with 24 holomem in it. |
-| `hololive-diva-fever` | Hololive: Diva Fever \| Mulligan Games | Hololive: Diva Fever, released Nov 20, 2026. Ask us to hold one at Mulligan Games in Warminster, and pay at the counter. | 37 / 120 | A Hololive booster set. |
+| `hololive-diva-fever` | Hololive: Diva Fever \| Mulligan Games | Hololive: Diva Fever, released Nov 20, 2026. Ask us to hold one at Mulligan Games in Warminster, and pay at the counter. | 37 / 120 | A Hololive booster set with 125 card types. |
 | `one-piece-eb06` | One Piece EB-06: East Blue \| Mulligan Games | One Piece Extra Booster EB-06: East Blue, release date Jan 29, 2027. Ask us to hold one at Mulligan Games in Warminster. | 43 / 120 | An extra booster set with 67+1 card types. |
 | `one-piece-op19` | One Piece OP-19: Come In, World \| Mulligan Games | One Piece booster set OP-19: Come In, World, release date Mar 5, 2027. Ask us to hold one at Mulligan Games in Warminster. | 48 / 122 | A booster set with 126+1 card types. |
 
@@ -347,6 +447,7 @@ Why: the old descriptions said "hold one" as if it were done, and "out now at Mu
 | Commander: four players, 100-card decks; EDH is the same game; cEDH is Commander played to win; FNM is Friday Night Magic | Rules and names of the game, not a store fact | Sure |
 | Draft, Standard, Pauper, Premodern (1995 to 2003): the plain lines | Rules of the format, not a store fact | Sure |
 | Deck Building and Learn to Play: what each is for | Their names in `src/data/events.json` and nothing more | Likely |
+| Diva Fever: 125 card types ("125 types + Parallel Cards" there) | https://en.hololive-official-cardgame.com/products/post/diva-fever/, read Dec 22, 2026 | Sure |
 | Damage-counter dice in the Delta Reign Elite Trainer Box, no number | https://www.pokemon.com/us/news/pokemon-tcg-mega-evolution-delta-reign-product-showcase, read Dec 22, 2026 | Sure that the page gives none. Shops say six; that is not the publisher |
 | Avalon Hill board games at an open table | `src/data/events.json`, Wednesday 5pm | Likely |
 | Nothing is paid online | `CONTEXT.md` and the forms: the site takes no payment | Sure |

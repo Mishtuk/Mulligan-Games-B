@@ -173,6 +173,35 @@ Limits from `.work/05e/report.md`; some are the designer's estimates. A longer t
 | ... its result, somebody else removed them first | `admin/js/night.js` | Removed: They were gone already. |  |  |  |
 | Inbox, more than 500 of one kind waiting: between the 250 oldest and the 250 newest | `admin/js/inbox.js` | ‹Messages›: ‹103› more not shown here. Finish some of these, then reload the page. |  |  | The kind stands first, because All mixes three. It said nothing about reloading. Right for 1 as well |
 
+## Jury loop 2 (order 15b)
+
+These lines win over older rows for the same place.
+
+**Take one off (4d).** Beside each line of a want list that is exactly one card on the list, only once the request is put aside.
+
+| Slot | Place | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| The line | `inbox.js` | (new) | The website says ‹1› here. | 90 in 2 lines. Longest: 26 | No "still": after one is taken off, or the page is loaded again, "still says 2" would ask for a second one |
+| Its button | `inbox.js` | (new) | Take one off | 28 in 1 line. Longest: 12 | Read aloud: Take one off: ‹Sol Ring›. While it saves: Taking off |
+| Afterwards, some left | the same place, with Undo | (new) | Taken off. ‹2› left on the website. | 90 in 2 lines. Longest: 34 | The button is gone, so it cannot happen twice |
+| Afterwards, none left | the same place, with Undo | (new) | Taken off. That was the last one, so it left the website. | 90 in 2 lines. Longest: 57 | A single at 0 is not on the website. Any other item: "Taken off. The website says Sold out." |
+| After Undo | the same place | (new) | Put back. The website says ‹1› here. | 90 in 2 lines. Longest: 35 | The button is there again |
+| Did not save | the same place | (the usual message) | no change |  | Try again, as on every screen |
+
+**Seats, not people (5j).** These numbers count seats: one person can hold three. "Nobody has signed up yet." is right and stays.
+
+| Slot | Place | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| Inbox, sign-ups, under a night | `inbox.js` | ‹9› signed up, ‹2› waiting | ‹9 seats› taken, ‹2› waiting | 60 in 2 lines with the date. Longest: 27 |  |
+| A night with no seat limit | `words.js`, `taken` | ‹9› signed up, no seat limit | ‹9 seats› taken, no limit | 34 in 1 line. Longest: 23 | Beside it stands "9 of 16 seats taken" |
+| Cancel or take off a night, the count | `night.js`, `signedUp` | ‹9 people› signed up and ‹2› waiting | ‹9 seats› taken and ‹2› waiting | in a sentence. Longest: 30 | "The website will show Cancelled, with 9 seats taken and 2 waiting." |
+| Take a weekly night off, text | `events.js` | ‹4 coming dates› leave the website, with ‹4 people› signed up. They are not emailed. | ‹4 coming dates› leave the website, with ‹4 seats› taken or waiting. Nobody is emailed. | 247 in 6 lines. Longest: 84 | The number counts the waitlist too |
+| A date that keeps its seats | `events.js` | More than ‹10› have signed up there, so ‹this date does› not change: | More than ‹10 seats› are taken there, so ‹this date does› not change: | 144 in 4 lines. Longest: 67 |  |
+| Weekly night, coming dates | `events.js` | Signed up on coming dates: ‹9 on Dec 25 with 2 waiting›. | Seats taken on coming dates: ‹9 on Dec 25 with 2 waiting›. | wraps |  |
+| Night with its own link | `events.js` | ‹9 people have› already signed up here. They stay on this list, not on the other site. | ‹9 seats are› taken or waiting here. They stay on this list, not on the other site. | wraps. Longest: 82 | The number counts the waitlist too. 1 seat is |
+| Hours, a night on that date | `hours.js` | ‹Draft›, ‹11› signed up | ‹Draft›, ‹11 seats› | wraps | The sentence above it says taken or waiting |
+| Hours, the question | `hours.js` | ... as Cancelled, with ‹11 people› signed up or waiting. Nobody is emailed, so write to them yourself. | ... as Cancelled, with ‹11 seats› taken or waiting. Nobody is emailed, so write to them yourself. | 176 in 4 lines. Longest: 125 |  |
+
 ## Lines that go
 
 - `night.js`: "‹N› older sign-ups not in this list. It holds the newest 200." After order 08c the list holds everybody.
