@@ -26,7 +26,7 @@ test('Today until 4:59pm, Tonight from 5pm: the one function, the hero and "Clos
 test('a date with typed hours shows them, also when all is cancelled or nothing is booked; a usual date does not', () => {
   const typed = [{ date: '2026-12-17', open: '12:00', close: '17:00' }, { date: '2026-12-18', open: null, close: null }];
   for (const rows of [[], [ev('2026-12-17')], [ev('2026-12-17', { cancelled: 1 })]]) {
-    const d = week(FIVE, { rows, typed }); assert.deepEqual(d.slice(0, 3).map(N.whenText), ['Dec 16', 'Dec 17, noon to 5pm', 'Dec 18']); assert.equal(d[1].shut, false); assert.equal(d[2].shut, true);
+    const d = week(FIVE, { rows, typed }); assert.deepEqual(d.slice(0, 3).map(N.whenText), ['Dec\xa016', 'Dec\xa017, noon to 5pm', 'Dec\xa018']); assert.equal(d[1].shut, false); assert.equal(d[2].shut, true);
   }
 });
 
@@ -37,7 +37,7 @@ test('an unconfirmed date is not said: championship line, teacher, "of the next 
   assert.equal(N.champLine(ev('2026-12-27', { ...none, signup_url: 'https://topdeck.gg/x' }), true).href, 'https://topdeck.gg/x');
   assert.equal(N.champLine(ev('2026-12-27', { cancelled: 1 }), true).word, 'Cancelled');
   const learn = [ev('2026-12-27', { title: 'Learn to Play' }), ev('2027-01-03', { title: 'Learn to Play' })], now = { date: '2026-12-22', min: 600 };
-  assert.match(N.teacher(learn, now), /Dec 27/); assert.match(N.teacher(learn, now, check), /^Learn Magic on Sunday, Jan 3 at/);
+  assert.match(N.teacher(learn, now), /Dec\xa027/); assert.match(N.teacher(learn, now, check), /^Learn Magic on Sunday, Jan\xa03 at/);
   assert.equal(N.teacher(learn.slice(0, 1), now, check), 'Say so at the counter. Everybody started somewhere.');
   const on = ['23', '24', '25', '26', '27'].map((d) => ev('2026-12-' + d)), open = [3, 4, 5, 6, 0];
   assert.deepEqual([N.wayFoot(on, '2026-12-22', open), N.wayFoot(on, '2026-12-22', open, check)], ['5 of the next 7 days', '2 of the next 7 days']);
@@ -57,7 +57,7 @@ test('the three weeks after start on day 7, 14 and 21, also over the change to s
 
 test('sale line: details, a full stop if there is none, the last day', () => {
   const s = (details) => N.saleLine({ details, ends_on: '2027-01-02' });
-  assert.deepEqual([s('10% off sleeves'), s('10% off sleeves.'), s('Today only!'), s(''), s(null), s('Dice, ')], ['10% off sleeves. Until Jan 2.', '10% off sleeves. Until Jan 2.', 'Today only! Until Jan 2.', 'Until Jan 2.', 'Until Jan 2.', 'Dice. Until Jan 2.']);
+  assert.deepEqual([s('10% off sleeves'), s('10% off sleeves.'), s('Today only!'), s(''), s(null), s('Dice, ')], ['10% off sleeves. Until Jan\xa02.', '10% off sleeves. Until Jan\xa02.', 'Today only! Until Jan\xa02.', 'Until Jan\xa02.', 'Until Jan\xa02.', 'Dice. Until Jan\xa02.']);
 });
 
 test('every game of games.json has its short name', () => assert.deepEqual(Object.keys(N.GAMES), games.map((g) => g.id).filter((id) => id !== 'other')));

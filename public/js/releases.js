@@ -1,11 +1,10 @@
 // The sets: which are out, coming or too old (90 days), and the set's card. Dates are YYYY-MM-DD, today is the store's. Events does not load this file.
 import { releaseInk, suitOfGame } from './art.js';
 import { card, el, pic } from './cards.js';
-import { dayParts } from './nights.js';
+import { dateText, dayParts } from './nights.js';
 
-const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const n = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)) / 864e5;
-export const fmtDate = (d, t) => `${M[+d.slice(5, 7) - 1]} ${+d.slice(8)}${d.slice(0, 4) === t.slice(0, 4) ? '' : ', ' + d.slice(0, 4)}`;
+export const fmtDate = (d, t) => `${Object.values(dayParts(d)).join(' ')}${d.slice(0, 4) === t.slice(0, 4) ? '' : ', ' + d.slice(0, 4)}`;
 export const isOut = (d, t) => d <= t;
 // The prerelease date to show: from the first news until the set is out, so also on the day itself.
 export const preOf = (r, t) => (r.prereleaseDate && !isOut(r.releaseDate, t) ? r.prereleaseDate : null);
@@ -23,8 +22,8 @@ export const releaseKind = (r, p = r.product) => (!p ? 'nopic' : p.width / p.hei
 export const holdLink = (r, a = el('a', 'seat')) => { a.href = '/shop/?hold=' + encodeURIComponent(r.id) + '#hold-' + encodeURIComponent(r.id); a.replaceChildren('Ask us to hold one', el('span', 'vh', ', ' + r.name)); return a; };
 export function releaseCard(r, today, _, pick = true) { // always in its game's ink; the callers still send one
   const { mon, dom } = dayParts(r.releaseDate), out = isOut(r.releaseDate, today), art = releaseArt(r), p = r.product;
-  const c = card({ cls: releaseKind(r), ink: releaseInk(r), top: mon, big: dom, suits: [suitOfGame(r.gameId)], art: [[art[0] === 's' ? art : 'g-rays']], lead: r.headline, note: (out ? 'Out now. ' : 'Out ' + mon + ' ' + dom + '. ') + r.line,
-    foot: holdLink(r), pick: pick && 'Pick up ' + r.name + ', ' + (out ? 'out now' : mon + ' ' + dom) });
+  const c = card({ cls: releaseKind(r), ink: releaseInk(r), top: mon, big: dom, suits: [suitOfGame(r.gameId)], art: [[art[0] === 's' ? art : 'g-rays']], lead: r.headline, note: (out ? 'Out now. ' : 'Out ' + dateText(dayParts(r.releaseDate)) + '. ') + r.line,
+    foot: holdLink(r), pick: pick && 'Pick up ' + r.name + ', ' + (out ? 'out now' : dateText(dayParts(r.releaseDate))) });
   if (art[0] !== 's') { const a = c.querySelector('.art'), u = a.lastChild; a.setAttribute('viewBox', RAYS); a.firstChild.remove(); if (!p) { const o = u.cloneNode(); for (const [k, v] of Object.entries({ href: '/img/art.svg#' + art, ...OBJECT })) o.setAttribute(k, v); a.append(o); } }
   if (p) { const i = el('img', 'pic'), b = el('span', 'cut-out'); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.sizes = '300px'; Object.assign(i, pic(p)); b.append(i); c.querySelector('.txt').prepend(b); } // it stands on the paper
   c.dataset.card = ''; return c;

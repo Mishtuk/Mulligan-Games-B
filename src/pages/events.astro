@@ -10,7 +10,7 @@ import NoForm from '../components/NoForm.astro';
 import Templates from '../components/Templates.astro';
 import Week from '../components/Week.astro';
 import store from '../data/store.json';
-import { suitIds, SUITS } from '../../public/js/suits.js';
+import { suitIds, SUITS } from '../../public/js/art.js';
 import { champs, eventsData } from '../lib/listed.js';
 import { builtIn } from '../lib/nights.js';
 
@@ -51,7 +51,7 @@ const WORDS = ['One date', 'Two dates', 'Three dates', 'Four dates', 'Five dates
       </div>
       <NoForm />
     </form>
-    <div class="sent msg" id="signup-sent" role="status" tabindex="-1" hidden><b></b><div class="lines"></div><button class="cal" type="button" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/img/art.svg#i-cal"/></svg>Add to calendar</button><a class="all" href="/visit/#write">Plans changed? Write to us</a><button class="all" type="button">Hold a seat on another night</button></div>
+    <div class="sent msg" id="signup-sent" role="status" tabindex="-1" hidden><b></b><div class="lines"></div><button class="cal" type="button" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/img/art.svg#i-cal"/></svg>Add to calendar<span class="vh"></span></button><a class="all" href="/visit/#write">Plans changed? Write to us</a><button class="all" type="button">Hold a seat on another night</button></div>
     <p class="where">Tables are at {store.address.street}, {store.address.city}. <a class="all" href={store.mapsUrl}>Get directions</a></p></div>
   </section>
 

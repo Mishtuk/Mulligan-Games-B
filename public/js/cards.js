@@ -1,7 +1,7 @@
 // Every card, from data and <template id="card-t">. Text goes in with textContent only.
 import { fmtTime } from './hours.js';
 import { draw, icon, inkFor, scene, suitOf, suitsOf } from './art.js';
-import { backOn, champLine, dayParts, dayWord, joins, money, seatHref, seatText, seatWord, state, stateWord } from './nights.js';
+import { backOn, champLine, dateText, dayParts, dayWord, joins, money, seatHref, seatText, seatWord, state, stateWord } from './nights.js';
 
 export const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 export const link = (href, text, cls) => { const a = el('a', cls, text); a.href = href; return a; };
@@ -39,36 +39,33 @@ export function fit() {
 }
 // The backs in the page until the week is known.
 export function dateBacks(box, week) {
-  [...box.children].forEach((c, i) => { const d = week[i], date = d.mon + ' ' + d.dom; c.querySelector('.tag').replaceChildren(el('b', '', d.short), ' ', el('span', '', date)); c.append(el('span', 'vh', d.name + ', ' + date + ', not turned over yet')); });
+  [...box.children].forEach((c, i) => { const d = week[i], date = dateText(d); c.querySelector(':scope > .vh')?.remove(); c.querySelector('.tag').replaceChildren(el('b', '', d.short), ' ', el('span', '', date)); c.append(el('span', 'vh', d.name + ', ' + date + ', not turned over yet')); });
 }
 export function dayCards(week, min) {
   let left = ''; const used = {}, seen = {};
   return week.map((d) => {
-    const today = d.i === 0, when = d.name + ', ' + d.mon + ' ' + d.dom;
+    const today = d.i === 0, when = d.name + ', ' + dateText(d);
     if (d.shut) {
       left = 'night';
-      return card({ cls: 'shut', ink: 'night', top: d.short, big: d.dom, art: [['s-closed']], lead: d.rest, note: [backOn(d), ...d.off].join(' '), foot: 'Closed ' + d.name, pick: 'Pick up ' + when + ', closed', tag: [d.short + ' ' + d.dom, 'Closed'] });
+      return card({ cls: 'shut', ink: 'night', top: d.short, big: d.dom, art: [['s-closed']], lead: d.rest, note: [backOn(d), ...d.off].join(' '), foot: 'Closed ' + d.name, pick: 'Pick up ' + when + ', closed', tag: [d.short + '\xa0' + d.dom, 'Closed'] });
     }
     const suits = suitsOf(d.events), lead = suits[0] ?? 'fan'; let ink = inkFor(lead, [left]);
     if (used[ink]) { const other = inkFor(lead, [left, ink]); if (!used[other]) ink = other; }
     if (!suits.length) ink = left === 'yellow' ? 'blue' : 'yellow';
     used[ink] = 1; left = ink; seen[lead] = (seen[lead] ?? -1) + 1;
     const show = d.events.length > 5 ? d.events.slice(0, 4) : d.events, open = show.filter((e) => joins(e) && /free|full/.test(state(e, today, min, d.doors))), [next] = open, rows = show.map((e) => eventRow(e, d, min, show.length < 4 || e === next)); // a full card has room for one 48px link; the list has them all
-    const more = d.events.length - show.length, jump = more > 0 ? '+' + more + ' more ' + (today ? dayWord(min).toLowerCase() : 'that day') : show.length > 3 && open.length > 1 ? 'More seats in the list' : '', foot = jump ? link('#day-' + d.date, jump, 'more') : d.doors.line;
+    const more = d.events.length - show.length, jump = more > 0 ? '+' + more + ' more ' + (today ? dayWord(min).toLowerCase() : 'that day') : show.length > 3 && open.length > 1 ? 'More seats in the list' : '', foot = jump ? link('/events/#day-' + d.date, jump, 'more') : d.doors.line;
     const c = card({ cls: 'night n' + Math.min(show.length, 5), ink, top: d.short, big: d.dom, suits, art: scene(d.events, seen[lead]), lead: today ? dayWord(min) : d.i === 1 ? 'Tomorrow' : d.name, rows, foot,
       note: d.events.length || !d.doors.open ? '' : 'Nothing is booked. Come in anyway.', pick: 'Pick up ' + when + ', ' + (d.events.map((e) => e.title).join(', ') || 'nothing booked') });
     if (c.querySelector('.seat')) c.dataset.card = ''; return c; // it can travel to the seat form (travel.js)
   });
 }
 
-// One card per championship, with all its dates.
-export function champCards(rows, hand = false, check = () => false) {
-  const groups = new Map(); for (const e of rows) groups.set(e.title, [...groups.get(e.title) ?? [], e]); let left = '';
-  return [...groups.values()].map((g) => {
-    const on = g.filter((x) => !x.cancelled), e = on[0] ?? g[0], { mon, dom } = dayParts(e.date), suit = suitOf({ game: 'magic', title: e.title }), ink = inkFor(suit, [left]); left = ink;
-    const list = (hand ? [e] : g).map((x) => { const p = dayParts(x.date), li = el('li', x.cancelled ? 'st-off' : ''), what = el('span'), { facts, word, href } = champLine(x, check(x.date));
-      li.append(el('b', '', p.mon + ' ' + p.dom), what); if (facts) what.append(el('span', 'name', facts), ' '); const a = href ? link(href, word, 'seat') : el(x.cancelled ? 'small' : 'span', '', word); a.append(el('span', 'vh', (x.cancelled ? ': ' : ' for ') + x.title + ', ' + p.mon + ' ' + p.dom)); what.append(a); return li; });
-    return card({ cls: 'champ n' + Math.min(g.length, 5), ink, top: mon, big: dom, suits: [suit], art: scene([{ game: 'magic', title: e.title }]), lead: e.title, rows: list,
-      foot: on.some((x) => !x.time) ? 'Start time to be announced' : '', pick: hand && 'Pick up ' + e.title + ', ' + mon + ' ' + dom });
-  });
+// The dates of one championship on a card. next = only the first, for the hand.
+export function champCard(g, { ink, next, check = () => false }) {
+  const on = g.filter((x) => !x.cancelled), e = on[0] ?? g[0], { mon, dom } = dayParts(e.date), suit = suitOf({ game: 'magic', title: e.title });
+  const list = (next ? [e] : g).map((x) => { const p = dayParts(x.date), li = el('li', x.cancelled ? 'st-off' : ''), what = el('span'), { facts, word, href } = champLine(x, check(x.date));
+    li.append(el('b', '', dateText(p)), what); if (facts) what.append(el('span', 'name', facts), ' '); const a = href ? link(href, word, 'seat') : el(x.cancelled ? 'small' : 'span', '', word); a.append(el('span', 'vh', (x.cancelled ? ': ' : ' for ') + x.title + ', ' + dateText(p))); what.append(a); return li; });
+  return card({ cls: 'champ n' + Math.min(g.length, 5), ink: ink ?? inkFor(suit), top: mon, big: dom, suits: [suit], art: scene([{ game: 'magic', title: e.title }]), lead: e.title, rows: list,
+    foot: on.some((x) => !x.time) ? 'Start time to be announced' : '', pick: next && 'Pick up ' + e.title + ', ' + mon + ' ' + dom });
 }
