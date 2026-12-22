@@ -6,8 +6,8 @@ Preview only: nothing is deployed or live.
 
 ## Stack
 - Astro 7, static output in `dist/` (7 pages, no framework JS; small browser modules in `public/js/`).
-- Cloudflare Workers static assets plus one form Worker (`src/worker.js`) with D1 (`schema.sql`) for sign-ups,
-  buylist, card requests and contact. Strict CSP in `public/_headers` (no inline scripts or styles).
+- Cloudflare Workers static assets plus one Worker (`src/worker.js`) with a D1 database (`migrations/0001_init.sql`): sign-ups,
+  buylist, card requests and contact; the public lists `/api/live` and `/api/stock`; the managers' area `/admin` (`src/admin/`). Strict CSP in `public/_headers` (no inline scripts or styles).
 - Styles in `src/styles/` (tokens in `global.css`, one file per page, `shared.css` for the page head and condition guide).
 - Plain `node --test` tests; Node 24+.
 
@@ -17,7 +17,7 @@ npm install
 npm run dev          # Astro dev server
 npm run build        # static build into dist/
 npm test             # unit and built-page tests (build first; some skip without dist/)
-npm run serve        # dist/ + Worker + in-memory D1 at http://localhost:4321 (PORT=... to change)
+npm run serve        # dist/ + Worker + in-memory D1 with the real seed and "Sample:" rows at http://localhost:4321 (PORT=... to change); /admin/api/* is open there, only on this computer
 node tools/check-site.mjs http://localhost:PORT / /events/ /shop/ /sell/ /visit/ /privacy/ /nope   # overflow, motion, ids, focus, contrast, console/CSP (needs the server running)
 npm run a11y         # browser check at 320-1280, 200% zoom, JS off, hold flow, submits every form (starts its own server; stop yours first)
 npm run gaps         # dead-space and column-hole check at 5 widths on the given paths (default /; `npm run gaps -- / /shop/`); `npm run gaps:selftest`
@@ -31,7 +31,33 @@ Home New releases, Shop Sealed (out) and Shop Preorders (coming) all read this o
 Image: use the publisher's own art or product shot only. Save widths to `public/media/releases/` as WebP plus a JPEG fallback (key art 480 and 960 wide, a product shot 240 to 480; keep each file under about 30 KB; `sharp` is already in `node_modules`: `node -e "require('sharp')('in.png').resize(960).webp({quality:78}).toFile('public/media/releases/x-960.webp')"`). In the row, `image` / `product` take `webp: [[url, width], ...]`, `jpg`, `width`, `height` and an `alt`; `credit` is shown once under the Shop pockets. Then `npm run build && npm test` (tests check credit, sizes, lazy loading and the one-image-per-ad rules).
 
 ## Stale builds and data
-Nothing is fetched at run time except Cloudflare's Turnstile script and, after a tap, one Instagram post. Sets, nights and the sign-up seed are baked in at build: a site that is not rebuilt keeps its last list (in the browser, Home's New releases and the Shop pockets still flip Coming to Out now, a Shop pocket moves from Preorders to Sealed, and sets hide 90 days after release; the nights sheet rotates to today), and Events sign-ups stop matching D1 after about 3 weeks, so re-run the seed (above) when you rebuild.
+Nothing is fetched at run time except Cloudflare's Turnstile script and, after a tap, one Instagram post. Sets, nights and the sign-up seed are baked in at build: a site that is not rebuilt keeps its last list (in the browser, Home's New releases and the Shop pockets still flip Coming to Out now, a Shop pocket moves from Preorders to Sealed, and sets hide 90 days after release; the nights sheet rotates to today). The database keeps its own four weeks of nights: a daily job in the Worker adds the next dates, so the seed is needed once, not at every rebuild.
+
+## Database, sign-in, backups
+**Database (once, with the owner's OK).** Put the id from `npx wrangler d1 create mulligan` in `wrangler.jsonc`, then:
+```
+npx wrangler d1 migrations apply mulligan --remote
+node tools/seed-d1.mjs > .work/seed.sql                                  # weekly nights, dated one-offs, four weeks of dates
+npx wrangler d1 execute mulligan --remote --file .work/seed.sql          # safe to run again: it never undoes a manager's edit
+```
+After that managers change events, stock and sales in the managers' area; `src/data/events.json` is only the starting list and what the built pages show before live data loads. Never edit a migration that has been applied: add `0002_...sql`.
+
+**Sign-in (once, with the owner's OK).** Cloudflare Access is the only list of managers; everyone on it can change everything, and the log says who did what.
+1. The domain must be on Cloudflare. In Zero Trust add a self-hosted Access application for `<domain>/admin` and `<domain>/admin/*`, policy Allow with the managers' emails, one-time PIN, 8 hour session.
+2. In `wrangler.jsonc` add `"vars": { "ACCESS_TEAM": "<team>", "ACCESS_AUD": "<the application's AUD tag>" }` (neither is a secret). Until both are set the Worker refuses everybody. Never add `LOCAL` there.
+3. After the deploy, signed out: `curl -I https://<domain>/admin/` and `/admin/api/me` must give a redirect to sign-in or a 403. To add or remove a manager, edit the Access policy.
+
+**Backups.** Weekly, and before every migration:
+```
+npx wrangler d1 export mulligan --remote --output downloads/backups/mulligan-<date>.sql
+```
+The file holds customers' names and emails: `downloads/` is never committed; keep it in the owner's private storage.
+
+**Restore.** D1 Time Travel puts the whole database back to a moment (7 days back on the free plan, 30 on paid; confirm in Cloudflare's docs), and everything written after that moment is lost, so export first:
+```
+npx wrangler d1 time-travel restore mulligan --timestamp=<ISO time, for example 2027-01-15T18:00:00Z>
+```
+Older than that: create a new database, `npx wrangler d1 execute <new name> --remote --file <backup file>`, and put its id in `wrangler.jsonc`. Try this once on a scratch database before launch.
 
 ## Docs
 `CONTEXT.md` (rules, owner instructions), `DECISIONS.md`, `DESIGN.md` (tokens, components, pages),
@@ -44,7 +70,7 @@ None of these can be guessed; the build never invents them. Data first, deploy l
 - [ ] **Photos**: storefront and play room, no people, by [docs/photo-swap.md](docs/photo-swap.md) into `src/data/store.json` `photos.*`. A null photo shows a marked "Photo coming" box on `npm run build` and nothing at all on `build:deploy`.
 - [ ] **Phone and email** (`store.json` `phone`, `email`) or confirm "form only"; **Discord** invite (`discord`; two were found, confirm which).
 - [ ] **Weekly nights, times and fees** (`src/data/events.json`; a null `fee` shows nothing; add Pokemon, One Piece, Hololive, Riftbound nights if they run). **Buylist rates** and store-credit bonus (or keep "Rates are set at the counter"); a hosted store for singles, if any.
-- [ ] **Cloudflare**: account, then `wrangler d1 create mulligan` and put the id in `wrangler.jsonc`; `wrangler d1 execute mulligan --remote --file schema.sql`; seed nights with `node tools/seed-events.mjs > .work/seed.sql` then `wrangler d1 execute mulligan --remote --file .work/seed.sql` (safe to re-run; rebuild and re-seed at least every 3 weeks).
+- [ ] **Cloudflare**: account, then the database, its first rows, the managers' sign-in and one restore drill, all in "Database, sign-in, backups" above.
 - [ ] **Turnstile** (spam check on the 5 forms): create a widget in Cloudflare for the real domain, put its public **site key** in `src/lib/site.js` (`SITE_KEY`, or the `TURNSTILE_SITE_KEY` env var at build) and run `wrangler secret put TURNSTILE_SECRET`. With a key, each form gets the widget (invisible unless Cloudflare asks) and the page loads Cloudflare's script (CSP already allows it); without one, nothing renders. `npm run build:deploy` refuses an empty or test site key; the Worker refuses posts without a token once the secret is set.
 - [ ] **Publisher images and stock**: OK to show the publisher images (Wizards, Pokemon, Bandai, Cover) credited on the site, and which sets the store really stocks and takes holds and preorders on. Only those belong in `src/data/releases.json`.
 - [ ] **Instagram card facts**: the $15 / $30 championship fees and the cEDH dates (Dec 6, Jan 3, Feb 7, Mar 7) in `src/data/instagram.json` come from the store's own posts; confirm they are right. The embed loads instagram.com only after a visitor taps "Show this post" (the privacy page says so).

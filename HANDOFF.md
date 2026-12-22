@@ -10,7 +10,7 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | # | Order | Who | Needs | Done when |
 |---|---|---|---|---|
 | 01 | Three competing Home pages (running) | 3 designers, jury, judge | - | Judge names one winner and what to take from the others |
-| 02 | Managers' back end (advisor-checked, out to the coder) | coder | - | Every admin route refuses strangers and hostile text in tests; a change shows in `/api/live` and the log |
+| 02 | [x] Managers' back end (accepted 2026-12-21, D20) | coder | - | Every admin route refuses strangers and hostile text in tests; a change shows in `/api/live` and the log |
 | 03 | Demo mode for the preview (written) | coder | 02 | The same calls give the same answers in the demo and the Worker; no demo code in the real build |
 | 04 | Data refresh from `docs/research/refresh-2026-12-21.md` | coder | 01 (designers read these files now) | Past nights gone, cEDH and championship dates, Discord and new sets in; an event without a time breaks nothing |
 | 05 | Design system: DESIGN.md, every page and admin screen | designer | 01 | A coder can build any page from it without asking; both themes measured at 4.5:1 |
@@ -26,10 +26,18 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 15 | Loops: jury, judge, fixes, technical gate (up to 6) | jury, judge, designer, coder | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
 | 16 | Hand-over: README, owner launch steps, restore drill, new preview | coder, boss | 15 | The owner can follow it alone; publishing and merging wait for the owner |
 
-02 and 03 can run while 01 is judged. 09, 10 and 11 can run side by side only if no two touch the same file.
+03 can run while 01 is judged. 09, 10 and 11 can run side by side only if no two touch the same file.
+
+**Carry into the orders when they are written (found while checking 02):**
+- 12: showing a weekly night again also shows coming dates that were hidden one by one; a cancelled date stays cancelled. The screen says so and offers Cancel for a single night.
+- 12: an event's notes are public in `/api/live`, so the field is labelled "Shown on the website".
+- 12: an event added with a past date saves but is never listed. The date field starts at today and a past date gets a warning before saving.
+- 12: a weekly night's date cannot be moved, and a weekly seat change can go below the number signed up. The screen shows who is signed up first.
+- 14 and 16: real Cloudflare Access, real D1, the daily job and `wrangler.jsonc` are untested until the owner has a Cloudflare account; the first deploy proves each.
 
 ## Run
 `npm ci`, `npm run dev` (no pages until stage 3). Screenshots: `node tools/shot.mjs` (usage at the top of the file).
+`npm run serve`: the Worker with an in-memory database, real nights and "Sample:" rows at http://localhost:4321; `/admin/api/*` is open there, on this computer only.
 
 ## Waiting on the owner
 Phone and email to publish; hours; which sets are stocked; shop photos; OK to download larger publisher pictures.

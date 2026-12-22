@@ -69,7 +69,7 @@ test('CSP in public/_headers lets the widget run: script-src, frame-src and conn
 });
 
 test('Worker reads the field the widget posts (cf-turnstile-response) and sends it to siteverify', async () => {
-  const schema = fs.readFileSync(new URL('../schema.sql', import.meta.url), 'utf8');
+  const schema = fs.readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
   const env = { DB: makeD1(schema), TURNSTILE_SECRET: 'real-secret', ASSETS: { fetch: () => new Response('') } };
   const real = globalThis.fetch; const seen = [];
   globalThis.fetch = async (u, init) => { seen.push([String(u), init.body.get('response'), init.body.get('secret')]); return Response.json({ success: init.body.get('response') === 'good' }); };

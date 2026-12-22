@@ -5,7 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fold, icsText, eventIcs, nextWeekday, upcomingOneoffs, gameId, signupLabel, dateParts, upcomingSignup } from '../src/lib/events.js';
 
-import { seedEvents, seedSql, localToUtc } from '../src/lib/seed-events.js';
+import { seedEvents } from '../src/lib/seed-events.js';
+import { seedSql } from '../tools/seed-d1.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const events = JSON.parse(read('src/data/events.json'));
@@ -80,20 +81,22 @@ test('game ids match games.json; dateParts', () => {
   assert.deepEqual(dateParts('2026-11-21'), { dom: '21', mon: 'Nov', dow: 'Sat' });
 });
 
-test('sign-up list and D1 seed come from one function: stable ids, INSERT OR IGNORE, no seed in schema.sql; form uses the Worker field names', () => {
+test('four weeks of nights: every shown weekly night once per week, id = weekly id + date, the same night keeps its id on another day', () => {
   const fixed = seedEvents(events.weekly, '2026-11-19');
-  assert.deepEqual([...new Set(fixed.map((r) => r.title + ' ' + r.seats))].sort(), ['Draft 16', 'Draft FNM 28', 'Pauper Night 28']);
-  assert.equal(fixed.length, 12);
-  assert.equal(fixed[0].id, 202611201900 * 10); // Fri Nov 20, 7pm, first slot
+  assert.equal(fixed.length, events.weekly.length * 4);
+  assert.deepEqual(fixed[0], { id: 'thu-1700-edh-open-play-2026-11-19', weekly_id: 'thu-1700-edh-open-play', date: '2026-11-19', time: '17:00', game: 'magic', title: 'EDH Open Play', fee_cents: null, seats: null });
+  assert.ok(fixed.every((r) => r.id === `${r.weekly_id}-${r.date}`));
   assert.equal(new Set(fixed.map((r) => r.id)).size, fixed.length);
-  assert.ok(fixed.every((r) => Number.isSafeInteger(r.id) && r.id < 1e13), 'ids fit the Worker int check');
-  // A build or seed made a week later gives the same id to every night both lists share (the bug positional ids had).
-  const later = seedEvents(events.weekly, '2026-11-26');
-  for (const r of later) { const same = fixed.find((f) => f.date === r.date && f.time === r.time && f.title === r.title); if (same) assert.equal(r.id, same.id); }
-  assert.match(seedSql(fixed, '2026-11-19'), /^-- BEGIN.*\nINSERT OR IGNORE INTO events /);
-  assert.doesNotMatch(read('schema.sql'), /INSERT INTO events|BEGIN seed-events/);
+  const reversed = seedEvents([...events.weekly].reverse(), '2026-11-26').map((r) => r.id);
+  for (const r of fixed.filter((x) => x.date >= '2026-11-26')) assert.ok(reversed.includes(r.id), r.id); // list order and start day do not matter
+  const e = fixed.find((r) => r.weekly_id === 'fri-1900-draft-fnm');
+  assert.equal(signupLabel(e), 'Draft FNM, Fri Nov 20, 7pm');
+  assert.equal(e.fee_cents, 2000);
+  assert.deepEqual(seedEvents([{ ...events.weekly[0], certainty: 'Unverified' }], '2026-11-19'), []);
+});
+
+test('sign-up list and D1 seed come from one function: stable ids, INSERT OR IGNORE, no seed in schema.sql; form uses the Worker field names', () => {
   assert.equal(JSON.parse(read('package.json')).scripts.prebuild, undefined, 'build writes no tracked files');
-  assert.equal(signupLabel({ title: fixed[0].title, date: fixed[0].date, time: fixed[0].time }), 'Draft FNM, Fri Nov 20, 7pm');
   const page = read('src/pages/events/index.astro');
   assert.match(page, /seedEvents\(events\.weekly, zoned\(store\.timezone\)\.date\)/);
   assert.match(page, /nights\.map/);
@@ -118,12 +121,6 @@ test('built output (when dist exists): every day section and one .ics per weekly
   for (const d of ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']) assert.match(html, new RegExp(`id="${d}"`));
   for (const e of events.weekly) assert.ok(fs.existsSync(path.join(root, `dist/events/${e.id}.ics`)), e.id);
   assert.doesNotMatch(html, /Second Saturday Summoner/);
-});
-
-test('seed times: New York wall clock to UTC across winter and summer', () => {
-  assert.equal(localToUtc('2026-11-20', '19:00'), '2026-11-21 00:00');
-  assert.equal(localToUtc('2026-07-10', '19:00'), '2026-07-10 23:00');
-  assert.equal(localToUtc('2026-03-08', '19:00'), '2026-03-08 23:00');
 });
 
 test('Events shows a fee only when known: no dash chip, no legend, one visible header row', () => {
@@ -160,7 +157,7 @@ test('sign-up never offers past nights: filtered at build (America/New_York) and
   assert.equal(upcomingSignup(nights, first).length, nights.length);
   assert.equal(upcomingSignup(nights, '2026-11-21').every((e) => e.date >= '2026-11-21'), true);
   assert.ok(upcomingSignup(nights, '2026-11-21').length < nights.length);
-  assert.deepEqual(upcomingSignup(nights, last).map((e) => e.date), [last]); // the night itself is still offered
+  assert.deepEqual([...new Set(upcomingSignup(nights, last).map((e) => e.date))], [last]); // the night itself is still offered
   assert.deepEqual(upcomingSignup(nights, '2099-01-01'), []); // every seeded night stale: nothing offered
   const page = read('src/pages/events/index.astro'), js = read('public/js/events.js');
   assert.match(page, /upcomingSignup\(seedEvents\(events\.weekly, zoned\(store\.timezone\)\.date\), zoned\(store\.timezone\)\.date\)/);
@@ -184,7 +181,7 @@ test('sign-up sheet is a clipboard: clip, SIGN-UP SHEET mono label, still a labe
 test('seed generator is deterministic for a date', () => {
   const a = seedEvents(events.weekly, '2026-11-19'), b = seedEvents(events.weekly, '2026-11-19');
   assert.deepEqual(a, b);
-  assert.equal(seedSql(a, '2026-11-19'), seedSql(b, '2026-11-19'));
+  assert.equal(seedSql(events, '2026-11-19'), seedSql(events, '2026-11-19'));
   assert.notDeepEqual(a.map((r) => r.date), seedEvents(events.weekly, '2026-12-03').map((r) => r.date));
 });
 

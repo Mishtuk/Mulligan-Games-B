@@ -1,65 +1,48 @@
-// One Worker for the site's forms. Pattern: kit cloudflare-form-worker. Column names come from this file, never from the request.
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// One Worker for the site's forms, the two public read routes and the managers' area. Pattern: kit cloudflare-form-worker.
+// Table and column names come from this file, never from the request. Field rules live in public/js/rules.js.
+import { admin } from './admin/index.js';
+import { check } from './lib/rules.js';
+import { isLocal, json, plain, readCapped } from './worker/http.js';
+import { live, stock } from './worker/public.js';
+import { fill, storeNow } from './worker/store-day.js';
+
 const TEST_SECRET = '1x0000000000000000000000000000000AA'; // Cloudflare's public always-pass Turnstile test secret
-const CONDS = ['NM', 'LP', 'MP', 'HP', 'DMG'];
-const GAMES = ['magic', 'pokemon', 'one-piece', 'riftbound', 'hololive', 'tabletop', 'other'];
 const MAX_ITEMS = 40;
 const MAX_BODY = 30000;
 
-const UPCOMING = "starts_at > strftime('%Y-%m-%d %H:%M', 'now')";
-// One statement, so two people cannot take the last seat: seated while seats remain (no seats = no limit), else waitlist.
+// Open for sign-up at store date `d` and store time `t` (placeholders). A night without a time stays open until its day ends.
+const OPEN = (d, t) => `cancelled = 0 AND hidden = 0 AND (date > ${d} OR (date = ${d} AND (time IS NULL OR time > ${t})))`;
+// One statement, so two people cannot take the last seat: seated while seats remain (no seats = no limit) and nobody is waiting, else waitlist.
 const SIGNUP_SQL = `INSERT OR IGNORE INTO registrations (event_id, name, email, players_note, waitlist)
-  SELECT id, ?2, ?3, ?4, COALESCE((SELECT count(*) FROM registrations WHERE event_id = ?1 AND waitlist = 0) >= seats, 0)
-  FROM events WHERE id = ?1 AND cancelled = 0 AND ${UPCOMING}`;
+  SELECT id, ?2, ?3, ?4, EXISTS (SELECT 1 FROM registrations WHERE event_id = ?1 AND waitlist = 1)
+    OR COALESCE((SELECT count(*) FROM registrations WHERE event_id = ?1 AND waitlist = 0) >= seats, 0)
+  FROM events WHERE id = ?1 AND ${OPEN('?5', '?6')}`;
 
-const text = (max, opt) => ({ max, opt });
 const FORMS = {
-  '/api/signup': { form: 'signup', home: '/events/', save: saveSignup, fields: {
-    event_id: { type: 'int', min: 1, max: 1e13 }, name: text(80), email: { type: 'email' }, players_note: text(200, 1) } },
-  '/api/buylist': { form: 'buylist', home: '/sell/', save: saveBuylist, fields: {
-    name: text(80), email: { type: 'email' }, payout: { type: 'pick', of: ['cash', 'credit'] }, note: text(500, 1) } },
-  '/api/request': { form: 'request', home: '/shop/', pages: ['/shop/', '/'], save: saveRequest, fields: {
-    name: text(80), email: { type: 'email' }, game: { type: 'pick', of: GAMES }, cards: { type: 'lines', max: 50, line: 100 } } },
-  '/api/contact': { form: 'contact', home: '/visit/', save: saveContact, fields: {
-    name: text(80), email: { type: 'email' }, message: text(1000) } },
+  '/api/signup': { form: 'signup', home: '/events/', save: saveSignup },
+  '/api/buylist': { form: 'buylist', home: '/sell/', save: saveBuylist },
+  '/api/request': { form: 'request', home: '/shop/', pages: ['/shop/', '/'], save: saveRequest },
+  '/api/contact': { form: 'contact', home: '/visit/', save: saveContact },
 };
-
-function validate(fields, b) {
-  const errors = {}, v = {};
-  for (const [k, f] of Object.entries(fields)) {
-    const s = String(b[k] ?? '').trim();
-    let x = s;
-    if (!s) { if (!f.opt) errors[k] = 'Required'; v[k] = ''; continue; }
-    if (f.type === 'email') { if (!EMAIL.test(s) || s.length > 120) errors[k] = 'Valid email required'; x = s.toLowerCase(); }
-    else if (f.type === 'int') { x = Number(s); if (!Number.isInteger(x) || x < f.min || x > f.max) errors[k] = 'Whole number'; }
-    else if (f.type === 'pick') { if (!f.of.includes(s)) errors[k] = 'Choose one'; }
-    else if (f.type === 'lines') {
-      const ls = s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      if (ls.length > f.max || ls.some((l) => l.length > f.line)) errors[k] = 'Too long';
-      x = ls.join('\n');
-    } else if (s.length > (f.max ?? 200)) errors[k] = 'Too long';
-    v[k] = x;
-  }
-  return { errors, v };
-}
+const READS = { '/api/live': live, '/api/stock': stock, '/api/seats': seats };
 
 // Buylist rows arrive as parallel fields item_name[], item_set[], item_cond[], item_qty[]. Blank rows are skipped.
 function readItems(fd) {
   const names = fd.getAll('item_name[]'), sets = fd.getAll('item_set[]'), conds = fd.getAll('item_cond[]'), qtys = fd.getAll('item_qty[]');
   const rows = [];
   for (let i = 0; i < Math.max(names.length, sets.length, qtys.length); i++) {
-    const name = String(names[i] ?? '').trim(), set = String(sets[i] ?? '').trim();
-    if (!name && !set) continue;
-    const cond = String(conds[i] ?? 'NM').trim(), qty = Number(String(qtys[i] ?? '1').trim());
-    if (!name || name.length > 100 || set.length > 80 || !CONDS.includes(cond) || !Number.isInteger(qty) || qty < 1 || qty > 99) return null;
-    rows.push([name, set, cond, qty]);
+    if (!String(names[i] ?? '').trim() && !String(sets[i] ?? '').trim()) continue;
+    const { errors, v } = check('card', { name: names[i], set: sets[i], cond: conds[i] ?? 'NM', qty: qtys[i] ?? '1' });
+    if (Object.keys(errors).length) return null;
+    rows.push([v.name, v.set, v.cond, v.qty]);
   }
   return rows.length >= 1 && rows.length <= MAX_ITEMS ? rows : null;
 }
 
 async function saveSignup(env, v) {
-  const r = await env.DB.prepare(SIGNUP_SQL).bind(v.event_id, v.name, v.email, v.players_note).run();
-  if (!r.meta.changes) return { ok: false }; // repeat email, cancelled, past or unknown event
+  const { today, time } = storeNow();
+  const r = await env.DB.prepare(SIGNUP_SQL).bind(v.event_id, v.name, v.email, v.players_note, today, time).run();
+  if (!r.meta.changes) return { ok: false }; // repeat email, cancelled, hidden, past or unknown event
   const row = await env.DB.prepare('SELECT waitlist FROM registrations WHERE event_id = ? AND email = ?').bind(v.event_id, v.email).first();
   return { ok: true, waitlist: !!row?.waitlist };
 }
@@ -82,9 +65,17 @@ async function saveContact(env, v) {
   return { ok: true };
 }
 
-async function human(token, ip, env) {
-  if (env.TURNSTILE_SECRET === TEST_SECRET) return true;
-  if (!env.TURNSTILE_SECRET) return env.LOCAL === '1'; // missing secret passes only in local mode, never in production
+// Seats left per sign-up night. Kept until the Events page reads /api/live.
+async function seats(db) {
+  const { today, time } = storeNow();
+  const { results } = await db.prepare(`SELECT id, seats - (SELECT count(*) FROM registrations WHERE event_id = e.id AND waitlist = 0) AS seats_left
+    FROM events e WHERE seats IS NOT NULL AND ${OPEN('?1', '?2')}`).bind(today, time).all();
+  return json(Object.fromEntries(results.map((r) => [r.id, Math.max(0, r.seats_left)])));
+}
+
+async function human(req, token, ip, env) {
+  // No secret, or the public test secret that passes everybody, counts only on this computer.
+  if (!env.TURNSTILE_SECRET || env.TURNSTILE_SECRET === TEST_SECRET) return isLocal(req, env);
   if (!token || String(token).length > 2048) return false;
   const body = new FormData();
   body.append('secret', env.TURNSTILE_SECRET); body.append('response', token); if (ip) body.append('remoteip', ip);
@@ -101,45 +92,18 @@ function pageOf(req, cfg) {
   return cfg.home;
 }
 
-// Reads the body up to max bytes; null when it is bigger. A declared Content-Length over the cap is refused before
-// reading. A body sent without one (HTTP/2, chunked, some proxies) is streamed and cut off as soon as it passes the cap.
-async function readCapped(req, max) {
-  const declared = req.headers.get('content-length');
-  if (/^\d+$/.test(declared ?? '') && Number(declared) > max) return null;
-  if (!req.body) return new Uint8Array(0);
-  const reader = req.body.getReader(), parts = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > max) { await reader.cancel().catch(() => {}); return null; }
-    parts.push(value);
-  }
-  const out = new Uint8Array(total);
-  let at = 0;
-  for (const p of parts) { out.set(p, at); at += p.byteLength; }
-  return out;
-}
-
-const NO_STORE = { 'Cache-Control': 'no-store' };
-const json = (data, status = 200) => Response.json(data, { status, headers: NO_STORE });
-const plain = (text, status, headers = {}) => new Response(text, { status, headers: { ...NO_STORE, ...headers } });
 const FORM_TYPES = /^(application\/x-www-form-urlencoded|multipart\/form-data)\b/i;
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (/^\/admin(\/|$)/.test(url.pathname)) return admin(req, env);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
 
-    if (url.pathname === '/api/seats') {
+    if (Object.hasOwn(READS, url.pathname)) {
       if (req.method !== 'GET') return plain('Method not allowed', 405, { Allow: 'GET' });
-      try {
-        const { results } = await env.DB.prepare(`SELECT id, seats - (SELECT count(*) FROM registrations WHERE event_id = e.id AND waitlist = 0) AS seats_left
-          FROM events e WHERE seats IS NOT NULL AND cancelled = 0 AND ${UPCOMING}`).all();
-        return json(Object.fromEntries(results.map((r) => [r.id, Math.max(0, r.seats_left)])));
-      } catch (err) {
-        console.error('seats failed', err?.message);
+      try { return await READS[url.pathname](env.DB); } catch (err) {
+        console.error('read failed', url.pathname, err?.message);
         return json({ error: 'Try again later' }, 500);
       }
     }
@@ -155,7 +119,7 @@ export default {
     const page = pageOf(req, cfg);
     // The #<form>-ok|-wait|-err fragment shows the panel by CSS :target when scripts are off; the script reads the query.
     const done = (ok, sent = cfg.form) => new Response(null, { status: 303,
-      headers: { ...NO_STORE, Location: `${page}?${ok ? `sent=${sent}` : `${cfg.form}=error`}#${cfg.form}-${!ok ? 'err' : sent === 'waitlist' ? 'wait' : 'ok'}` } });
+      headers: { 'Cache-Control': 'no-store', Location: `${page}?${ok ? `sent=${sent}` : `${cfg.form}=error`}#${cfg.form}-${!ok ? 'err' : sent === 'waitlist' ? 'wait' : 'ok'}` } });
 
     const ip = req.headers.get('CF-Connecting-IP') ?? '';
     if (env.FORM_LIMIT && !(await env.FORM_LIMIT.limit({ key: ip + url.pathname })).success) return plain('Slow down', 429);
@@ -165,9 +129,9 @@ export default {
       .catch(() => new FormData());
     const b = Object.fromEntries([...fd.entries()].map(([k, x]) => [k, typeof x === 'string' ? x : '']));
     if (b.website) return done(true); // honeypot: pretend success, store nothing
-    if (!(await human(b['cf-turnstile-response'], ip, env))) return done(false);
+    if (!(await human(req, b['cf-turnstile-response'], ip, env))) return done(false);
 
-    const { errors, v } = validate(cfg.fields, b);
+    const { errors, v } = check(cfg.form, b);
     if (Object.keys(errors).length) return done(false);
     try {
       const r = await cfg.save(env, v, fd);
@@ -176,5 +140,10 @@ export default {
       console.error('form save failed', url.pathname, err?.message);
       return done(false);
     }
+  },
+
+  // Daily (wrangler.jsonc): keep four weeks of weekly nights on the calendar, drop log rows over 180 days old. Form rows are never deleted here.
+  async scheduled(event, env) {
+    await env.DB.batch([fill(env.DB), env.DB.prepare("DELETE FROM log WHERE at < strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-180 days')")]);
   },
 };

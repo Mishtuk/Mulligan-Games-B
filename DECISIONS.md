@@ -93,3 +93,6 @@ used in two rounds gets deleted.
   Wed Dec 30 has no Standard Showdown, which confirms single dates must be cancellable.
   **Technical advisor's points on order 02:** all taken: store-clock dates, one local-mode guard, weekly changes that spare one-night changes, one-transaction writes, a seed without samples,
   no automatic deletion of form rows until the owner picks a period (advice: 12 months; replaces D13's 180 days), backup steps in the README.
+- **D20** (2026-12-21, boss): Order 02, the managers' back end? **Ruling:** accepted, with the coder's five differences: signing keys are always fetched when none are held (else a manager's first
+  page fails); a weekly night's date cannot be moved, because its id holds the date; one night's seats cannot go below those signed up, a weekly change does not check; DELETE needs a JSON
+  content type; the want list takes D&D. **Why:** each is safer or simpler than the order. Checked by the boss with separate forged tokens, cross-site writes and hostile text on a running server.

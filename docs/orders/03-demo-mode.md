@@ -15,9 +15,9 @@ Nothing in `design/`, `src/pages`, `src/components`, `src/styles`, `src/data`, `
   `redirect: 'manual'`; a redirect or a reply that is not JSON means "You were signed out. Reload to sign in." No connection: status 0 and a plain sentence.
   `live()` gives up after 4 seconds (D19).
 - `src/demo/api-demo.js` exports the same three plus `reset()`, over one `localStorage` key. Same routes, status codes, field rules (`rules.js`), weekly-to-dates rule and
-  log rows as the Worker. If storage is blocked or full it works from memory and says so in `data.note`.
+  log rows as the Worker. A browser has no daily job, so it fills the coming 28 days each time it loads. If storage is blocked or full it works from memory and says so in `data.note`.
 - Starting data: weekly nights and one-offs from `events.json`, plus `sample-rows.js` for items, one sale and the inbox. Every made-up row starts "Sample:"; no real person.
-- `build-pages.mjs` copies the demo file over `dist-pages/js/api.js` with its starting data, and learns `admin` as a path to rewrite. Pages under `/admin/` keep their field
+- `build-pages.mjs` copies the demo file over `dist-pages/js/api.js` with its starting data and any `src/lib` module it imports, and learns `admin` as a path to rewrite. Pages under `/admin/` keep their field
   names and are left out of the "forms don't send" script; their banner reads "Demo: changes stay in this browser. Nothing here reaches the store or its website."
 - No sign-in screen is drawn anywhere: Cloudflare shows the real one, and a fake one would teach people to type passwords into it.
 

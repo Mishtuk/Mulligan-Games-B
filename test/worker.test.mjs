@@ -3,30 +3,32 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import worker from '../src/worker.js';
 import { makeD1 } from '../src/worker/d1-shim.js';
+import { zoned } from '../src/lib/hours.js';
+import { TZ, addDays } from '../src/lib/seed-events.js';
 
-const schema = fs.readFileSync(new URL('../schema.sql', import.meta.url), 'utf8');
-const ORIGIN = 'https://mulligan.test';
+const schema = fs.readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
+const ORIGIN = 'http://localhost:4321'; // LOCAL only counts at this address
+const LIVE = 'https://mulligan.test';
 const XSS = '<script>alert(1)</script>';
 const SQLI = "' OR 1=1 --";
 
 function newEnv() {
-  const DB = makeD1(schema);
-  DB.raw.exec('DELETE FROM events'); // drop the placeholder seeds; tests add their own
-  return { DB, LOCAL: '1', ASSETS: { fetch: () => new Response('asset') } };
+  return { DB: makeD1(schema), LOCAL: '1', ASSETS: { fetch: () => new Response('asset') } };
 }
-const future = (days) => `strftime('%Y-%m-%d %H:%M', 'now', '+${days} days')`;
-function addEvent(env, id, seats) {
-  env.DB.raw.exec(`INSERT INTO events (id, title, game, starts_at, seats) VALUES (${id}, 'Test event', 'magic', ${future(2)}, ${seats ?? 'NULL'})`);
+const inDays = (n) => addDays(zoned(TZ).date, n);
+function addEvent(env, id, seats, more = {}) {
+  const r = { id, title: 'Test event', game: 'magic', date: inDays(2), time: '19:00', seats, ...more };
+  env.DB.raw.prepare(`INSERT INTO events (${Object.keys(r).join(', ')}) VALUES (${Object.keys(r).map(() => '?').join(', ')})`).run(...Object.values(r));
 }
 const HOME = { '/api/signup': '/events/', '/api/buylist': '/sell/', '/api/request': '/shop/', '/api/contact': '/visit/' };
 // A browser sends Content-Length with a form post; a hand-built Request does not, so measure the encoded body here.
-async function post(env, path, fields, headers = {}) {
+async function post(env, path, fields, headers = {}, site = ORIGIN) {
   const fd = new FormData();
   for (const [k, v] of Object.entries(fields)) for (const x of [].concat(v)) fd.append(k, x);
   const enc = new Request(ORIGIN + path, { method: 'POST', body: fd });
   const body = await enc.arrayBuffer();
-  return worker.fetch(new Request(ORIGIN + path, { method: 'POST', body, headers: { 'content-type': enc.headers.get('content-type'),
-    'content-length': String(body.byteLength), origin: ORIGIN, referer: ORIGIN + HOME[path] + '?old=1', ...headers } }), env);
+  return worker.fetch(new Request(site + path, { method: 'POST', body, headers: { 'content-type': enc.headers.get('content-type'),
+    'content-length': String(body.byteLength), origin: site, referer: site + HOME[path] + '?old=1', ...headers } }), env);
 }
 const rows = (env, sql) => env.DB.raw.prepare(sql).all().map((r) => ({ ...r }));
 const loc = (r) => r.headers.get('location');
@@ -34,9 +36,9 @@ const loc = (r) => r.headers.get('location');
 // Per form: route, form name, valid fields, a hostile variant, and the table/column that must hold the literal text.
 const FORMS = [
   { path: '/api/signup', form: 'signup', home: '/events/', table: 'registrations', col: 'name',
-    setup: (env) => addEvent(env, 1, null),
-    valid: { event_id: '1', name: 'Sam', email: 'sam@example.com', players_note: '2 players' },
-    hostile: (s) => ({ event_id: '1', name: s, email: 'h@example.com', players_note: s }) },
+    setup: (env) => addEvent(env, 'fri-draft-1', null),
+    valid: { event_id: 'fri-draft-1', name: 'Sam', email: 'sam@example.com', players_note: '2 players' },
+    hostile: (s) => ({ event_id: 'fri-draft-1', name: s, email: 'h@example.com', players_note: s }) },
   { path: '/api/buylist', form: 'buylist', home: '/sell/', table: 'buylists', col: 'name',
     valid: { name: 'Sam', email: 'sam@example.com', payout: 'cash', 'item_name[]': ['Sol Ring', 'Lightning Bolt'], 'item_set[]': ['C21', ''], 'item_cond[]': ['NM', 'LP'], 'item_qty[]': ['2', '1'], note: 'hi' },
     hostile: (s) => ({ name: s, email: 'h@example.com', payout: 'credit', 'item_name[]': [s], 'item_set[]': [s], 'item_cond[]': ['NM'], 'item_qty[]': ['1'], note: s }) },
@@ -141,7 +143,7 @@ test('buylist: payout must be cash or credit', async () => {
 });
 
 test('signup: 2-seat event, third sign-up goes to the waitlist', async () => {
-  const env = newEnv(); addEvent(env, 7, 2);
+  const env = newEnv(); addEvent(env, '7', 2);
   const go = (email) => post(env, '/api/signup', { event_id: '7', name: 'P', email });
   assert.equal(loc(await go('a@example.com')), '/events/?sent=signup#signup-ok');
   assert.equal(loc(await go('b@example.com')), '/events/?sent=signup#signup-ok');
@@ -151,30 +153,57 @@ test('signup: 2-seat event, third sign-up goes to the waitlist', async () => {
 });
 
 test('signup: duplicate email makes no second row and is an error', async () => {
-  const env = newEnv(); addEvent(env, 7, 5);
+  const env = newEnv(); addEvent(env, '7', 5);
   await post(env, '/api/signup', { event_id: '7', name: 'P', email: 'a@example.com' });
   const r = await post(env, '/api/signup', { event_id: '7', name: 'P', email: 'A@Example.com' });
   assert.equal(loc(r), '/events/?signup=error#signup-err');
   assert.equal(rows(env, 'SELECT * FROM registrations').length, 1);
 });
 
-test('signup: unknown, cancelled and past events are errors', async () => {
-  const env = newEnv(); addEvent(env, 7, 5);
-  env.DB.raw.exec("INSERT INTO events (id, title, starts_at, cancelled) VALUES (8, 'Off', '2999-01-01 10:00', 1), (9, 'Past', '2000-01-01 10:00', 0)");
-  for (const id of ['99', '8', '9', 'abc']) {
+test('signup: unknown, cancelled, hidden and past events are errors', async () => {
+  const env = newEnv(); addEvent(env, '7', 5);
+  addEvent(env, '8', 5, { cancelled: 1 }); addEvent(env, '9', 5, { date: inDays(-1) }); addEvent(env, '10', 5, { hidden: 1 });
+  for (const id of ['99', '8', '9', '10', 'abc']) {
     assert.equal(loc(await post(env, '/api/signup', { event_id: id, name: 'P', email: 'a@example.com' })), '/events/?signup=error#signup-err');
   }
   assert.equal(rows(env, 'SELECT * FROM registrations').length, 0);
 });
 
+test('signup: with somebody already waiting a new person waits too, even when a seat has come free', async () => {
+  const env = newEnv(); addEvent(env, '7', 1);
+  const go = (email) => post(env, '/api/signup', { event_id: '7', name: 'P', email });
+  await go('a@example.com'); await go('b@example.com');
+  env.DB.raw.exec("DELETE FROM registrations WHERE email = 'a@example.com'");
+  assert.equal(loc(await go('c@example.com')), '/events/?sent=waitlist#signup-wait');
+});
+
+// 23:30 at the store is already tomorrow in UTC, in winter (UTC-5) and in summer (UTC-4).
+for (const [season, now, date] of [['January', '2027-01-16T04:30:00Z', '2027-01-15'], ['July', '2027-07-17T03:30:00Z', '2027-07-16']]) {
+  test(`signup closes on the store clock at 23:30 in ${season}: later tonight and no-time nights open, started ones closed`, async (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: new Date(now) });
+    const env = newEnv();
+    addEvent(env, 'late', 5, { date, time: '23:45' }); addEvent(env, 'no-time', 5, { date, time: null }); addEvent(env, 'started', 5, { date, time: '23:30' });
+    const go = async (id) => loc(await post(env, '/api/signup', { event_id: id, name: 'P', email: 'a@example.com' }));
+    assert.match(await go('late'), /sent=signup/);
+    assert.match(await go('no-time'), /sent=signup/);
+    assert.match(await go('started'), /signup=error/);
+    assert.deepEqual(await (await worker.fetch(new Request(ORIGIN + '/api/seats'), env)).json(), { late: 4, 'no-time': 4 });
+  });
+}
+
+test('request: every game on the site can be picked, D&D too', async () => {
+  const env = newEnv();
+  assert.match(loc(await post(env, '/api/request', { ...FORMS[2].valid, game: 'dnd' })), /sent=request/);
+});
+
 test('signup: an event without seats never fills', async () => {
-  const env = newEnv(); addEvent(env, 3, null);
+  const env = newEnv(); addEvent(env, '3', null);
   for (const e of ['a', 'b', 'c']) await post(env, '/api/signup', { event_id: '3', name: 'P', email: `${e}@example.com` });
   assert.deepEqual(rows(env, 'SELECT DISTINCT waitlist FROM registrations'), [{ waitlist: 0 }]);
 });
 
 test('GET /api/seats returns {event_id: seats_left} for events with seats only', async () => {
-  const env = newEnv(); addEvent(env, 7, 2); addEvent(env, 3, null);
+  const env = newEnv(); addEvent(env, '7', 2); addEvent(env, '3', null);
   await post(env, '/api/signup', { event_id: '7', name: 'P', email: 'a@example.com' });
   let r = await worker.fetch(new Request(ORIGIN + '/api/seats'), env);
   assert.equal(r.status, 200);
@@ -206,6 +235,13 @@ test('turnstile: with a real secret and no token the post is refused; missing se
   assert.equal(loc(await post(env, '/api/contact', FORMS[3].valid)), '/visit/?contact=error#contact-err');
   const prod = { ...newEnv(), LOCAL: undefined };
   assert.equal(loc(await post(prod, '/api/contact', FORMS[3].valid)), '/visit/?contact=error#contact-err');
+  // Both local passes (no secret, the public test secret) stop working on any other address, even with LOCAL set by mistake.
+  for (const secret of [undefined, '1x0000000000000000000000000000000AA']) {
+    const env = { ...newEnv(), TURNSTILE_SECRET: secret };
+    assert.match(loc(await post(env, '/api/contact', FORMS[3].valid)), /sent=contact/);
+    assert.match(loc(await post(env, '/api/contact', { ...FORMS[3].valid, 'cf-turnstile-response': 'x' }, {}, LIVE)), /contact=error/);
+    assert.equal(rows(env, 'SELECT * FROM contacts').length, 1);
+  }
 });
 
 test('Origin: a post claiming another site is refused (403) and stores nothing; no Origin header still works', async () => {

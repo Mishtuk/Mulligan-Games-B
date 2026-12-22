@@ -64,3 +64,37 @@ test('wrangler.jsonc has assets, D1 mulligan and the form rate limit', () => {
   const w = fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8');
   for (const s of ['"ASSETS"', '"404-page"', '"/api/*"', '"database_name": "mulligan"', '"FORM_LIMIT"', '"src/worker.js"']) assert.ok(w.includes(s), s);
 });
+
+test('wrangler.jsonc: no local bypass, only the real domain answers, /admin always reaches the Worker, a daily job', () => {
+  const w = fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8');
+  assert.doesNotMatch(w, /\bLOCAL\b/);
+  for (const s of ['"workers_dev": false', '"preview_urls": false', '"/admin", "/admin/*"', '"crons": [']) assert.ok(w.includes(s), s);
+});
+
+// The Worker, the seed and everything they import: no made-up rows, no HTML writing, and no value pasted into SQL.
+test('back-end code never imports the sample rows; SQL text only ever takes names from constants', () => {
+  const seen = new Set(), queue = ['src/worker.js', 'tools/seed-d1.mjs'].map((f) => path.join(root, f));
+  for (const f of queue) {
+    if (seen.has(f)) continue;
+    seen.add(f);
+    for (const m of fs.readFileSync(f, 'utf8').matchAll(/from '(\.[^']+)'/g)) queue.push(path.resolve(path.dirname(f), m[1]));
+  }
+  const files = [...seen].map((f) => path.relative(root, f).replaceAll('\\', '/'));
+  assert.ok(files.includes('src/admin/index.js') && files.includes('public/js/rules.js'));
+  assert.deepEqual(files.filter((f) => f.startsWith('src/demo/')), []);
+  // Every ${...} inside a SQL string of the Worker, listed by hand: a new one fails here until somebody has looked at it.
+  const KNOWN = new Set(['COLS(area)', 'ORDER.events', 'ORDER[area]', 'area', 'TAKEN', "cols.join(', ')", "', ?'.repeat(cols.length)", 'k', "changed.map((k) => `${k} = ?`).join(', ')",
+    'col', 'TABLE[form]', 'cols', 'table', 'DAYS_AHEAD - 1', 'd', 't', "OPEN('?5', '?6')", "OPEN('?1', '?2')"]);
+  const inner = (sql) => { const out = []; for (let i = 0; (i = sql.indexOf('${', i)) >= 0;) { let depth = 1, j = i + 2; while (depth) { const c = sql[j++]; if (c === '{') depth++; if (c === '}') depth--; } out.push(sql.slice(i + 2, j - 1)); i = j; } return out; };
+  let count = 0;
+  for (const f of files.filter((x) => x.startsWith('src/'))) {
+    const s = fs.readFileSync(path.join(root, f), 'utf8');
+    for (const m of s.matchAll(/`(?=\s*(?:SELECT|INSERT|UPDATE|DELETE|WITH|cancelled = 0))/g)) {
+      let j = m.index + 1, depth = 0;
+      for (; depth || s[j] !== '`'; j++) { if (s.startsWith('${', j)) { depth++; j++; } else if (s[j] === '}') depth--; }
+      for (const x of inner(s.slice(m.index + 1, j))) { count++; assert.ok(KNOWN.has(x), `${f}: ${x}`); }
+    }
+    assert.doesNotMatch(s, /prepare\([^)]*['"`]\s*\+/, `${f}: SQL joined with +`);
+  }
+  assert.ok(count > 15, 'the scan found the SQL');
+});
