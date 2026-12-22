@@ -1,5 +1,6 @@
 ---
-// The week on paper, for Home and Events: weekdays only, true with scripts off; public/js/week.js draws the dated week over it.
+// The week on paper, for Home and Events: weekdays only, true with scripts off; public/js/week.js draws the dated week over it, and until
+// the live week is in, the list only keeps its place (site.css, #week without .in).
 // The slot "none" stands above the list; the rest of the content is the note under it.
 import store from '../data/store.json';
 import { DAYS, fmtTime, hoursText } from '../lib/hours.js';
@@ -16,6 +17,7 @@ const order = [3, 4, 5, 6, 0, 1, 2], notice = today <= store.notice?.until && st
       <p class="check"><span id="check">Nights can change. </span>{notice && <span id="notice">{notice} </span>}Check our <a href={store.links.instagram}>Instagram</a> before you travel.</p>
     </div>
     <slot name="none" />
+    <p class="getting needs-js" id="getting" role="status">Getting this week’s nights.</p>
     <ol class="week" id="week">
       {order.map((d) => <li class:list={['day', !week[d] && 'shut']}><h3><b class="dow">{DAYS[d]}</b> <span class="when">{week[d] ? hoursText(week[d]) : ''}</span></h3>{nights(d).length
         ? <ul class="rows">{nights(d).map((e) => <li class="row"><b class="time">{fmtTime(e.time)}</b><span class="what"><span class="name">{e.title}</span></span><span class="fee">{e.fee_cents ? money(e.fee_cents) : ''}</span><Seat e={e} of={`, ${e.title}, ${DAYS[d]}`} /></li>)}</ul>

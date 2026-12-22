@@ -1,0 +1,6 @@
+---
+// Cards face down, at their final size and place from the first frame. The script writes the days on them and turns them (js/cards.js, dateBacks).
+import Back from './Back.astro';
+const { n = 7 } = Astro.props;
+---
+{Array.from({ length: n }, (_, i) => <li class:list={['card', 'off', !i && 'up']}><div class="turn"><Back /></div></li>)}

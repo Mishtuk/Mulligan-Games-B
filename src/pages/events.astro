@@ -2,13 +2,16 @@
 import Base from '../layouts/Base.astro';
 import '../styles/shared.css';
 import '../styles/events.css';
+import Backs from '../components/Backs.astro';
 import Dates from '../components/Dates.astro';
 import FormEnd from '../components/FormEnd.astro';
 import NoForm from '../components/NoForm.astro';
 import Templates from '../components/Templates.astro';
 import Week from '../components/Week.astro';
 import store from '../data/store.json';
-import { champs } from '../lib/listed.js';
+import { suitIds, SUITS } from '../../public/js/suits.js';
+import { champs, eventsData } from '../lib/listed.js';
+import { builtIn } from '../lib/nights.js';
 
 // Built true with scripts off: the weekdays, the championship dates and who to ask. public/js/events.js draws the rest.
 const WORDS = ['One date', 'Two dates', 'Three dates', 'Four dates', 'Five dates', 'Six dates', 'Seven dates', 'Eight dates', 'Nine dates'], n = champs.length;
@@ -19,14 +22,14 @@ const WORDS = ['One date', 'Two dates', 'Three dates', 'Four dates', 'Five dates
     <h1 id="ev-h">Pick a&nbsp;night.</h1>
     <p class="first"><b>Never played?</b> Come as you are. <span class="teach">Say so at the counter. Everybody started somewhere.</span></p>
     <h2 class="vh needs-js">Seven days, one card each</h2>
-    <div class="suits needs-js" role="group" aria-label="Show only one game"></div>
-    <ol class="deal needs-js" aria-label="This week, one card a day"></ol>
+    <div class="suits needs-js" role="group" aria-label="Show only one game">{['', ...suitIds(builtIn(eventsData, store.timezone, new Date()))].map((s) => <button type="button" data-suit={s} aria-pressed={String(!s)}><svg viewBox="0 0 120 120" aria-hidden="true"><use href={'/img/art.svg#i-' + (s || 'fan')}/></svg><span>{s ? SUITS[s] : 'Every night'}</span></button>)}</div>
+    <ol class="deal needs-js" aria-label="This week, one card a day"><Backs /></ol>
   </section>
 
   <section class="sheet week-sheet" aria-labelledby="week-h"><div class="paper">
     <Week>
       <div slot="none" class="none" id="no-night" role="status" hidden><b></b><p></p><button class="btn dark" type="button">Show every night</button></div>
-      No fee listed? Ask at the counter. EDH and Commander are the same game: four players, 100-card decks.
+      No fee listed? Ask at the counter. EDH and Commander are the same game. FNM is Friday Night Magic.
     </Week>
   </div></section>
 
@@ -42,9 +45,9 @@ const WORDS = ['One date', 'Two dates', 'Three dates', 'Four dates', 'Five dates
     </ol>
   </section>
 
-  <section class="sheet seat-sheet" id="seat" aria-labelledby="seat-h"><div class="paper">
-    <ol class="your-night needs-js" aria-hidden="true"></ol>
-    <div class="ask"><h2 id="seat-h" tabindex="-1">Hold a seat</h2>
+  <section class="sheet seat-sheet" aria-labelledby="seat"><div class="paper">
+    <ol class="your-night needs-js" aria-hidden="true"><Backs n={1} /></ol>
+    <div class="ask"><h2 id="seat" tabindex="-1">Hold a seat</h2>
     <p class="lede">For nights with a fee or a seat count. Every other night, just come in. You pay at the counter.</p>
     <form class="form" id="signup" method="post" action="/api/signup" novalidate data-refused="We could not hold that seat. The night may have changed. What you typed is still here: try once more, or ask at the counter.">
       <div class="needs-js">

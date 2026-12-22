@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Backs from '../components/Backs.astro';
 import Dates from '../components/Dates.astro';
 import Templates from '../components/Templates.astro';
 import Week from '../components/Week.astro';
@@ -21,13 +22,13 @@ const releasesData = releases.map(({ id, name, gameId, tab, headline, line, asid
   <section class="table" aria-label="Today and this week">
     <div class="say">
       <h1>Stop in and stay for a&nbsp;game.</h1>
-      <div class="tonight needs-js"><p class="say-now"></p><p class="say-more"></p><a class="btn go-seat" href="/events/" hidden>Hold a seat</a></div>
+      <div class="tonight needs-js"><p class="say-now"></p><p class="say-more"><span></span> <a href={store.mapsUrl}>Get directions</a></p><a class="btn go-seat" href="/events/" hidden>Hold a seat</a></div>
       <p class="first"><b>Never played?</b> Come as you are. <span class="teach">Say so at the counter. Everybody started somewhere.</span></p>
     </div>
     <h2 class="vh needs-js">Your hand</h2>
     <div class="hands-row needs-js" role="group" aria-label="Choose a hand"><button type="button">This week</button><button type="button">New and next</button><button type="button">Ways to play</button></div>
     <div class="hands needs-js">
-      <section class="hand-wrap" data-title="This week" data-now aria-label="This week"><ol class="hand"></ol></section>
+      <section class="hand-wrap" data-title="This week" data-now aria-label="This week"><ol class="hand"><Backs /></ol></section>
       <section class="hand-wrap" data-title="New and next" aria-label="New and next"><ol class="hand"></ol></section>
       <section class="hand-wrap" data-title="Ways to play" aria-label="Ways to play"><ol class="hand"></ol></section>
     </div>

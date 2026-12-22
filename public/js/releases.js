@@ -1,4 +1,4 @@
-// Release status (no DOM; hidden 90 days after the release day), shared by browser, Astro (src/lib/releases.js) and tests. Dates YYYY-MM-DD vs today in America/New_York.
+// Is a set out, coming or too old (90 days)? Dates are YYYY-MM-DD, today is the store's.
 const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const n = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)) / 864e5;
 export const fmtDate = (d, t) => `${M[+d.slice(5, 7) - 1]} ${+d.slice(8)}${d.slice(0, 4) === t.slice(0, 4) ? '' : ', ' + d.slice(0, 4)}`;

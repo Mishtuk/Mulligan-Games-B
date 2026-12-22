@@ -8,7 +8,7 @@
 ## Order of work
 1. **Writer: done.** Every line is in `docs/copy/pages.md`, section "Jury loop 1"; it wins over older rows. The file is closed. What was asked:
    - *Events:* one plain line for each kind of night: Commander, Draft, Pauper, Standard, Premodern, Tabletop, Deck Building, Learn to Play (the one for people who have never played). Start from Ways to play. No age, price or length: the owner has not said.
-   - *Singles:* the face-down card, the ask button for one card, for several, and when one of them is sold out ("Put them on my want list"), the head of the want list for a hold. *Set pages:* "what comes next" with a blank for name and date; the night named in the link.
+   - *Singles:* the face-down card, the ask button for one card and for several, the head of the want list for a hold. *Set pages:* "what comes next" with a blank for name and date; the night named in the link.
    - *5(i):* "Ask at the counter" at most twice in the running text of a page. The word for a row without a price stays (D13). *5(j):* open the publisher's own page for the Delta Reign Elite Trainer Box; the number of dice with its address, or the line becomes a note.
 2. **The coordinator commits,** then makes lane A's worktree from that commit. Lanes A and B run side by side.
 3. **Lane B goes into `rebuild` first.** The second coder then takes `rebuild` into lane A, runs the whole gate there, and lane A goes in.
@@ -34,7 +34,7 @@
   - *Singles 390:* "A tapped row opens its facts and joins the hand; the only ask button is in the foot strip, which appears with the first pick, and the sun stands above it."
   - *Set pages:* "Sets stand upright on the ledge like boxes on a shelf: this one large and whole, the game's others smaller, never fanned; the card may touch the name but never hide a letter."
   - *Limits:* seven cards; pick again to put one back; nothing stored, no sum.
-- **How a hand is sent (D41.7).** One request, one line a card, through `/shop/?want=…&want=…&game=…`: at most seven are read, each through `oneLine`. Two or more games: `game=other`. A sold-out card goes as the same line without "Hold one: ". The answer is "Not held yet" as soon as one line asks to hold.
+- **How a hand is sent (D41.7).** One request, one line a card, through `/shop/?want=…&want=…&game=…`: at most seven are read, each through `oneLine`. Two or more games: `game=other`. The answer is "Not held yet" as soon as one line asks to hold.
 
 ## Lane B: fixes 3 and 4, and 5(a), (b), (f), (h), the trophy of (e)
 - **First frame.** Seven backs with fixed places come in the page; the script writes day and date at once, because the built page cannot know them. They turn when the live week is in, on failure or after 4 seconds from the page's own list with "Nights can change". **Tonight's line on Home never waits for the network.** *Leaves:* the undated list from the loading view.
@@ -47,8 +47,8 @@
 - **Home's weight (D41.10):** what the arrangements free (342 bytes zipped, measured) is enough for the backs and the link (67). Home's limit is not raised; write the measured number in `.work/15a/design-b.md`.
 
 ## Done when
-- [ ] Before and after, side by side, 390 and 1440, dark and light: Singles (nothing picked, one, three and seven picked, sold out, nothing found), the five set pages, Events, Home, Shop; Shop also at 320 with doubled text, no name covered.
-- [ ] Three singles of two games, one sold out, picked and asked for with the keyboard alone, and at 390 by tap; game and three lines are filled in, one request arrives; the answer says "Not held yet"; it is in the managers' Inbox. Reduced motion: no turn. `<img src=x onerror=alert(1)>` as a card's name and in the address stays text; an unknown game picks nothing.
+- [ ] Before and after, side by side, 390 and 1440, dark and light: Singles (nothing picked, one, three and seven picked, nothing found), the five set pages, Events, Home, Shop; Shop also at 320 with doubled text, no name covered.
+- [ ] Three singles of two games picked and asked for with the keyboard alone, and at 390 by tap; game and three lines are filled in, one request arrives; the answer says "Not held yet"; it is in the managers' Inbox. Reduced motion: no turn. `<img src=x onerror=alert(1)>` as a card's name and in the address stays text; an unknown game picks nothing.
 - [ ] Clock on Dec 22, Jan 29, Feb 19, Mar 19 and Jun 1: "what comes next" is true or absent on all ten sets. Without a night of that game no link; with one typed in, its name and date.
 - [ ] Layout shift under 0.02 on Home and Events at 390 and 1440, also with a seat link, slow phone, live list held back 3 seconds and refused; on Events also scrolled to the list and to the form while it waits, where nothing below is blank. Say the numbers.
 - [ ] Two seats of eight: card, list, form and Home say 6 at once; the waitlist changes nothing; after two minutes the live number stands. A test for each.
