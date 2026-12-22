@@ -10,7 +10,7 @@
     "kind": "champ",
     "tag": "Magic event",
     "ad": "Pre-register on TopDeck",
-    "date": "Feb 20 and Mar 14. Confirm with the store.",
+    "date": "Feb 20 and Mar 14",
     "fee": "$15 or $30 entry",
     "image": {
       "src480": "/media/instagram/ig-championships-480.webp",
@@ -34,9 +34,8 @@
     "kind": "series",
     "tag": "Magic: cEDH",
     "ad": "First Sunday is cEDH",
-    "date": "Dec 6 · Jan 3 · Feb 7 · Mar 7",
+    "date": "Jan 3 · Feb 7 · Mar 7 · May 2",
     "fee": null,
-    "note": "Dates: confirm with the store.",
     "image": {
       "src480": "/media/instagram/ig-series-480.webp",
       "src960": "/media/instagram/ig-series-960.webp",

@@ -11,7 +11,7 @@ const MAX_ITEMS = 40;
 const MAX_BODY = 30000;
 
 // Open for sign-up at store date `d` and store time `t` (placeholders). A night without a time stays open until its day ends.
-const OPEN = (d, t) => `cancelled = 0 AND hidden = 0 AND (date > ${d} OR (date = ${d} AND (time IS NULL OR time > ${t})))`;
+const OPEN = (d, t) => `cancelled = 0 AND hidden = 0 AND (date > ${d} OR (date = ${d} AND (time IS NULL OR time > ${t}))) AND signup_url = ''`;
 // One statement, so two people cannot take the last seat: seated while seats remain (no seats = no limit) and nobody is waiting, else waitlist.
 const SIGNUP_SQL = `INSERT OR IGNORE INTO registrations (event_id, name, email, players_note, waitlist)
   SELECT id, ?2, ?3, ?4, EXISTS (SELECT 1 FROM registrations WHERE event_id = ?1 AND waitlist = 1)

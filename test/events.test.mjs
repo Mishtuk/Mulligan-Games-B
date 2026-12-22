@@ -47,11 +47,23 @@ test('weekly .ics: CRLF only, final CRLF, 75 octets, TZID + VTIMEZONE, RRULE wee
 });
 
 test('one-off .ics: fixed date, no RRULE in the event', () => {
-  const e = events.oneoffs.find((x) => x.date === '2026-11-21');
+  const e = events.oneoffs.find((x) => x.date === '2027-02-20');
   const u = unfold(eventIcs(e, { now: NOW }));
-  assert.match(u, /DTSTART;TZID=America\/New_York:20261121T140000/);
+  assert.match(u, /DTSTART;TZID=America\/New_York:20270220T120000/);
   const ev = u.slice(u.indexOf('BEGIN:VEVENT'));
   assert.doesNotMatch(ev, /RRULE/);
+});
+
+test('no announced time: the .ics is an all-day entry that says so, the label says so, next to a timed event', () => {
+  const e = events.oneoffs.find((x) => x.date === '2027-01-03'), timed = { ...e, id: 'b', title: 'B', time: '19:00' };
+  const u = unfold(eventIcs(e, { now: NOW })), ev = u.slice(u.indexOf('BEGIN:VEVENT'));
+  assert.match(ev, /\r\nDTSTART;VALUE=DATE:20270103\r\n/);
+  assert.match(ev, /\r\nDESCRIPTION:Start time not announced yet\.\r\n/);
+  assert.doesNotMatch(u, /null|NaN|undefined/);
+  assert.match(unfold(eventIcs(timed, { now: NOW })), /DTSTART;TZID=America\/New_York:20270103T190000\r\n/);
+  assert.equal(signupLabel(e), 'Monthly cEDH Championship, Sun Jan 3, time to be announced');
+  assert.equal(signupLabel(timed), 'B, Sun Jan 3, 7pm');
+  assert.deepEqual(upcomingOneoffs([e, timed], '2027-01-03').map((x) => x.time), ['19:00', null]);
 });
 
 test('hostile title cannot add properties', () => {
@@ -70,8 +82,10 @@ test('every shown event has an .ics route id, ids are url-safe', () => {
 });
 
 test('special nights: past and undated dropped, Unverified hidden', () => {
-  assert.deepEqual(upcomingOneoffs(events.oneoffs, '2026-11-22').map((e) => e.date), ['2026-11-28']);
-  assert.equal(upcomingOneoffs(events.oneoffs, '2026-11-01').length, 2);
+  assert.deepEqual(upcomingOneoffs(events.oneoffs, '2027-03-08').map((e) => e.date), ['2027-03-14', '2027-05-02']);
+  assert.equal(upcomingOneoffs(events.oneoffs, '2026-12-22').length, 6);
+  const row = events.oneoffs[0];
+  assert.deepEqual(upcomingOneoffs([{ ...row, date: null }, { ...row, certainty: 'Unverified date' }], '2026-12-22'), []);
   assert.equal(upcomingOneoffs(events.oneoffs, '2030-01-01').length, 0);
 });
 
@@ -196,7 +210,6 @@ test('special nights link to a release by id that exists in releases.json (data-
   const ev = JSON.parse(fs.readFileSync(path.join(root, 'src/data/events.json'), 'utf8'));
   const rel = JSON.parse(fs.readFileSync(path.join(root, 'src/data/releases.json'), 'utf8'));
   const linked = ev.oneoffs.filter((e) => e.release);
-  assert.ok(linked.some((e) => e.release === 'mtg-star-trek'));
   for (const e of linked) assert.ok(rel.some((r) => r.id === e.release), e.id);
   assert.match(fs.readFileSync(path.join(root, 'src/components/NewReleases.astro'), 'utf8'), /id=\{`rel-\$\{r\.id\}`\}/);
 });

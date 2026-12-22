@@ -34,7 +34,7 @@ test('status: real data, fixed build days: Star Trek is shown through Feb 11 202
   assert.ok(!ids('2027-02-12').includes('mtg-star-trek'));
   assert.ok(!ids('2027-02-20').includes('mtg-star-trek')); // a build on 2027-02-20 does not advertise Star Trek as new
   assert.equal(releaseLabel('2026-11-13', '2027-02-20'), 'Out now');
-  assert.deepEqual(ids('2027-02-20'), ['riftbound-legacy', 'one-piece-st37-38', 'hololive-volume-vortex']); // out first, then coming by date
+  assert.deepEqual(ids('2027-02-20'), ['mtg-nauctis', 'riftbound-legacy', 'hololive-bouncer-bound', 'one-piece-eb06', 'one-piece-st37-38', 'one-piece-op19', 'hololive-volume-vortex']); // out first, then coming by date
   assert.equal(ids('2027-08-01').length, 0); // everything old: the section hides, no crash
 });
 
@@ -55,14 +55,24 @@ test('status: "today" is the New York day, not UTC', () => {
   assert.equal(releaseLabel('2026-11-14', zoned(TZ, new Date('2026-11-14T05:00:00Z')).date), 'Out now');
 });
 
-test('releases.json: only Confirmed rows (an ad states its date as fact, so a Likely date never ships); every image row has width, height, credit and a JPEG fallback', () => {
+test('releases.json: only Confirmed rows (an ad states its date as fact, so a Likely date never ships); every picture is a real file of the stated size with a credit and source; no picture is fine', async () => {
+  const { default: sharp } = await import('sharp');
   assert.ok(rel.length >= 4);
   for (const r of rel) {
     assert.match(r.certainty, /^Confirmed/, r.id);
-    const i = r.image;
-    if (!i) { assert.equal(r.id, 'one-piece-st37-38'); continue; } // drawn panel, no publisher image
-    assert.ok(i.width > 0 && i.height > 0 && /^Image: /.test(r.credit), r.id);
-    for (const f of [i.jpg, ...i.webp.map((w) => w[0])]) assert.ok(fs.existsSync(path.join(root, 'public', f)), f);
+    if (!r.image) assert.equal(r.credit, '', r.id);
+    for (const [p, from] of [[r.image, r], [r.product, r.product]]) {
+      if (!p) continue;
+      assert.match(from.credit, /^Image: /, r.id); assert.match(from.sourceUrl, /^https:\/\//, r.id);
+      assert.ok(p.webp.length, r.id);
+      let big = { width: 0 };
+      for (const [f, w] of p.webp) {
+        const m = await sharp(path.join(root, 'public', f)).metadata(); // throws when the file is missing
+        assert.equal(m.width, w, f);
+        if (m.width > big.width) big = m;
+      }
+      assert.deepEqual([p.width, p.height], [big.width, big.height], r.id);
+    }
   }
 });
 
@@ -162,7 +172,7 @@ test('Instagram promo cards use the ad language and keep the click-to-load link'
   const cards = [...home().matchAll(/<li class="rel ig-card"[\s\S]*?<\/li>/g)].map((m) => m[0]);
   assert.ok(cards.length >= 2);
   for (const c of cards) { assert.match(c, /data-ig="/); }
-  assert.match(cards[0], /Feb 20 and Mar 14. Confirm with the store./); assert.match(cards[0], /[$]15 or [$]30 entry/);
+  assert.match(cards[0], /Feb 20 and Mar 14/); assert.match(cards[0], /[$]15 or [$]30 entry/);
 });
 
 test('release ads: one link per ad whose name says the set; publisher images are decorative (alt=""); art panel hidden from AT', { skip: !built }, () => {
@@ -191,6 +201,6 @@ test('Star Trek product shot: official box on Home (inset) and Shop (Sealed pock
   for (const [u] of p.webp) assert.ok(fs.statSync(path.join(dist, u)).size < 120000);
   assert.match(home(), /class="rel-product"/);
   const shop = fs.readFileSync(path.join(dist, 'shop/index.html'), 'utf8');
-  assert.match(shop, /<img src="\/media\/releases\/star-trek-bundle-480\.jpg"[^>]*alt="[^"]+"/);
+  assert.match(shop, /<img src="\/media\/releases\/star-trek-bundle-\d+\.webp"[^>]*alt="[^"]+"/);
   assert.match(shop, /<a class="btn hold" href="\/shop\/\?hold=[^"]+" data-hold=/);
 });

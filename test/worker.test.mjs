@@ -169,6 +169,17 @@ test('signup: unknown, cancelled, hidden and past events are errors', async () =
   assert.equal(rows(env, 'SELECT * FROM registrations').length, 0);
 });
 
+test('signup: an event registered on TopDeck is refused and not in the seat counts; a weekly night still works', async () => {
+  const env = newEnv();
+  addEvent(env, 'topdeck', 5, { signup_url: 'https://topdeck.gg/mulligangames' }); addEvent(env, 'weekly', 5);
+  const go = async (id) => loc(await post(env, '/api/signup', { event_id: id, name: 'P', email: 'a@example.com' }));
+  assert.equal(await go('topdeck'), '/events/?signup=error#signup-err');
+  assert.equal(rows(env, 'SELECT * FROM registrations').length, 0);
+  assert.equal(await go('weekly'), '/events/?sent=signup#signup-ok');
+  assert.deepEqual(rows(env, 'SELECT event_id FROM registrations'), [{ event_id: 'weekly' }]);
+  assert.deepEqual(await (await worker.fetch(new Request(ORIGIN + '/api/seats'), env)).json(), { weekly: 4 });
+});
+
 test('signup: with somebody already waiting a new person waits too, even when a seat has come free', async () => {
   const env = newEnv(); addEvent(env, '7', 1);
   const go = (email) => post(env, '/api/signup', { event_id: '7', name: 'P', email });

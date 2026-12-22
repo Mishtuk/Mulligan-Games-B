@@ -99,3 +99,9 @@ used in two rounds gets deleted.
 - **D21** (2026-12-21, boss, on the technical advisor's advice): How does the preview's demo work? **Ruling:** it runs the Worker's own admin, live and stock code in the browser on sql.js (real SQLite),
   not a hand-written stand-in. **Why:** a second back end would drift from the real one. **Cost:** one development-only package and about 660 KB of wasm before compression, on preview pages
   that load live data; the real site gets neither. The coder proves one add and reload in a browser before building the rest.
+- **D22** (2026-12-21, boss): Order 03, the preview's demo? **Ruling:** accepted, with the coder's four differences. Checked by the boss: 88 tests pass, one is reported as not checked (no `dist/` yet), the full
+  suite fails on the same 34 old page tests, and in headless Chrome an added item, a cancelled night and a second tab's sale all survived a page change, a form left nothing in the address and a broken save
+  gave the starting data; the tests run with every network call except the wasm file failing. **Known limits, accepted for a demo:** two tabs writing in the same instant can lose one change; about 330 KB of compressed wasm.
+- **D23** (2026-12-21, boss): What goes in the data refresh (order 04)? **Ruling:** Nauctis, Bouncer Bound, Diva Fever, EB-06 and OP-19 join the five sets we have; Darkhold Destiny, PEB-01, The Reckoning and
+  Flowing Fists wait until nearer or confirmed. cEDH dates carry no start time, because the store's flyer and Wizards disagree about Sundays at 2pm. The two championships show noon and $15 / $30, the store's own
+  post. An event registered on TopDeck takes no sign-ups on our site. **Why:** two lists for one event would lose players; found while writing the order.

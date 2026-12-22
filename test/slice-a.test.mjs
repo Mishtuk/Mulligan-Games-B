@@ -17,7 +17,7 @@ test('data files: ids unique, store facts present, nothing invented', () => {
   assert.equal(store.address.street, '445 York Road');
   assert.equal(store.phone, null);
   assert.equal(store.email, null);
-  assert.equal(store.links.discord, null);
+  assert.equal(store.links.discord, 'https://discord.gg/7vuwJVebTR');
   assert.match(store.mapsUrl, /^https:\/\//);
 });
 

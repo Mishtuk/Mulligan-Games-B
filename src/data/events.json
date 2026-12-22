@@ -146,41 +146,76 @@
   ],
   "oneoffs": [
     {
-      "id": "once-2026-11-21-star-trek-commander-party",
-   "release": "mtg-star-trek",
-      "date": "2026-11-21",
-      "time": "14:00",
-      "title": "Star Trek Commander Party",
+      "id": "once-2027-01-03-monthly-cedh",
+      "date": "2027-01-03",
+      "time": null,
+      "title": "Monthly cEDH Championship",
       "game": "Magic",
       "fee": null,
       "cap": null,
-      "signup": null,
-      "source": "https://locator.wizards.com/store/15986",
-      "certainty": "Confirmed"
+      "signup": "https://topdeck.gg/event/mulligan-championship-series-monthly-january",
+      "source": "https://topdeck.gg/event/mulligan-championship-series-monthly-january",
+      "certainty": "Confirmed (date on TopDeck)"
     },
     {
-      "id": "once-2026-11-28-d-d-encounters-celebration",
-      "date": "2026-11-28",
-      "time": "16:00",
-      "title": "D&D Encounters Celebration",
-      "game": "D&D",
+      "id": "once-2027-02-07-monthly-cedh",
+      "date": "2027-02-07",
+      "time": null,
+      "title": "Monthly cEDH Championship",
+      "game": "Magic",
       "fee": null,
       "cap": null,
-      "signup": null,
-      "source": "https://locator.wizards.com/store/15986",
-      "certainty": "Confirmed"
+      "signup": "https://topdeck.gg/event/mulligan-championship-series-monthly-february",
+      "source": "https://topdeck.gg/event/mulligan-championship-series-monthly-february",
+      "certainty": "Confirmed (date on TopDeck)"
     },
     {
-      "id": "once-undated-second-saturday-summoner-skirmis",
-      "date": null,
+      "id": "once-2027-02-20-not-so-pauper-championship",
+      "date": "2027-02-20",
       "time": "12:00",
-      "title": "Second Saturday Summoner Skirmish (Radiance 2), doors 11:00",
-      "game": "Riftbound",
-      "fee": 10,
+      "title": "Not-So-Pauper Championship",
+      "game": "Magic",
+      "fee": 15,
       "cap": null,
-      "signup": null,
-      "source": "https://playriftbound.com/en-US/events/117056984221295231",
-      "certainty": "Unverified date"
+      "signup": "https://topdeck.gg/mulligangames",
+      "source": "https://topdeck.gg/mulligangames",
+      "certainty": "Confirmed (date on TopDeck; time and fee from the store's own post Df7WioalHyN)"
+    },
+    {
+      "id": "once-2027-03-07-monthly-cedh",
+      "date": "2027-03-07",
+      "time": null,
+      "title": "Monthly cEDH Championship",
+      "game": "Magic",
+      "fee": null,
+      "cap": null,
+      "signup": "https://topdeck.gg/event/mulligan-championship-series-monthly-march",
+      "source": "https://topdeck.gg/event/mulligan-championship-series-monthly-march",
+      "certainty": "Confirmed (date on TopDeck)"
+    },
+    {
+      "id": "once-2027-03-14-old-heads-legacy-championship",
+      "date": "2027-03-14",
+      "time": "12:00",
+      "title": "Old-Heads Legacy Championship",
+      "game": "Magic",
+      "fee": 30,
+      "cap": null,
+      "signup": "https://topdeck.gg/mulligangames",
+      "source": "https://topdeck.gg/mulligangames",
+      "certainty": "Confirmed (date on TopDeck; time and fee from the store's own post Df7WioalHyN)"
+    },
+    {
+      "id": "once-2027-05-02-monthly-cedh",
+      "date": "2027-05-02",
+      "time": null,
+      "title": "Monthly cEDH Championship",
+      "game": "Magic",
+      "fee": null,
+      "cap": null,
+      "signup": "https://topdeck.gg/circuit/mulligan-games-championship-series-2027",
+      "source": "https://topdeck.gg/circuit/mulligan-games-championship-series-2027",
+      "certainty": "Confirmed (date on TopDeck)"
     }
   ]
 }

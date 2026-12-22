@@ -11,8 +11,8 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 |---|---|---|---|---|
 | 01 | Three competing Home pages (running) | 3 designers, jury, judge | - | Judge names one winner and what to take from the others |
 | 02 | [x] Managers' back end (accepted 2026-12-21, D20) | coder | - | Every admin route refuses strangers and hostile text in tests; a change shows in `/api/live` and the log |
-| 03 | Demo mode for the preview (advisor-checked, ready to send) | coder | 02 | The Worker's own code runs in the preview, an added item survives a reload, and the real build has no demo code (D21) |
-| 04 | Data refresh from `docs/research/refresh-2026-12-21.md` | coder | 01 (designers read these files now) | Past nights gone, cEDH and championship dates, Discord and new sets in; an event without a time breaks nothing |
+| 03 | [x] Demo mode for the preview (accepted 2026-12-21, D22) | coder | 02 | The Worker's own code runs in the preview, an added item survives a reload, and the real build has no demo code (D21) |
+| 04 | Data refresh from `docs/research/refresh-2026-12-21.md` (written, waits for the advisor) | coder | - | Past nights gone, cEDH and championship dates, Discord and new sets in; an event without a time breaks nothing |
 | 05 | Design system: DESIGN.md, every page and admin screen | designer | 01 | A coder can build any page from it without asking; both themes measured at 4.5:1 |
 | 06 | Words for every page and message | writer, with designer | 05 | No page needs a made-up line; every fact has a source |
 | 07 | Pictures for the new sets | designer picks, coder prepares | owner's OK to download | Each new set has a large credited picture, or a designed look without one |
@@ -26,10 +26,14 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 15 | Loops: jury, judge, fixes, technical gate (up to 6) | jury, judge, designer, coder | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
 | 16 | Hand-over: README, owner launch steps, restore drill, new preview | coder, boss | 15 | The owner can follow it alone; publishing and merging wait for the owner |
 
-03 can run while 01 is judged. 09, 10 and 11 can run side by side only if no two touch the same file.
+04 can run while 01 is judged. 09, 10 and 11 can run side by side only if no two touch the same file.
 
 **Carry into the orders when they are written (found while checking 02):**
 - 12: showing a weekly night again also shows coming dates that were hidden one by one; a cancelled date stays cancelled. The screen says so and offers Cancel for a single night.
+- 08: the Sunday flyer (`ig-series`) says cEDH starts at 2pm; do not show it until the owner answers the Sunday question below.
+- 10: run `npm run build:pages` once pages exist; the demo and "no demo code in `dist/`" checks are only complete then.
+- 12: managers cannot set an outside sign-up link (TopDeck) on an event yet; without one the site takes the sign-ups itself.
+- 12: the demo log names the manager `dev@localhost`; the screen shows "you (demo)" there.
 - 12: an event's notes are public in `/api/live`, so the field is labelled "Shown on the website".
 - 12: an event added with a past date saves but is never listed. The date field starts at today and a past date gets a warning before saving.
 - 12: a weekly night's date cannot be moved, and a weekly seat change can go below the number signed up. The screen shows who is signed up first.
@@ -40,6 +44,8 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 `npm run serve`: the Worker with an in-memory database, real nights and "Sample:" rows at http://localhost:4321; `/admin/api/*` is open there, on this computer only.
 
 ## Waiting on the owner
-Phone and email to publish; hours; which sets are stocked; shop photos; OK to download larger publisher pictures.
+Phone and email to publish; hours, and any closed days over the holidays (none are published); which sets are stocked; shop photos; OK to download larger publisher pictures.
+Sundays at 2pm: the store's flyer says cEDH, Wizards lists Commander Open Play; which is right, and what time do the monthly cEDH championships start?
+Are noon and $15 / $30 right for the Feb 20 and Mar 14 championships? The store's flyer for them misspells February as "Feburary".
 For the manager area: are singles already kept in a till or online system (if so, link to it rather than type twice); who reads the Inbox and how
 often (nothing emails the store when a form arrives); how long to keep customers' form details (advice: 12 months); should managers also post closed days; domain on Cloudflare.

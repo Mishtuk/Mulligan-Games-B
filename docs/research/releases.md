@@ -10,6 +10,28 @@ Sources: publisher pages only for dates and images. Fetch tools summarise pages,
 | Riftbound | Legacy (Set 6, draft-focused); Radiance (Set 5) out since 2026-10-23; Proving Grounds 2nd Ed. 2027-02-19 | 2027-01-29 (Pre-Rift 01-22 to 01-28) | Coming | riftbound-roadmap-960.webp 960x540, -480, -960.jpg (generic roadmap art, not Legacy product art) | https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/b309f9a6ad1eaffdd7cf54d53530c804dfb48d5d-1920x1080.jpg | Riot Games | none stated | Confirmed | Home, New releases (loop 52) |
 | Hololive OCG | Booster Pack: Volume Vortex (5 Live Start Decks out 2026-10-23) | 2027-03-19 | Coming (outside window) | hololive-volume-vortex-960.webp 960x540, -480, -960.jpg | en.hololive-official-cardgame.com/wp-content/uploads/2026/10/img_volume-voltex_main.jpg | COVER / Bushiroad | none stated | Confirmed | Home, New releases (loop 52) |
 
+## Added 2026-12-21 (order 04; facts from refresh-2026-12-21.md, no picture yet)
+| Game | Set | Release (prerelease) | Source | Certainty |
+|---|---|---|---|---|
+| Magic | Nauctis: The Sunken Realm | 2027-02-05 (01-29 to 02-04) | https://magic.wizards.com/en/news/feature/collecting-nauctis-the-sunken-realm | Confirmed |
+| Hololive OCG | Booster Pack: Bouncer Bound | 2027-01-29 | https://en.hololive-official-cardgame.com/products_detail/bouncer-bound/ | Confirmed |
+| Hololive OCG | Booster Pack: Diva Fever | 2026-11-20 (out) | https://en.hololive-official-cardgame.com/products/post/diva-fever/ | Confirmed date; pack and box counts unverified, so none are shown |
+| One Piece | Extra Booster EB-06: East Blue | 2027-01-29 | https://en.onepiece-cardgame.com/products/eb06.html | Confirmed |
+| One Piece | Booster Pack OP-19: Come In, World | 2027-03-05 (02-26) | https://en.onepiece-cardgame.com/products/op19.html | Confirmed |
+
+## Large pictures (order 04; the ones `releases.json` names)
+Same publisher source and credit as the small one, enlarged with Real-ESRGAN (DECISIONS D18). WebP only, in `public/media/releases/`. Tiny legal text on boxes is not legible: swap in publisher originals once the owner OKs the downloads.
+
+| Picture | Sizes | Publisher source |
+|---|---|---|
+| star-trek-art | 640x283, 1280x567, 1920x850 | TRK-1030 (Star Trek row above) |
+| delta-reign-art | 640x360, 1280x720, 1920x1080 | me06-169-en.png (Delta Reign row above) |
+| riftbound-art | 640x360, 1280x720, 1920x1080 | the publisher's roadmap picture, not Legacy box art (Legacy row above) |
+| hololive-art | 640x360, 1280x720, 1920x1080 | img_volume-voltex_main.jpg (Volume Vortex row above; that set only) |
+| star-trek-bundle | 400x219, 800x439, 1400x768 | Bundle_548x432.png (product shot below) |
+| delta-reign-box | 400x381, 800x763, 1300x1240 | elite-trainer-box-en.png (product shot below) |
+| one-piece-st37 | 300x557, 600x1114 | products/st37.html (product shot below) |
+
 ## Product shot (loop 67)
 | Game | Product | Image | Source | Credit | Used on site |
 |---|---|---|---|---|---|
@@ -27,6 +49,6 @@ Choice: the Play Booster box, Commander decks, Arena store pack and Beam Me Up B
 
 ## Notes
 - Blocked: none. pokemon.com expansions list URL 404ed. WebSearch returned no official Pokemon date pages, hence Likely.
-- Pokemon sources are only 578 px wide, so no 960 version (would upscale).
+- Pokemon sources are only 578 px wide, so the small set has no 960 version (the large pictures above are enlarged).
 - Star Trek alternate: trk-hero-captains.png (2000x1674) shows likenesses of real actors; not used (licensing/likeness risk, and house rule on people imagery). Raw originals in downloads/media/releases/ (not committed).
 - All files under 150 KB; script at .work/convert.mjs.

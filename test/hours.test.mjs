@@ -15,6 +15,7 @@ test('fmtTime', () => {
   assert.equal(fmtTime('24:00'), 'midnight');
   assert.equal(fmtTime('12:00'), 'noon');
   assert.equal(fmtTime('13:30'), '1:30pm');
+  assert.equal(fmtTime(null), 'time to be announced');
 });
 
 test('zoned uses the store zone, not UTC', () => {
@@ -67,15 +68,16 @@ test('hoursText', () => {
 test('eventsToday: Friday rows, sorted, plus a dated one-off', () => {
   const fri = eventsToday(events, TZ, at('2026-11-20', '12:00'));
   assert.deepEqual(fri.map((e) => e.time), ['17:00', '19:00']);
-  const sat = eventsToday(events, TZ, at('2026-11-21', '09:00'));
-  assert.deepEqual(sat.map((e) => e.label), ['Commander Open Play', 'Star Trek Commander Party', 'Draft']);
+  const sat = eventsToday(events, TZ, at('2027-02-20', '09:00'));
+  assert.deepEqual(sat.map((e) => e.label), ['Not-So-Pauper Championship', 'Commander Open Play', 'Draft']);
 });
 
 test('eventsToday: closed day is empty; unverified one-off never shown', () => {
   assert.deepEqual(eventsToday(events, TZ, at('2026-11-16', '12:00')), []);
-  const all = [];
-  for (let i = 0; i < 14; i++) all.push(...eventsToday(events, TZ, new Date(at('2026-11-16', '12:00').getTime() + i * 86400000)));
-  assert.ok(!all.some((e) => /Skirmish/.test(e.label)));
+  const row = { date: '2026-11-16', time: '12:00', title: 'Skirmish' }, one = (more) => ({ weekly: [], oneoffs: [{ ...row, ...more }] });
+  assert.equal(eventsToday(one({ certainty: 'Confirmed' }), TZ, at('2026-11-16', '09:00')).length, 1);
+  assert.deepEqual(eventsToday(one({ certainty: 'Unverified date' }), TZ, at('2026-11-16', '09:00')), []);
+  assert.deepEqual(eventsToday(one({ date: null }), TZ, at('2026-11-16', '09:00')), []);
 });
 
 test('nextEvent from a quiet Tuesday night', () => {
@@ -93,6 +95,20 @@ test('nextEvent later the same day skips events already started', () => {
 test('nextEvent after the last Sunday event rolls past closed Mon/Tue', () => {
   const n = nextEvent(events, TZ, at('2026-11-22', '17:00'));
   assert.equal(n.date, '2026-11-25');
+});
+
+test('an event with no announced time: last in the day\'s list, still to come until midnight, never "null" or "NaN"', () => {
+  const day = eventsToday(events, TZ, at('2027-01-03', '09:00')); // Sunday: the weekly rows, then the monthly cEDH
+  assert.ok(day.length > 1);
+  assert.equal(day.at(-1).label, 'Monthly cEDH Championship');
+  assert.ok(day.slice(0, -1).every((e) => e.time));
+  assert.equal(nextEvent(events, TZ, at('2027-01-03', '09:00')).time, day[0].time); // the timed one comes first
+  const n = nextEvent(events, TZ, at('2027-01-03', '23:59'));
+  assert.equal(n.text, 'Sun Jan 3, time to be announced: Monthly cEDH Championship');
+  assert.equal(n.offset, 0);
+  assert.equal(nextEvent(events, TZ, at('2027-01-04', '00:00')).date, '2027-01-06');
+  const two = { weekly: [], oneoffs: [{ date: '2027-01-03', time: null, title: 'A' }, { date: '2027-01-03', time: '19:00', title: 'B' }] };
+  assert.deepEqual(eventsToday(two, TZ, at('2027-01-03', '09:00')).map((e) => e.label), ['B', 'A']);
 });
 
 test('nextEvent with no events at all is null', () => {

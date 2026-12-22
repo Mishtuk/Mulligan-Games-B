@@ -6,7 +6,7 @@
     "city": "Warminster",
     "state": "PA",
     "zip": "18974",
-    "certainty": "Likely (455 on Wizards)"
+    "certainty": "Confirmed (Wizards shows 455)"
   },
   "hours": [
     {
@@ -50,7 +50,7 @@
     "patreon": "https://www.patreon.com/MulliganGames",
     "topdeck": "https://topdeck.gg/hubs/kDIKT0uYJKWSH4B61HxuLrsNxMI2",
     "wizardsLocator": "https://locator.wizards.com/store/15986",
-    "discord": null,
+    "discord": "https://discord.gg/7vuwJVebTR",
     "tiktok": null
   },
   "phone": null,
@@ -63,7 +63,6 @@
   "placeholders": [
     "phone",
     "email",
-    "discord",
     "parking",
     "fees",
     "rates"

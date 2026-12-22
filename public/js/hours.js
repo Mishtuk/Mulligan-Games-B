@@ -4,10 +4,12 @@ export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Fr
 export const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const mins = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+// No announced time (null) counts as the end of the day: listed after the timed events, still to come until midnight.
+const mins = (t) => { if (!t) return 1440; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 
-// "14:00" -> "2pm", "22:30" -> "10:30pm", "24:00" -> "midnight", "12:00" -> "noon"
+// "14:00" -> "2pm", "22:30" -> "10:30pm", "24:00" -> "midnight", "12:00" -> "noon", null -> "time to be announced"
 export function fmtTime(t) {
+  if (!t) return 'time to be announced';
   if (t === '24:00' || t === '00:00') return 'midnight';
   if (t === '12:00') return 'noon';
   const [h, m] = t.split(':').map(Number);
@@ -75,7 +77,7 @@ export function nextEvent(events, tz, now = new Date()) {
     if (rows.length) {
       const e = rows[0];
       return { offset: i, date: t.date, time: e.time, label: e.label,
-        text: `${DAY_SHORT[t.day]} ${MONTH_SHORT[t.month]} ${t.dom} at ${fmtTime(e.time)}: ${e.label}` };
+        text: `${DAY_SHORT[t.day]} ${MONTH_SHORT[t.month]} ${t.dom}${e.time ? ' at' : ','} ${fmtTime(e.time)}: ${e.label}` };
     }
   }
   return null;

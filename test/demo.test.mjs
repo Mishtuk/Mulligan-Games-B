@@ -132,7 +132,7 @@ test('demo: a save from last week gets this week\'s nights on load and keeps its
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   const before = await pageLoad();
   await ok(before, 'PATCH', 'items/sample-item-1', { qty: 7 });
-  const last = async (api) => (await api.live()).data.events.at(-1).date, was = await last(before), today = storeNow().today;
+  const last = async (api) => (await api.live()).data.events.filter((e) => !e.signup_url).at(-1).date, was = await last(before), today = storeNow().today;
   t.mock.timers.setTime(Date.now() + 7 * 86400e3);
   const next = await pageLoad(), now = await last(next);
   assert.notEqual(storeNow().today, today);

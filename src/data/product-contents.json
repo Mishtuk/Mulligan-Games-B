@@ -48,5 +48,39 @@
       {"id": "st-38", "name": "Starter Deck -Baroque Works- [ST-38]", "type": "starter deck", "contents": ["1 Constructed Deck (51 cards: 1 Leader, 2 Super Rare, 14 Common)", "10 DON!! cards", "1 Bonus Pack (3 cards)", "1 Playsheet"], "cardsPerPack": 3, "msrpUsd": 16.99, "releaseDate": "2026-12-18", "source": "https://en.onepiece-cardgame.com/products/st38.html", "certainty": "Confirmed"}
     ],
     "setSummary": "ST-37 is a Red/Blue deck built around fast, repeated attacks with the Straw Hat Crew and Kingdom of Alabasta; ST-38 is a Blue/Black Baroque Works deck about cycling your hand and knocking out Characters. Cards become tournament legal 7 days after release."
+  },
+  "mtg-nauctis": {
+    "products": [
+      {"id": "nauctis-booster-box", "name": "Nauctis Booster Box", "type": "booster box", "contents": ["30 Boosters", "1 box topper"], "cardsPerPack": 14, "msrpUsd": null, "releaseDate": "2027-02-05", "source": "https://magic.wizards.com/en/news/feature/collecting-nauctis-the-sunken-realm", "certainty": "Confirmed"},
+      {"id": "nauctis-booster", "name": "Nauctis Booster (single pack)", "type": "booster", "contents": ["14 Magic cards (6 common, 1 common or Special Guest, 3 uncommon, 1 rare or mythic rare, 1 uncommon or better, 1 wildcard, 1 basic land)", "1 token"], "cardsPerPack": 14, "msrpUsd": null, "releaseDate": "2027-02-05", "source": "https://magic.wizards.com/en/news/feature/collecting-nauctis-the-sunken-realm", "certainty": "Confirmed"},
+      {"id": "nauctis-collector-booster-box", "name": "Nauctis Collector Booster Box", "type": "collector booster box", "contents": ["12 Collector Boosters (12 cards each)", "1 box topper"], "cardsPerPack": 12, "msrpUsd": null, "releaseDate": "2027-02-05", "source": "https://magic.wizards.com/en/news/feature/collecting-nauctis-the-sunken-realm", "certainty": "Confirmed"},
+      {"id": "nauctis-commander-deck", "name": "Nauctis Commander Deck (4 decks)", "type": "commander deck", "contents": ["100 cards", "10 tokens", "1 reference card", "1 deck box", "Also sold as a foil Premium Edition"], "cardsPerPack": null, "msrpUsd": null, "releaseDate": "2027-02-05", "source": "https://magic.wizards.com/en/news/feature/collecting-nauctis-the-sunken-realm", "certainty": "Confirmed"},
+      {"id": "nauctis-bundle", "name": "Nauctis Bundle", "type": "bundle", "contents": ["9 Boosters"], "cardsPerPack": null, "msrpUsd": null, "releaseDate": "2027-02-05", "source": "https://magic.wizards.com/en/news/feature/collecting-nauctis-the-sunken-realm", "certainty": "Confirmed"},
+      {"id": "nauctis-draft-night", "name": "Nauctis Draft Night", "type": "draft kit", "contents": ["12 Boosters", "1 Collector Booster"], "cardsPerPack": null, "msrpUsd": null, "releaseDate": "2027-02-05", "source": "https://magic.wizards.com/en/news/feature/collecting-nauctis-the-sunken-realm", "certainty": "Confirmed"},
+      {"id": "nauctis-secret-lair-bundle", "name": "Nauctis Secret Lair Bundle", "type": "bundle", "contents": ["contents not stated"], "cardsPerPack": null, "msrpUsd": null, "releaseDate": "2027-02-05", "source": "https://magic.wizards.com/en/news/feature/collecting-nauctis-the-sunken-realm", "certainty": "Likely"}
+    ],
+    "setSummary": "Nauctis: The Sunken Realm is a Magic: The Gathering set. Set release is February 5, 2027, with prerelease events January 29 to February 4."
+  },
+  "hololive-bouncer-bound": {
+    "products": [
+      {"id": "hocg-bouncer-bound-booster", "name": "Booster Pack: Bouncer Bound", "type": "booster pack", "contents": ["includes a total of 24 holomem"], "cardsPerPack": null, "msrpUsd": null, "releaseDate": "2027-01-29", "source": "https://en.hololive-official-cardgame.com/products_detail/bouncer-bound/", "certainty": "Confirmed"}
+    ],
+    "setSummary": "Bouncer Bound is a Hololive OCG booster pack, releasing January 29, 2027."
+  },
+  "hololive-diva-fever": {
+    "products": [],
+    "setSummary": "Diva Fever is a Hololive OCG booster pack, released November 20, 2026."
+  },
+  "one-piece-eb06": {
+    "products": [
+      {"id": "eb-06", "name": "Extra Booster EB-06: East Blue", "type": "extra booster", "contents": ["Set of 67+1 card types"], "cardsPerPack": null, "msrpUsd": null, "releaseDate": "2027-01-29", "source": "https://en.onepiece-cardgame.com/products/eb06.html", "certainty": "Confirmed"}
+    ],
+    "setSummary": "EB-06 East Blue is a One Piece Card Game extra booster, releasing January 29, 2027."
+  },
+  "one-piece-op19": {
+    "products": [
+      {"id": "op-19", "name": "Booster Pack OP-19: Come In, World", "type": "booster pack", "contents": ["Set of 126+1 card types"], "cardsPerPack": null, "msrpUsd": null, "releaseDate": "2027-03-05", "source": "https://en.onepiece-cardgame.com/products/op19.html", "certainty": "Confirmed"}
+    ],
+    "setSummary": "OP-19 Come In, World is a One Piece Card Game booster set, releasing March 5, 2027, with prerelease events from February 26."
   }
 }
