@@ -91,7 +91,7 @@ if (args.includes('--selftest')) {
     const t = await b.page({ w: 1280, h: 900 }); await t.go(pair(right)); const r = await t.ev(probe); await t.close();
     const got = r.nested.length > 0; console.log('selftest column hole=' + want + ': ' + (got === want ? 'ok' : 'WRONG ' + JSON.stringify(r.nested))); if (got !== want) fail++;
   }
-  b.quit(); server?.kill(); process.exit(fail ? 1 : 0);
+  await b.quit(); server?.kill(); process.exit(fail ? 1 : 0);
 }
 for (const path of paths) for (const w of WIDTHS) {
   const t = await b.page({ w, h: 900 }); await t.go(base + path);
@@ -101,5 +101,5 @@ for (const path of paths) for (const w of WIDTHS) {
   console.log(`${path} @${w} (main ${r.h}px): ${msgs.length ? '' : 'ok'}`);
   for (const m of msgs) { console.log('  ' + m); bad++; }
 }
-b.quit(); server?.kill();
+await b.quit(); server?.kill();
 process.exit(bad ? 1 : 0);

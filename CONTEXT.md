@@ -4,7 +4,7 @@ Everything the owner has said about this project, plus the brief. Every agent an
 first, then `HANDOFF.md`, then `DECISIONS.md`. Add new owner instructions here, dated. Public repo: no client
 personal data or pricing in this file.
 
-Kit: `Mishtuk/Base-Website-Design-Template` (local `C:\Users\alexm\projects\Base-Website-Design-Template`).
+Kit: `Mishtuk/Base-Website-Design-Template` (local `V:\BaseWebsiteTemplate`).
 **Read-only.** Pull patterns, presets, standards and tools from it; never edit, commit or push to it.
 
 ## Job
@@ -26,7 +26,7 @@ Kit: `Mishtuk/Base-Website-Design-Template` (local `C:\Users\alexm\projects\Base
 - **Launch window:** None set. This is a concept build (version B).
 - **Stack and host:** Astro static output in `public/`-style assets, Cloudflare Workers static assets + one form
   Worker (D1 for event sign-ups) per the kit defaults. Preview only; no deploy without the owner's OK.
-- **Repo:** https://github.com/Mishtuk/Mulligan-Games-B (public). Local path: `C:\Users\alexm\projects\Mulligan-Games-B`.
+- **Repo:** https://github.com/Mishtuk/Mulligan-Games-B (public). Local path: `V:\MulliganGamesB`.
 
 ## Owner's instructions
 - (2026-11-19) "Connect to Mulligan Games B repo. Also connect to base website design template repo and make no
@@ -75,6 +75,15 @@ Kit: `Mishtuk/Base-Website-Design-Template` (local `C:\Users\alexm\projects\Base
 - (2026-11-21) "Dark mode should not be purple, it should be black more than anything. A very common thing with AI is
   that purple background. I don't like the purple. So try your best to not use generic AI looking colors like that
   purple background."
+
+- (2026-12-21) "Start rebuilding it to a complete state... do loop checks to make sure it is the best product it can be... The way it
+  looks now is not really how I am set on. If you can do a major overhaul of the entire website and make it look better, and starting from
+  scratch is better, do that. Come up with a plan, an outline, use judge and jury model, make a boss subagent to keep all other subagents on
+  task, a coder and designer subagent that get orders from the boss, and advisor subagents to mediate." Opus 5.6 for all of them. (PLAN.md)
+
+**Still standing from the notes above:** dark by default and black, never purple; one sun/moon button bottom right; no motion on/off button; new
+releases advertised high on Home and rotating with a pause; every release has its own page with what is in the box; store's own Instagram flyers may be
+used, credited; managers can sign in and run events, stock and sales, and see a log. **Void:** everything about how the first build looked.
 
 ## Hard rules
 1. No HTML or SQL injection. Prepared statements with `?`, escaped output, a test per form.

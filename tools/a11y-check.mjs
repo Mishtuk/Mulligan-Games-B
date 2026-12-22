@@ -337,6 +337,6 @@ try {
     ok(r.h2 === 0 && r.sec.every(Boolean), `stale releases @${w}: no visible "New releases" heading after the status pass ${JSON.stringify(r)}`);
     await t.close();
   }
-} finally { b.quit(); server?.kill(); }
+} finally { await b.quit(); server?.kill(); }
 console.log(fails.length ? `a11y: ${fails.length} failure(s)` : 'a11y: all checks passed');
 process.exit(fails.length ? 1 : 0);

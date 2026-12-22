@@ -1,6 +1,6 @@
 // Tiny CDP helper for tools/a11y-check.mjs: const b = await launch(); const t = await b.page({w,h,reduce}); await t.go(url); await t.ev(expr)
 import { spawn } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { existsSync } from 'node:fs';
@@ -8,7 +8,8 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function launch() {
   const exe = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && existsSync(p));
   if (!exe) throw new Error('Chrome not found: set CHROME to its path');
-  const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'a11y-'))}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const profile = mkdtempSync(join(tmpdir(), 'a11y-'));
+  const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const wsUrl = await new Promise((res, rej) => { let log = ''; proc.stderr.on('data', (d) => { log += d; const m = log.match(/ws:\/\/\S+/); if (m) res(m[0]); }); setTimeout(() => rej(new Error('no ws')), 45000); });
   const ws = new WebSocket(wsUrl); await new Promise((r) => (ws.onopen = r));
   let id = 0; const pend = new Map(), hs = [];
@@ -34,6 +35,12 @@ export async function launch() {
         close: () => send('Target.closeTarget', { targetId }),
       };
     },
-    quit: () => { try { ws.close(); } catch {} proc.kill(); },
+    // Wait for Chrome to exit before deleting its profile: on Windows a live profile cannot be removed and piles up.
+    quit: async () => {
+      const gone = new Promise((r) => proc.once('exit', r));
+      await Promise.race([send('Browser.close').catch(() => proc.kill()), sleep(3000)]);
+      await Promise.race([gone, sleep(5000)]);
+      try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch {}
+    },
   };
 }

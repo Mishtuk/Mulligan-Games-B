@@ -65,3 +65,8 @@ used in two rounds gets deleted.
 - Hard rules in `CONTEXT.md` are never traded away.
 - If a reviewer's rule conflicts with a decision here, the decision wins; report the conflict to the boss.
 - A decision that costs money, publishes, or contacts the client is the owner's, not the team's.
+
+## Rebuild rulings (2026-12-21)
+
+- **D17** (2026-12-21, owner + main session): Keep or restart? **Ruling:** restart the whole look on branch `rebuild`; the first build stays at tag `v1-first-build`. Look rulings D4, D6-D9, D11, D12, D14-D16 and any later look or budget ruling above are void. D1, D2, D3, D5, D10 (preview build) and D13 (admin architecture) stand. **Why:** owner is not set on the look and asked for a major overhaul, from scratch if better.
+- **D18** (2026-12-21, main session): Small publisher pictures? **Ruling:** the ones already in the repo are enlarged with Real-ESRGAN (owner-approved method, no invented content); tiny legal text on boxes is not legible at large size, so replace with publisher originals once the owner OKs the downloads. **Why:** products must be shown large.
