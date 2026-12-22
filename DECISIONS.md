@@ -111,3 +111,14 @@ used in two rounds gets deleted.
   each picture approved later moves its set up by itself. Checked by the boss on five dates from Dec 21 to Feb 12.
 - **D25** (2026-12-21, boss): Must forms send with scripts off? **Ruling:** no. On the real site the Worker refuses a form without the spam check's token, and that check needs scripts. With scripts off the page shows nights and hours
   as built, and each form hides its fields and says to ask at the counter or on Instagram; the same help shows if the check is blocked. This replaces "forms work with and without scripts" in PLAN's technical gate. **Why:** a form that looks ready and always fails is worse.
+- **D26** (2026-12-21, boss): Order 05a, Home and DESIGN.md? **Ruling:** meets the ten conditions and five grafts; accepted once the three small changes under "Fix round" in the order are in. Checked by the boss in Chrome: seven
+  widths in both themes, 200% text, seven other dates, scripts off, one script blocked, short phones, turning and Pause, tap areas, the theme button after scrolling up. Contrast is the designer's measurement.
+  1. *Sunday 2pm* stays Commander Open Play. Wizards lists it and the store's own Sunday flyer says "Free Play All Day", so it holds whichever way the owner answers. cEDH gets no time and that flyer stays hidden.
+  2. *Which nights say Hold a seat?* Those with a seat count or a fee above $0. Any other night says "Just come in". This is how verdict condition 1 is read. **Why:** a held seat at an open table is a promise the store never
+     made. Managers change it by typing a seat number; the back end stays as it is. The owner is asked which nights should take sign-ups.
+  3. *Known weak spots* (empty half of the 1440 hero with scripts off, Mulligan bar below the fold on phones under 700px tall, loose space under the address button) go to the jury loops (15). None breaks a condition: on a short
+     phone the three hand names stand on the first screen and deal the same hands.
+  4. *New links:* `/events/?night=<id>#seat` is drawn in 05b and wired in 09; `?hold=` is drawn in 05b and wired in 10. The id only picks from known entries and is never shown.
+  5. *Card art source:* `tools/art.mjs`, kept in git. It reproduces `art.svg` byte for byte (checked).
+  6. *Three orders at once:* 05b, 05c and 08 run side by side. `design/site/` is the designers' workshop; 08 copies from it, and 09 to 11 carry over later changes to shared files. It is deleted after 13.
+  7. *Order 08 no longer waits for the words (06):* Home's words come from the verdict; the writer corrects them in place later.

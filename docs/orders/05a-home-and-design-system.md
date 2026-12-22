@@ -53,3 +53,8 @@ reduced motion does; how each other page should feel (verdict section 5); what n
 
 **Out of scope:** other pages (05b), managers' screens (05c), final wording beyond the verdict's (06), new pictures, Astro, changes to data or `public/`, committing.
 **Do not repeat:** three screens of boxes on black; a hero cut off in mid-air; a hand that hides tonight; text under 14px; a disputed 2pm for cEDH; a layout that only works for this one week.
+## Fix round (boss, 2026-12-21, D26): three changes, then accepted. Pictures in `.work/05a/fix/` at 390 and 1440
+1. **Hold a seat only where a night has a seat count or a fee above $0.** Any other night says "Just come in" in the same column, plain words, no link. When that night leads the hero, the orange button reads "Get directions" and
+   goes where the address button goes. A four-event card says "Hold a seat for the others" only if such a night is left on it. One test in `nights.js` feeds hero, cards, list, scripts-off lists and DESIGN.md. Show Dec 25, 26, Sep 1.
+2. **"Register on TopDeck" only when the link's host is `topdeck.gg` or ends in `.topdeck.gg`;** any other outside link reads "Register online". Managers can type any https address.
+3. **Move `.work/05a/art.mjs` to `tools/art.mjs`:** output path as its only argument, nothing else written. `node tools/art.mjs design/site/art.svg` leaves `git diff` empty.

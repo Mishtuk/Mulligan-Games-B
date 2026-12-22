@@ -3,11 +3,12 @@
 **Goal:** Local players can see what is on this week, find a product or card, sell their cards and know when to come in, on a site that could only belong
 to Mulligan Games. Managers can change events, stock and sales themselves.
 
-**To:** second designer, after 05a is accepted, beside 05b. **Task:** Today, Events, Shop items, Sales, Inbox and Log as working HTML in `design/site/admin/`, for busy people with a phone at a counter.
-**Read:** `DESIGN.md`, verdict section 5 (managers' area), order 05a "Built to be moved", DECISIONS D19 to D22, `docs/admin/design.md` (its "Look", sign-in, roles, photos, bulk paste and Sealed screen are void),
+**To:** designer of direction c, beside 05b. **Task:** Today, Events, Shop items, Sales, Inbox and Log as working HTML in `design/site/admin/`, for busy people with a phone at a counter.
+**Read:** `DESIGN.md`, verdict section 5 (managers' area), order 05a "Built to be moved", DECISIONS D19 to D22 and D26, `docs/admin/design.md` (its "Look", sign-in, roles, photos, bulk paste and Sealed screen are void),
 `src/admin/index.js` (what each action really does), `public/js/rules.js` (fields, limits, error words), `public/js/api.js`, `src/demo/sample-rows.js`.
 **May touch:** `design/site/admin/` (pages, `admin.css`, `js/`, own fixtures), `docs/admin/design.md` (rewrite it to describe exactly what you drew, 150 lines at most), `.work/05c/`.
-`site.css` and `DESIGN.md` belong to the other designer: use them, and list anything you need changed in your report.
+`site.css` and `DESIGN.md` belong to the other designer: use them, and list anything you need changed in your report. Import `art.js`, `nights.js` and `theme.js` from
+`design/site/js/`. Nothing of the glass case comes along: no glass, light tube, reflection or its typeface.
 
 ## Character
 The site's type, inks and suits on flat rows. No fan, tilt, shuffle, rotation or large pictures. Quick, calm and forgiving. Phone first; at 1280 a real two-column layout, not a stretched phone.
@@ -26,6 +27,7 @@ The site's type, inks and suits on flat rows. No fan, tilt, shuffle, rotation or
 - A weekly night: changes reach every coming date except dates somebody changed by hand. Its weekday cannot change; hide it and add a new one. Showing it again also shows dates hidden one by one, while a cancelled
   date stays cancelled; the screen says so and offers Cancel for a single night.
 - One date of a weekly night cannot move to another day: cancel it and add an event. Its seats cannot go below the people signed up. A weekly seat change can, so show who is signed up first.
+- Seats and fee choose the public words (D26): with either one the site says Hold a seat, with neither it says Just come in. The form shows which, as it is typed.
 - An event's notes are public: the label reads "Shown on the website". The date starts at today, and a past date warns before saving, because it would save and never be listed.
 - An outside sign-up link (TopDeck) means the site takes no sign-ups for that event; the field says so, and warns when people have already signed up here. Time may be empty: "time to be announced".
 - Money is typed as 3, 3.5 or $3.50 and shown as $3.50. An empty price shows "Ask at the counter" on the site; an empty fee shows no fee.
