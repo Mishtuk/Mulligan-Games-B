@@ -173,7 +173,7 @@ One test decides the last column everywhere, `takesSeats` in `js/nights.js`: a s
 | key art only | `.view` | `image` |
 | cut-paper card | `.card-only` | neither |
 
-Naming an approved picture in the data is the whole change. Six sets at most: pictures first, then the nearest date. The rest go in `.later`, a dated list that leads to Shop. Every set has **Hold one for me**. Boxes stand on `.floor` with a contact shadow; they never float.
+Naming an approved picture in the data is the whole change. Six sets at most: pictures first, then the nearest date. The rest go in `.later`, a dated list that leads to Shop. Every set has **Ask us to hold one**. Boxes stand on `.floor` with a contact shadow; they never float.
 
 ## Buttons and links
 
