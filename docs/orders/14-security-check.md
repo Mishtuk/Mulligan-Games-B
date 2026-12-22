@@ -1,6 +1,6 @@
 # Order 14: security check of the whole site
 
-Final, with the technical advisor's changes. Goes out once 11 and 12 are accepted and merged and `design/site/` is gone.
+Final, with the technical advisor's changes. Goes out now, beside 13 (D39): attack a copy of the commit that has D39. Fixes wait until 13 is in; then look once at what 13 changed.
 
 **Goal:** Local players can see what is on this week, find a product or card, sell their cards and know when to come in, on a site that could only belong
 to Mulligan Games. Managers can change events, stock and sales themselves.

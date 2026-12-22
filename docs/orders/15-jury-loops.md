@@ -48,7 +48,7 @@ Average (add up, divide by 8). Three changes that would raise it most. Which pag
 **Pass:** the average of all 40 scores is 4.5 or more, no single score under 4, gate clean. **Stop** after six loops, or when two loops in a row gain under 0.1. Scores are reported as given, pass or not; nobody asks a juror to think again. If only the owner's list stands between the site and the mark, stop and say so.
 
 ## Known, for the judge only
-D26 point 3 (empty half of the wide hero with scripts off, Mulligan bar below the fold on short phones, loose space under the address button). A sliver of the next line under a title cut at two lines on phones. Picture files larger than needed on small cards, blurred small print on boxes, five sets with a drawing in place of a publisher's picture (07, waits for the owner). Home is about 100 bytes under its weight limit: what goes in there replaces something.
+D26 point 3 (empty half of the wide hero with scripts off, Mulligan bar below the fold on short phones, loose space under the address button). A sliver of the next line under a title cut at two lines on phones. Picture files larger than needed on small cards, blurred small print on boxes, five sets with a drawing in place of a publisher's picture (07, waits for the owner). Home is at its weight limit: what goes in there first replaces something; how far the limit may rise is in D39.
 
 ## Done when
 - [ ] The mark is met, or the stop rule is reached and says which. Every loop has its sheets, verdict and a before/after picture per fix.

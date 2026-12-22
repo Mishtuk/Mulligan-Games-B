@@ -25,25 +25,25 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 08b | [x] Six fixes to Home, first build cleared out (accepted 2026-12-22, D30, f746994) | coder, beside 05b and 05c | 08 | `npm test` has no failures; Home passes the technical gate at 390, 768, 1280, 1600; carries the "Nights can change" line (D19) |
 | 09 | [x] Events and sign-up, live, and the shared form code (accepted 2026-12-22, D36, db44d9c) | coder | 08c, 05d | A cancelled night or closed date shows within about a minute; "Nights can change" stays unless live data loads (D19); scripts off says how to sign up (D25); `/api/seats` gone |
 | 10 | [x] Shop, product pages, singles search, and four small fixes from 09 (accepted 2026-12-22, D37, e878a96) | coder | 09 | A card added by staff is found by name; an empty search leads to the want list |
-| 11 | Sell, Visit, Privacy, 404 (with the coder since 2026-12-22; ends with the one fix of D37.1) | coder | 10 | Both forms send, and with scripts off say where to go (D25); Privacy says what is kept and how long |
-| 12 | Managers' screens, live: all six (with the second coder since 2026-12-22; takes in the old 13, D35) | second coder, own worktree, beside 09 to 11 | 03, 05e, 08c; its last part 09 | On a phone, cancelling tonight takes three taps and shows on the public page; ten singles added without touching the mouse; a want list marked done |
-| 14 | Security check of the whole site (order written, D38) | technical advisor, coder fixes | 09 to 12 | No open finding above low; each fix has a test |
+| 11 | [x] Sell, Visit, Privacy, 404 (accepted 2026-12-22, D39, 2009dc9) | coder | 10 | Both forms send, and with scripts off say where to go (D25); Privacy says what is kept (how long: waits for the owner) |
+| 12 | [x] Managers' screens, live: all six (accepted 2026-12-22, D39, cf55a73) | second coder, own worktree, beside 09 to 11 | 03, 05e, 08c; its last part 09 | On a phone, cancelling tonight takes three taps and shows on the public page; ten singles added without touching the mouse; a want list marked done |
+| 13 | Last fixes before the checks: five small faults, the check tools, `design/site/` goes (order written, D39) | coder | 11, 12 | No "null", nothing sideways at 320; `check:all` also opens the managers' pages, in both themes |
+| 14 | Security check of the whole site (order written, D38) | technical advisor, coder fixes | 09 to 12; its fixes 13 | No open finding above low; each fix has a test |
 | 15 | Loops: jury, judge, fixes, technical gate (up to 6; order written, D38) | jury, judge, designer, coder | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
 | 16 | Hand-over: README, owner launch steps, restore drill, new preview | coder, boss | 15 | The owner can follow it alone; publishing and merging wait for the owner |
 
-Next: check 11 and 12 as they land, merge 12, then 14, then 15. Both have their advisor's changes in and are final.
+Next: 13 and the attack part of 14 side by side, then the fixes from 14, then 15. 14 and 15 are final; an advisor reads 13 first.
 
 **Carry into the orders when they are written (found while checking 02):**
-- 09 to 11: the Sunday flyer (`ig-series`) says cEDH starts at 2pm; do not show it until the owner answers the Sunday question below.
-- `design/site/` goes once 11 and 12 are accepted.
-- 12 runs in `V:/MulliganGamesB-managers` (branch `managers`). 09 is accepted, so the coordinator merges `rebuild` into it now (the second coder pauses and their work is committed first), and merges it back when 12 is, between two of the first coder's orders. After each merge: build, tests and the six pages again (D35).
-- 09 to 11: a page with a form never reloads itself (D27); only Home does. Words from `docs/copy/` go in with each page; what comes later goes in before 15.
+- The Sunday flyer (`ig-series`) says cEDH starts at 2pm; do not show it until the owner answers the Sunday question below.
+- A page with a form never reloads itself (D27); only Home does.
+- The worktree `V:/MulliganGamesB-managers` is merged and can go after 13; its `.work/12/` holds the browser scripts for the managers' pages.
 - 07: smaller files of Riftbound, Volume Vortex and ST-37 for small cards; no owner's yes needed (D37.4).
 - 16: nobody has tried Safari, Firefox, a real phone or a screen reader; put them on the owner's list.
 - 14 and 16: real Cloudflare Access, real D1, the daily job and `wrangler.jsonc` are untested until the owner has a Cloudflare account; the first deploy proves each. Cloudflare can add its own visitor script by itself (Web Analytics, automatic setup): turn that off, or Privacy is wrong.
 
 ## Run
-`npm ci`, `npm run dev` (Home, Events and Shop so far). Screenshots: `node tools/shot.mjs` (usage at the top of the file).
+`npm ci`, `npm run dev`. Screenshots: `node tools/shot.mjs` (usage at the top of the file).
 `npm run serve`: the Worker with an in-memory database, real nights and "Sample:" rows at http://localhost:4321; `/admin/api/*` is open there, on this computer only.
 
 ## Waiting on the owner
