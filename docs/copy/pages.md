@@ -324,15 +324,26 @@ These lines win over every older row for the same place. "Room" and "New" as in 
 
 ‹week› is This week, Next week, In two weeks or In three weeks: the words the seat form already uses for the same seven days. ‹dates› is "Dec 29 to Jan 4" or "Jan 5 to 11".
 
+**Slab and heading, week by week** (D42.11), with Jan 13 as today. Big words are bold.
+
+| Week shown | Slab: big / small | Heading of the list, dates small beside it |
+|---|---|---|
+| 1 | **Next week** / Deals ‹Jan 20 to 26› | **This week** ‹Jan 13 to 19› |
+| 2 | **‹Jan 27 to Feb 2›** / Deals the week after | **Next week** ‹Jan 20 to 26› |
+| 3 | **‹Feb 3 to 9›** / Deals the week after | **In two weeks** ‹Jan 27 to Feb 2› |
+| 4 | **This week** / Deals ‹Jan 13 to 19› | **In three weeks** ‹Feb 3 to 9› |
+
+- Longest big line on the slab: 15 letters ("Jan 27 to Feb 2"). Longest small line: 21.
+- Scripts off: no slab; the heading is This week, no dates, over the weekdays, as now.
+- After a press a screen reader hears the week that now lies there, in the words of its heading: "Dealt: in two weeks, Jan 27 to Feb 2. 13 events." It is heard only, never seen, at any width. The rows below give its other endings.
+
 | Slot | Place | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
-| Button that deals, weeks 1 to 3 | Under the hand, form of Home’s Mulligan | (new) | **Next week** / Deals ‹Jan 5 to 11› | 28 in 1 line, each. Longest: 9 and 21 | The dates say which week, so it is right from the second and third hand too |
-| The same, week 4 | the same | (new) | **This week** / Deals ‹Dec 22 to 28› | 28 in 1 line, each. Longest: 9 and 21 | Back to the start |
-| Heading of the list | `#week-h` | This week | ‹week›, and small under it ‹dates› | 29 in 1 line. Longest: 14 and 15 | Scripts off: This week, no dates, over the weekdays, as now |
+| Blue slab that deals; heading of the list, `#week-h` | Under the hand; above the list | This week | see the table above (D42.11) | Slab: 18 in the big line, 28 in the small one. Heading: 29 in 1 line | The same words never name two different weeks |
 | The hand, read aloud | `.deal` | This week, one card a day | ‹week›, one card a day | no limit |  |
-| After a deal, read aloud | status line | (new) | Dealt: ‹next week›, ‹Jan 5 to 11›. ‹13› events. / 1 event. / Nothing booked yet. | no limit | Cancelled nights are not counted |
-| The same, a filter on | status line | (new) | Dealt: ‹next week›, ‹Jan 5 to 11›. ‹2› with ‹Draft›. / No ‹Draft›. | no limit |  |
-| The same, the live list not in yet | status line | (new) | Dealt: ‹next week›, ‹Jan 5 to 11›. Getting the nights. | no limit | Then the line above, once |
+| After a deal, read aloud only | status line, not on screen | (new) | Dealt: ‹next week›, ‹Jan 20 to 26›. ‹13› events. / 1 event. / Nothing booked yet. | no limit | Cancelled nights are not counted |
+| The same, a filter on | status line | (new) | Dealt: ‹next week›, ‹Jan 20 to 26›. ‹2› with ‹Draft›. / No ‹Draft›. | no limit |  |
+| The same, the live list not in yet | status line | (new) | Dealt: ‹next week›, ‹Jan 20 to 26›. Getting the nights. | no limit | Then the line above, once |
 | While nights load | `Week.astro` | Getting this week’s nights. | Getting the nights. | no limit | True for all four hands, and on Home |
 | Filter, none in the week shown, heading | `#no-night` | No ‹Draft› this week. | No ‹Draft› in these seven days. | 96 in 5 lines. Longest: 34 | One line for all four hands: "No Draft in three weeks" would say something else |
 | The same, text, another week has one | `#no-night` | Next one is ‹...›. It is in the list below. | There is one on ‹Wednesday, Jan 7›. | 193 in 4 lines. Longest: 35 | The first after the week shown, else the first before it. Never a cancelled one |
