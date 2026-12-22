@@ -29,15 +29,15 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 12 | [x] Managers' screens, live: all six (accepted 2026-12-22, D39, cf55a73) | second coder, own worktree, beside 09 to 11 | 03, 05e, 08c; its last part 09 | On a phone, cancelling tonight takes three taps and shows on the public page; ten singles added without touching the mouse; a want list marked done |
 | 13 | [x] Last fixes before the checks (accepted 2026-12-22, D39, 347dae0) | coder | 11, 12 | No "null", nothing sideways at 320; `check:all` also opens the managers' pages, in both themes |
 | 14 | [x] Security check of the whole site (accepted 2026-12-22, D40; two checks and a recheck; reports in `.work/14/`, not in git) | technical advisor, coder fixes | 09 to 12; its fixes 13 | No open finding above low; each fix has a test |
-| 15 | Loops: jury, judge, fixes, technical gate (up to 6; D38). **Loop 1: 4.05 of 4.5, not passed** (`docs/jury/loop-1-verdict.md`); fixes of order 15a accepted (D41.13); loop 2 next | jury, judge, writer, designer, coders | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
+| 15 | Loops: jury, judge, fixes, technical gate (up to 6; D38). **Loop 1: 4.05 of 4.5, not passed** (`docs/jury/loop-1-verdict.md`); fixes accepted (15a, D41.13). **Loop 2: 4.09, not passed** (`docs/jury/loop-2-verdict.md`); fixes in order 15b (D42), then loop 3. Under 0.1 more there: the loops stop | jury, judge, writer, designer, coders | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
 | 16 | Hand-over: README, owner launch steps, restore drill, new preview | coder, boss | 15 | The owner can follow it alone; publishing and merging wait for the owner |
 
-Next: order 15a is in and accepted (432b75b, D41.13). The first coder finishes D41.10 (comments and spaces out of the built scripts, limits down) with the two small changes of D41.13; gate; then loop 2 of the jury (order 15). `loop1-a` is merged.
+Next: order 15b (`docs/orders/15b-loop-2.md`) on 28ebf85: writer; then one designer and one coder on the shared step; then lanes A (branch `loop2-a`, worktree `V:/MulliganGamesB-managers`) and B; the boss drives both; loop 3. The judge's ceiling: about 4.3 without the owner's answers, 4.45 with them.
 
 **Carry into the orders when they are written (found while checking 02):**
 - The Sunday flyer (`ig-series`) says cEDH starts at 2pm; do not show it until the owner answers the Sunday question below.
 - A page with a form never reloads itself (D27); only Home does.
-- The worktree `V:/MulliganGamesB-managers` is merged and can go; copy its `.work/12/` (browser scripts for the managers' pages) first.
+- The worktree `V:/MulliganGamesB-managers` can go after 15b; copy its `.work/12/` (browser scripts for the managers' pages) first.
 - 07: smaller files of Riftbound, Volume Vortex and ST-37 for small cards; no owner's yes needed (D37.4).
 - 16: takes the ten first-deploy checks from `.work/14/report.md` into the README.
 - 16: nobody has tried Safari, Firefox, a real phone or a screen reader; put them on the owner's list.
@@ -50,8 +50,8 @@ Next: order 15a is in and accepted (432b75b, D41.13). The first coder finishes D
 ## Waiting on the owner
 Phone and email to publish; hours, and above all the hours from Dec 24 to Jan 1 (until then the site says they are not confirmed, D28; managers will be able to type them, 08c); which sets are stocked; shop photos; OK to download larger publisher pictures; OK to download wrangler, Cloudflare's own tool, to test the managers' door as it will really run (14).
 Sundays at 2pm: the store's flyer says cEDH, Wizards lists Commander Open Play; which is right, and what time do the monthly cEDH championships start?
-Learn to Play: from what age, does a parent stay, what does it cost, how long is it, and what can a Pokemon child do here? **This one holds the jury score down** (loop 1). Do you answer people who use the website: which forms, who, and how fast? Does somebody read the Instagram messages? The site sends people there. Do you hold things, which ones, and for how long? May one person take up to four seats?
-Also from loop 1: photos of the room on a full night; one spelling for each night's name (Draft FNM, Pre-Modern, EDH or Commander); power level, proxies and how Commander tables form; who adds new sets.
+Learn to Play: from what age, does a parent stay, what does it cost, how long is it, and what can a Pokemon child do here? **This one holds the jury score down** (loops 1 and 2; asked again 2026-12-22). Do you answer people who use the website: which forms, who, and how fast? Does somebody read the Instagram messages? The site sends people there. Do you hold things, which ones, and for how long? May one person take up to four seats?
+Also from the loops: photos of the room on a full night and larger publisher pictures (both hold the score down too); which set is drafted on Friday and Saturday; one spelling for each night's name (Draft FNM, Pre-Modern, EDH or Commander); power level, proxies and how Commander tables form; who adds new sets.
 From the words (06, D32). Each has a sentence ready in `docs/copy/`; until the answer the site says nothing it cannot keep:
 - Do you pay both cash and store credit for cards, and is credit worth more? Until then no page says how you pay.
 - Are tables free to use on any open day? "Free Play All Day" is on one Sunday flyer only. Until then: "Nothing is booked. Come in anyway."
