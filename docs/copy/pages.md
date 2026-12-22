@@ -205,7 +205,7 @@ File: `design/site/privacy/index.html`. Everything else on the page stays. Sourc
 
 | Slot | Words now | New words | Why |
 |---|---|---|---|
-| First lines | Only what you type into a form, and the day you sent it. It goes on the store’s own list, for the people who run the store. | Only what you type into a form, and the day and time you sent it. It goes on the store’s own list, for the people who run the store. The website sends no email. | The time is stored too |
+| First lines | Only what you type into a form, and the day you sent it. It goes on the store’s own list, for the people who run the store. | What you type into a form, and the day and time you sent it. It goes on the store’s own list, for the people who run the store. The website sends no email. | No "Only": the store adds notes of its own. The time is stored too. 155 letters |
 | Holding a seat, what | your name, your email, the night, and anything you add about players. | your name, your email, the night, how many seats, and anything you add. | Seats are new; the note is about more than players |
 | Holding a seat, why | the seat is yours, and we can write if the night changes. | the seat is yours, and the store can reach you. | No promise to write |
 | Want list, name | Want list | Want list, or asking us to hold one | It is the same form |
@@ -214,6 +214,11 @@ File: `design/site/privacy/index.html`. Everything else on the page stays. Sourc
 | Selling cards, why | we can go through the list with you. | we can go through the list with you at the counter. | Says where |
 | Writing to us, why | we can answer. | the store can read it, and can reach you. | Same |
 | Spam check; Sun and moon | (both) | no change | True: the address is used for the check and the limit of 5 a minute (`wrangler.jsonc`), and no table has a column for it |
+| New part under the table: **Our own notes** | (new) | We also note what we did with it: done, on the waitlist, or put aside until a day. At the counter we may write down your name and how many seats you want. | Stored, and no visitor types it (order 11). 154 letters |
+| New part before Spam check: **Where it runs** | (new) | This site and its lists run at Cloudflare. It sees your internet address and the pages you open. | Order 11. The link to Cloudflare’s policy stays under Spam check. 96 letters |
+| New part after Spam check: **Searching** | (new) | Words you search for can stand in the address of the page. We do not save them. | Order 11. 79 letters |
+| New part after Searching: **Ads and tracking** | (new) | No ads and no tracking code. Cloudflare counts visits for the store. | Order 11. It says nothing about cookies, on purpose. 68 letters |
+| Preview only, above everything: **This is a demo** | (new) | What you type stays in this browser, your name and email too, until you reset the demo or clear site data. The store does not get it. The rest of this page is about the finished site. | Order 11. 183 letters |
 | How long we keep it | (nothing) | Waits for the owner, see the end | Today nothing is deleted by itself |
 
 ## Set pages: title, description, summary
