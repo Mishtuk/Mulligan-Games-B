@@ -16,7 +16,9 @@
 .deal .idx { left: .9em; top: .9em; } .deal .idx h3 { font-size: 3.6em; } .deal .pips { display: flex; margin-top: .7em; gap: .4em; } .deal .pips svg, .deal .pips svg:only-child { width: 2.7em; height: 2.7em; } .deal .pips svg:nth-child(n+4) { display: none; }
 .deal .tag { width: auto; right: 1em; left: .6em; top: 1.2em; padding: .8em .7em .6em; } .deal .tag b { font-size: 2.5em; margin: 0; white-space: nowrap; } .deal .tag span { font-size: 2.3em; line-height: 1.2; } .deal .tag span:empty { display: none; }
 .jump { position: absolute; inset: 0; z-index: 2; border-radius: 1.75em; color: transparent; overflow: hidden; } .jump:focus-visible { outline: 4px solid var(--text); outline-offset: 2px; }
-.deal .shut .turn { transform: rotateY(180deg); }
+.deal .shut:not(:first-child) .turn { transform: rotateY(180deg); } 
+.deal .card.shut:first-child .art { width: 78%; left: auto; right: -7%; } .deal .closed { font: 400 max(2.6em, 1rem)/1 var(--display); }
+.deal .card:first-child .tag { right: auto; width: max-content; max-width: calc(100% - 1.6em); }
 
 /* ---------- Week list: one night a line, both things you can do beside it ---------- */
 #week .rows { grid-template-columns: minmax(3.4rem, auto) minmax(0, 1fr) auto; }
@@ -58,7 +60,7 @@
   .suits { display: flex; flex-wrap: wrap; gap: 0 1rem; } .suits button { padding: .35rem .5rem; font-size: 1rem; } .open-week .first { font-size: 1.25rem; margin-top: .8rem; }
   .deal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; padding: 1.2rem 0 0; --cw: 25.5cqi; } .deal .card, .deal .card:first-child { flex: none; width: 34em; height: 47.5em; font-size: calc(var(--cw) / 34); margin: 0 -.9em 1.2em; } .deal .card:not(:first-child) .art { display: block; } .deal .card .art { width: 100% !important; left: 0 !important; height: 100% !important; } .deal .txt { display: block; } .deal .back > img { display: block; }
   .deal :is(.face, .back) { border-width: 1.15em; } .deal .idx { left: 1.3em; top: 1.1em; } .deal .idx h3 { font-size: 4em; } .deal .pips { display: grid; margin-top: 1em; } .deal .pips svg { width: 3em; height: 3em; } .deal .tag { width: 13em; right: auto; left: .7em; top: .9em; padding: .9em .3em .7em .9em; } .deal .tag b { font-size: 3.6em; } .deal .tag span { font-size: max(2.6em, .875rem); }
-  .deal .shut:not(.off) .turn { transform: none; } .deal .shut + .shut:not(.off) .turn { transform: rotateY(180deg); }
+  .deal .closed { display: none; } .deal .shut:not(.off) .turn { transform: none; } .deal .shut + .shut:not(.off) .turn { transform: rotateY(180deg); }
   .deal .card:nth-child(1) { rotate: -1.6deg; z-index: 3; } .deal .card:nth-child(2) { rotate: .9deg; translate: 0 .5rem; } .deal .card:nth-child(3) { rotate: -.7deg; } .deal .card:nth-child(4) { rotate: 1.8deg; translate: 0 .8rem; } .deal .card:nth-child(5) { rotate: -1.2deg; translate: 0 -.2rem; } .deal .card:nth-child(6) { rotate: .6deg; translate: 0 .6rem; } .deal .card:nth-child(7) { rotate: 2.1deg; }
   .deal .card { transition: translate .25s; } .deal .card:has(.jump:hover) { translate: 0 -.8rem; z-index: 6; }
   #week { columns: auto; }

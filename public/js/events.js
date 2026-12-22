@@ -24,6 +24,7 @@ function drawCards() {
     const d = weeks[0][i], rows = [...c.querySelectorAll('.ev > li')], q = (s) => c.querySelector(s), best = d.events.map((e, k) => [k, joins(e) && !e.cancelled ? 0 : 1]).sort((a, b) => a[1] - b[1] || a[0] - b[0]).slice(0, 2).map(([k]) => k);
     q('.pick')?.remove(); q('.sheen').remove(); rows.forEach((r, k) => { r.querySelector('.seat')?.remove(); if (!best.includes(k)) r.remove(); });
     const more = d.events.length - Math.min(rows.length, 2); if (!d.shut) q('.foot')?.replaceChildren(more > 0 ? '+' + more + ' more' : d.doors.line);
+    if (d.shut && !i) q('.idx').append(el('span', 'closed', 'Closed')); // on a phone in the place of the signs
     if (!q('.tag')) { const t = el('p', 'tag'); t.append(el('b', '', d.short + ' ' + d.dom), ' ', el('span', '', '')); q('.back').append(t); }
     const off = !!only && !d.events.some(fits); c.classList.toggle('off', off); q('.face').ariaHidden = off || null;
     if (!off) { const a = link('#day-' + d.date, d.name + ', ' + d.mon + ' ' + d.dom, 'jump'); c.append(a); }

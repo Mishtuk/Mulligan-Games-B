@@ -6,8 +6,8 @@ import zlib from 'node:zlib';
 import { dist, html, needsBuild, pages, ranOn, read, root, walk } from './built.mjs';
 
 const bytes = (f) => fs.readFileSync(path.join(dist, f));
-// Home as measured on 2026-12-22 (HTML, CSS and scripts gzipped; raw adds the fonts), plus 5%. Trim before raising it.
-const HOME = { raw: 150633, gzip: 38915 };
+// Home, and Events for a page with a form (D36), as measured on 2026-12-22 (HTML, CSS and scripts gzipped; raw adds the fonts), plus 5%. Trim before raising them.
+const HOME = { raw: 150633, gzip: 38915 }, FORM = { raw: 175604, gzip: 48768 };
 
 // Every CSS and JS file the page loads: linked files plus the modules they import.
 function assets(h) {
@@ -20,12 +20,12 @@ function assets(h) {
 }
 const fonts = () => fs.readdirSync(path.join(dist, 'fonts')).filter((f) => f.endsWith('.woff2')).map((f) => '/fonts/' + f);
 
-test('page weight: HTML, CSS, scripts and fonts stay within Home as measured plus 5%', needsBuild, (t) => {
+test('page weight: HTML, CSS, scripts and fonts stay within Home as measured plus 5%, with a form within Events', needsBuild, (t) => {
   ranOn(t); const f = fonts().reduce((n, x) => n + bytes(x).length, 0);
   for (const p of pages) {
-    const files = [bytes(p), ...assets(html(p)).map(bytes)], raw = files.reduce((n, x) => n + x.length, f), gzip = files.reduce((n, x) => n + zlib.gzipSync(x).length, 0);
+    const most = /<form\b[^>]*method="post"/.test(html(p)) ? FORM : HOME, files = [bytes(p), ...assets(html(p)).map(bytes)], raw = files.reduce((n, x) => n + x.length, f), gzip = files.reduce((n, x) => n + zlib.gzipSync(x).length, 0);
     t.diagnostic(`${p}: ${raw} raw, ${gzip} gzipped`);
-    assert.ok(raw <= HOME.raw * 1.05, `${p}: ${raw} raw`); assert.ok(gzip <= HOME.gzip * 1.05, `${p}: ${gzip} gzipped`);
+    assert.ok(raw <= most.raw * 1.05, `${p}: ${raw} raw`); assert.ok(gzip <= most.gzip * 1.05, `${p}: ${gzip} gzipped`);
   }
 });
 
@@ -42,7 +42,6 @@ test('fonts: each file has its @font-face, and every page preloads both', needsB
 // Files nothing uses yet, or that are not used by a page, each with its reason. An entry that is used or gone fails too, so the list stays true.
 const FORMS = 'forms of the first build, gone with the last page that has one (order 11)', LATER = 'kept on purpose for later pages (08b)';
 const UNUSED = {
-  'public/js/hold.js': 'order 10', 'public/js/product-live.js': 'order 10', 'public/js/shop-live.js': 'order 10', 'public/js/request-form.js': 'order 10',
   'public/js/visit-contact.js': 'order 11', 'public/js/visit-hours.js': 'order 11', 'public/js/form-check.js': FORMS,
   'public/fonts/familjen-grotesk-LICENSE.txt': 'the licence ships with the font', 'public/fonts/protest-strike-LICENSE.txt': 'the licence ships with the font',
   ...Object.fromEntries(['public/img/logo/mulligan-games-240.webp', 'public/img/logo/mulligan-games-960.webp', 'public/img/logo/mulligan-games-1280.webp', 'src/lib/photo.js', 'src/data/instagram.json',

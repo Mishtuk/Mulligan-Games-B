@@ -7,13 +7,13 @@ import { nights, today, week } from '../lib/listed.js';
 import { money } from '../lib/nights.js';
 import Seat from './Seat.astro';
 
-const order = [3, 4, 5, 6, 0, 1, 2], [before, after] = store.notice?.text.split('Instagram') ?? [];
+// One line, two reasons to check: each goes by itself, and the line with the last one (site.css).
+const order = [3, 4, 5, 6, 0, 1, 2], notice = today <= store.notice?.until && store.notice.text.split(' Check our ')[0];
 ---
     <div class="week-top">
       <h2 id="week-h" tabindex="-1">This week</h2>
       <p class="sale" id="sale" hidden><b></b> <span></span></p>
-      <p class="check" id="check">Nights can change. Check our <a href={store.links.instagram}>Instagram</a> before you travel.</p>
-      {store.notice && today <= store.notice.until && <p class="check" id="notice">{before}{after !== undefined && <a href={store.links.instagram}>Instagram</a>}{after}</p>}
+      <p class="check"><span id="check">Nights can change. </span>{notice && <span id="notice">{notice} </span>}Check our <a href={store.links.instagram}>Instagram</a> before you travel.</p>
     </div>
     <slot name="none" />
     <ol class="week" id="week">

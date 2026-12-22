@@ -1,14 +1,16 @@
 ---
-// What public/js/cards.js and week.js fill in. cal: a button beside each night that puts it in a calendar (Events).
+// What public/js/cards.js and week.js fill in. cal: a button beside each night that puts it in a calendar (Events). card: only the card (Shop and the sets).
 import { jsonBlock } from '../lib/site.js';
 import { eventsData } from '../lib/listed.js';
-const { cal = false } = Astro.props;
+const { cal = false, card = false } = Astro.props;
 ---
 <template id="card-t"><li class="card"><div class="turn">
   <article class="face"><svg class="art" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg><header class="idx"><h3><span class="top"></span> <b class="big"></b></h3><span class="pips" aria-hidden="true"></span></header>
     <div class="txt"><p class="lead"></p><p class="note"></p><ul class="ev"></ul><p class="foot"></p></div><i class="sheen" aria-hidden="true"></i></article>
-  <div class="back" aria-hidden="true"><svg viewBox="0 0 340 475"><use href="/img/art.svg#back"/></svg><img src="/img/logo/mulligan-games-480.webp" alt="" width="480" height="140"><p class="tag"><b></b> <span></span></p></div>
+  <div class="back" aria-hidden="true"><svg viewBox="0 0 340 475" preserveAspectRatio="xMidYMid slice"><use href="/img/art.svg#back"/></svg><img src="/img/logo/mulligan-games-480.webp" alt="" width="480" height="140"><p class="tag"><b></b> <span></span></p></div>
 </div><button class="pick" type="button" aria-pressed="false"></button></li></template>
+{!card && <>
 <template id="day-t"><li class="day"><h3><b class="dow"></b> <span class="when"></span> <span class="open"></span></h3><ul class="rows"></ul></li></template>
 <template id="row-t"><li class="row"><b class="time"></b><span class="what"><span class="name"></span> <small class="plain"></small></span><span class="fee"></span><a class="seat" href="/events/">Hold a seat</a>{cal && <button class="cal" type="button"></button>}</li></template>
 <script type="application/json" id="events-data" is:inline set:html={jsonBlock(eventsData)}></script>
+</>}

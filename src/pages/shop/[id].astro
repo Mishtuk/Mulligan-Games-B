@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/shared.css';
+import '../../styles/product.css';
+import Templates from '../../components/Templates.astro';
+import { today } from '../../lib/listed.js';
+import { GAMES } from '../../lib/nights.js';
+import { D4, copyFor, productReleases, productsFor, releasesData, shortSet, splitLine } from '../../lib/product.js';
+import { isOut } from '../../lib/releases.js';
+import { INK, holdHref } from '../../lib/shop.js';
+import { jsonBlock } from '../../lib/site.js';
+
+export const getStaticPaths = () => productReleases().map((r) => ({ params: { id: r.id }, props: { r } }));
+
+// Whole with scripts off; public/js/product.js adds what depends on the day and on what the store has typed in.
+const { r } = Astro.props, { title, description, h1, summary } = copyFor(r), name = shortSet(r), game = GAMES[r.gameId], out = isOut(r.releaseDate, today), boxes = productsFor(r.id), p = r.product;
+const long = h1.length > 24 ? 'long' : h1.length > 11 && 'mid', day = new Date(r.releaseDate + 'T12:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const credit = [r.image && r.credit, p && p.credit].filter(Boolean).sort((a, b) => b.length - a.length)[0]; // the longer one has the shorter one in it
+// The box in the picture stands open. The name of the set is above, so a box goes by the rest of its name.
+const open = Math.max(0, boxes.findIndex((b) => p?.alt.includes(b.alt))), own = (b) => [name + ' ', name.split(':')[0] + ' '].reduce((s, lead) => (s.startsWith(lead) ? s.slice(lead.length) : s), b.name).replace(/([A-Z]{2})-(?=\d)/g, '$1‑'); // ST-37 stays on one line
+const lines = (b) => b.lines.map((s) => ({ ...splitLine(s), soon: /not announced/.test(s) })).filter((x) => !x.soon || !out);
+---
+<Base wait title={title} description={description} skip={['#ledge', 'Skip to dates and holding one']}>
+<script is:inline slot="head" type="module" src="/js/product.js"></script>
+  <article class:list={['one', 'ink-' + INK[r.gameId], !p ? 'as-card' : p.width / p.height < 1.5 && 'upright']} data-set={r.id} aria-labelledby="set-h">
+    <p class="where-from"><a class="all" href="/shop/">All sets</a> <a class="all" href={'/events/?game=' + r.gameId}>Look for {game} nights</a></p>
+    <h1 id="set-h" class:list={['title', long]}>{h1}</h1>
+    <div class="thing" aria-hidden={p ? undefined : 'true'}>{p && <img src={p.webp.at(-1)[0]} srcset={p.webp.map(([u, w]) => u + ' ' + w + 'w').join(', ')} sizes={p.width / p.height < 1.5 ? `(min-width: 60rem) ${Math.round(p.width / p.height * 43)}vw, ${Math.round(p.width / p.height * 90)}vw` : '(min-width: 60rem) 55vw, 96vw'} width={p.width} height={p.height} alt={p.alt} fetchpriority="high">}</div>
+    <div class="ledge" id="ledge" tabindex="-1">
+      <p class="date">{day}</p>
+      <div class="tell"><p class="line">{summary}</p>{!out && !boxes.length && <p data-soon>{D4}</p>}<p class="linked" hidden></p></div>
+      <div class="act"><a class="btn dark needs-js" href={holdHref(r.id)}>Ask us to hold one<span class="vh">, {name}</span></a><p class="shelf-line">You pay at the counter. Ask there what is on the shelf.</p></div>
+      {credit && <p class="credit">{credit}</p>}
+    </div>
+  </article>
+
+  {boxes.length > 0 && <section class="sheet inside" aria-labelledby="in-h"><div class="paper">
+    <h2 id="in-h">What is inside</h2>
+    <p class="lede">Open one to see what is in it. Ask at the counter which ones we have.</p>
+    <div class="boxes">
+      {boxes.map((b, i) => <details name="box" open={i === open}><summary><h3>{own(b)}</h3>{b.kinds && <span class="kinds">{b.kinds}</span>}<span class="gist">{b.lines[0].replace(/ (\(|incl\.).*/, '')}</span></summary>
+        <ul class="count">{lines(b).map((x) => <li class={x.n ? undefined : 'aside'} data-soon={x.soon ? '' : undefined}>{x.n && <b>{x.n}</b>}<span>{x.text}{x.small && <small>{x.small}</small>}</span></li>)}{b.perPack && <li><b>{b.perPack}</b><span>cards in each pack</span></li>}</ul>
+        <p class="needs-js"><a class="btn dark" href={holdHref(r.id, b.id)}>Ask us to hold this one<span class="vh">, {own(b)}</span></a></p></details>)}
+    </div>
+    <p class="fine">Counts come from the publisher. No price here means ask at the counter.</p>
+  </div></section>}
+
+  <section class="here needs-js" id="here" aria-labelledby="here-h" hidden><h2 id="here-h">At the counter now</h2><ul class="lot"></ul></section>
+  <section class="others needs-js" aria-labelledby="others-h"><h2 id="others-h">Other sets</h2><ol class="small-fan"></ol><p><a class="all" href="/shop/">All sets</a> <a class="all" href="/visit/">Hours and directions</a></p></section>
+
+<Fragment slot="end">
+<Templates card />
+<script type="application/json" id="releases-data" is:inline set:html={jsonBlock(releasesData)}></script>
+</Fragment>
+</Base>

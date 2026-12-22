@@ -13,6 +13,7 @@ import { addDays, doors, inDates, openState, toWeek, zoned } from '../src/lib/ho
 import { jsonBlock, LOGO } from '../src/lib/site.js';
 import { asRow, backOn, builtIn, champLine, champRows, isOld, joins, outside, seatWord, sevenDays, state, stateWord, tonight } from '../src/lib/nights.js';
 import { suitOf } from '../public/js/art.js';
+import { needsBuild } from './built.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const TZ = store.timezone, week = toWeek(store.hours);
@@ -71,8 +72,8 @@ test('fault 3: Home carries the mark, and clears it on the last line of its scri
 });
 
 test('fault 4: nothing newer than Safari 16.4; the spring has a plain fallback; no leaning cards on touch screens', () => {
-  for (const f of ['api', 'art', 'calendar', 'cards', 'events', 'form-state', 'forms', 'hand', 'home', 'outcome', 'rules', 'hours', 'nights', 'rel-logic', 'releases', 'shell', 'stage', 'theme', 'theme-init', 'week']) {
-    assert.doesNotMatch(read(`public/js/${f}.js`), /\bgroupBy\(|withResolvers|Promise\.try|\.(?:union|intersection|difference|isSubsetOf)\(|RegExp\.escape|Iterator\.|startViewTransition\(/, f);
+  for (const f of ['api', 'art', 'calendar', 'cards', 'events', 'form-state', 'forms', 'hand', 'home', 'items', 'outcome', 'product', 'shop', 'singles', 'rules', 'hours', 'nights', 'rel-logic', 'releases', 'shell', 'stage', 'theme', 'theme-init', 'week']) {
+    assert.doesNotMatch(read(`public/js/${f}.js`), /\bgroupBy\(|withResolvers|Promise\.try|\.(?:union|intersection|difference|isSubsetOf)\(|RegExp\.escape|\burl\.size|Iterator\.|startViewTransition\(/, f);
   }
   const css = read('src/styles/site.css'), i = css.indexOf('linear(');
   assert.match(css, /--spring: cubic-bezier\(\.2,1\.3,\.4,1\);/);
@@ -220,4 +221,13 @@ test('built Home: head, data blocks and the page that shows with scripts off', {
   assert.deepEqual(block('hours-data').hours, store.hours); assert.ok(block('hours-data').dated.every((e) => e.date && e.title));
   assert.ok(block('events-data').weekly.length && block('releases-data').length);
   assert.equal((h.slice(0, h.indexOf('<template')).match(/<li class="day/g) || []).length, 7); assert.equal(h.includes('id="notice"'), zoned(TZ).date <= store.notice.until); assert.deepEqual(block('hours-data').holiday, { from: '2026-12-24', until: '2027-01-01' });
+});
+
+test('D36: one Instagram line on Home and Events, each of its first two sentences on its own, and no line without them', needsBuild, () => {
+  for (const f of ['index.html', 'events/index.html']) {
+    const h = fs.readFileSync(path.join(root, 'dist', f), 'utf8'), all = [...h.matchAll(/<p class="check">([\s\S]*?)<\/p>/g)]; assert.equal(all.length, 1, f);
+    const words = all[0][1].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(), notice = zoned(TZ).date <= store.notice.until ? 'Hours from Dec 24 to Jan 1 are not confirmed. ' : '';
+    assert.equal(words, 'Nights can change. ' + notice + 'Check our Instagram before you travel.', f); assert.match(all[0][1], /<span id="check">Nights can change\. <\/span>/);
+  }
+  assert.match(read('src/styles/site.css'), /\.check:not\(:has\(> span:not\(\[hidden\]\)\)\) \{ display: none; \}/);
 });

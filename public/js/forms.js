@@ -23,8 +23,8 @@ export function startForm(form, { done, reset = () => {} }) {
     return list.sort(([a], [b]) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
   }
   const show = ([title, text]) => { said.className = 'said msg ink-red'; said.querySelector('b').textContent = title; said.querySelector('span').textContent = text; said.hidden = false; };
-  // A mistake is only taken back while you type, never added.
-  form.addEventListener('input', (e) => { const f = [...wrong].find((w) => box(w) === box(e.target)); if (f && !mistakes().some(([m]) => m === f)) mark(f, ''); });
+  // A mistake is only taken back while you type, never added. An old refusal goes with the first change.
+  form.addEventListener('input', (e) => { said.hidden = true; const f = [...wrong].find((w) => box(w) === box(e.target)); if (f && !mistakes().some(([m]) => m === f)) mark(f, ''); });
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); if (btn.ariaDisabled === 'true') return;
     const bad = mistakes(); for (const f of [...wrong]) mark(f, ''); said.hidden = true;

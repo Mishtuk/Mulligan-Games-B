@@ -1,4 +1,4 @@
-// Hold requests: the link every release ad uses, and the line it prefills in the want list (Shop, public/js/hold.js).
-export const holdHref = (id) => `/shop/?hold=${id}#hold-${id}`;
-export const holdLine = (r, out) => `Hold: ${r.name} (${r.types ?? (out ? 'sealed product' : 'preorder')})`;
+// Links to a set, and the ink each game has on Shop and on its sets' pages. The order is the order of the shelves.
+export const holdHref = (id, box) => `/shop/?hold=${id}${box ? '&box=' + box : ''}#hold-${id}`;
 export const productHref = (id) => `/shop/${id}/`;
+export const INK = { magic: 'blue', pokemon: 'yellow', 'one-piece': 'red', riftbound: 'lime', hololive: 'orange' };

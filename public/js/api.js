@@ -16,7 +16,7 @@ async function call(url, init, notJson) {
 
 const tryLater = (r) => failed(r.status, 'Try again later.');
 export const live = () => call('/api/live', { signal: AbortSignal.timeout(4000) }, tryLater); // then the page keeps its built list
-export const stock = () => call('/api/stock', {}, tryLater);
+export const stock = () => call('/api/stock', { signal: AbortSignal.timeout(8000) }, tryLater); // then the page says the list did not load
 
 // One of the four public forms, its fields as they are. Not one word of it goes in an address. ok = it is saved; data.waitlist = it waits for a seat.
 export async function send(form, body) {

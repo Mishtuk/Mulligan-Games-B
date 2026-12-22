@@ -44,3 +44,10 @@ test('copy: Pokemon spelling, no exclamation marks', needsBuild, (t0) => {
   }
   assert.deepEqual(bad, []);
 });
+
+// D13: nothing is sold on this site. "Sold out" is the one stock word, said of an item the store typed in (public/js/items.js), never in a built page.
+test('nothing sounds like online checkout, and no page promises stock or that we will write', needsBuild, (t0) => {
+  ranOn(t0); const files = walk(dist).filter((x) => /\.html$|[\\/]js[\\/](?:shop|product|singles|items|home|events|cards|forms)\.js$/.test(x));
+  const NO = /buy (?:it )?online|add to cart|order now|buy now|shop now|checkout|check out|free shipping|\bshipping\b|limited (?:time|stock)|hurry|don'?t miss|\d+% off|\bin stock\b|\bin store\b|hold one for me|we write to you|we will write/i;
+  for (const f of files) { const raw = fs.readFileSync(f, 'utf8'), t = f.endsWith('.html') ? text(raw) : raw.replace(/\/\/ .*$/gm, ''); assert.equal(t.match(NO)?.[0], undefined, path.relative(dist, f)); if (f.endsWith('.html')) assert.doesNotMatch(t, /sold out/i, path.relative(dist, f)); }
+});

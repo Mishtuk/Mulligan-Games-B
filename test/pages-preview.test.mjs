@@ -66,6 +66,7 @@ test('Pages build (D29): a form keeps its field names, nothing typed can reach a
     const s = read(f); assert.doesNotMatch(s, /\s(?:form)?action=|\smethod="(?!dialog")|formmethod/, f);
     for (const [form] of s.matchAll(/<form\b[\s\S]*?<\/form>/g)) {
       forms++; const id = form.match(/id="([^"]+)"/)[1]; assert.match(form, /^<form method="dialog"/, f);
+      if (!RULES[id]) { assert.deepEqual([...form.matchAll(/ name="([^"]*)"/g)].map((m) => m[1]), ['q'], `${f}: a search has the card name and nothing else`); assert.doesNotMatch(form, /preview-note/); continue; }
       for (const n of [...Object.keys(RULES[id]), 'website']) assert.ok(form.includes(` name="${n}"`), `${f} ${id} ${n}`);
       assert.ok(form.includes(`<p class="preview-note">${DEMO}</p><button class="btn" type="submit" disabled>`), f);
       assert.ok(s.slice(s.indexOf(`id="${id}-sent"`)).includes(`<div class="lines"></div><p class="preview-note">${DEMO}</p>`), f);

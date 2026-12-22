@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/shared.css';
+import '../../styles/singles.css';
+import store from '../../data/store.json';
+import { GAMES } from '../../lib/nights.js';
+import { INK } from '../../lib/shop.js';
+---
+<Base wait title="Search our singles | Mulligan Games" description="Search singles listed at Mulligan Games in Warminster, or put the card you are after on your want list." skip={['#found', 'Skip to the cards']}>
+<script is:inline slot="head" type="module" src="/js/singles.js"></script>
+  <section class="look ink-yellow" aria-labelledby="look-h"><form id="look" class="waiting" role="search" action="/shop/singles/" method="get">
+    <h1 id="look-h"><label for="q">Which card?</label></h1>
+    <input class="needs-js" id="q" name="q" type="search" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-describedby="tally">
+    <div class="picks needs-js" role="group" aria-label="Game"><button type="button" aria-pressed="true" data-game="">Every game</button>{Object.keys(INK).map((g) => <button type="button" aria-pressed="false" data-game={g}>{GAMES[g]}</button>)}</div>
+    <button class="btn dark to-want needs-js">Put it on my want list</button>
+  </form></section>
+  <section class="found paper" id="found" tabindex="-1" aria-label="Singles">
+    <p class="no-js msg ink-yellow"><b>Ask us instead</b>This search needs JavaScript. Ask at the counter or message us on <a href={store.links.instagram}>Instagram</a>.</p>
+    <p id="tally" role="status"></p>
+    <div class="needs-js" id="cards"></div>
+  </section>
+  <p class="ways-on"><a class="all" href="/shop/">All sets</a> <a class="all" href="/events/">This week</a> <a class="all" href="/visit/">Hours and directions</a></p>
+</Base>
