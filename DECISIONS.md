@@ -157,3 +157,14 @@ used in two rounds gets deleted.
   5. *Singles and Diva Fever* need no decoration. While no singles are listed, the box on Singles leads to the want list instead of an empty search (design advisor, 05d); Diva Fever needs a picture (07). An empty page that says so is better than decoration.
   6. *"Every day we are open"* goes. It is true today, but the store never promised it, and one cancelled night makes it false (06).
   7. *Pages that never finish loading:* seen in the test browser with several tabs at once, while our server and the disk were idle. Cause not proven. `cdp.mjs` now fails loudly instead of waiting a minute (09).
+- **D32** (2026-12-22, boss): Order 06, first pass, and the writer's five questions? **Ruling:** accepted, with six fixes for the second pass. The boss read both decks against the store facts, the code and the space measured for each line.
+  1. *Today or Tonight:* yes. A heading for the whole day is Today before 5pm and Tonight from 5pm, by the store's clock; one event goes by its own start. One function in `nights.js`, tested a minute before and at 5pm (09).
+  2. *Cash or store credit:* the store has said it nowhere we can find; our research only lists credit as a question to ask. That the shop buys cards is in the owner's brief. **Until the owner answers** no page says how it pays: "Sell us your cards",
+     "Ask at the counter what we pay." It stands today on Home (description, heading, text), Sell (description, first lines, step three, "What credit buys", the sent line) and the 404 card. The choice on the sell form stays, as what the seller would
+     rather have, with a line that the store has not promised either.
+     *Free play:* the store wrote it once, on a flyer for one Sunday. **Until the owner answers:** "Open today" or "Open tonight", and "Nothing is booked. Come in anyway." That is true whenever the doors are open. "Free play" becomes the second version.
+  3. *Event notes are shown* on Events, under the name of the event, in full, also when it is cancelled; not on Home or the cards (09). **Why:** the field already tells managers players can read it, and "bring your own sleeves" or the cost of Learn
+     to Play has no other place. The label "Shown on the website" is then true.
+  4. *"Out Jan 29"* replaces "In store Jan 29": yes. We know the publisher's date, not the shelf.
+  5. *Waitlist* without "look here again": yes. But "Ask at the counter before you come" and "Ask there before you make a trip" cannot be done: asking there is the trip, and no phone or email is published. Both name Instagram too, as the blocked form does.
+  6. *Delta Reign* is "with", not "built around", Pokemon ex and Trainer cards; the publisher does not say the second.

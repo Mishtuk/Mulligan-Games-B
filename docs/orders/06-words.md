@@ -34,3 +34,14 @@ that change, plus every line that states a fact, with its source.
 - [ ] A last section "Waiting for the owner": each sentence that could be better with one answer, and the question.
 
 **Out of scope:** layout, event names, publishers' text, new sections, committing. **Do not repeat:** a joke where a fact is wanted; a promise about time or email.
+
+## Second pass (first pass accepted, D32)
+Fixes 1 to 5 go in at once, before 09 starts; 6 after both designers' reports, with the new slots and DESIGN.md "Words".
+1. **How the store pays** (D32.2): a new line for each place that says cash or credit: Home (description, heading, text), Sell (description, first lines, step three, the question on the form and its help, "What credit buys", the sent line), the
+   404 card. "Rates are set at the counter" becomes "Ask at the counter what we pay." The old words become second versions.
+2. **Free play** (D32.2): new lines for the hero and the line under it (it stands right under "Stop in and stay for a game", so do not repeat that), the card note and its hidden name, the row in the week list, and the same row with scripts off
+   ("Free play" in `src/pages/index.astro`). The old words become second versions.
+3. **Waitlist and hold, second line** (D32.5): asking at the counter before you come is the trip itself. Name Instagram too.
+4. **Delta Reign summary** (D32.6): "with", not "built around".
+5. **Notes tag** in `admin.md` (D32.3): "Shown on the website", no second choice, and a help line: players read it under the event on Events, so keep it short. Take it off "For the coder".
+6. The new slots.

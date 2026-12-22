@@ -4,9 +4,9 @@
 to Mulligan Games. Managers can change events, stock and sales themselves.
 
 **To:** coder. **Needs:** 08c and 05d accepted. **Task:** the Events page on live data, a sign-up that sends, and the shared parts Shop, Sell and Visit will use.
-**Design files:** commit f774811, then 05d's commit on top (the coordinator names it). **Read:** `.work/05b/report.md` ("Carry over", "For the coder"), `DESIGN.md` (forms, lists, inner pages), DECISIONS D19 point 1, D25 to D31,
-`src/worker.js`, `public/js/{api,rules,form-state}.js`, `docs/copy/pages.md` if it is there: its words win over the drawn ones.
-**May touch:** `src/{pages,components,layouts,styles,lib}/`, `public/js/`, `public/img/art.svg`, `test/`, `tools/{build-pages,a11y-check,check-site,cdp}.mjs`, `src/demo/api-demo.js`, `src/worker.js` (only to remove `/api/seats`).
+**Design files:** commit f774811, then 05d's commit on top (the coordinator names it). **Read:** `.work/05b/report.md` ("Carry over", "For the coder"), `DESIGN.md` (forms, lists, inner pages), DECISIONS D19 point 1, D25 to D32,
+`src/worker.js`, `public/js/{api,rules,form-state}.js`, `docs/copy/pages.md`.
+**May touch:** `src/{pages,components,layouts,styles,lib}/`, `public/js/`, `public/img/art.svg`, `test/`, `tools/{build-pages,a11y-check,check-site,cdp}.mjs`, `src/data/releases.json` (its `line` texts only), `src/demo/api-demo.js`, `src/worker.js` (only to remove `/api/seats`).
 
 ## Moving a page (also holds for 10 and 11)
 - Take design files from the named commit, never the live folder. Same markup, classes and words; the words on a night come from `nights.js`. Page styles in their own file, loaded by that page only; `shared.css` by every inner page. No
@@ -18,7 +18,15 @@ to Mulligan Games. Managers can change events, stock and sales themselves.
 - **Nothing to tap that leads nowhere.** Links that need a script (Hold a seat, Ask us to hold one) are `needs-js`. A form's button is disabled in the HTML until its script is ready; without scripts the help text stands there (D25).
 - Delete the first build's scripts and tests for that page; keep `form-state.js` (`rules.js` needs it). No `git stash`, `checkout`, `restore`, `reset` or `clean`.
 
+## Words (Home and Events; the rest comes with 10 and 11)
+- Put in the tables "Shared" (all three), "Home" and "Events" of `docs/copy/pages.md`; they win over the drawn words. Not its "Second versions": those wait for the owner. A test that checks old words changes with them, never its logic.
+- **Today or Tonight** (D32.1): one function in `nights.js` for cards, list, hero, "+3 more" and "Closed for", tested at 4:59pm and 5pm. An event in a sentence keeps going by its own start.
+- **Not known, so not said** (D32.2), also in the page built for scripts off: no "free play", "use a table" or "the tables are yours", and Home does not say how the store pays. If the deck still has no line for one: "Open today" / "Open tonight",
+  "Nothing is booked. Come in anyway.", "Sell us your cards", "Ask at the counter what we pay."
+
 ## Events
+- **Notes** (D32.3): under the event's name in the seven-day list and in the weeks after, in full, also when cancelled; not on Home, the cards or in the calendar file. `textContent`, line breaks become spaces, nothing drawn when empty. 500 letters
+  without a space must not widen the page at 320.
 - Seven cards, filter, list, the three weeks after (`sevenDays` from day 7, 14 and 21, never plus 7 x 24 hours), championships. "Nights can change" stays until live data loads.
 - The form has `people`, 1 to 4, and the sent panel repeats it. It offers only nights that take sign-ups here, and leaves out "Check first" and shut nights. `/events/?night=<id>#seat` picks one, or says that night takes none. The focus must end on the heading: today the browser takes it away again when the address has `#seat`.
 - **Sending, for all four forms:** `send(form, data)` in `api.js` posts the FormData unchanged (URL-encoded, a full Japanese list is over the size limit) and reads the address it is sent back to: `sent=signup`, `sent=waitlist` or `signup=error`. The Worker's answers do not change. No connection, 403 and 429 have
@@ -34,7 +42,8 @@ to Mulligan Games. Managers can change events, stock and sales themselves.
 
 ## Done when
 - [ ] On `npm run serve`: 2 seats are taken in one go, a party that does not fit waits, a second try with the same email gets the refusal text. Each shows in `/admin/api`.
-- [ ] A night cancelled, or its date closed, says so on a reload over a minute later and leaves the form. A hostile name, note and title stay plain text on the page, in the calendar file and in `/admin/api`.
+- [ ] A night cancelled, or its date closed, says so on a reload over a minute later and leaves the form. A hostile name, sign-up note, event note and title stay plain text on the page, in the calendar file and in `/admin/api`.
+- [ ] A note typed on a weekly night in `/admin/api` stands under each of its dates on Events. A search of the built site finds "free play" nowhere, and on Home and Events no "store credit", "cash or credit", "In store" or "we write to you".
 - [ ] In the preview build a sign-up appears in the managers' demo of the same browser, with no request to another host and nothing typed in any address, scripts on or off; every demo notice shows.
 - [ ] Every form state from `DESIGN.md` has a picture at 390 from the built site. With scripts off, or blocked, no link or button leads nowhere.
 - [ ] Build, `npm test`, `a11y-check`, `check-site` and `build:pages` pass; no console or policy error; 320 to 1920, both themes, 200% text. Differences from the design are named.

@@ -10,7 +10,7 @@ to Mulligan Games. Managers can change events, stock and sales themselves.
 **May touch:** `src/pages/{sell,visit,privacy}/`, `src/pages/404.astro`, `src/{components,styles}/`, `public/js/{sell,visit,404}.js`, `test/`, `tools/{a11y-check,check-all,check-site,gaps}.mjs`. A changed shared script needs a line in the
   report.
 
-- **Sell:** one box, one card per line (D31, 08c point 6), up to 50 lines. No rates, and nothing asks for a condition; the wear guide is help.
+- **Sell:** one box, one card per line (D31, 08c point 6), up to 50 lines. No rates, and nothing asks for a condition; the wear guide is help. Until the owner answers, no page (Sell, 404) says how the store pays; the choice on the form is a wish (D32.2).
 - **Visit:** hours from `hours.js`, with today, championship days, dates with their own hours (08c) and the holiday line. Phone, email, parking and kids stay out until the owner confirms them.
 - **Privacy** says only what is true of the code: each field each form stores, the spam check by Cloudflare, the network address used to limit tries and for that check and not
   stored by us, the theme saved in the browser, no tracking. How long it is kept waits for the owner: leave it out and name it in the report.
