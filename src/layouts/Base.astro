@@ -84,6 +84,6 @@ const dated = events.oneoffs.filter((e) => e.date && isShown(e)).map(({ date, ti
 
 <button class="theme needs-js" type="button" aria-label="Switch to light theme"><svg viewBox="0 0 120 120" aria-hidden="true"><path class="sun" d="m60 2 10 21 21-10 1 24 25 4-14 20 14 20-25 4 1 23-22-8-11 20-11-20-22 9 1-24-25-4 14-20L3 41l25-4-1-24 22 10z"/><path class="moon" d="M72 8C40 12 18 34 20 64c2 30 28 48 56 44 12-2 22-8 29-18-26 6-46-6-50-28C52 40 58 22 72 8z"/></svg></button>
 <slot name="end" />
-<script type="application/json" id="hours-data" is:inline set:html={jsonBlock({ tz: store.timezone, hours: store.hours, dated })}></script>
+<script type="application/json" id="hours-data" is:inline set:html={jsonBlock({ tz: store.timezone, hours: store.hours, dated, holiday: store.notice && { from: store.notice.from, until: store.notice.until } })}></script>
 </body>
 </html>

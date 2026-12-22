@@ -32,6 +32,7 @@ const releasesData = releases.map(({ id, name, gameId, tab, headline, line, asid
       <div class="tonight needs-js"><p class="say-now"></p><p class="say-more"></p><a class="btn go-seat" href="/events/" hidden>Hold a seat</a></div>
       <p class="first"><b>Never played?</b> Come as you are. <span class="teach">Ask at the counter and we will show you how.</span></p>
     </div>
+    <h2 class="vh needs-js">Your hand</h2>
     <div class="hands-row needs-js" role="group" aria-label="Choose a hand"><button type="button">This week</button><button type="button">New and next</button><button type="button">Ways to play</button></div>
     <div class="hands needs-js">
       <section class="hand-wrap" data-title="This week" data-now aria-label="This week"><ol class="hand"></ol></section>
@@ -46,12 +47,13 @@ const releasesData = releases.map(({ id, name, gameId, tab, headline, line, asid
       <h2 id="week-h" tabindex="-1">This week</h2>
       <p class="sale" id="sale" hidden><b></b> <span></span></p>
       <p class="check" id="check">Nights can change. Check our <a href={store.links.instagram}>Instagram</a> before you travel.</p>
+      {store.notice && today <= store.notice.until && <p class="check" id="notice">{before}{after !== undefined && <a href={store.links.instagram}>Instagram</a>}{after}</p>}
     </div>
     <ol class="week" id="week">
       {order.map((d) => <li class:list={['day', !week[d] && 'shut']}><h3><b class="dow">{DAYS[d]}</b> <span class="when">{week[d] ? hoursText(week[d]) : ''}</span></h3>{nights(d).length
         ? <ul class="rows">{nights(d).map((e) => <li class="row"><b class="time">{fmtTime(e.time)}</b><span class="what"><span class="name">{e.title}</span></span><span class="fee">{e.fee_cents ? money(e.fee_cents) : ''}</span>{joins(e) ? <a class="seat" href={seat(e)}>{seatWord(e)}<span class="vh">, {e.title}, {DAYS[d]}</span></a> : <span class="word">{seatWord(e)}</span>}</li>)}</ul>
         : <p class="rest">{week[d] ? 'Free play' : 'Closed'}</p>}</li>)}
-      <li class="notes">No fee listed? Ask at the counter. {store.notice && <span id="notice" data-from={store.notice.from} data-until={store.notice.until} hidden>{before}{after !== undefined && <a href={store.links.instagram}>Instagram</a>}{after} </span>}<a class="all" href="/events/">All events</a></li>
+      <li class="notes">No fee listed? Ask at the counter.<a class="all" href="/events/">All events</a></li>
     </ol>
   </div></section>
 

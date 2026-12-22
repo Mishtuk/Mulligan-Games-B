@@ -28,6 +28,7 @@ export function startStage(rows, today) {
     const credit = [r.image && r.credit, r.product && r.product.credit !== r.credit && r.product.credit].filter(Boolean); if (credit.length) q('.credit').textContent = credit.sort((a, b) => b.length - a.length)[0]; else q('.credit').remove();
     if (r.image) q('.window svg').remove(); else { q('.window img').remove(); draw(q('.window svg'), [['g-rays']]); q('.window svg').setAttribute('viewBox', '0 0 340 340'); }
     if (r.product) { q('.stand img').alt = r.product.alt ?? ''; q('.stand img').style.setProperty('--ar', r.product.width / r.product.height); } else if (r.image) q('.stand').remove(); else q('.stand').replaceChildren(releaseCard(r, today, inks[i] === 'blue' ? 'orange' : 'blue', false));
+    for (const [k, sel] of [['image', '.window img'], ['product', '.stand img']]) if (r[k]) Object.assign(q(sel), { width: r[k].width, height: r[k].height }); // the file itself comes when its turn does
     return s;
   });
   const load = (i) => { const r = sets[i], s = slides[i]; if (s.dataset.in) return; s.dataset.in = 1; for (const [k, sel, sizes] of [['image', '.window img', '(min-width: 60rem) 72vw, 150vw'], ['product', '.stand img', '(min-width: 60rem) 48vw, 92vw']]) if (r[k]) { const i2 = s.querySelector(sel); i2.sizes = sizes; Object.assign(i2, pic(r[k])); } };

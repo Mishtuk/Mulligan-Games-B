@@ -1,11 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { html, needsBuild, pages, ranOn } from './built.mjs';
 
-const dist = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'dist');
-const skip = !fs.existsSync(dist);
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 
 // Interactive: a[href], button, select, textarea, summary, visible input, anything with tabindex >= 0.
@@ -38,8 +34,6 @@ test('nested check catches a chip inside a link, and a button inside a link', ()
   assert.equal(nested('<a href="/x"><input type="hidden"></a>').length, 0);
 });
 
-test('no page nests interactive elements (link in link, button in link, field in button)', { skip }, () => {
-  const files = fs.readdirSync(dist, { recursive: true }).filter((f) => String(f).endsWith('.html'));
-  assert.ok(files.length >= 7);
-  for (const f of files) assert.deepEqual(nested(fs.readFileSync(path.join(dist, String(f)), 'utf8')), [], f);
+test('no page nests interactive elements (link in link, button in link, field in button)', needsBuild, (t) => {
+  ranOn(t); for (const p of pages) assert.deepEqual(nested(html(p)), [], p);
 });

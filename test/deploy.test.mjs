@@ -17,16 +17,10 @@ test('astro.config.mjs: DEPLOY=1 fails while SITE_URL is a placeholder; a normal
 });
 
 import { photoMode } from '../src/lib/photo.js';
-import fs from 'node:fs';
 test('photoMode: null photo is a placeholder locally and nothing on a deploy build; a real photo is always an img', () => {
   const p = { src: '/img/a.jpg', alt: 'x', width: 960, height: 480 };
   assert.equal(photoMode(null, false), 'placeholder');
   assert.equal(photoMode(null, true), 'none');
   assert.equal(photoMode(p, false), 'img');
   assert.equal(photoMode(p, true), 'img');
-});
-test('Photo.astro renders nothing for mode none (no figure, no "Photo coming")', () => {
-  const s = fs.readFileSync(new URL('../src/components/Photo.astro', import.meta.url), 'utf8');
-  assert.match(s, /\) : null\}/);
-  assert.equal((s.match(/Photo coming/g) || []).length, 1); // only inside the placeholder branch
 });

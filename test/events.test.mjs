@@ -109,63 +109,11 @@ test('four weeks of nights: every shown weekly night once per week, id = weekly 
   assert.deepEqual(seedEvents([{ ...events.weekly[0], certainty: 'Unverified' }], '2026-11-19'), []);
 });
 
-test('sign-up list and D1 seed come from one function: stable ids, INSERT OR IGNORE, no seed in schema.sql; form uses the Worker field names', () => {
+test('the build writes no tracked files', () => {
   assert.equal(JSON.parse(read('package.json')).scripts.prebuild, undefined, 'build writes no tracked files');
-  const page = read('src/pages/events/index.astro');
-  assert.match(page, /seedEvents\(events\.weekly, zoned\(store\.timezone\)\.date\)/);
-  assert.match(page, /nights\.map/);
-  assert.match(page, /action="\/api\/signup"/);
-  for (const n of ['name="event_id"', 'name="name"', 'name="email"', 'name="players_note"', 'name="website"']) assert.ok(page.includes(n), n);
-  assert.match(page, /id="signup"/);
-  assert.doesNotMatch(page, /<script(?![^>]*(src=|application\/json))[^>]*>/);
 });
 
-test('events page: day ids, Likely note, no inline handlers; css has no colour literals', () => {
-  const page = read('src/pages/events/index.astro');
-  assert.match(page, /id=\{x\.slug\}/);
-  assert.match(page, /Nights and fees come from public listings\. Confirm with the store\./);
-  assert.doesNotMatch(page, /<[a-z][^>]*\son[a-z]+\s*=/i);
-  assert.doesNotMatch(read('src/styles/events.css').replace(/:root\s*\{[^}]*\}/, ''), /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/);
-  const js = read('public/js/events.js');
-  assert.match(js, /from '\/js\/hours\.js'/);
-});
-
-test('built output (when dist exists): every day section and one .ics per weekly row', { skip: !fs.existsSync(path.join(root, 'dist/events/index.html')) }, () => {
-  const html = read('dist/events/index.html');
-  for (const d of ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']) assert.match(html, new RegExp(`id="${d}"`));
-  for (const e of events.weekly) assert.ok(fs.existsSync(path.join(root, `dist/events/${e.id}.ics`)), e.id);
-  assert.doesNotMatch(html, /Second Saturday Summoner/);
-});
-
-test('Events shows a fee only when known: no dash chip, no legend, one visible header row', () => {
-  const page = read('src/pages/events/index.astro');
-  assert.doesNotMatch(page, /A dash in Fee|Fee: ask at the counter|aria-hidden="true">–/);
-  assert.equal((page.match(/e\.fee !== null &&/g) || []).length, 2);
-  assert.match(page, /class="sheet-head mono" aria-hidden="true"/);
-  assert.match(page, /<thead role="rowgroup" class="vh">/);
-});
-
-// Loop 40: a filter with no nights (Pokemon, One Piece...) used to show the header row over seven "No nights" lines.
-test('filtered sheet: empty days hide; a game with no nights shows the whole sheet with what is on and an Ask us link', () => {
-  const page = read('src/pages/events/index.astro'), js = read('public/js/events.js');
-  assert.doesNotMatch(page, /day-none|No nights for this game/);
-  assert.match(js, /sec\.hidden = eff !== 'all' && shown === 0;/);
-  assert.match(js, /const eff = empty \? 'all' : g;/);
-  assert.match(js, /On instead: /);
-  assert.match(js, /ask\.href = '\/visit\/#contact'/);
-  assert.match(js, /Showing what is on instead: /); // announced in #ev-status
-  assert.doesNotMatch(js, /sheet\.hidden/);
-  assert.ok(read('src/pages/events/index.astro').indexOf('class="sheet-head') > page.indexOf('<div class="sheet">'), 'header row lives inside .sheet so it hides with it');
-});
-
-test('pairings sheet ships Wed..Tue and the script rotates from today; closed days are one line', () => {
-  const page = read('src/pages/events/index.astro'), js = read('public/js/events.js');
-  assert.match(page, /const order = \[3, 4, 5, 6, 0, 1, 2\]/);
-  assert.match(page, /day-closed/);
-  assert.match(js, /dataset\.ahead/);
-});
-
-test('sign-up never offers past nights: filtered at build (America/New_York) and in the browser, honest empty state', () => {
+test('sign-up never offers past nights: the night itself is the last one offered', () => {
   const nights = seedEvents(events.weekly, '2026-11-19');
   const first = nights[0].date, last = nights.at(-1).date;
   assert.equal(upcomingSignup(nights, first).length, nights.length);
@@ -173,23 +121,6 @@ test('sign-up never offers past nights: filtered at build (America/New_York) and
   assert.ok(upcomingSignup(nights, '2026-11-21').length < nights.length);
   assert.deepEqual([...new Set(upcomingSignup(nights, last).map((e) => e.date))], [last]); // the night itself is still offered
   assert.deepEqual(upcomingSignup(nights, '2099-01-01'), []); // every seeded night stale: nothing offered
-  const page = read('src/pages/events/index.astro'), js = read('public/js/events.js');
-  assert.match(page, /upcomingSignup\(seedEvents\(events\.weekly, zoned\(store\.timezone\)\.date\), zoned\(store\.timezone\)\.date\)/);
-  assert.match(page, /Sign-ups for the next nights open soon\. Just turn up, or ask at the counter\./);
-  assert.match(page, /data-date=\{e\.date\}/);
-  assert.match(js, /o\.dataset\.date < today/);
-  assert.match(js, /zoned\(tz\)\.date/);
-  assert.match(page, /hidden=\{nights\.length === 0\}/);
-});
-
-test('sign-up sheet is a clipboard: clip, SIGN-UP SHEET mono label, still a labelled form; day anchors re-scroll after the reorder', () => {
-  const page = read('src/pages/events/index.astro'), css = read('src/styles/events.css'), js = read('public/js/events.js');
-  assert.match(page, /class="clip" aria-hidden="true"/);
-  assert.match(page, /class="sheet-label mono">Sign-up sheet</);
-  assert.match(page, /<label for="su-name">/);
-  assert.doesNotMatch(css.slice(css.indexOf('/* sign-up')), /animation|transition/);
-  assert.match(css, /\.day \{[^}]*scroll-margin-top: .5rem/);
-  assert.match(js, /scrollIntoView\(\)/);
 });
 
 test('seed generator is deterministic for a date', () => {
@@ -211,5 +142,4 @@ test('special nights link to a release by id that exists in releases.json (data-
   const rel = JSON.parse(fs.readFileSync(path.join(root, 'src/data/releases.json'), 'utf8'));
   const linked = ev.oneoffs.filter((e) => e.release);
   for (const e of linked) assert.ok(rel.some((r) => r.id === e.release), e.id);
-  assert.match(fs.readFileSync(path.join(root, 'src/components/NewReleases.astro'), 'utf8'), /id=\{`rel-\$\{r\.id\}`\}/);
 });

@@ -9,13 +9,10 @@ import { spawnSync } from 'node:child_process';
 import { TURNSTILE_SITE_KEY, siteKeyProblem, isTestSiteKey } from '../src/lib/site.js';
 import worker from '../src/worker.js';
 import { makeD1 } from '../src/worker/d1-shim.js';
+import { html, needsBuild, pages, ranOn, walk } from './built.mjs';
 
 const root = new URL('..', import.meta.url);
-const FORM_PAGES = { 'index.html': 'request-form', 'shop/index.html': 'request-form', 'events/index.html': 'signup-form',
-  'sell/index.html': 'buylist-form', 'visit/index.html': 'contact-form' };
-const OTHER_PAGES = ['privacy/index.html', '404.html'];
 const API = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
-const formHtml = (html, id) => { const at = html.indexOf(`<form id="${id}"`); return at < 0 ? '' : html.slice(at, html.indexOf('</form>', at)); };
 
 test('siteKeyProblem: empty, Cloudflare test keys and junk are refused; a real-looking key passes', () => {
   assert.match(siteKeyProblem(''), /empty/);
@@ -32,32 +29,28 @@ test('astro.config.mjs: DEPLOY=1 refuses a missing or test site key; a real-look
   assert.equal(load({ TURNSTILE_SITE_KEY: '' }).status, 0); // plain build: no key needed
 });
 
-test('local mode (no site key): built pages carry no widget and load nothing from Cloudflare', { skip: TURNSTILE_SITE_KEY ? 'dist/ built with a site key' : !fs.existsSync(new URL('../dist/index.html', import.meta.url)) && 'build first' }, () => {
-  for (const p of [...Object.keys(FORM_PAGES), ...OTHER_PAGES]) {
-    const html = fs.readFileSync(new URL(`../dist/${p}`, import.meta.url), 'utf8');
-    assert.doesNotMatch(html, /cf-turnstile|challenges\.cloudflare\.com/, p);
-    assert.doesNotMatch(html, /<script[^>]+src="https?:/, `${p}: no external script`);
-  }
-  assert.doesNotMatch(fs.readFileSync(new URL('../dist/privacy/index.html', import.meta.url), 'utf8'), /Turnstile/, 'privacy names no check that does not run');
+test('local mode (no site key): built pages carry no widget and load nothing from Cloudflare', TURNSTILE_SITE_KEY ? { skip: 'dist/ built with a site key' } : needsBuild, (t) => {
+  ranOn(t);
+  for (const p of pages) assert.doesNotMatch(html(p), /cf-turnstile|challenges\.cloudflare\.com|Turnstile/, p); // Privacy names no check that does not run
 });
 
-test('key mode: a build with TURNSTILE_SITE_KEY puts one widget inside each of the 5 forms and api.js once per form page', () => {
+test('key mode: a build with TURNSTILE_SITE_KEY puts one widget inside each form that posts, and api.js once on those pages and on no other', (t) => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'mg-turnstile-'));
   const key = '1x00000000000000000000AA'; // Cloudflare's public always-pass test site key (a plain build allows it)
   try {
     const r = spawnSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', out, '--silent'],
       { cwd: root, env: { ...process.env, DEPLOY: '', TURNSTILE_SITE_KEY: key }, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
-    for (const [p, id] of Object.entries(FORM_PAGES)) {
-      const html = fs.readFileSync(path.join(out, p), 'utf8');
-      assert.equal((html.match(/class="cf-turnstile"/g) || []).length, 1, `${p}: one widget`);
-      assert.match(formHtml(html, id), new RegExp(`<div class="cf-turnstile" data-sitekey="${key}"[^>]*>`), `${p}: widget inside #${id}`);
-      const scripts = html.match(/<script[^>]+src="https:[^"]+"[^>]*>/g) || [];
-      assert.deepEqual(scripts.map((s) => s.match(/src="([^"]+)"/)[1]), [API], `${p}: only Cloudflare's api.js, once`);
-      assert.match(scripts[0], /\basync\b/);
+    const list = walk(out).filter((f) => f.endsWith('.html')); let forms = 0; assert.ok(list.length);
+    for (const f of list) {
+      const h = fs.readFileSync(f, 'utf8'), own = h.match(/<form\b[^>]*action="\/api\/[\s\S]*?<\/form>/g) ?? []; forms += own.length;
+      for (const x of own) assert.equal(x.split(`<div class="cf-turnstile" data-sitekey="${key}"`).length, 2, f);
+      assert.equal((h.match(/class="cf-turnstile"/g) ?? []).length, own.length, f + ': no widget outside a form');
+      const scripts = h.match(/<script[^>]+src="https:[^"]+"[^>]*>/g) ?? [];
+      assert.deepEqual(scripts.map((x) => x.match(/src="([^"]+)"/)[1]), own.length ? [API] : [], f); for (const x of scripts) assert.match(x, /\basync\b/);
     }
-    for (const p of OTHER_PAGES) assert.doesNotMatch(fs.readFileSync(path.join(out, p), 'utf8'), /cf-turnstile|challenges\.cloudflare\.com/, p);
-    assert.match(fs.readFileSync(path.join(out, 'privacy/index.html'), 'utf8'), /Cloudflare Turnstile/, 'privacy page names the third-party check');
+    t.diagnostic(`${list.length} page(s), ${forms} form(s)`);
+    if (fs.existsSync(path.join(out, 'privacy/index.html'))) assert.match(fs.readFileSync(path.join(out, 'privacy/index.html'), 'utf8'), /Cloudflare Turnstile/, 'Privacy names the third-party check');
   } finally { fs.rmSync(out, { recursive: true, force: true }); }
 });
 

@@ -5,7 +5,7 @@ export const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // No announced time (null) counts as the end of the day: listed after the timed events, still to come until midnight.
-const mins = (t) => { if (!t) return 1440; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+export const mins = (t) => { if (!t) return 1440; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 
 // "14:00" -> "2pm", "22:30" -> "10:30pm", "24:00" -> "midnight", "12:00" -> "noon", null -> "time to be announced"
 export function fmtTime(t) {
@@ -34,30 +34,42 @@ export function toWeek(hours) {
 
 // What the doors do on one day. h = that weekday's usual hours or null, events = that date's rows ({ time, title, cancelled }).
 // The store opens at its usual time or for its first timed event that is not cancelled, whichever is earlier. A closed day opens for
-// an event, but nobody told us until when, so close stays null.
-export function doors(h, events = []) {
-  const [first] = events.filter((e) => !e.cancelled).sort(byTime), start = first?.time || null;
+// an event, but nobody told us until when, so close stays null; ends = the minute the day is over: closing time, or on such a day four hours
+// after the last timed start. holiday = nobody has confirmed this date, so no hours are said at all.
+export const HOLIDAY = 'Holiday hours: check our Instagram';
+export function doors(h, events = [], holiday = false) {
+  const due = events.filter((e) => !e.cancelled).sort(byTime), [first] = due, start = first?.time || null, last = due.filter((e) => e.time).at(-1);
+  const ends = h ? mins(h.close) : last ? mins(last.time) + 240 : 1440;
+  if (!h && !first) return { open: null, close: null, ends, text: 'Closed', line: 'Closed' };
+  if (holiday) return { open: null, close: null, ends, text: HOLIDAY, line: HOLIDAY, holiday };
   if (h) {
     const open = start && mins(start) < mins(h.open) ? start : h.open, text = hoursText({ open, close: h.close });
-    return { open, close: h.close, text, line: `Open ${text}` };
+    return { open, close: h.close, ends, text, line: `Open ${text}` };
   }
-  if (!first) return { open: null, close: null, text: 'Closed', line: 'Closed' };
   const text = start ? `from ${fmtTime(start)} for ${first.title}` : `${first.title}, ${fmtTime(null)}`;
-  return { open: start, close: null, text, line: start ? `Open ${text}` : text, title: first.title };
+  return { open: start, close: null, ends, text, line: start ? `Open ${text}` : text, title: first.title };
+}
+// Is this date one of a notice's (first and last day included)?
+export const inDates = ({ from, until }, date) => from <= date && date <= until;
+// The doors on one date. holiday = { from, until } or nothing. With min (now, for today) the day is over from closing time, but for what starts after it.
+export function doorsOn(week, { date, day }, rows, holiday, min = -1) {
+  const events = rows.filter((e) => e.date === date), d = doors(week[day], events, !!holiday && inDates(holiday, date));
+  if (d.holiday || min < d.ends) return d;
+  const late = doors(null, events.filter((e) => e.time && mins(e.time) >= d.ends));
+  return late.open && min < late.ends ? { ...late, ends: d.ends } : { ...d, open: null, close: null, title: undefined, line: 'Closed for tonight', over: true };
 }
 
 // Is the store open now, and what do we say. close "24:00" = midnight (no hours run past midnight). rows = events with a date, if known.
-export function openState(week, tz, now = new Date(), rows = []) {
+export function openState(week, tz, now = new Date(), rows = [], holiday = null) {
   const z = zoned(tz, now), say = (open, text) => ({ open, day: z.day, text });
-  const on = (i) => { const { date, day } = addDays(z.date, i); return doors(week[day], rows.filter((e) => e.date === date)); };
-  const d = on(0);
-  if (d.close && z.min < mins(d.open)) return say(false, `Opens today ${fmtTime(d.open)}`);
-  if (d.close && z.min < mins(d.close)) return say(true, `Open now, until ${fmtTime(d.close)}`);
-  // No closing time to go by: the green dot stays for four hours, as long as the event itself counts as on.
-  if (!d.close && d.open) return say(z.min >= mins(d.open) && z.min < mins(d.open) + 240, `Open today ${d.text}`);
+  const on = (i, min) => doorsOn(week, addDays(z.date, i), rows, holiday, min), d = on(0, z.min);
+  if (d.holiday) return say(false, HOLIDAY);
+  if (d.close) return z.min < mins(d.open) ? say(false, `Opens today ${fmtTime(d.open)}`) : say(true, `Open now, until ${fmtTime(d.close)}`);
+  if (d.open) return say(z.min >= mins(d.open), `Open today ${d.text}`);
   if (d.title) return say(false, `${d.title} today, ${fmtTime(null)}`);
   for (let i = 1; i <= 7; i++) {
     const n = on(i);
+    if (n.holiday) return say(false, HOLIDAY);
     if (n.open) return say(false, `Opens ${DAY_SHORT[(z.day + i) % 7]} ${fmtTime(n.open)}`);
   }
   return say(false, 'Hours');

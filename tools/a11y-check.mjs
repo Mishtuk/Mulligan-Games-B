@@ -1,7 +1,7 @@
 // npm run a11y [baseUrl]: accessibility and motion checks in real Chrome (CDP). Needs `npm run build` first.
 // Without a URL it serves dist/ itself on port 4399. Checks: 200% text zoom on all paths at 1280/390/320 (no sideways
 // scroll, no clipped text), tilted text stays within 3deg and nothing sits on top of text, drawn shapes are aria-hidden,
-// body text >= .8rem, Home's sets and hands of cards, reduced motion emulated => 0 animations and no transitions, forms: empty submit -> focused error summary, ?sent= -> success panel, and with scripts OFF every form posted for real (good and bad email) plus every :target result panel (success, waitlist, error) visible and in view at 100% and 200% text.
+// body text >= .8rem, headings in order and pictures with a size on the page as drawn, Home's sets and hands of cards, reduced motion emulated => 0 animations and no transitions, forms: empty submit -> focused error summary, ?sent= -> success panel, and with scripts OFF every form posted for real (good and bad email) plus every :target result panel (success, waitlist, error) visible and in view at 100% and 200% text.
 import { spawn } from 'node:child_process';
 import { launch, sleep } from './cdp.mjs';
 
@@ -62,14 +62,14 @@ const wordProbe = `(() => { const out = [], sel = '.pocket-title, .chip, .btn, b
    const tops = new Set([...r.getClientRects()].filter((q) => q.width).map((q) => Math.round(q.top / 4))); if (tops.size > 1 && getComputedStyle(n.parentElement).visibility !== 'hidden') out.push(m[0] + ' in ' + e.tagName + '.' + e.className); } } }
  return [...new Set(out)].slice(0, 8); })()`;
 
-// Text contrast on Home: text in the page is made transparent, the page is screenshotted, and every sample
+// Text contrast on Home, header and footer too: text in the page is made transparent, the page is screenshotted, and every sample
 // of the pixels behind each line of text (5x3 grid, worst one counts) must reach 4.5:1 (3:1 at 24px+). Unlike check-site's
 // GROUND this does not skip text on boxes, so the set pictures and the coloured panels are measured.
 const contrastProbe = `async (p) => { const f = [], im = await createImageBitmap(new Blob([Uint8Array.from(atob(p), (c) => c.charCodeAt())])),
  c = new OffscreenCanvas(im.width, im.height).getContext('2d'), k = im.width / innerWidth; c.drawImage(im, 0, 0);
  const Y = (a) => { const [r, g, b] = a.map((v) => ((v /= 255) <= .04 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * r + .7152 * g + .0722 * b; };
  let n = 0;
- for (const e of document.querySelectorAll('main *')) { if (e.closest('.hand .card:not(.up),.hand .back,.pick,[inert]') || ![...e.childNodes].some((x) => x.nodeType === 3 && x.textContent.trim()) || e.closest('[hidden],.vh,[aria-hidden=true]')) continue;
+ for (const e of document.querySelectorAll('header *, main *, footer *')) { if (e.closest('.hand .card:not(.up),.hand .back,.pick,[inert]') || ![...e.childNodes].some((x) => x.nodeType === 3 && x.textContent.trim()) || e.closest('[hidden],.vh,[aria-hidden=true]')) continue;
   const s = getComputedStyle(e), range = document.createRange(), lines = []; for (const x of e.childNodes) if (x.nodeType === 3 && x.textContent.trim()) { range.selectNodeContents(x); lines.push(...range.getClientRects()); }
   if (s.visibility === 'hidden' || !lines.length) continue; n++;
   const m = s.color.match(/[\\d.]+/g).map(Number), al = m[3] ?? 1; let worst = 99;
@@ -79,6 +79,13 @@ const contrastProbe = `async (p) => { const f = [], im = await createImageBitmap
   if (worst < (parseFloat(s.fontSize) >= 24 ? 3 : 4.5)) f.push('contrast ' + worst.toFixed(2) + ' ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 24)); }
  return { n, f: [...new Set(f)].slice(0, 8) }; }`;
 
+// The page as drawn, scripts done: one h1 and it comes first, no heading level skipped, and every picture carries its size.
+const drawnProbe = `(() => { const out = [], hs = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[inert],[aria-hidden=true]')), lv = hs.map((e) => +e.tagName[1]);
+ if (lv[0] !== 1 || lv.filter((n) => n === 1).length !== 1) out.push('one h1, first: got ' + lv.join(' '));
+ lv.forEach((n, i) => { if (i && n > lv[i - 1] + 1) out.push('h' + lv[i - 1] + ' to h' + n + ' at "' + hs[i].textContent.trim().slice(0, 30) + '"'); });
+ for (const i of document.querySelectorAll('img')) if (!(i.getAttribute('width') > 0 && i.getAttribute('height') > 0)) out.push('picture without width and height: ' + (i.getAttribute('src') || i.outerHTML.slice(0, 80)));
+ return out.slice(0, 8); })()`;
+
 const b = await launch();
 // The profile is shared, so every page states its theme first (dark is the site default).
 const themed = async (t, th) => t.cdp('Page.addScriptToEvaluateOnNewDocument', { source: th === 'light' ? "try{localStorage.setItem('theme','light')}catch{}" : "try{localStorage.removeItem('theme')}catch{}" });
@@ -87,6 +94,7 @@ try {
   for (const w of [1280, 390, 320]) for (const p of PATHS) {
     const t = await b.page({ w, h: 800 });
     await t.go(base + p);
+    if (w !== 320) { await settle(t); const d = await t.ev(drawnProbe); if (d.length) ok(false, `drawn page ${w} ${p}: ${d.join('; ')}`); }
     await t.ev(`document.documentElement.style.fontSize='200%'`); await settle(t);
     const r = await t.ev(zoomProbe); if (r.length) ok(false, `zoom 200% ${w} ${p}: ${r.join('; ')}`);
     if (w !== 320) {
@@ -102,14 +110,15 @@ try {
   // 1d. contrast behind all text of Home but the cards still held in the fan (4.5:1, 3:1 at 24px+), 390 and 1280
   for (const th of ['dark', 'light']) for (const w of [390, 1280]) {
     const t = await b.page({ w, h: 800, reduce: true }); await themed(t, th); await t.go(base + '/'); // reduced motion: nothing turns between the picture and the reading
+    await until(t, `document.getElementById('check').hidden`, 10000); // live data is in: it may add a line, which would move everything between the picture and the reading
     ok(await t.ev(`document.documentElement.dataset.theme`) === th, `contrast pass runs in the ${th} theme`);
-    await t.ev(`document.querySelectorAll('main img[src]').forEach((i) => (i.loading = 'eager')); document.querySelectorAll('main *').forEach((e) => { e.style.setProperty('color', 'transparent', 'important'); e.style.setProperty('text-shadow', 'none', 'important'); e.style.setProperty('transition', 'none', 'important'); })`); await until(t, `[...document.querySelectorAll('main img[src]')].every((i) => i.complete)`); await settle(t);
+    await t.ev(`document.querySelectorAll('img[src]').forEach((i) => (i.loading = 'eager')); document.querySelectorAll('header *, main *, footer *').forEach((e) => { e.style.setProperty('color', 'transparent', 'important'); e.style.setProperty('text-shadow', 'none', 'important'); e.style.setProperty('transition', 'none', 'important'); })`); await until(t, `[...document.querySelectorAll('img[src]')].every((i) => i.complete)`); await settle(t);
     const h = await t.ev(`document.documentElement.scrollHeight`);
     await t.cdp('Emulation.setDeviceMetricsOverride', { width: w, height: Math.min(h, 16000), deviceScaleFactor: 1, mobile: w < 600 }); await settle(t);
-    await t.ev(`document.documentElement.scrollTop = 0`);
+    await t.ev(`document.documentElement.scrollTop = 0; new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(0))))`); // the transparent text must be painted
     const shot = await t.cdp('Page.captureScreenshot', { format: 'png' }); if (process.env.SCRIM_SHOT) (await import('node:fs')).writeFileSync(process.env.SCRIM_SHOT + w + '.png', Buffer.from(shot.data, 'base64'));
     // colours come from the live page, so restore them for reading getComputedStyle while the screenshot holds the pixels
-    await t.ev(`document.querySelectorAll('main *').forEach((e) => { e.style.removeProperty('color'); e.style.removeProperty('text-shadow'); })`);
+    await t.ev(`document.querySelectorAll('header *, main *, footer *').forEach((e) => { e.style.removeProperty('color'); e.style.removeProperty('text-shadow'); })`);
     const r = await t.ev(`(${contrastProbe})("${shot.data}")`);
     ok(r.n >= 20, `text contrast ${th} @${w}: only ${r.n} text nodes found on Home`);
     for (const m of r.f) ok(false, `text contrast ${th} @${w}: ${m}`);

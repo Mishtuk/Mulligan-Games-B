@@ -24,7 +24,7 @@ const HOME = /(href=["'])\/(["'])/g;     // href="/"
 const HASH_HOME = /(["'`])\/(#[\w-]*["'`])/g; // '/#x' style
 const rewrite = (s) => s.replace(REF, `$1${BASE}/`).replace(HOME, `$1${BASE}/$2`).replace(HASH_HOME, `$1${BASE}/$2`);
 
-const STYLE = `<style>.preview-banner{background:var(--accent2,#5B2A86);color:var(--on-accent2,#fff);font-family:var(--font-body,system-ui,sans-serif);padding:.15rem var(--gutter,16px);text-align:center;min-height:28px;font-size:.875rem;line-height:1.3;display:flex;align-items:center;justify-content:center}.preview-msg{margin:1rem 0;padding:.75rem 1rem;border:3px solid var(--line,#1B1030);border-radius:5px;background:var(--bg2,#DDF0FB);color:var(--text,#1B1030);font-weight:700}</style>`;
+const STYLE = `<style>.preview-banner{background:var(--main,#f58b4c);color:var(--main-text,#16130f);font-family:var(--body,system-ui,sans-serif);font-weight:600;padding:.15rem 16px;text-align:center;min-height:28px;font-size:.875rem;line-height:1.3;display:flex;align-items:center;justify-content:center}.preview-msg{margin:1rem 0;padding:.75rem 1rem;border:2px solid var(--on-paper,#16130f);background:var(--paper,#f4eee0);color:var(--on-paper,#16130f);font-weight:700}</style>`;
 const BANNER = `<div class="preview-banner" role="note">Preview of a concept site. Forms don't send here.</div>`;
 const ADMIN_BANNER = `<div class="preview-banner" role="note">Demo: changes stay in this browser. Nothing here reaches the store or its website.</div>`;
 
@@ -88,7 +88,7 @@ document.addEventListener('submit', (e) => {
 <p>This is a preview of a concept site, so there is nothing on the other end of the form. Nothing you typed was sent.</p>
 <p><a href="${BASE}/">Back to the preview home page</a></p></main></body></html>
 `);
-  fs.writeFileSync(path.join(out, 'preview-form.css'), `body{margin:0;background:#FAF8FF;color:#1B1030;font:1.125rem/1.5 system-ui,sans-serif}main{max-width:40rem;margin:0 auto;padding:2rem 1rem}a{color:#5B2A86;display:inline-block;padding:.75rem 0;min-height:48px}\n`);
+  fs.writeFileSync(path.join(out, 'preview-form.css'), `body{margin:0;background:#0c0b0a;color:#f4eee0;font:1.125rem/1.5 system-ui,sans-serif}main{max-width:40rem;margin:0 auto;padding:2rem 1rem}a{color:#f58b4c;display:inline-block;padding:.75rem 0;min-height:48px}\n`);
 }
 
 // Runs after previewPass, so the copied code keeps its own paths. Every module the demo imports goes to demo/ with its folder.

@@ -2,12 +2,12 @@
 import { fmtTime } from './hours.js';
 import { isOut } from './releases.js';
 import { draw, icon, inkFor, layers, suitOf, suitOfGame, suitsOf } from './art.js';
-import { champLine, dayParts, fold, joins, money, seatHref, seatText, seatWord, state } from './nights.js';
+import { backOn, champLine, dayParts, fold, joins, money, seatHref, seatText, seatWord, state, stateWord } from './nights.js';
 
 const tpl = document.getElementById('card-t');
 export const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 export const link = (href, text, cls) => { const a = el('a', cls, text); a.href = href; return a; };
-export const pic = (p) => ({ src: p.webp[0][0], srcset: p.webp.map(([u, w]) => u + ' ' + w + 'w').join(', ') });
+export const pic = (p) => ({ width: p.width, height: p.height, src: p.webp[0][0], srcset: p.webp.map(([u, w]) => u + ' ' + w + 'w').join(', ') });
 
 function card({ cls, ink, top, big, suits = [], art, lead, note, rows = [], foot, pick, tag }) {
   const c = tpl.content.firstElementChild.cloneNode(true), $ = (s) => c.querySelector(s);
@@ -24,12 +24,12 @@ function card({ cls, ink, top, big, suits = [], art, lead, note, rows = [], foot
   return c;
 }
 
-function eventRow(e, isToday, min, linked = true) {
-  const li = el('li', 'st-' + state(e, isToday, min)), s = state(e, isToday, min), what = el('span'), facts = [money(e.fee_cents), s === 'full' ? 'Full' : s === 'free' ? seatText(e) : ''].filter(Boolean).join(', ');
+function eventRow(e, d, min, linked = true) {
+  const s = state(e, !d.i, min, d.doors), li = el('li', 'st-' + s), word = stateWord(e, s), what = el('span'), facts = [money(e.fee_cents), s === 'full' ? 'Full' : s === 'free' ? seatText(e) : ''].filter(Boolean).join(', ');
   if (e.time) li.append(el('b', '', fmtTime(e.time))); else li.classList.add('untimed'); li.append(what);
   what.append(el('span', 'name', e.title), ' ');
   const small = el('small');
-  if (s === 'off') small.append('Cancelled'); else if (s === 'on') small.append('On now'); else if (s === 'past') small.append('Started earlier');
+  if (word) small.append(word);
   else { if (!e.time) small.append('Time to be announced. '); if (facts) small.append(facts + '. '); if (!joins(e)) small.append('Just come in'); else if (linked) small.append(link(seatHref(e), seatWord(e), 'seat')); }
   what.append(small); return li;
 }
@@ -38,18 +38,18 @@ export function dayCards(week, min) {
   let left = ''; const used = {};
   return week.map((d) => {
     const today = d.i === 0, when = d.name + ', ' + d.mon + ' ' + d.dom;
-    if (!d.hours && !d.events.length) {
-      const back = [...week.slice(d.i + 1), ...week].find((x) => x.doors.open), first = back?.events.find((e) => !e.cancelled); left = 'night';
-      return card({ cls: 'shut', ink: 'night', top: d.short, big: d.dom, art: [['s-closed']], lead: d.name + 's we rest', note: back ? 'Back on ' + back.name + ' at ' + fmtTime(back.doors.open) + (first ? ' with ' + first.title + '.' : '.') : '', foot: 'Closed ' + d.name, pick: 'Pick up ' + when + ', closed', tag: [d.short + ' ' + d.dom, 'Closed'] });
+    if (d.shut) {
+      left = 'night';
+      return card({ cls: 'shut', ink: 'night', top: d.short, big: d.dom, art: [['s-closed']], lead: d.name + 's we rest', note: [backOn(d), ...d.off].join(' '), foot: 'Closed ' + d.name, pick: 'Pick up ' + when + ', closed', tag: [d.short + ' ' + d.dom, 'Closed'] });
     }
     const suits = suitsOf(d.events), lead = suits[0] ?? 'fan'; let ink = inkFor(lead, [left]);
     if (used[ink]) { const other = inkFor(lead, [left, ink]); if (!used[other]) ink = other; }
     if (!suits.length) ink = left === 'yellow' ? 'blue' : 'yellow';
     used[ink] = 1; left = ink;
-    const show = d.events.length > 5 ? d.events.slice(0, 4) : d.events, open = show.filter((e) => joins(e) && /free|full/.test(state(e, today, min))), [next] = open, rows = show.map((e) => eventRow(e, today, min, show.length < 4 || e === next)); // a full card has room for one 48px link; the list has them all
+    const show = d.events.length > 5 ? d.events.slice(0, 4) : d.events, open = show.filter((e) => joins(e) && /free|full/.test(state(e, today, min, d.doors))), [next] = open, rows = show.map((e) => eventRow(e, d, min, show.length < 4 || e === next)); // a full card has room for one 48px link; the list has them all
     const more = d.events.length - show.length, jump = more > 0 ? '+' + more + (today ? ' more tonight' : ' more that day') : show.length > 3 && open.length > 1 ? 'Hold a seat for the others' : '', foot = jump ? link('#day-' + d.date, jump, 'more') : d.doors.line;
     const c = card({ cls: 'night n' + Math.min(show.length, 5), ink, top: d.short, big: d.dom, suits, art: layers(d.events, +d.dom + 1), lead: today ? 'Tonight' : d.i === 1 ? 'Tomorrow' : d.name, rows, foot,
-      note: d.events.length ? '' : 'Nothing is booked. Free play, so come in and use a table.', pick: 'Pick up ' + when + ', ' + (d.events.map((e) => e.title).join(', ') || 'free play') });
+      note: d.events.length || !d.doors.open ? '' : 'Nothing is booked. Free play, so come in and use a table.', pick: 'Pick up ' + when + ', ' + (d.events.map((e) => e.title).join(', ') || 'free play') });
     return c;
   });
 }

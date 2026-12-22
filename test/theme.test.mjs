@@ -58,12 +58,3 @@ test('CSS: 48px round button that Tab can always reach', () => {
   assert.match(css, /\.theme \{[^}]*width: 48px; height: 48px[^}]*border-radius: 50%/);
   assert.doesNotMatch(css.match(/\.theme\.away[^}]*\}/)[0], /visibility|display/);
 });
-
-test('Pages build: theme-init.js ships under the base path, external, first in head', { skip: !fs.existsSync(path.join(root, 'dist-pages/index.html')) }, () => {
-  const h = fs.readFileSync(path.join(root, 'dist-pages/index.html'), 'utf8');
-  assert.match(h, /<html lang="en" data-theme="dark"[ >]/);
-  assert.match(h, /<script src="\/Mulligan-Games-B\/js\/theme-init\.js"><\/script>/);
-  assert.ok(fs.existsSync(path.join(root, 'dist-pages/js/theme-init.js')));
-  assert.ok(h.indexOf('theme-init.js') < h.indexOf('<title>'));
-  assert.doesNotMatch(h.replace(/<script type="(?:application\/(?:ld\+)?json)"[^>]*>[\s\S]*?<\/script>/g, ''), /<script(?![^>]*\ssrc=)[^>]*>/, 'no inline script');
-});

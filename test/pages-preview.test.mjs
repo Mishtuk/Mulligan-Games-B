@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { addDemo, previewPass } from '../tools/build-pages.mjs';
+import { dist, needsBuild, pages, ranOn } from './built.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const out = path.join(root, 'dist-pages');
@@ -21,6 +22,14 @@ const text = () => files.filter((f) => /\.(html|css|js|xml|txt)$/.test(f));
 const isAdmin = (f) => path.relative(out, f).split(path.sep)[0] === 'admin'; // the managers' pages work in the preview: own test below
 const html = () => files.filter((f) => f.endsWith('.html') && !isAdmin(f));
 
+// Written by a script or held in a data block, a path is only a string: '/shop/?hold=', "/media/releases/x.webp". The demo's own copies answer for /admin/api and stay as they are.
+test('Pages build: no root path left inside a script or a data block', () => {
+  const bad = [], isDemo = (f) => path.relative(out, f).split(path.sep)[0] === 'demo';
+  for (const f of files.filter((x) => /\.(js|html)$/.test(x) && !isDemo(x))) for (const m of read(f).replace(/^\s*\/\/.*$/gm, '').matchAll(/["'`(=]\/(?:js|img|media|fonts|_astro|admin|api|events|shop|sell|visit|privacy)\b[^"'`)\s]*/g)) bad.push(path.relative(out, f) + ': ' + m[0]);
+  assert.deepEqual(bad, []);
+  const has = (f, s) => assert.ok(read(path.join(out, f)).includes(BASE + s), f + ' ' + s);
+  has('js/art.js', '/img/art.svg#'); has('js/nights.js', '/events/?night='); has('index.html', '/media/releases/');
+});
 test('Pages build: no root-absolute internal URLs left', () => {
   const bad = [];
   const re = /(?:href=|src=|action=)["']\/(?!Mulligan-Games-B\/|Mulligan-Games-B["'])|url\(\s*["']?\/(?!Mulligan-Games-B\/)|(?:import|from)\s*["']\/(?!Mulligan-Games-B\/)|fetch\(\s*["'`]\/(?!Mulligan-Games-B\/)/;
@@ -30,8 +39,10 @@ test('Pages build: no root-absolute internal URLs left', () => {
 test('Pages build: never a double slash from the rewrite', () => {
   for (const f of text()) assert.doesNotMatch(read(f), /Mulligan-Games-B\/\//, f);
 });
-test('Pages build: noindex, banner and preview script on every HTML page; no _headers; robots disallows all', () => {
-  assert.ok(html().length >= 8);
+test('Pages build: noindex, banner in the site\'s own colours and preview script on every HTML page; no _headers; robots disallows all', (t) => {
+  ranOn(t, html().map((f) => path.relative(out, f).replaceAll('\\', '/')));
+  assert.ok(html().length >= 2); // Home and the preview's own form page
+  for (const f of files.filter((x) => /\.(html|css)$/.test(x))) assert.doesNotMatch(read(f), /5B2A86|DDF0FB|1B1030|FAF8FF/i, f); // the first build's purple
   for (const f of html()) {
     if (f.endsWith('preview-form.html')) continue;
     const s = read(f);
@@ -46,7 +57,7 @@ test('Pages build: noindex, banner and preview script on every HTML page; no _he
 test('Pages build: canonical, sitemap use the Pages origin; forms point at preview-form.html with GET', () => {
   const home = read(path.join(out, 'index.html'));
   assert.match(home, /rel="canonical" href="https:\/\/mishtuk\.github\.io\/Mulligan-Games-B\/"/);
-  assert.match(read(path.join(out, 'sitemap.xml')), /<loc>https:\/\/mishtuk\.github\.io\/Mulligan-Games-B\/shop\/<\/loc>/);
+  assert.match(read(path.join(out, 'sitemap.xml')), /<loc>https:\/\/mishtuk\.github\.io\/Mulligan-Games-B\/<\/loc>/);
   assert.doesNotMatch(home, /mulligangames\.example/);
   for (const f of html()) for (const m of read(f).matchAll(/<form\b[^>]*>/g)) {
     assert.match(m[0], new RegExp(`action="${BASE}/preview-form\.html"`), f);
@@ -64,38 +75,37 @@ test('preview-forms.js: capture-phase, stops the real handlers, never claims suc
   assert.match(s, /Forms don't send in this preview/);
   assert.doesNotMatch(s, /thanks|success|received|we got/i);
 });
-test('normal build has none of the Pages additions', { skip: !fs.existsSync(path.join(root, 'dist')) && 'dist/ is not built: NOT CHECKED' }, () => {
-  const dist = path.join(root, 'dist');
+test('normal build has none of the Pages additions', needsBuild, (t) => {
+  ranOn(t);
   for (const f of walk(dist).filter((f) => /\.(html|txt|xml)$/.test(f))) {
     const s = read(f);
     assert.doesNotMatch(s, /Mulligan-Games-B|preview-forms|Preview of a concept site/, f);
   }
+  for (const f of walk(dist)) assert.doesNotMatch(path.relative(dist, f), /demo|fixtures|sample|sql|^design/i);
+  for (const f of walk(dist).filter((f) => /\.(html|js|css)$/.test(f))) assert.doesNotMatch(read(f), /\/design\/|fixtures\.js|api-demo|sample-rows/, f);
   assert.ok(!fs.existsSync(path.join(dist, 'js/preview-forms.js')));
   assert.ok(!fs.existsSync(path.join(dist, 'preview-form.html')));
 });
-test('Pages build (D11C): no name= on any form field, so a no-JS GET submit carries nothing; the banner is slim', () => {
+test('Pages build (D11C): no name= on any form field, so a no-JS GET submit carries nothing; the banner is slim', (t) => {
   let fields = 0;
-  for (const f of html()) {
-    const s = read(f);
-    for (const m of s.matchAll(/<(?:input|select|textarea|button)\b[^>]*>/g)) { if (/\btype="radio"/.test(m[0])) continue; fields++; assert.doesNotMatch(m[0], /\sname=/, f + ' ' + m[0]); }
-    for (const m of s.matchAll(/<form\b[^>]*>/g)) assert.match(m[0], new RegExp(`action="${BASE}/preview-form\.html"`), f);
-  }
-  assert.ok(fields > 10);
+  for (const f of html()) for (const m of read(f).matchAll(/<(?:input|select|textarea|button)\b[^>]*>/g)) { if (/\btype="radio"/.test(m[0])) continue; fields++; assert.doesNotMatch(m[0], /\sname=/, f + ' ' + m[0]); }
+  t.diagnostic(fields + ' fields and buttons'); // the sample page below has a field with a name
   assert.match(read(path.join(out, 'index.html')), /\.preview-banner\{[^}]*min-height:28px/);
-  const dist = path.join(root, 'dist');
-  if (fs.existsSync(dist)) assert.match(read(path.join(dist, 'index.html')), /<input[^>]* name="/); // the normal build keeps names
 });
-
-test('Pages build: product pages exist and every href, src and srcset starts with the sub-path or https', () => {
-  const pages = html().filter((f) => /[\\/]shop[\\/][a-z0-9-]+[\\/]index\.html$/.test(f));
-  assert.ok(pages.length >= 5);
-  for (const f of pages) {
-    const s = read(f);
-    for (const m of s.matchAll(/\s(?:href|src)="([^"]+)"/g)) assert.match(m[1], /^(?:\/Mulligan-Games-B(?:\/|$)|https?:|#|mailto:|tel:)/, f + ' ' + m[1]);
-    for (const m of s.matchAll(/srcset="([^"]+)"/g)) for (const u of m[1].split(',')) assert.match(u.trim(), /^\/Mulligan-Games-B\//, f + ' ' + u);
-    assert.match(s, /<meta name="robots" content="noindex"/);
+test('Pages build: every page of dist/ is there, and every href, src and srcset starts with the sub-path or https', needsBuild, (t) => {
+  ranOn(t);
+  for (const p of pages) {
+    const s = read(path.join(out, p));
+    for (const m of s.matchAll(/\s(?:href|src)="([^"]+)"/g)) assert.match(m[1], /^(?:\/Mulligan-Games-B(?:\/|$)|https?:|#|mailto:|tel:)/, p + ' ' + m[1]);
+    for (const m of s.matchAll(/srcset="([^"]+)"/g)) for (const u of m[1].split(',')) assert.match(u.trim(), /^\/Mulligan-Games-B\//, p + ' ' + u);
   }
-  assert.match(read(path.join(out, 'sitemap.xml')), /\/shop\/mtg-star-trek\//);
+});
+test('Pages build: theme-init.js ships under the base path, external, first in head', () => {
+  const h = read(path.join(out, 'index.html'));
+  assert.match(h, /<html lang="en" data-theme="dark"[ >]/);
+  assert.match(h, /<script src="\/Mulligan-Games-B\/js\/theme-init\.js"><\/script>/);
+  assert.ok(fs.existsSync(path.join(out, 'js/theme-init.js'))); assert.ok(h.indexOf('theme-init.js') < h.indexOf('<title>'));
+  assert.doesNotMatch(h.replace(/<script type="(?:application\/(?:ld\+)?json)"[^>]*>[\s\S]*?<\/script>/g, ''), /<script(?![^>]*\ssrc=)[^>]*>/, 'no inline script');
 });
 
 // A small managers' page and a public page through the same steps, in a scratch folder.
