@@ -1,0 +1,11 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+---
+<Admin name="Log">
+<script is:inline slot="head" type="module" src="/js/admin/log.js"></script>
+<div class="top"><h1 id="main" tabindex="-1">Log</h1></div>
+<div class="paper slip after"><div id="list"><p class="wait">Loading</p></div></div>
+<Fragment slot="side">
+<div class="idle"><form class="find" role="search"><label class="whole"><span>Find</span><input type="search" id="find" autocomplete="off"></label><label><span>Person</span><select id="who"><option value="">Everybody</option></select></label><label><span>Area</span><select id="area"><option value="">Everything</option></select></label></form><p class="lede"><span id="many" role="status"></span> It shows the last 500, from the last 180 days. Inbox lines give a number and no name, on purpose.</p></div>
+</Fragment>
+</Admin>

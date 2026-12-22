@@ -1,0 +1,65 @@
+// The managers' screens: the words they share with the website, money as typed, notes of unsaved changes, and the number on Inbox.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import worker from '../src/worker.js';
+import { makeD1 } from '../src/worker/d1-shim.js';
+import { storeNow } from '../src/worker/store-day.js';
+import { addDays } from '../src/lib/seed-events.js';
+import { decide, settle } from '../public/js/admin/late.js';
+import { asLive, cents, mailTo, sentence, siteWord } from '../public/js/admin/words.js';
+
+const SCHEMA = fs.readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
+
+test('Inbox counts a want list that is put aside again once its date has passed', async () => {
+  const DB = makeD1(SCHEMA), { today } = storeNow();
+  const count = async () => (await (await worker.fetch(new Request('http://localhost/admin/api/me'), { DB, LOCAL: '1' })).json()).counts.requests;
+  const add = (until, done = 0) => DB.raw.prepare("INSERT INTO requests (name, email, game, cards, until, done) VALUES ('Ann', 'ann@example.com', 'magic', 'Sol Ring', ?, ?)").run(until, done);
+  add(null); assert.equal(await count(), 1, 'never put aside');
+  add(addDays(today, -1)); assert.equal(await count(), 2, 'its date passed yesterday');
+  add(today); assert.equal(await count(), 2, 'aside until today: the day is not over');
+  add(addDays(today, 1)); assert.equal(await count(), 2, 'aside until tomorrow');
+  add(''); assert.equal(await count(), 3, 'an empty date');
+  add(null, 1); add(addDays(today, -1), 1); assert.equal(await count(), 3, 'done');
+});
+
+test('money: read as typed, or asked again', () => {
+  for (const [s, c] of [['', null], ['3', 300], ['3.5', 350], ['.5', 50], ['$3.50', 350], ['1,200', 120000], ['0', 0]]) assert.equal(cents(s), c, s);
+  for (const s of ['3,50', 'five', '-3', '3.505', '1,20', '$', '.']) assert.equal(cents(s), undefined, s);
+});
+
+test('a night has the word the website shows', () => {
+  const e = { id: 'a', date: '2099-01-02', time: '18:00', game: 'magic', title: 'Draft', seats: 2, fee_cents: 1500, signup_url: '', cancelled: 0, hidden: 0, shut: 0, seated: 0, waiting: 0 }, word = (more) => siteWord(asLive({ ...e, ...more }), false, 0, {});
+  assert.equal(word({ seated: 1 }), 'Hold a seat'); assert.equal(word({ seated: 2 }), 'Full: join the waitlist');
+  assert.equal(word({ seated: 1, waiting: 1 }), 'Full: join the waitlist', 'somebody waits: the free seat is theirs');
+  assert.equal(word({ cancelled: 1 }), 'Cancelled'); assert.equal(word({ shut: 1 }), 'Cancelled', 'outside the hours of its date');
+});
+
+test('an address cannot add a reader or a subject to the mail', () => {
+  assert.equal(mailTo('ann@example.com'), 'mailto:ann@example.com');
+  assert.doesNotMatch(mailTo('a?bcc=b@example.com&subject=x,c@example.com#'), /[?&,#]/);
+});
+
+test('the log says what a player typed as it is', () => {
+  const X = '<img src=x onerror=alert(1)>';
+  assert.equal(sentence({ area: 'items', action: 'add', row_id: '1', label: X, after: { qty: 1 } }), 'Added ' + X + ', quantity 1.');
+});
+
+// ---- a price or a quantity that may not have arrived ----
+const NOW = 1e12, note = { id: 'i1', name: 'Sol Ring', field: 'qty', old: 2, value: 1, at: NOW - 5000 };
+test('a note: saved, sent again, or asked about', () => {
+  assert.equal(decide(note, { qty: 1 }, NOW), 'saved'); assert.equal(decide(note, { qty: 2 }, NOW), 'send');
+  assert.equal(decide(note, { qty: 0 }, NOW), 'ask', 'somebody else changed it'); assert.equal(decide(note, undefined, NOW), 'ask', 'the item is not there');
+  assert.equal(decide({ ...note, at: NOW - 599e3 }, { qty: 2 }, NOW), 'send'); assert.equal(decide({ ...note, at: NOW - 6e5 }, { qty: 2 }, NOW), 'ask', 'ten minutes old');
+  assert.equal(decide({ ...note, field: 'price_cents', old: null, value: 300 }, { price_cents: null }, NOW), 'send', 'it had no price');
+});
+test('settling a note looks first, and never sends over a change of somebody else', async () => {
+  const run = async (qty, patch = { ok: true }) => {
+    const calls = [], api = async (method, path, body) => { calls.push(method); return method === 'GET' ? { ok: true, data: { rows: [{ id: 'i1', qty }] } } : { ...patch, data: { row: { id: 'i1', ...body } } }; };
+    return [await settle({ ...note, at: Date.now() - 5000 }, api), calls.join()];
+  };
+  assert.deepEqual(await run(1), [{ done: { id: 'i1', qty: 1 } }, 'GET']); assert.deepEqual(await run(0), [{ ask: { id: 'i1', qty: 0 } }, 'GET']);
+  assert.deepEqual(await run(2), [{ done: { id: 'i1', qty: 1 } }, 'GET,PATCH']);
+  const [bad] = await run(2, { ok: false }); assert.equal(bad.sent, true); assert.equal(bad.bad.ok, false);
+  const down = await settle(note, async () => ({ ok: false, data: { error: 'No connection.' } })); assert.equal(down.bad.ok, false); assert.equal(down.sent, undefined, 'nothing was sent');
+});

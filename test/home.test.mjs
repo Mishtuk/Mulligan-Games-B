@@ -197,7 +197,7 @@ test('fault 7: the aside is data; Home starts over on a new store date or after 
   assert.equal(isOld(at('2026-12-26T20:00:00Z'), at('2026-12-26T21:00:00Z'), TZ), true);
   assert.equal(isOld(at('2026-12-27T04:50:00Z'), at('2026-12-27T05:01:00Z'), TZ), true, 'midnight in Warminster');
   assert.equal(isOld(at('2026-12-26T23:50:00Z'), at('2026-12-27T00:10:00Z'), TZ), false, 'midnight in UTC is not a new day');
-  for (const f of fs.readdirSync(path.join(root, 'public/js'))) if (f !== 'home.js') assert.doesNotMatch(read('public/js/' + f), /isOld\(at|location\.reload\(\).*onLine/, f);
+  for (const f of fs.readdirSync(path.join(root, 'public/js')).filter((x) => x.endsWith('.js'))) if (f !== 'home.js') assert.doesNotMatch(read('public/js/' + f), /isOld\(at|location\.reload\(\).*onLine/, f);
   assert.match(read('public/js/home.js'), /navigator\.onLine && isOld\([^)]*\(\), tz\)\) location\.reload\(\)/);
 });
 

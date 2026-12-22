@@ -1,0 +1,9 @@
+---
+// Usual hours, the dates nobody has confirmed, and the championships that Events lists at any distance: what the scripts need to say what the website says.
+import store from '../../data/store.json';
+import events from '../../data/events.json';
+import { isShown } from '../../lib/events.js';
+import { jsonBlock } from '../../lib/site.js';
+const data = { hours: store.hours, holiday: store.notice && { from: store.notice.from, until: store.notice.until }, listed: events.oneoffs.filter((e) => e.date && isShown(e)).map((e) => e.id) };
+---
+<script type="application/json" id="hours-data" is:inline set:html={jsonBlock(data)}></script>

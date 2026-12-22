@@ -1,0 +1,33 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { productReleases } from '../../../lib/product.js';
+import { CONDS, GAMES, RULES } from '../../../lib/rules.js';
+import { COND, GAME } from '../../../../public/js/admin/words.js';
+---
+<Admin name="Shop items" current="Shop">
+<script is:inline slot="head" type="module" src="/js/admin/shop.js"></script>
+<div class="top"><h1 id="main" tabindex="-1">Shop items</h1><button class="btn" type="button" id="add">Add an item</button></div>
+<form class="find" role="search"><label><span>Find <span id="many" role="status"></span></span><input type="search" id="find" autocomplete="off"></label><label><span>Show</span><select id="only"><option value="all">Everything</option><option value="single">Singles</option><option value="sealed">Sealed</option><option value="other">Other</option><option value="gone">Sold out</option><option value="hidden">Off the website</option></select></label></form>
+<div class="paper slip"><div id="list"><p class="wait">Loading</p></div></div>
+<Fragment slot="side">
+<div class="idle wide-only"><p class="lede">Tap a name to change everything about it.</p></div>
+<dialog class="pane paper" id="form" aria-labelledby="form-h">
+  <div class="pane-top"><h2 id="form-h" tabindex="-1">Add a single</h2><button class="more close" type="button">Close</button></div>
+  <form novalidate>
+    <div class="back-text"></div>
+    <fieldset class="choose" data-f="kind"><legend>What is it</legend><div><label><input type="radio" name="kind" value="single"><span>Single</span></label><label><input type="radio" name="kind" value="sealed"><span>Sealed</span></label><label><input type="radio" name="kind" value="other"><span>Other</span></label></div><small></small></fieldset>
+    <div class="two"><div class="field" data-f="game"><label for="f-game">Game</label><select id="f-game" name="game" aria-describedby="f-game-s">{GAMES.map((g) => <option value={g}>{GAME[g]}</option>)}</select><small id="f-game-s"></small></div><div class="field" data-f="set_name"><label for="f-set_name">Set</label><input id="f-set_name" name="set_name" aria-describedby="f-set_name-s" type="text" autocomplete="off"><small id="f-set_name-s"></small></div></div>
+    <fieldset class="choose" data-f="cond"><legend>Condition</legend><div>{CONDS.map((c) => <label><input type="radio" name="cond" value={c} aria-label={COND[c]}><span>{c}</span></label>)}<label><input type="radio" name="cond" value="" aria-label="No condition"><span>None</span></label></div><small></small></fieldset>
+    <p class="added" id="last"></p>
+    <div class="field" data-f="name"><label for="f-name">Name</label><input id="f-name" name="name" aria-describedby="f-name-s" type="text" autocomplete="off"><small id="f-name-s"></small></div>
+    <div class="two"><div class="field" data-f="price_cents"><label for="f-price_cents">Price</label><input id="f-price_cents" name="price_cents" aria-describedby="f-price_cents-s" type="text" inputmode="decimal" autocomplete="off"><small id="f-price_cents-s">Empty: ask at the counter.</small></div><div class="field" data-f="qty"><label for="f-qty">Quantity</label><input id="f-qty" name="qty" aria-describedby="f-qty-s" type="text" inputmode="numeric" autocomplete="off"><small id="f-qty-s">Up to {RULES.items.qty.max}.</small></div></div>
+    <p class="warn" id="zero" role="status"></p>
+    <div class="tick" data-f="foil"><label><input type="checkbox" name="foil" value="1"><span>Foil</span></label><small></small></div>
+    <div class="field" data-f="release_id"><label for="f-release_id">Release page</label><select id="f-release_id" name="release_id" aria-describedby="f-release_id-s"><option value="">None</option>{productReleases().map((r) => <option value={r.id}>{r.name}</option>)}</select><small id="f-release_id-s">Also lists it on that set’s own page.</small></div>
+    <div class="said"></div>
+    <div class="acts foot-acts"><button class="btn" type="submit" id="again">Save and add another</button></div>
+    <div class="acts"><button class="more" type="submit" id="once">Save and close</button><span id="hide"></span></div>
+  </form>
+</dialog>
+</Fragment>
+</Admin>

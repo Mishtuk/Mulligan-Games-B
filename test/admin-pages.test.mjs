@@ -1,0 +1,49 @@
+// The managers' six built pages and their scripts: what may never be in them. test/built.mjs leaves these pages out of the public tests.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import events from '../src/data/events.json' with { type: 'json' };
+import store from '../src/data/store.json' with { type: 'json' };
+import { dist, html, read, root, walk } from './built.mjs';
+
+const PAGES = { '': 'Today', events: 'Events', shop: 'Shop items', sales: 'Sales', inbox: 'Inbox', log: 'Log' };
+const file = (p) => ['admin', p, 'index.html'].filter(Boolean).join('/');
+const skip = !fs.existsSync(path.join(dist, 'admin')) && 'dist/ is not built: run npm run build';
+const js = walk(path.join(root, 'public/js/admin')).map((f) => [path.basename(f), fs.readFileSync(f, 'utf8')]);
+const each = (fn) => { for (const [p, name] of Object.entries(PAGES)) fn(html(file(p)), name, p); };
+
+test('six pages, each with its own title and heading, none for search engines', { skip }, () => {
+  assert.equal(walk(path.join(dist, 'admin')).filter((f) => f.endsWith('.html')).length, 6);
+  each((s, name) => {
+    assert.match(s, new RegExp('<title>' + name + ', managers, Mulligan Games</title>'));
+    assert.equal(s.match(/<h1\b/g).length, 1, name + ': one h1');
+    assert.match(s, /<meta name="robots" content="noindex/, name); assert.doesNotMatch(s, /rel="canonical"|property="og:/, name);
+  });
+  assert.doesNotMatch(fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8'), /admin/);
+});
+
+test('nothing from the database, no email address, no demo and no sample rows in the live build', { skip }, () => {
+  const titles = [...events.weekly, ...events.oneoffs].map((e) => e.title);
+  each((s, name) => {
+    for (const t of titles) assert.ok(!s.includes(t), name + ' has the night ' + t);
+    assert.doesNotMatch(s, /[\w.+-]+@[\w-]+\.\w+/, name + ': an email address'); assert.doesNotMatch(s, /class="demo"|Sample:|fixtures/, name);
+  });
+  for (const f of walk(path.join(dist, 'js'))) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /Sample:|fixtures/, f);
+});
+
+test('typed text can only become text: no HTML sink, no inline script or style, in the pages and in their scripts', { skip }, () => {
+  assert.ok(js.length > 9);
+  for (const [f, s] of js) assert.doesNotMatch(s, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|createContextualFragment|setHTML|DOMParser|\beval\(|new Function|\sstyle=|\son\w+=["']/, f);
+  each((s, name) => {
+    assert.doesNotMatch(s, /<[^>]+\s(?:style|on\w+)=/i, name); assert.doesNotMatch(s, /<style/i, name);
+    for (const [, attrs] of s.matchAll(/<script\b([^>]*)>/g)) assert.match(attrs, /\bsrc="\/|type="application\/json"/, name + ': script' + attrs);
+    assert.doesNotMatch(s, /<form\b[^>]*\baction=/, name + ': a form that could put typed text in an address');
+  });
+});
+
+test("the scripts take the store's clock, and one list of limits", () => {
+  const ui = read('public/js/admin/ui.js');
+  assert.ok(ui.includes("'" + store.timezone + "'"), 'time zone of store.json');
+  assert.ok(ui.includes("from '../rules.js'"));
+});

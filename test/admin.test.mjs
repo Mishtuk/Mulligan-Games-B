@@ -336,7 +336,7 @@ test('people, not rows: lists, the check on fewer seats, moving up over the seat
   add(night, 'a@example.com', 4); add(night, 'b@example.com', 3); const waiting = add(night, 'c@example.com', 2, 1);
   const list = async () => (await api(env, 'GET', '/events')).rows.find((e) => e.id === night);
   assert.deepEqual([(await list()).seated, (await list()).waiting], [7, 2]);
-  assert.equal((await api(env, 'PATCH', '/events/' + night, { seats: 6 }, 422)).fields.seats, '7 already signed up');
+  assert.equal((await api(env, 'PATCH', '/events/' + night, { seats: 6 }, 422)).fields.seats, 'Not below 7, the seats taken');
   await api(env, 'PATCH', '/weekly/' + id, { seats: 6 });
   const seats = () => rows(env, 'SELECT seats FROM events WHERE weekly_id = ? ORDER BY date', id).map((r) => r.seats);
   assert.deepEqual(seats(), [6, 8, 6, 6], 'two rows, seven people: that date keeps its seats');

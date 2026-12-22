@@ -112,7 +112,7 @@ test('demo: list, add, change, hide, cancel, move up, done, delete, log, refusal
   api = await pageLoad();
   assert.ok(!(await names(api)).includes('Sample: green elf'));
   assert.equal((await api.stock()).data.items.find((i) => i.id === 'sample-item-1').price_cents, 1500);
-  assert.deepEqual((await ok(api, 'GET', 'me')).counts, { buylists: 0, requests: 1, contacts: 0 });
+  assert.deepEqual((await ok(api, 'GET', 'me')).counts, { buylists: 0, requests: 0, contacts: 0 }); // the want list is put aside
   assert.deepEqual((await ok(api, 'GET', 'log')).rows.map((l) => [l.action, l.area]).reverse(), [['add', 'events'], ['change', 'events'], ['change', 'items'], ['change', 'items'], ['add', 'weekly'],
     ['move up', 'signups'], ['done', 'contacts'], ['add', 'signups'], ['put aside', 'requests'], ['add', 'days'], ['delete', 'buylists']]);
   // The save is an ordinary SQLite file, and no row points at nothing.

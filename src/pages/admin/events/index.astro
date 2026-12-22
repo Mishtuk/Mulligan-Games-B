@@ -1,0 +1,55 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import Hours from '../_hours.astro';
+import Night from '../_night.astro';
+import { DAYS, fmtTime } from '../../../lib/hours.js';
+import { GAMES, RULES } from '../../../lib/rules.js';
+import { GAME } from '../../../../public/js/admin/words.js';
+const times = Array.from({ length: 37 }, (_, i) => String(6 + (i >> 1)).padStart(2, '0') + (i % 2 ? ':30' : ':00')); // 6am to midnight
+---
+<Admin name="Events">
+<script is:inline slot="head" type="module" src="/js/admin/events.js"></script>
+<div class="top"><h1 id="main" tabindex="-1">Events</h1><button class="btn" type="button" id="add">Add an event</button></div>
+<div class="pick-list" role="group" aria-label="Which list"><button type="button" data-list="coming" aria-pressed="true">Coming</button><button type="button" data-list="weekly" aria-pressed="false">Weekly</button><button type="button" data-list="own-hours" aria-pressed="false">Hours</button></div>
+<div class="paper slip coming"><div id="coming"><p class="wait">Loading</p></div></div>
+<Fragment slot="side">
+<div class="idle own-hours"><div class="top"><h2>Hours</h2><button class="more" type="button" id="add-day">Close or change a date</button></div><div class="paper slip"><div id="days"><p class="wait">Loading</p></div></div></div>
+<div class="idle weekly"><div class="top"><h2>Weekly nights</h2><button class="more" type="button" id="add-weekly">Add a weekly night</button></div><p class="lede">Each one fills in its dates, four weeks ahead.</p><div class="paper slip"><div id="weekly"><p class="wait">Loading</p></div></div></div>
+<Night />
+<dialog class="pane paper" id="form" aria-labelledby="form-h">
+  <div class="pane-top"><h2 id="form-h" tabindex="-1">Add an event</h2><button class="more close" type="button">Close</button></div>
+  <p class="sub" id="about"></p>
+  <form novalidate>
+    <div class="back-text"></div>
+    <div class="field" data-f="title"><label for="f-title">Title</label><input id="f-title" name="title" aria-describedby="f-title-s" type="text" autocomplete="off"><small id="f-title-s"></small></div>
+    <div class="two"><div class="field" data-f="day"><label for="f-day">Day</label><select id="f-day" name="day" aria-describedby="f-day-s">{[3, 4, 5, 6, 0, 1, 2].map((d) => <option value={d}>{DAYS[d]}</option>)}</select><small id="f-day-s"></small></div><div class="field" data-f="date"><label for="f-date">Date</label><input id="f-date" name="date" aria-describedby="f-date-s" type="date" autocomplete="off"><small id="f-date-s"></small></div><div class="field" data-f="time"><label for="f-time">Start</label><input id="f-time" name="time" aria-describedby="f-time-s" type="time" autocomplete="off"><small id="f-time-s">Empty: time to be announced.</small></div></div>
+    <p class="warn" id="past" role="status"></p>
+    <div class="field" data-f="game"><label for="f-game">Game</label><select id="f-game" name="game" aria-describedby="f-game-s">{GAMES.map((g) => <option value={g}>{GAME[g]}</option>)}</select><small id="f-game-s"></small></div>
+    <div class="two"><div class="field" data-f="fee_cents"><label for="f-fee_cents">Fee</label><input id="f-fee_cents" name="fee_cents" aria-describedby="f-fee_cents-s" type="text" inputmode="decimal" autocomplete="off"><small id="f-fee_cents-s">Such as 5 or $7.50. Empty: no fee shown.</small></div><div class="field" data-f="seats"><label for="f-seats">Seats</label><input id="f-seats" name="seats" aria-describedby="f-seats-s" type="text" inputmode="numeric" autocomplete="off"><small id="f-seats-s">Up to {RULES.events.seats.max}. Empty: no limit.</small></div></div>
+    <p class="sub" id="reach"></p>
+    <section class="shown" aria-label="As the website shows it"><p class="sub">As the website shows it</p><ul class="rows" id="as-site"><li class="row"><b class="time"></b><span class="what"><span class="name"></span> <small class="plain"></small></span><span class="fee"></span><span class="last"></span></li></ul><p class="sub" id="why" role="status"></p></section>
+    <div class="field" data-f="notes"><label for="f-notes">Notes <b class="public">Shown on the website</b></label><textarea id="f-notes" name="notes" aria-describedby="f-notes-s" rows="3"></textarea><small id="f-notes-s">Players read this under the event on Events, so keep it short. Up to {RULES.events.notes.max} characters.</small></div>
+    <div class="field" data-f="signup_url"><label for="f-signup_url">Sign-up link on another site</label><input id="f-signup_url" name="signup_url" aria-describedby="f-signup_url-s" type="url" inputmode="url" placeholder="https://" autocomplete="off"><small id="f-signup_url-s">Such as TopDeck. With a link, this website takes no sign-ups for the event.</small></div>
+    <p class="warn" id="linked" role="status"></p>
+    <div class="said"></div>
+    <div class="acts foot-acts"><button class="btn" type="submit">Save</button></div>
+    <div class="aside-acts" id="hide"></div>
+  </form>
+</dialog>
+<dialog class="pane paper" id="day" aria-labelledby="day-h">
+  <div class="pane-top"><h2 id="day-h" tabindex="-1">Close or change a date</h2><button class="more close" type="button">Close</button></div>
+  <p class="sub" id="day-about"></p>
+  <form novalidate>
+    <div class="back-text"></div>
+    <div class="field" data-f="date"><label for="d-date">Date</label><input id="d-date" name="date" aria-describedby="d-date-s" type="date" autocomplete="off"><small id="d-date-s"></small></div>
+    <fieldset class="choose" data-f="doors"><legend>That day</legend><div><label><input type="radio" name="doors" value="closed"><span>Closed</span></label><label><input type="radio" name="doors" value="open"><span>Open at other times</span></label></div><small></small></fieldset>
+    <div class="two" id="times" hidden><div class="field" data-f="open"><label for="d-open">From</label><select id="d-open" name="open" aria-describedby="d-open-s"><option value="" hidden></option>{times.slice(0, -1).map((t) => <option value={t}>{fmtTime(t)}</option>)}</select><small id="d-open-s"></small></div><div class="field" data-f="close"><label for="d-close">To</label><select id="d-close" name="close" aria-describedby="d-close-s"><option value="" hidden></option>{times.slice(1).map((t) => <option value={t}>{fmtTime(t)}</option>)}</select><small id="d-close-s"></small></div></div>
+    <input type="hidden" name="hidden" value="0">
+    <div id="outside" role="status"></div>
+    <div class="said"></div>
+    <div class="acts foot-acts"><button class="btn" type="submit">Save</button></div>
+  </form>
+</dialog>
+</Fragment>
+<Hours slot="end" />
+</Admin>

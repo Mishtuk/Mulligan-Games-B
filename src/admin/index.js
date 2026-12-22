@@ -82,9 +82,10 @@ const logRow = (db, who, action, area, id, label = '', before = null, after = nu
   db.prepare('INSERT INTO log (who, action, area, row_id, label, before, after) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .bind(who, action, area, String(id), label, before && JSON.stringify(before), after && JSON.stringify(after));
 
+// A want list that is put aside waits for nobody until its date has passed.
 async function me(db, who) {
   const counts = await db.prepare(`SELECT (SELECT count(*) FROM buylists WHERE done = 0) AS buylists,
-    (SELECT count(*) FROM requests WHERE done = 0) AS requests, (SELECT count(*) FROM contacts WHERE done = 0) AS contacts`).first();
+    (SELECT count(*) FROM requests WHERE done = 0 AND COALESCE(until, '') < ?) AS requests, (SELECT count(*) FROM contacts WHERE done = 0) AS contacts`).bind(storeNow().today).first();
   return json({ email: who, counts });
 }
 
@@ -129,12 +130,12 @@ async function change(db, area, id, b, who) {
   if (!row) refuse(404, 'Not found');
   const { errors, v } = check(area, { ...row, ...b });
   const changed = Object.keys(RULES[area]).filter((k) => Object.hasOwn(b, k) && v[k] !== row[k]);
-  if (area === 'weekly' && changed.includes('day')) errors.day ??= 'The day cannot change. Hide this night and add a new one.';
+  if (area === 'weekly' && changed.includes('day')) errors.day ??= 'The day cannot change. Take this night off the website and add a new one.';
   // A weekly night's date is part of its id, so moving it would sign people up for another night.
   if (row.weekly_id && changed.includes('date')) errors.date ??= 'Cancel this night and add a new event.';
   if (area === 'events' && changed.includes('seats') && v.seats !== null && !errors.seats) {
     const { n } = await db.prepare(`SELECT (${TAKEN}?) AS n`).bind(id).first();
-    if (v.seats < n) errors.seats = `${n} already signed up`;
+    if (v.seats < n) errors.seats = `Not below ${n}, the seats taken`;
   }
   await oneRow(db, area, id, v, errors);
   refuseFields(errors);

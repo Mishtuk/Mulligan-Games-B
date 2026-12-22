@@ -4,18 +4,23 @@ Drawn as working pages in `design/site/admin/` on 2026-12-22 (orders 05c and 05e
 Users: shop staff with a phone in one hand and a customer in front of them, sometimes the counter computer. Hard rules 1, 2, 3 and 13 of CONTEXT.md apply.
 
 ## Files
+On the real back end since order 12. The drawing stays in `design/site/admin/`; its `fixtures.js` (made-up rows) is not in the site.
+
 | File | What |
 |---|---|
-| `index.html`, `events/`, `shop/`, `sales/`, `inbox/`, `log/` | One page each, final address `/admin/...`. The part between `<!-- shared shell -->` is the same in all six |
-| `admin.css` | Loads after `site.css`. Uses its type, inks, paper, buttons, fields and messages; adds rows, panes and the area bar |
-| `js/ui.js` | Page building (`h()`, text only), messages, questions, panes, forms, drafts |
-| `js/words.js` | Money, dates, chips and the log's sentences. No page code |
-| `js/night.js` | One night, open, with Add a person. Used by Today and Events |
-| `js/hours.js` | Closed or other hours on a date. Used by Events, and by Today for its first line |
-| `js/today.js` ... `js/log.js` | One per page |
-| `js/fixtures.js` | Stand-in for `api.js`, with the back end's field names. The only place with made-up rows. The coder deletes it |
+| `src/layouts/Admin.astro` | The shell of all six pages: logo, theme button, areas, "Signed in as ...". One place for what was "shared shell" |
+| `src/pages/admin/index.astro`, `events/`, `shop/`, `sales/`, `inbox/`, `log/` | One page each, at `/admin/...`. Built with nothing from the database in them |
+| `src/pages/admin/_night.astro`, `_hours.astro` | The two panes used by more than one page. `_hours.astro` also hands the scripts the usual hours and the unconfirmed dates |
+| `src/styles/admin.css` | Loads after `site.css`. Uses its type, inks, paper, buttons, fields and messages; adds rows, panes and the area bar |
+| `public/js/admin/ui.js` | Page building (`h()`, text only), the back end (`../api.js`), messages, questions, panes, forms, drafts, and the demo bar when the demo answers |
+| `public/js/admin/late.js` | Notes of a price or quantity whose answer has not come: what is sent again, and what is asked about |
+| `public/js/admin/words.js` | Money, dates, chips, the website's word for a night, and the log's sentences. No page code |
+| `public/js/admin/night.js` | One night, open, with Add a person. Used by Today and Events |
+| `public/js/admin/hours.js` | Closed or other hours on a date. Used by Events, and by Today for its first line |
+| `public/js/admin/today.js` ... `log.js` | One per page |
+| `test/admin-pages.test.mjs`, `test/admin-screens.test.mjs` | What may never be in these pages; the words, money, notes and the Inbox number |
 
-Forms and the stand-in both call `check()` from `public/js/rules.js`, so a limit lives in one place.
+The forms and the back end both call `check()` from `public/js/rules.js`, so a limit lives in one place.
 
 ## Look
 - Site's type, inks and black table (light: its pale blue). Lists are flat rows on one strip of paper with a slightly cut edge.

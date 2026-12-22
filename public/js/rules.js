@@ -40,9 +40,9 @@ const CHECKS = {
   int: (s, f) => (!/^\d{1,9}$/.test(s) || +s < f.min || +s > f.max) && `Whole number, ${f.min} to ${f.max}`,
   pick: (s, f) => !f.of.includes(s) && 'Choose one',
   email: (s) => (s.length > 120 || !emailOk(s)) && 'Valid email required',
-  date: (s) => !realDate(s) && 'Date as YYYY-MM-DD',
-  time: (s, f) => !(/^([01]\d|2[0-3]):[0-5]\d$/.test(s) || (f.midnight && s === '24:00')) && `Time as HH:MM, 00:00 to ${f.midnight ? '24:00' : '23:59'}`,
-  https: (s, f) => tooLong(s, f.max) || (!httpsUrl(s) && 'Link must start with https://'),
+  date: (s) => !realDate(s) && 'Pick a date',
+  time: (s, f) => !(/^([01]\d|2[0-3]):[0-5]\d$/.test(s) || (f.midnight && s === '24:00')) && 'Pick a time',
+  https: (s, f) => tooLong(s, f.max) || (!httpsUrl(s) && 'Start the link with https://'),
   slug: (s, f) => tooLong(s, f.max) || (!/^[a-z0-9-]+$/.test(s) && 'Small letters, numbers and dashes'),
   lines: (s, f) => (s.split('\n').length > f.max || s.split('\n').some((l) => l.length > f.line)) && `Up to ${f.max} lines of ${f.line} characters`,
 };
@@ -57,7 +57,7 @@ export function check(name, b) {
     if (f.type === 'email') s = s.toLowerCase();
     if (f.type === 'lines') s = s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join('\n');
     if (!s) {
-      if (!f.opt) errors[k] = 'Required';
+      if (!f.opt) errors[k] = 'Fill this in';
       v[k] = ['int', 'date', 'time'].includes(f.type) ? null : '';
       continue;
     }
@@ -65,7 +65,7 @@ export function check(name, b) {
     if (bad) errors[k] = bad;
     v[k] = f.type === 'int' ? Number(s) : s;
   }
-  if (name === 'sales' && !errors.starts_on && !errors.ends_on && v.ends_on < v.starts_on) errors.ends_on = 'Must not be before the start';
+  if (name === 'sales' && !errors.starts_on && !errors.ends_on && v.ends_on < v.starts_on) errors.ends_on = 'Pick the first day or later';
   if (name === 'days' && !errors.open && !errors.close) {
     if (!v.open !== !v.close) errors[v.open ? 'close' : 'open'] = 'Give both times, or neither for closed';
     else if (v.open && v.close <= v.open) errors.close = 'Must be after opening';

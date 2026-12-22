@@ -1,0 +1,20 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import Hours from './_hours.astro';
+import Night from './_night.astro';
+---
+<Admin name="Today">
+<script is:inline slot="head" type="module" src="/js/admin/today.js"></script>
+<div class="top"><h1 id="main" tabindex="-1">Today</h1><p class="lede"></p></div>
+<div class="paper slip"><h2 class="vh">Nights today</h2><div id="tonight"><p class="wait">Loading</p></div></div>
+<section class="latest"><h2>Last changes</h2><div class="paper slip"><div id="changes"><p class="wait">Loading</p></div><p><a class="more" href="/admin/log/">Whole log</a></p></div></section>
+<Fragment slot="side">
+<div class="idle">
+<div class="big-three"><a class="ink-orange" href="/admin/shop/?add=single"><b>Add a single</b></a><a class="ink-blue" href="/admin/events/?add=event"><b>Add an event</b></a><a class="ink-lime" href="/admin/sales/?add=sale"><b>Add a sale</b></a></div>
+<h2>Waiting in the inbox</h2>
+<div class="paper slip"><ul class="lines waits"><li><a class="strip" href="/admin/inbox/?show=requests"><b class="num" data-n="requests"></b><span class="title">Want lists and holds</span></a></li><li><a class="strip" href="/admin/inbox/?show=buylists"><b class="num" data-n="buylists"></b><span class="title">Sell lists</span></a></li><li><a class="strip" href="/admin/inbox/?show=contacts"><b class="num" data-n="contacts"></b><span class="title">Messages</span></a></li></ul></div>
+</div>
+<Night />
+</Fragment>
+<Hours slot="end" />
+</Admin>

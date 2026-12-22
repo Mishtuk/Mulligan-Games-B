@@ -1,0 +1,19 @@
+---
+// One night, open, with the form for a person at the counter. Today and Events both have it.
+import { RULES } from '../../lib/rules.js';
+const { min, max } = RULES.walkin.people, seats = Array.from({ length: max - min + 1 }, (_, i) => min + i);
+---
+<dialog class="pane paper" id="night" aria-labelledby="night-h">
+  <div class="pane-top"><h2 id="night-h" tabindex="-1">Night</h2><button class="more close" type="button">Close</button></div>
+  <div class="body"></div>
+  <form id="walkin" novalidate hidden>
+    <h3>Add a person</h3>
+    <div class="back-text"></div>
+    <div class="field" data-f="name"><label for="w-name">Name</label><input id="w-name" name="name" aria-describedby="w-name-s" type="text" autocomplete="off"><small id="w-name-s"></small></div>
+    <fieldset class="choose" data-f="people"><legend>Seats</legend><div>{seats.map((n) => <label><input type="radio" name="people" value={n}><span>{n}</span></label>)}</div><small></small></fieldset>
+    <p class="warn" id="over" role="status"></p>
+    <div class="field" data-f="event_id"><input type="hidden" name="event_id"><small></small></div>
+    <div class="said"></div>
+    <div class="acts"><button class="btn dark" type="submit">Add</button><button class="more" type="button" id="no-walkin">Never mind</button></div>
+  </form>
+</dialog>

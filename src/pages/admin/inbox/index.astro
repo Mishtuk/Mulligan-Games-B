@@ -1,0 +1,13 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+---
+<Admin name="Inbox">
+<script is:inline slot="head" type="module" src="/js/admin/inbox.js"></script>
+<div class="top"><h1 id="main" tabindex="-1">Inbox</h1><p class="lede">Longest wait first. This page emails nobody.</p></div>
+<div class="filter pick-list" role="group" aria-label="Show" hidden><button type="button" data-show="all" aria-pressed="false">All<span></span></button><button type="button" data-show="requests" aria-pressed="false">Want lists<span></span></button><button type="button" data-show="buylists" aria-pressed="false">Sell lists<span></span></button><button type="button" data-show="contacts" aria-pressed="false">Messages<span></span></button><button type="button" data-show="signups" aria-pressed="false">Sign-ups<span></span></button></div>
+<div class="paper slip"><div id="new"><p class="wait">Loading</p></div><div id="signups" hidden></div></div>
+<Fragment slot="side">
+<details class="idle paper slip" id="aside" open hidden><summary><h2>Put aside</h2><span class="sub"></span></summary><ul class="lines"></ul></details>
+<details class="idle paper slip" id="done" hidden><summary><h2>Done</h2><span class="sub"></span></summary><ul class="lines"></ul></details>
+</Fragment>
+</Admin>

@@ -1,0 +1,44 @@
+---
+// The managers' screens. Nothing here comes from the database: the scripts in public/js/admin/ load the rows after sign-in.
+import '../styles/site.css';
+import '../styles/admin.css';
+
+// name = the page's heading; current = its place in the menu; script = its own file in public/js/admin/.
+interface Props { name: string; current?: string; }
+const { name, current = name } = Astro.props;
+const areas = [['Today', '/admin/'], ['Events', '/admin/events/'], ['Shop', '/admin/shop/'], ['Sales', '/admin/sales/'], ['Inbox', '/admin/inbox/'], ['Log', '/admin/log/']];
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0b0a">
+<script is:inline src="/js/theme-init.js"></script>
+<title>{name}, managers, Mulligan Games</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon-32.png">
+<link rel="preload" href="/fonts/protest-strike.woff2" as="font" type="font/woff2" crossorigin>
+<slot name="head" />
+</head>
+<body class="admin">
+<a class="skip" href="#main">Skip to {name}</a>
+<div class="page"><div class="desk">
+<header class="shell">
+  <a class="logo" href="/admin/"><img src="/img/logo/mulligan-games-480.webp" width="480" height="140" alt="Mulligan Games, managers: today"></a>
+  <a class="more" href="/">See the website</a>
+  <button class="theme" type="button" aria-label="Switch to light theme"><svg viewBox="0 0 120 120" aria-hidden="true"><path class="sun" d="m60 2 10 21 21-10 1 24 25 4-14 20 14 20-25 4 1 23-22-8-11 20-11-20-22 9 1-24-25-4 14-20L3 41l25-4-1-24 22 10z"/><path class="moon" d="M72 8C40 12 18 34 20 64c2 30 28 48 56 44 12-2 22-8 29-18-26 6-46-6-50-28C52 40 58 22 72 8z"/></svg></button>
+</header>
+<nav class="areas" aria-label="Managers">{areas.map(([label, href]) => <a href={href} aria-current={label === current ? 'page' : undefined}>{label}{label === 'Inbox' && <Fragment>{' '}<b data-count hidden></b></Fragment>}</a>)}</nav>
+<main>
+<slot />
+</main>
+<div class="side">
+<slot name="side" />
+</div>
+<p class="me" id="me"></p>
+<p class="vh" id="tell" role="status"></p>
+</div></div>
+<slot name="end" />
+</body>
+</html>
