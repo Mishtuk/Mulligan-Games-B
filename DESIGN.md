@@ -224,7 +224,7 @@ Stock, singles and the stock on a set's page. A name is plain text, a price is t
 | State | Class | Looks like | `?case=` |
 |---|---|---|---|
 | loading | `.bones` | cut strips of paper and "Getting the list." Nothing moves | `loading` |
-| loaded | `.lot` (Shop, a set), `table.singles` | hairline rows: name, price or "Ask at the counter", how many | `stock` |
+| loaded | `.lot` (Shop, a set), `table.singles` | hairline rows: name, price or "Ask at the counter", how many. On Singles each row starts with a small card | `stock` |
 | empty | `.none` | a heading and one sentence. On Singles the yellow field changes (`#look.bare`): no game buttons, and its button puts the typed name on the want list | |
 | failed | `.none` | "The list did not load", Try again | `failed` |
 | very long | `.singles` | 50 rows, then "Show 50 more"; focus goes to the first new row | `many` |
@@ -257,6 +257,7 @@ Credit line in `.credit` under every publisher picture. Real shop photos follow 
 | button hover | .18s | none |
 | Events: a filter turns the other days face down | .55s spring | instant |
 | Seat form: the picked night turns over | .7s spring | instant |
+| Singles: the first card turns up, later ones are drawn | .6s, .5s spring | instant |
 | 404: the card turns | .38s twice | instant |
 
 Anything that moves by itself has a visible Pause and stops on hover and focus. Nothing flashes. Things move because a hand moved them, so there are no entrance fades on scroll.
@@ -268,9 +269,9 @@ Every page loads `js/shell.js` first: the open line, the hours table, the holida
 | Page | One big thing | Ground | Parts, in `src/styles/<page>.css` |
 |---|---|---|---|
 | Events | seven open cards in a row | table, paper, red steps | `.deal` cards, `.suits` filter, the week list with `.cal`, `.week-after` three weeks in small print, `.climb .stairs` championships on steps, `.your-night` the card that turns when you pick a night |
-| Shop | boxes standing on five shelves | one ink a game | `.shelf`, `.good` with `.on-edge`, `.no-box` a card tucked behind the edge, `.counter` stock, `.pad` the want list |
-| Singles | one slot to type in | yellow, then paper | `.look`, `.picks` games, `.found`, `table.singles` |
-| A set | the box, wider than the text | the game's ink, then paper | `.one`, `.title` (`.mid`, `.long` by length), `.thing`, `.ledge`, `.as-card` when there is no picture, `.boxes` and `.count` what is inside, `.small-fan` other sets |
+| Shop | boxes standing on five shelves | one ink a game | `.shelf`, `.good` with `.on-edge`, `.no-box` a card tucked behind the edge (at very large text it stands free, so its name is never covered), `.counter` stock, `.pad` the want list |
+| Singles | your own hand, beside one slot to type in | yellow, then paper | `.build` holds it all: `.look`, `.picks` games, `.found`, `table.singles`, `.mine` the hand. See "Build a hand" |
+| A set | the box, or the set's card whole and upright, on a ledge | the game's ink, then paper | `.one`, `.title` (`.mid`, `.long` by length), `.thing`, `.ledge`, `.as-card` when there is no picture, `.kin` the game's other sets on that ledge, `.boxes` and `.count` what is inside, `.small-fan` other sets. See "A set without a box" |
 | Sell | a long box tipped out | orange, then paper | `.dump`, `.spill .loose`, `.longbox`, `.slip` the list, `.payout`, `.guide` five worn cards: open beside the box from 60rem, one closed line under it on a phone |
 | Visit | the number 445 | table, paper, blue | `.place`, `.today-card`, `.hours`, `.other-days`, `.new`, `.postcard` with `.stamp` |
 | Privacy | one narrow sheet | table | `.kept` with the cat on its edge |
@@ -281,10 +282,44 @@ Every page loads `js/shell.js` first: the open line, the hours table, the holida
 - **A link to one night** is `/events/?night=<id>#seat`, to a set `/shop/?hold=<id>#hold-<id>` (with `&box=<product>` for one box). An id that is unknown, over, cancelled or a walk-in chooses nothing and says so. The id is never shown. The name of a set comes from the page's data, never from the drawn card. The page keeps the heading in place until the visitor does something.
 - **A set** says nothing about contents we do not know. A count is a big number and its thing small under it; a line without a number is a note. One bracket at the end of a line goes small; a line with brackets anywhere else stays whole.
 - **Shop on a laptop:** a ledge has room for a two-line name and a two-line date. A longer name in the data needs a look at 1024 and 1280.
-- **Names taken by `site.css`:** `.line .big .back .set .date .words .week`. A page that needs one of these words picks another.
+- **Names taken by `site.css`:** `.line .big .back .set .date .words .week .first .when`. A page that needs one of these words picks another.
 - **Events filter** by suit. A link can ask for a whole game with `?game=magic`; that game then gets its own button.
 
 One page has one big thing. If a page does not need a card, do not deal one.
+
+### Build a hand (Singles)
+
+On Home the shop deals you a hand; on Singles you build your own. Nothing here is a picture of a real card: a card is its game's ink and suit, the price, the name and the wear.
+
+| Part | Class | What |
+|---|---|---|
+| row | `tr.ink-*` from `#single-t` | a small card `.mini` with the suit, name, one line `.from` (set, wear, foil), price, how many. `.take` is the button; a click anywhere in the row counts |
+| taken | `.picked` | the row turns into a slab of its ink and the small card leaves an empty slot. `aria-pressed` says it too |
+| foil, sold out | `.is-foil`, `.gone` | a paper star on the small card; "Sold out" in the price's place |
+| taken last, under 60rem | `.open` | the row lies open like the card itself, facts in `td.opened`. A name over 24 letters gets `.long` on `.take` |
+| hand | `.mine` with `ol.fan` | from 60rem it stands right of the search and stays while the list goes by. The last `li` is the whole card, those before it are tucked: suit and price down the side |
+| card | `#picked-t` | `.suit .price .pips .name .foil .txt`, and `#facts-t` in `.txt` |
+| strip, under 60rem | the same `.mine` | yellow, at the foot, the small cards look over its edge, with `.count` and `.ask` |
+| a line by the button | `.note` | full hand, or how many are sold out. Empty: `hidden` |
+
+- **Nothing picked:** the static card `li.start` lies face down. `.first-pick`, `.up-to` and `.how-to` show only when there is a list. There is no strip. Keep the `li.start` node: it comes back when the hand is empty.
+- **None listed, or the list failed:** `#mine` is `hidden`, and the search takes the full width again.
+- **A name fits its card:** try `f1` to `f8` on `.name` until its text, in a `span`, stops overflowing, after the fonts have loaded, and again when the page crosses 60rem (the strip has no names to measure). A point before a capital may break ("Monkey. D.Luffy"). "Jace, Vryn's Prodigy // Jace, Telepath Unbound" lands on `f6`.
+- **The ask is a link** to Shop's form: one `want` for each card, and their `game` (`other` for two games). `askHref` in `js/items.js` writes it. The hand is stored nowhere.
+- **By keyboard:** Tab from a picked row comes to "Your hand" (`.to-hand`, seen only with the focus, over the price), which leads to the ask. "Put it back" takes the focus back to the card's row. `#said` tells a screen reader each pick.
+- **Motion:** the first card turns up (`.turned`), later ones are drawn (`.drawn`). Both only on a pick, never on load. Do not call them `first` or `new`: `site.css` has a `.first`.
+- `.price.words` and `.cost.words` are for "Ask at the counter" and "Sold out".
+- The theme button stands above the strip. The row that opens scrolls clear of it.
+
+### A set without a box
+
+The set's card stands there whole, as a box would, never cut by the ledge. Its scene fills the card, so it has no paper foot. The game's other sets stand smaller on the same ledge (`.kin`, from `#kin-t`: a box picture, or the card without `.txt` and `.back`), soonest first, each with `.name` and `.out`. On a phone they have a shelf of their own under it. The `li` carries `data-set`, because the crop of one picture hangs on it.
+
+- The card is in the page as built, so it is there without scripts. `test/product.test.mjs` compares its ink and scene with `js/cards.js`.
+- `.alone`: the only set of its game, or the others are no longer on the shelves. Card and title grow, and the words take the middle.
+- `.next` and `.linked` are one line each and stay `hidden` without a set or a night to name.
+- Sets on the ledge are left out of "Other sets".
+- A word in a publisher's picture is whole or out of the crop, never cut through.
 
 ## Words
 

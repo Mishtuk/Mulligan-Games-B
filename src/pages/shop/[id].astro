@@ -4,7 +4,8 @@ import '../../styles/shared.css';
 import '../../styles/product.css';
 import Templates from '../../components/Templates.astro';
 import { today } from '../../lib/listed.js';
-import { GAMES } from '../../lib/nights.js';
+import { suitOfGame } from '../../../public/js/art.js';
+import { GAMES, dayParts } from '../../lib/nights.js';
 import { D4, copyFor, productReleases, productsFor, releasesData, shortSet, splitLine } from '../../lib/product.js';
 import { isOut } from '../../lib/releases.js';
 import { INK, holdHref } from '../../lib/shop.js';
@@ -18,31 +19,41 @@ const long = h1.length > 24 ? 'long' : h1.length > 11 && 'mid', day = new Date(r
 const credit = [r.image && r.credit, p && p.credit].filter(Boolean).sort((a, b) => b.length - a.length)[0]; // the longer one has the shorter one in it
 // The box in the picture stands open. The name of the set is above, so a box goes by the rest of its name.
 const open = Math.max(0, boxes.findIndex((b) => p?.alt.includes(b.alt))), own = (b) => [name + ' ', name.split(':')[0] + ' '].reduce((s, lead) => (s.startsWith(lead) ? s.slice(lead.length) : s), b.name).replace(/([A-Z]{2})-(?=\d)/g, '$1‑'); // ST-37 stays on one line
+const kin = releasesData.filter((x) => x.gameId === r.gameId && x.id !== r.id).length;
+// The card that stands there without a box. Ink and scene are those of public/js/cards.js, which only loads in a browser (compared in test/product.test.mjs).
+const { mon, dom } = dayParts(r.releaseDate), pic = r.image, ink = { magic: 'orange', pokemon: 'jade', 'one-piece': 'blue', riftbound: 'jade', hololive: 'blue' }[r.gameId];
+// How wide a picture is drawn that fills the card's height (product.css; Volume Vortex is cropped to its top 1/1.6).
+const k = pic && pic.width / pic.height * (r.id === 'hololive-volume-vortex' ? 1.6 : 1), wide = pic && `(min-width: 107rem) ${Math.round(724 * k)}px, (min-width: 60rem) ${Math.round(42 * k)}vw, (min-width: 36rem) ${Math.round(512 * k)}px, ${Math.round(88 * k)}vw`;
+const scene = { 'mtg-nauctis': 's-deep', 'one-piece-op19': 's-ship-b', 'hololive-bouncer-bound': 's-mic-b' }[r.id] ?? 's-' + suitOfGame(r.gameId);
 const lines = (b) => b.lines.map((s) => ({ ...splitLine(s), soon: /not announced/.test(s) })).filter((x) => !x.soon || !out);
 ---
 <Base wait title={title} description={description} skip={['#ledge', 'Skip to dates and holding one']}>
 <script is:inline slot="head" type="module" src="/js/product.js"></script>
-  <article class:list={['one', 'ink-' + INK[r.gameId], !p ? 'as-card' : p.width / p.height < 1.5 && 'upright']} data-set={r.id} aria-labelledby="set-h">
-    <p class="where-from"><a class="all" href="/shop/">All sets</a> <a class="all" href={'/events/?game=' + r.gameId}>Look for {game} nights</a></p>
+  <article class:list={['one', 'ink-' + INK[r.gameId], !p ? (kin ? 'as-card' : 'as-card alone') : p.width / p.height < 1.5 && 'upright']} data-set={r.id} aria-labelledby="set-h">
+    <p class="where-from"><a class="all" href="/shop/">All sets</a></p>
     <h1 id="set-h" class:list={['title', long]}>{h1}</h1>
-    <div class="thing" aria-hidden={p ? undefined : 'true'}>{p && <img src={p.webp.at(-1)[0]} srcset={p.webp.map(([u, w]) => u + ' ' + w + 'w').join(', ')} sizes={p.width / p.height < 1.5 ? `(min-width: 60rem) ${Math.round(p.width / p.height * 43)}vw, ${Math.round(p.width / p.height * 90)}vw` : '(min-width: 60rem) 55vw, 96vw'} width={p.width} height={p.height} alt={p.alt} fetchpriority="high">}</div>
+    <div class="thing" aria-hidden={p ? undefined : 'true'}>{p && <img src={p.webp.at(-1)[0]} srcset={p.webp.map(([u, w]) => u + ' ' + w + 'w').join(', ')} sizes={p.width / p.height < 1.5 ? `(min-width: 60rem) ${Math.round(p.width / p.height * 43)}vw, ${Math.round(p.width / p.height * 90)}vw` : '(min-width: 60rem) 55vw, 96vw'} width={p.width} height={p.height} alt={p.alt} fetchpriority="high">}{!p && <div class={'card ink-' + ink + (pic ? ' photo' : '')}><div class="turn"><div class="face">
+      {pic ? <img class="pic" src={pic.webp.at(-1)[0]} srcset={pic.webp.map(([u, w]) => u + ' ' + w + 'w').join(', ')} sizes={wide} width={pic.width} height={pic.height} alt="" fetchpriority="high"> : <svg class="art" viewBox="0 0 340 490" preserveAspectRatio="xMidYMin slice"><rect class="floor-k" y="338" width="340" height="160"/><use href={'/img/art.svg#' + scene} width="340" height="340"/></svg>}
+      <div class="idx"><p><span class="top">{mon}</span> <b class="big">{dom}</b></p>{!pic && <span class="pips"><svg viewBox="0 0 120 120"><use href={'/img/art.svg#i-' + suitOfGame(r.gameId)}/></svg></span>}</div></div></div></div>}</div>
     <div class="ledge" id="ledge" tabindex="-1">
       <p class="date">{day}</p>
-      <div class="tell"><p class="line">{summary}</p>{!out && !boxes.length && <p data-soon>{D4}</p>}<p class="linked" hidden></p></div>
+      <div class="tell"><p class="line">{summary}</p>{!out && !boxes.length && <p data-soon>{D4}</p>}<p class="next" hidden></p><p class="linked" hidden></p></div>
       <div class="act"><a class="btn dark needs-js" href={holdHref(r.id)}>Ask us to hold one<span class="vh">, {name}</span></a><p class="shelf-line">You pay at the counter. Ask there what is on the shelf.</p></div>
       {credit && <p class="credit">{credit}</p>}
     </div>
+    {/* The game's other sets, small, on the same shelf. A set with a box stands there as its box, any other as its card. */}
+    {!p && kin > 0 && <ol class="kin needs-js" aria-label={'More ' + game + ' sets'}></ol>}
   </article>
 
   {boxes.length > 0 && <section class="sheet inside" aria-labelledby="in-h"><div class="paper">
     <h2 id="in-h">What is inside</h2>
-    <p class="lede">Open one to see what is in it. Ask at the counter which ones we have.</p>
+    <p class="lede">Open one to see what is in it.</p>
     <div class="boxes">
       {boxes.map((b, i) => <details name="box" open={i === open}><summary><h3>{own(b)}</h3>{b.kinds && <span class="kinds">{b.kinds}</span>}<span class="gist">{b.lines[0].replace(/ (\(|incl\.).*/, '')}</span></summary>
         <ul class="count">{lines(b).map((x) => <li class={x.n ? undefined : 'aside'} data-soon={x.soon ? '' : undefined}>{x.n && <b>{x.n}</b>}<span>{x.text}{x.small && <small>{x.small}</small>}</span></li>)}{b.perPack && <li><b>{b.perPack}</b><span>cards in each pack</span></li>}</ul>
         <p class="needs-js"><a class="btn dark" href={holdHref(r.id, b.id)}>Ask us to hold this one<span class="vh">, {own(b)}</span></a></p></details>)}
     </div>
-    <p class="fine">Counts come from the publisher. No price here means ask at the counter.</p>
+    <p class="fine">Counts come from the publisher. Prices come from us, at the counter.</p>
   </div></section>}
 
   <section class="here needs-js" id="here" aria-labelledby="here-h" hidden><h2 id="here-h">At the counter now</h2><ul class="lot"></ul></section>
@@ -50,6 +61,7 @@ const lines = (b) => b.lines.map((s) => ({ ...splitLine(s), soon: /not announced
 
 <Fragment slot="end">
 <Templates card />
-<script type="application/json" id="releases-data" is:inline set:html={jsonBlock(releasesData)}></script>
+{!p && kin > 0 && <template id="kin-t"><li><a><span class="stands" aria-hidden="true"></span> <b class="name"></b> <span class="out"></span></a></li></template>}
+<script type="application/json" id="releases-data" is:inline set:html={jsonBlock(releasesData.map((x) => ({ ...x, short: shortSet(x) })))}></script>
 </Fragment>
 </Base>

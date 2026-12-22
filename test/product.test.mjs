@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import releases from '../src/data/releases.json' with { type: 'json' };
 import contents from '../src/data/product-contents.json' with { type: 'json' };
 import { boxLine, boxName, copyFor, D4, productReleases, productsFor, setsData, splitLine } from '../src/lib/product.js';
-import { holdHref } from '../src/lib/shop.js';
+import { holdHref, INK } from '../src/lib/shop.js';
 import { html, needsBuild, pages, ranOn } from './built.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -66,6 +66,23 @@ test('contents lists: confirmed boxes only, as the publisher has them; no prerel
 test('a One Piece starter deck is a deck on every page and in a hold, never a pack', { skip }, () => {
   for (const [id, b] of Object.entries(setsData['one-piece-st37-38'].boxes)) { assert.match(b, /^Starter Deck ST-3[78]: /, id); assert.doesNotMatch(b, /pack|box/i); }
   for (const p of pages) assert.doesNotMatch(html(p).replace(/<script\b[\s\S]*?<\/script>/g, ''), /starter (?:deck )?packs?\b|booster[^<]{0,20}ST.3[78]|ST.3[78][^<]{0,12}\bpacks?\b/i, p);
+});
+
+test('a set without a box stands there as its card, scripts or not: the scene and ink of cards.js, its date, and the other sets of its game', { skip }, async () => {
+  globalThis.document ??= { getElementById: () => null }; const { releaseArt, releaseInk } = await import('../public/js/cards.js'); let cards = 0;
+  for (const r of productReleases()) {
+    const h = read(`shop/${r.id}/index.html`), thing = h.slice(h.indexOf('class="thing"'), h.indexOf('id="ledge"')), kin = releases.filter((x) => x.gameId === r.gameId && x.id !== r.id).length;
+    assert.equal(/class="card /.test(thing), !r.product, r.id); assert.equal(h.includes('id="kin-t"'), !r.product && kin > 0, r.id + ': the ledge'); assert.match(h, /class="next" hidden/); assert.match(h, /class="linked" hidden/);
+    if (r.product) continue; cards++;
+    assert.match(thing, new RegExp('class="card ink-' + releaseInk(r, INK[r.gameId]) + '[ "]'), r.id); assert.match(thing, new RegExp('>' + Number(r.releaseDate.slice(8)) + '</b>'), r.id);
+    if (r.image) assert.ok(thing.includes(r.image.webp.at(-1)[0]), r.id); else assert.ok(thing.includes('/img/art.svg#' + releaseArt(r)[0][0] + '"'), r.id + ' ' + releaseArt(r));
+  }
+  assert.ok(cards >= 5, cards + ' cards');
+  const data = JSON.parse(read('shop/' + ids[0] + '/index.html').match(/id="releases-data"[^>]*>([\s\S]*?)<\/script>/)[1]); for (const x of data) assert.ok(x.short && x.short.length <= x.name.length, x.id);
+});
+
+test('the Delta Reign trainer box says plainly which count the publisher does not give, last', () => {
+  const l = contents['pokemon-delta-reign'].products.find((p) => /elite trainer/i.test(p.name)).contents; assert.equal(l.at(-1), 'Damage-counter dice. The publisher gives no number.'); assert.equal(l.filter((x) => /dice/i.test(x)).length, 1);
 });
 
 test('no price on a product page: no "$", no msrp, and its data claims no offer', { skip }, () => {

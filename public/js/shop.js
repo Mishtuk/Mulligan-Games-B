@@ -1,8 +1,8 @@
 // Shop: shelves by game, what the store has typed in, and the want list that also asks for a set.
 import { stock } from './api.js';
 import { el, pic, releaseCard, releaseInk } from './cards.js';
-import { lineCount, startForm } from './forms.js';
-import { bones, go, itemRow, none, oneLine } from './items.js';
+import { startForm } from './forms.js';
+import { HOLD, bones, go, itemRow, none, oneLine } from './items.js';
 import { dayParts } from './nights.js';
 import { isOut, shownReleases } from './releases.js';
 import { $, $$, fresh, read, today } from './shell.js';
@@ -18,7 +18,7 @@ const say = (date) => { const d = dayParts(date); return d.mon + ' ' + d.dom; };
 for (const shelf of $$('.shelf')) {
   const list = shown.filter((r) => r.gameId === shelf.dataset.game && shelf.querySelector('[data-set="' + r.id + '"]')); shelf.hidden = !list.length;
   shelf.querySelector('.goods').replaceChildren(...list.map((r) => { const li = shelf.querySelector('[data-set="' + r.id + '"]');
-    li.querySelector('.date').textContent = isOut(r.releaseDate, today) ? 'Out now' : 'Out ' + say(r.releaseDate) + (r.prereleaseDate > today ? ', prerelease from ' + say(r.prereleaseDate) : '');
+    li.querySelector('.date').textContent = isOut(r.releaseDate, today) ? 'Out now' : 'Out ' + say(r.releaseDate);
     if (!r.product) { const c = releaseCard(r, today, releaseInk(r, shelf.className.match(/ink-(\w+)/)[1]), false); for (const x of c.querySelectorAll('.txt, .back, .sheen')) x.remove(); const box = el('div', c.className); box.append(...c.childNodes); li.querySelector('.on-edge').replaceChildren(box); }
     return li; }));
 }
@@ -37,34 +37,53 @@ async function drawStock() {
   checkTheme();
 }
 
-/* ---------- want list, and asking for a set ---------- */
+/* ---------- want list, and asking for a set or for cards from Singles ---------- */
 // The page above gets shorter or longer when the list, the pictures and the fonts arrive. Until the visitor does something, the place we sent them to stays where it was.
 let aim = null; new ResizeObserver(() => aim?.('instant')).observe($('.page')); for (const t of ['wheel', 'pointerdown', 'keydown']) addEventListener(t, () => { aim = null; }, { passive: true });
-function land(n, block = 'start') { aim = (behavior = 'auto') => n.scrollIntoView({ block, behavior }); aim(); n.focus({ preventScroll: true }); }
+let first = 'instant'; // somebody who comes for the form does not see the page go by
+function land(n, block = 'start') { aim = (behavior) => n.scrollIntoView({ block, behavior }); document.documentElement.classList.remove('asks'); aim(first); n.focus({ preventScroll: true }); }
 
 const form = $('#request'), lines = $('#f-cards'), game = $('#f-game'), send = $('#request [type=submit]'), head = $('#want-h'), held = $('.held'), asked = new Map(); // the line we wrote for a set, and what it is called
 const WORDS = [head.textContent, send.textContent, $('#request-sent button').textContent];
-startForm(form, { reset() { held.replaceChildren(); asked.clear(); [head.textContent, send.textContent] = WORDS; }, done({ data }) {
-  const list = data.get('cards').split('\n').map((l) => l.trim()), n = lineCount(data.get('cards')), mine = [...asked].filter(([line]) => list.includes(line)).map(([, name]) => name);
-  $('#request-sent button').textContent = mine.length ? 'Ask for another' : WORDS[2];
-  return mine.length ? ['Not held yet', 'The store has your request for ' + mine.join(' and ') + '.', 'It is yours once somebody at the store says so.', 'Message us on Instagram before you make a trip, or ask at the counter.']
+// What the lines ask for. A set goes by its name in our own data, also with a word written after it; every other line that asks to hold is a card, and cards are only counted.
+function count(text) {
+  const all = text.split('\n').map((l) => l.trim()).filter(Boolean), holds = all.filter((l) => l.startsWith(HOLD)), names = holds.map((l) => asked.get(l) ?? asked.get([...asked.keys()].filter((k) => l.startsWith(k + ' ') || l.startsWith(k + ',')).pop()));
+  return { n: all.length, holds: holds.length, sets: [...new Set(names.filter(Boolean))], cards: names.filter((x) => !x).length };
+}
+// Head and button go by the lines in the box, and follow them.
+function title() {
+  const { n, holds, sets, cards } = count(lines.value), all = holds > 0 && holds === n; if (!sets.length) held.replaceChildren();
+  head.textContent = sets.length ? 'Ask us to hold ' + sets.at(-1) : !all ? WORDS[0] : cards === 1 ? 'Ask us to hold this card' : 'Ask us to hold these ' + cards + ' cards';
+  send.textContent = !all ? WORDS[1] : holds === 1 ? 'Ask us to hold it' : 'Ask us to hold them';
+}
+lines.addEventListener('input', title);
+startForm(form, { reset() { asked.clear(); title(); }, done({ data }) {
+  const { n, holds, sets, cards } = count(data.get('cards')), rest = n - holds;
+  $('#request-sent button').textContent = holds ? 'Ask for another' : WORDS[2];
+  return holds ? ['Not held yet', 'The store has your request for ' + [...sets, cards && (cards === 1 ? '1 card' : cards + ' cards')].filter(Boolean).join(' and ') + '.', (holds === 1 ? 'It is' : 'They are') + ' yours once somebody at the store says so.',
+    rest && (rest === 1 ? '1 more line is' : rest + ' more lines are') + ' on your want list.', 'Message us on Instagram before you make a trip, or ask at the counter.'].filter(Boolean)
     : ['We have your list', (n === 1 ? '1 line' : n + ' lines') + ', with ' + data.get('email') + '.', 'Nobody has checked the shelf yet. Want to know today? Ask at the counter.'];
 } });
 
 // Only a set we know fills the box, also one that has left the shelves. Its words come from our own data, never from the address.
 function hold(id, boxId) {
   const r = rows.find((x) => x.id === id); $('#not-that').hidden = !!r; form.hidden = false; $('#request-sent').hidden = true;
-  if (!r) { [head.textContent, send.textContent] = WORDS; held.replaceChildren(); land(lines, 'center'); return; }
+  if (!r) { title(); land(lines, 'center'); return; }
   const { name, boxes } = sets[id], b = Object.hasOwn(boxes, boxId ?? '') ? boxes[boxId] : '', old = lines.value.trimEnd();
-  const line = ('Hold one: ' + (b || GAMES[r.gameId] + ', ' + name)).replaceAll('‑', '-'); // the page's hyphen does not break, but nobody can type it in a search
-  asked.set(line, b || name); if (!old.split('\n').includes(line)) lines.value = (old ? old + '\n' : '') + line; game.value = r.gameId;
+  const line = (HOLD + (b || GAMES[r.gameId] + ', ' + name)).replaceAll('‑', '-'); // the page's hyphen does not break, but nobody can type it in a search
+  asked.set(line, b || name); if (!old.split('\n').includes(line)) lines.value = (old ? old + '\n' : '') + line; game.value = old && game.value && game.value !== r.gameId ? 'other' : r.gameId;
   for (const f of [lines, game]) f.dispatchEvent(new Event('input', { bubbles: true })); // as if typed: an old mistake or refusal goes
   let x; if (r.product) { x = el('li', 'held-box'); const i = el('img'); const tall = r.product.width / r.product.height; i.sizes = '(min-width: 60rem) ' + Math.round(tall * 352) + 'px, min(80vw, ' + Math.round(tall * 288) + 'px)'; i.alt = ''; Object.assign(i, pic(r.product)); x.append(i); } else { x = releaseCard(r, today, releaseInk(r, ''), false); x.querySelector('.foot').remove(); }
-  held.replaceChildren(x); head.textContent = 'Ask us to hold ' + (b || name); send.textContent = 'Ask us to hold it'; land(head);
+  held.replaceChildren(x); land(head);
 }
 document.addEventListener('click', (e) => { const a = e.target.closest('a[href*="/shop/?hold="]'); if (a) { e.preventDefault(); const q = new URL(a.href).searchParams; hold(q.get('hold'), q.get('box')); } });
 
 drawStock(); fresh.then(({ ok, data }) => { if (ok) drawSale(data.sales, today); checkTheme(); });
-if (url.has('want')) { lines.value = oneLine(url.get('want')); url.delete('want'); history.replaceState(null, '', location.pathname + (url + '' && '?' + url) + location.hash); land(head); }
+// Words from an address only fill the box, up to a full hand of them, and pick a game we know.
+if (url.has('want')) {
+  lines.value = url.getAll('want').slice(0, 7).map(oneLine).filter(Boolean).join('\n'); const g = url.get('game'); if ([...game.options].some((o) => o.value === g)) game.value = g; title();
+  for (const k of ['want', 'game']) url.delete(k); history.replaceState(null, '', location.pathname + (url + '' && '?' + url) + location.hash); land(head);
+}
 if (url.has('hold')) hold(url.get('hold'), url.get('box'));
+first = 'auto';
 delete document.documentElement.dataset.wait; // last line: everything above worked, see theme-init.js
