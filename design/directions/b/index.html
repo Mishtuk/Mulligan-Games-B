@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mulligan Games, Warminster PA: what is on tonight</title>
+<meta name="description" content="Trading card shop at 445 York Road, Warminster, PA. See what is on tonight and all week, what is new, and when we are open.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/public/favicon-32.png">
+<link rel="preload" href="fonts/anybody-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem('theme') } catch {} })() === 'light' ? 'light' : 'dark'</script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#week">Skip to this week</a>
+
+<header class="top">
+  <a class="logo" href="#top"><img src="/public/img/logo/mulligan-games-480.webp" width="480" height="140" alt="Mulligan Games, home"></a>
+  <nav aria-label="Main"><a href="#week">Events</a><a href="#new">Shop</a><a href="#sell">Sell</a><a href="#visit">Visit</a></nav>
+  <p class="open" id="open"><a href="#visit"><b>Saturday</b> 2PM to midnight</a></p>
+</header>
+
+<main id="top">
+
+<section class="bill" aria-label="Tonight">
+  <div class="poster" id="poster" data-ink="sat">
+    <p class="when"><b id="p-when">Tonight</b> <span id="p-date">Saturday, December 26</span></p>
+    <h1><span class="sr">On at Mulligan Games: </span><span class="time" id="p-time">6PM</span> <span class="what"><span id="p-what">Draft</span> <span class="fee" id="p-fee">$20</span></span></h1>
+    <div class="under">
+    <ul class="also" id="p-also"><li><b>2PM</b> Commander open play</li></ul>
+    <p class="hint" id="hint" hidden>Keep it on your calendar, or draw another night.</p>
+    <p class="keep" id="keep" hidden>
+      <button class="btn" id="btn-keep" type="button">Keep</button>
+      <button class="btn ghost" id="btn-mull" type="button">Mulligan</button>
+    </p>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="Pick a day">
+    <a href="#sat" data-ink="sat"><b>Sat <i>6PM</i></b><span>Draft</span></a>
+    <a href="#sun" data-ink="sun"><b>Sun <i>2PM</i></b><span>Commander</span></a>
+    <a href="#mon" data-ink="off"><b>Mon</b><span>Closed</span></a>
+    <a href="#tue" data-ink="off"><b>Tue</b><span>Closed</span></a>
+    <a href="#wed" data-ink="wed"><b>Wed <i>7PM</i></b><span>Pauper Night</span></a>
+    <a href="#thu" data-ink="thu"><b>Thu <i>7PM</i></b><span>Pre-Modern</span></a>
+    <a href="#fri" data-ink="fri"><b>Fri <i>7PM</i></b><span>Draft FNM</span></a>
+  </nav>
+
+  <div class="hot" id="hot" role="group" aria-label="New releases">
+    <div class="slides">
+    <a class="slide on" href="/shop/mtg-star-trek/" data-name="Star Trek">
+      <span>Star Trek <br>is in</span>
+      <img src="/public/media/releases/star-trek-bundle-1400.webp" srcset="/public/media/releases/star-trek-bundle-800.webp 800w, /public/media/releases/star-trek-bundle-1400.webp 1400w" sizes="(min-width:900px) 52vw, 100vw" width="1400" height="768" alt="Star Trek Bundle box for Magic: The Gathering, with a pink twenty-sided die">
+      <small>Image: Wizards of the Coast</small>
+    </a>
+    <a class="slide" href="/shop/pokemon-delta-reign/" data-name="Delta Reign">
+      <span>Delta Reign <br>is in</span>
+      <img loading="lazy" src="/public/media/releases/delta-reign-box-800.webp" width="800" height="763" alt="Delta Reign Elite Trainer Box, green dragon on the lid">
+      <small>Image: The Pokemon Company International</small>
+    </a>
+    <a class="slide" href="/shop/one-piece-st37-38/" data-name="One Piece">
+      <span>One Piece <br>is in</span>
+      <img loading="lazy" src="/public/media/releases/one-piece-st37-600.webp" width="600" height="1114" alt="One Piece starter deck ST-37 box, the straw-hat crew on the front">
+      <small>Image: Bandai / ONE PIECE CARD GAME</small>
+    </a>
+    </div>
+    <p class="pick" id="pick" hidden></p>
+  </div>
+
+  <p class="sr" id="say" role="status"></p>
+</section>
+
+<section class="week" id="week" aria-labelledby="week-h">
+  <header>
+    <h2 id="week-h">This week</h2>
+    <p>Thirteen games on the calendar, December 26 to January 1. Free play all day, every day.</p>
+  </header>
+
+  <article class="day" id="sat" data-ink="sat" data-date="2026-12-26">
+    <h3><b>Sat</b> <span>Dec 26</span></h3>
+    <ul>
+      <li data-at="14:00"><time>2PM</time><p><b>Commander open play</b></p></li>
+      <li data-at="18:00" data-lead data-short="Draft"><time>6PM</time><p><b>Draft</b> <small>16 seats</small></p><em>$20</em></li>
+    </ul>
+  </article>
+  <article class="day" id="sun" data-ink="sun" data-date="2026-12-27">
+    <h3><b>Sun</b> <span>Dec 27</span></h3>
+    <ul>
+      <li data-at="14:00" data-lead data-short="Commander"><time>2PM</time><p><b>Commander open play</b></p></li>
+      <li data-at="16:00"><time>4PM</time><p><b>Magic Academy: learn to play</b></p></li>
+    </ul>
+  </article>
+  <article class="day shut" id="mon" data-ink="off" data-date="2026-12-28"><h3><b>Mon</b> <span>Dec 28</span></h3><p>Closed</p></article>
+  <article class="day shut" id="tue" data-ink="off" data-date="2026-12-29"><h3><b>Tue</b> <span>Dec 29</span></h3><p>Closed</p></article>
+  <article class="day" id="wed" data-ink="wed" data-date="2026-12-30">
+    <h3><b>Wed</b> <span>Dec 30</span></h3>
+    <ul>
+      <li data-at="14:00"><time>2PM</time><p><b>Commander open play</b></p></li>
+      <li data-at="17:00"><time>5PM</time><p><b>Avalon Hill tabletop open play</b></p></li>
+      <li data-at="19:00" data-lead data-short="Pauper"><time>7PM</time><p><b>Pauper Night</b> <small>28 seats</small></p><em>$10</em></li>
+      <li data-at="19:00"><time>7PM</time><p><b>Standard Showdown</b></p><em>$10</em></li>
+    </ul>
+  </article>
+  <article class="day" id="thu" data-ink="thu" data-date="2026-12-31">
+    <h3><b>Thu</b> <span>Dec 31</span></h3>
+    <ul>
+      <li data-at="17:00"><time>5PM</time><p><b>EDH open play</b></p></li>
+      <li data-at="19:00" data-lead data-short="Pre-Modern"><time>7PM</time><p><b>Pre-Modern Weekly</b></p><em>$10</em></li>
+      <li data-at="19:00"><time>7PM</time><p><b>Magic Academy: deck building</b></p></li>
+    </ul>
+  </article>
+  <article class="day" id="fri" data-ink="fri" data-date="2027-01-01">
+    <h3><b>Fri</b> <span>Jan 1</span></h3>
+    <ul>
+      <li data-at="17:00"><time>5PM</time><p><b>EDH open play</b></p></li>
+      <li data-at="19:00" data-lead data-short="Draft FNM"><time>7PM</time><p><b>Draft FNM</b> <small>28 seats</small></p><em>$20</em></li>
+    </ul>
+  </article>
+  <p class="note">New Year's week: check <a href="https://www.instagram.com/mulligangames/">@mulligangames</a> for changed hours before you drive in.</p>
+</section>
+
+<section class="dates" aria-labelledby="dates-h">
+  <h2 id="dates-h">Championships</h2>
+  <ol>
+    <li><time datetime="2027-01-03">Jan 3</time><div><h3><i>c</i>EDH Championship Series</h3><p>First Sunday of the month, 2PM. Points add up over the series.</p></div></li>
+    <li><time datetime="2027-02-20">Feb 20</time><div><h3>Not-So-Pauper Championship</h3><p>Six rounds, then Top 8. Doors 11AM, start 12PM.</p></div><em>$15</em></li>
+    <li><time datetime="2027-03-14">Mar 14</time><div><h3>Old Heads Legacy Championship</h3><p>Up to six rounds, then Top 8. Doors 11AM, start 12PM.</p></div><em>$30</em></li>
+  </ol>
+  <a class="btn" href="https://topdeck.gg/hubs/kDIKT0uYJKWSH4B61HxuLrsNxMI2">Register on TopDeck.gg</a>
+</section>
+
+<section class="new" id="new" aria-labelledby="new-h">
+  <h2 id="new-h">New in</h2>
+
+  <article class="rel trek" data-ink="wed">
+    <img loading="lazy" src="/public/media/releases/star-trek-bundle-1400.webp" srcset="/public/media/releases/star-trek-bundle-800.webp 800w, /public/media/releases/star-trek-bundle-1400.webp 1400w" sizes="(min-width:900px) 70vw, 110vw" width="1400" height="768" alt="Star Trek Bundle box for Magic: The Gathering">
+    <h3><span>Star</span> <span>Trek</span></h3>
+    <div class="txt">
+      <p><b>Magic: The Gathering.</b> The Bundle holds 9 Play Boosters, 30 basic lands, a foil promo and an oversized spindown.</p>
+      <a class="btn" href="/shop/mtg-star-trek/">Hold one for me<span class="sr">: Star Trek</span></a>
+    </div>
+    <small>Image: Wizards of the Coast. Star Trek is a trademark of CBS Studios / Paramount.</small>
+  </article>
+
+  <article class="rel delta" data-ink="sun">
+    <img loading="lazy" src="/public/media/releases/delta-reign-box-1300.webp" srcset="/public/media/releases/delta-reign-box-800.webp 800w, /public/media/releases/delta-reign-box-1300.webp 1300w" sizes="(min-width:900px) 48vw, 96vw" width="1300" height="1240" alt="Mega Evolution: Delta Reign Elite Trainer Box, green dragon on the lid">
+    <h3>Delta Reign</h3>
+    <div class="txt">
+      <p><b>Pokemon TCG.</b> The Elite Trainer Box holds 9 packs, 65 sleeves, 40 Energy and a foil Kyogre.</p>
+      <a class="btn" href="/shop/pokemon-delta-reign/">Hold one for me<span class="sr">: Delta Reign</span></a>
+    </div>
+    <small>Image: The Pokemon Company International</small>
+  </article>
+
+  <article class="rel piece" data-ink="sat">
+    <img loading="lazy" src="/public/media/releases/one-piece-st37-600.webp" width="600" height="1114" alt="One Piece Card Game Starter Deck ST-37 box, the straw-hat crew on the front">
+    <h3>One Piece</h3>
+    <div class="txt">
+      <p><b>Starter decks ST-37 and ST-38.</b> 51 cards each, ready to play. Out December 18.</p>
+      <a class="btn" href="/shop/one-piece-st37-38/">Hold one for me<span class="sr">: One Piece starter decks</span></a>
+    </div>
+    <small>Image: Bandai / ONE PIECE CARD GAME</small>
+  </article>
+
+  <h2 class="next">Next up</h2>
+
+  <div class="pair">
+  <article class="soon">
+    <p class="art"><img loading="lazy" src="/public/media/releases/riftbound-art-1280.webp" srcset="/public/media/releases/riftbound-art-640.webp 640w, /public/media/releases/riftbound-art-1280.webp 1280w, /public/media/releases/riftbound-art-1920.webp 1920w" sizes="(min-width:900px) 70vw, 130vw" width="1280" height="720" alt="Riftbound artwork: a small teal cat glaring out of a brass diving bell"></p>
+    <div><time datetime="2027-01-29">Jan 29</time><h3>Riftbound: Legacy</h3><p>Pre-Rift opens January 22.</p><a class="btn" href="/shop/riftbound-legacy/">Hold one for me<span class="sr">: Riftbound Legacy</span></a><small>Image: Riot Games</small></div>
+  </article>
+  <article class="soon holo">
+    <p class="art"><img loading="lazy" src="/public/media/releases/hololive-art-1280.webp" srcset="/public/media/releases/hololive-art-640.webp 640w, /public/media/releases/hololive-art-1280.webp 1280w, /public/media/releases/hololive-art-1920.webp 1920w" sizes="(min-width:900px) 80vw, 130vw" width="1280" height="720" alt="Hololive Volume Vortex artwork: two characters calling out"></p>
+    <div><time datetime="2027-03-19">Mar 19</time><h3>Hololive: Volume Vortex</h3><p>Booster pack for the Hololive OCG.</p><a class="btn" href="/shop/hololive-volume-vortex/">Hold one for me<span class="sr">: Volume Vortex</span></a><small>Image: COVER Corp. / Bushiroad</small></div>
+  </article>
+  </div>
+</section>
+
+<section class="sell" id="sell" aria-labelledby="sell-h">
+  <div class="half">
+    <h2 id="sell-h">Cash<span class="sr"> or credit for your cards</span></h2>
+    <p><b>We buy cards.</b> Bring them to the counter any time we are open.</p>
+  </div>
+  <div class="half">
+    <p class="or" aria-hidden="true">Credit</p>
+    <p>Take the money, or take store credit and leave with something new.</p>
+    <a class="btn" href="/sell/">List your cards first</a>
+  </div>
+</section>
+
+<section class="visit" id="visit" aria-labelledby="visit-h">
+  <h2 id="visit-h"><span>445 York</span> <span>Road</span></h2>
+  <p class="now" id="now"><span>Saturday</span> <span>2PM to midnight</span></p>
+  <div class="where">
+    <p><b>Warminster, PA 18974.</b> Stop in and stay for a game.</p>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Mulligan%20Games%2C%20445%20York%20Road%2C%20Warminster%2C%20PA%2018974">Get directions</a>
+  </div>
+  <table id="hours">
+    <caption class="sr">Opening hours</caption>
+    <tbody>
+    <tr data-d="0" data-o="13" data-c="22"><th scope="row">Sunday</th><td>1PM to 10PM</td></tr>
+    <tr data-d="1"><th scope="row">Monday</th><td>Closed</td></tr>
+    <tr data-d="2"><th scope="row">Tuesday</th><td>Closed</td></tr>
+    <tr data-d="3" data-o="14" data-c="22"><th scope="row">Wednesday</th><td>2PM to 10PM</td></tr>
+    <tr data-d="4" data-o="14" data-c="22"><th scope="row">Thursday</th><td>2PM to 10PM</td></tr>
+    <tr data-d="5" data-o="14" data-c="24"><th scope="row">Friday</th><td>2PM to midnight</td></tr>
+    <tr data-d="6" data-o="14" data-c="24"><th scope="row">Saturday</th><td>2PM to midnight</td></tr>
+    </tbody>
+  </table>
+</section>
+</main>
+
+<footer class="foot">
+  <img loading="lazy" src="/public/img/logo/mulligan-games-960.webp" width="960" height="280" alt="Mulligan Games">
+  <p class="links"><a href="https://www.instagram.com/mulligangames/">Instagram</a><a href="https://topdeck.gg/hubs/kDIKT0uYJKWSH4B61HxuLrsNxMI2">TopDeck</a><a href="https://twitter.com/MulliganGames">X</a><a href="https://www.patreon.com/MulliganGames">Patreon</a><a href="/privacy/">Privacy</a></p>
+  <p>Mulligan Games is not affiliated with Wizards of the Coast, The Pokemon Company, Bandai, Riot Games, COVER Corp. or Bushiroad. Their names and pictures belong to them.</p>
+</footer>
+
+<button class="theme" id="theme" type="button" aria-label="Switch to light mode"><svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><mask id="m"><rect width="48" height="48" fill="#fff"/><circle class="bite" cx="34" cy="16" r="13" fill="#000"/></mask><circle class="disc" cx="24" cy="24" r="10" mask="url(#m)"/><path class="rays" d="M24 2v8M24 38v8M2 24h8M38 24h8M8.4 8.4l5.7 5.7M33.9 33.9l5.7 5.7M8.4 39.6l5.7-5.7M33.9 14.1l5.7-5.7"/></svg></button>
+</body>
+</html>
