@@ -1,8 +1,8 @@
 // The release stage: one set at a time.
-import { fmtDate, isOut, preOf, shownReleases } from './releases.js';
+import { fmtDate, holdLink, isOut, preOf, releaseCard, shownReleases } from './releases.js';
 import { ROTATE_MS, shouldRun, step, tabKey } from './rel-logic.js';
-import { el, holdLink, link, pic, releaseCard, releaseInk } from './cards.js';
-import { draw } from './art.js';
+import { el, link, pic } from './cards.js';
+import { draw, releaseInk } from './art.js';
 
 const say = (d) => fmtDate(d, d), day = (d) => Date.parse(d + 'T12:00:00Z') / 864e5;
 // Six at most: sets with a picture first, then the nearest date, the prerelease counting as the date until the set is out. Shown in the store's own order.

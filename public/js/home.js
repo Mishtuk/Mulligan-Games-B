@@ -1,11 +1,25 @@
 // Puts Home together from the page's data blocks; live data corrects it.
-import { champCards, dateBacks, dayCards, releaseCard, releaseInk, wayCards } from './cards.js';
+import { inkFor, releaseInk, suitOf } from './art.js';
+import { card, champCards, dateBacks, dayCards } from './cards.js';
 import { setHand, startHand } from './hand.js';
-import { builtIn, champRows, counted, isOld, joins, seatHref, seatWord, sevenDays, teacher, tonight, unsure } from './nights.js';
+import { builtIn, champRows, counted, isOld, joins, kindLine, seatHref, seatWord, sevenDays, teacher, tonight, unsure, wayFoot } from './nights.js';
+import { releaseCard } from './releases.js';
 import { $, at, fresh, goTo, holiday, min, read, today, tz, week7 } from './shell.js';
 import { drawRest, startStage } from './stage.js';
 import { checkTheme } from './theme.js';
 import { drawSale, drawWeek, showWeek } from './week.js';
+
+// The third hand, one card per way to play. Here, because no other page has it.
+const WAYS = [['crown', 'Commander'], ['pack', 'Draft'], ['banner', 'Standard'], ['coin', 'Pauper'], ['glass', 'Premodern'], ['die', 'Tabletop', kindLine({ game: 'tabletop', title: 'board game' })[1]],
+  ['book', 'Magic Academy', 'Learn Magic from the start, or how to choose cards for a deck of your own.']];
+function wayCards(rows, today, openDays, check) {
+  let left = '';
+  return WAYS.map(([suit, name, line], i) => {
+    const on = rows.filter((e) => !e.cancelled && suitOf(e) === suit);
+    const ink = inkFor(suit, [left]); left = ink;
+    return card({ cls: 'way', ink, top: '', big: name, suits: [suit], art: [['s-' + suit]], lead: name, note: line ?? kindLine({ game: 'magic', title: name })[1], foot: wayFoot(on, today, openDays, check), pick: 'Pick up ' + name });
+  });
+}
 
 const events = read('events-data');
 
