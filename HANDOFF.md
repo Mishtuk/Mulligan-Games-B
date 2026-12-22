@@ -36,7 +36,7 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 **Carry into the orders when they are written (found while checking 02):**
 - 09 to 11: the Sunday flyer (`ig-series`) says cEDH starts at 2pm; do not show it until the owner answers the Sunday question below.
 - `design/site/` goes once 11 and 12 are accepted.
-- 12 runs in `V:/MulliganGamesB-managers` (branch `managers`). The coordinator merges `rebuild` into it when 09 is accepted, and merges it back when 12 is, between two of the first coder's orders; then all checks run again (D35).
+- 12 runs in `V:/MulliganGamesB-managers` (branch `managers`). The coordinator merges `rebuild` into it when 09 is accepted and committed, and merges it back when 12 is, between two of the first coder's orders. After each merge: build, tests and the six pages again (D35).
 - 09 to 11: a page with a form never reloads itself (D27); only Home does. Words from `docs/copy/` go in with each page; what comes later goes in before 15.
 - 15: weak spots of Home named in D26 point 3; a sliver of the next line shows under a title cut at two lines on phones; nobody has tried Safari, Firefox, a real phone or a screen reader.
 - 10: product pages take titles and summaries from `copyFor(r)`, never `COPY[id]`; `D4` ("Contents not announced yet") only for a set that is not out.
