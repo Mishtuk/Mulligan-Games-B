@@ -17,15 +17,15 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 05b | [x] Every other public page (accepted 2026-12-22, D31, f774811) | same designer | 05a | A stranger can tell the pages apart; every form and list state drawn |
 | 05c | [x] Managers' screens (accepted 2026-12-22, D31, f774811) | designer of c | 05a | Tonight cancelled in three taps; ten singles by keyboard alone |
 | 08c | [x] What the forms and screens need underneath (accepted 2026-12-22, D33, 6629b2b) | coder, first | 08b | Two parties cannot share the last seats; a date typed as closed shows on Home and takes no sign-ups |
-| 05d | Seven fixes to the public pages (ready) | designer of 05b, beside 08c | 05b | Every set is held under its own name; one box to sell; how many seats |
+| 05d | [x] Seven fixes to the public pages (accepted 2026-12-22, D34, b59d5d8) | designer of 05b, beside 08c | 05b | Every set is held under its own name; one box to sell; how many seats |
 | 05e | Eleven fixes to the managers' screens (ready) | designer of 05c, beside 08c | 05c | A quantity is never lost; walk-ins; closed dates |
 | 06 | Words for every page and message (first pass and five fixes accepted 2026-12-22, D32, 236a518; new slots after 05d and 05e) | writer, beside 08c | 05b, 05c | No page needs a made-up line; every fact has a source; nothing promises an email |
 | 07 | Pictures for the new sets | designer picks, coder prepares | owner's OK to download | Each new set has a large credited picture, or a designed look without one |
 | 08 | [x] Shell and Home (accepted 2026-12-22 with six fixes, D28, 1adcc57) | coder | 04, 05a | Home shows live data; its eight faults are fixed, one test each |
 | 08b | [x] Six fixes to Home, first build cleared out (accepted 2026-12-22, D30, f746994) | coder, beside 05b and 05c | 08 | `npm test` has no failures; Home passes the technical gate at 390, 768, 1280, 1600; carries the "Nights can change" line (D19) |
-| 09 | Events and sign-up, live, and the shared form code (ready) | coder | 08c, 05d | A cancelled night or closed date shows within about a minute; "Nights can change" stays unless live data loads (D19); scripts off says how to sign up (D25); `/api/seats` gone |
-| 10 | Shop, product pages, singles search (drafted) | coder | 09 | A card added by staff is found by name; an empty search leads to the want list |
-| 11 | Sell, Visit, Privacy, 404 (drafted) | coder | 10 | Both forms send, and with scripts off say where to go (D25); Privacy says what is kept and how long |
+| 09 | Events and sign-up, live, and the shared form code (with the coder since 2026-12-22) | coder | 08c, 05d | A cancelled night or closed date shows within about a minute; "Nights can change" stays unless live data loads (D19); scripts off says how to sign up (D25); `/api/seats` gone |
+| 10 | Shop, product pages, singles search (ready) | coder | 09 | A card added by staff is found by name; an empty search leads to the want list |
+| 11 | Sell, Visit, Privacy, 404 (ready) | coder | 10 | Both forms send, and with scripts off say where to go (D25); Privacy says what is kept and how long |
 | 12 | Admin: Today, Events, Log | coder | 03, 05e, 08c | On a phone, cancelling tonight takes three taps and shows on the public page |
 | 13 | Admin: Shop items, Sales, Inbox | coder | 12 | Ten singles added without touching the mouse; a want list marked done |
 | 14 | Security check of the whole site | technical advisor, coder fixes | 09 to 13 | No open finding above low; each fix has a test |

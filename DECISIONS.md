@@ -175,3 +175,7 @@ used in two rounds gets deleted.
   2. *A championship without an outside link* follows the same rule as any night: "Check first" on an unconfirmed date.
   3. *Who teaches* skips unconfirmed dates: today it would name Sunday, Dec 27 at 4pm while the list says "Check first" for that very lesson. "Of the next 7 days" does not count them either.
   4. *After closing or on a closed day* the header says so ("Closed for tonight", "Closed today") when the next day is unconfirmed; "Holiday hours: check first" is only for an unconfirmed today.
+- **D34** (2026-12-22, boss): Order 05d? **Ruling:** accepted (b59d5d8). The boss drove the pages in Chrome: links to known, unknown and hostile sets and boxes, all four seat numbers against two seats left, 0, 50 and 51 lines and 101 letters on Sell, the name carried
+  from Singles, and every page with doubled text at three widths. Nothing for the designer to redo; what is left is code and goes into 09 and 10.
+  1. *"14 events" counts what is on.* Cancelled ones stay in the list and leave the count. "Nothing booked yet" is only for a week with no line at all, or it would stand under a list of cancelled nights.
+  2. *A browser that cannot grow the list box* scrolls inside it at seven lines: fine, nothing is lost. But without that feature the boxes can be pulled wider than the page, so they resize up and down only.

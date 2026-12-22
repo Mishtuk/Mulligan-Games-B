@@ -4,7 +4,7 @@
 to Mulligan Games. Managers can change events, stock and sales themselves.
 
 **To:** coder. **Needs:** 08c and 05d accepted. **Task:** the Events page on live data, a sign-up that sends, and the shared parts Shop, Sell and Visit will use.
-**Design files:** commit f774811, then 05d's commit on top (the coordinator names it). **Read:** `.work/05b/report.md` ("Carry over", "For the coder"), `DESIGN.md` (forms, lists, inner pages), DECISIONS D19 point 1, D25 to D33,
+**Design files:** commit b59d5d8 (05b with 05d on top). **Read:** `.work/05b/report.md` ("Carry over", "For the coder"), `DESIGN.md` (forms, lists, inner pages), DECISIONS D19 point 1, D25 to D34,
 `src/worker.js`, `public/js/{api,rules,form-state}.js`, `docs/copy/pages.md`.
 **May touch:** `src/{pages,components,layouts,styles,lib}/`, `public/js/`, `public/img/art.svg`, `test/`, `tools/{build-pages,a11y-check,check-site,cdp}.mjs`, `src/data/releases.json` (its `line` texts only), `src/demo/api-demo.js`, `src/worker.js` (only to remove `/api/seats`).
 
@@ -32,7 +32,7 @@ to Mulligan Games. Managers can change events, stock and sales themselves.
 ## Events
 - **Notes** (D32.3): under the event's name in the seven-day list and in the weeks after, in full, also when cancelled; not on Home, the cards or in the calendar file. `textContent`, line breaks become spaces, nothing drawn when empty. 500 letters
   without a space must not widen the page at 320.
-- Seven cards, filter, list, the three weeks after (`sevenDays` from day 7, 14 and 21, never plus 7 x 24 hours), championships. "Nights can change" stays until live data loads.
+- Seven cards, filter, list, the three weeks after (`sevenDays` from day 7, 14 and 21, never plus 7 x 24 hours), championships. The count of a week leaves cancelled ones out, with a filter too; "Nothing booked yet" only when the week has no line at all (D34). "Nights can change" stays until live data loads.
 - The form has `people`, 1 to 4, and the sent panel repeats it. It offers only nights that take sign-ups here, and leaves out "Check first" and shut nights. `/events/?night=<id>#seat` picks one, or says that night takes none. The focus must end on the heading: today the browser takes it away again when the address has `#seat`.
 - **Sending, for all four forms:** `send(form, data)` in `api.js` posts the FormData unchanged (URL-encoded, a full Japanese list is over the size limit) and reads the address it is sent back to: `sent=signup`, `sent=waitlist` or `signup=error`. The Worker's answers do not change. No connection, 403 and 429 have
   their own words; every other refusal has the page's one text. Nothing typed is lost, or put in an address.

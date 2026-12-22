@@ -1,22 +1,26 @@
 # Order 10: Shop, product pages, singles
 
-The boss reads this once more when 09 is accepted.
+Final. Goes out when 09 is accepted; 09's report names the shared parts to use.
 
 **Goal:** Local players can see what is on this week, find a product or card, sell their cards and know when to come in, on a site that could only belong
 to Mulligan Games. Managers can change events, stock and sales themselves.
 
 **To:** coder. **Needs:** 09 accepted. **Task:** Shop, one page per release and the singles search, on live stock.
-**Design files:** as in order 09. **Read:** order 09 "Moving a page" and "Sending" (both hold here), the Shop files of the named commit, `src/lib/{product,shop,releases}.js`, `src/worker/public.js` (stock),
-`docs/research/releases.md`, DECISIONS D23, D24, D26, D31.
-**May touch:** `src/pages/shop/`, `src/{components,styles,lib}/`, `public/js/{shop,product,singles,items}.js`, `public/js/hold.js`, `test/`. A changed shared script needs a line in the report.
+**Design files:** commit b59d5d8. **Read:** order 09 "Moving a page" and "Sending" (both hold here), `.work/05d/report.md` ("What was wrong" 1, 2, 5, 7 and "For the coder"), `docs/copy/pages.md`, `src/lib/{product,shop,releases}.js`, `src/worker/public.js` (stock),
+`docs/research/releases.md`, DECISIONS D23, D24, D26, D31 to D34.
+**May touch:** `src/pages/shop/`, `src/{components,styles,lib}/`, `public/js/{shop,product,singles,items}.js`, the old scripts named below (to delete), `test/`. A changed shared script needs a line in the report.
 
+- **Words:** the tables "Shared: holding", "Shop, singles and sets" and "Set pages" of `docs/copy/pages.md`, and the writer's new slots; they win over the drawn words. Not the "Second versions". Nowhere "In store", "Hold one for me" or "we write to you".
 - **One page per confirmed release** from `productReleases()`. Titles and summaries from `copyFor(r)`, never `COPY[id]`. "Contents not announced yet" (`D4`) only for a set that is not out; for one that is out with unknown contents, say nothing. Contents
-  lines are never split inside brackets (test over all of `product-contents.json`).
+  lines are never split inside brackets: take the splitter from `.work/05d/src/product.mjs` and the test from `.work/05d/contents.mjs` (all 104 lines).
 - **Stock** comes from `/api/stock`. No price is "Ask at the counter"; sold out is a word. Empty stock looks finished, failed stock says so. Nothing on the page promises stock the store has not typed in.
-- **Singles** are searched in the browser, by name and set, in any letter case and without accents. No match carries the typed name to the want list. Fast with 400 cards; try 2,000 and report the time.
-- **Want list and holds** use the shared form and `send()`. `/shop/?hold=<id>#hold-<id>` fills in the set by its name from the data, or nothing for an unknown id; tested for every release (seven of ten once said "Hold Feb 5"), and the
-  heading ends inside the screen. After a hold the page says "Not held yet" (06). Text from the address (`?q=`, `?want=`) is one line of at most 100 letters, always plain text, and only
-  fills a field: the visitor's own press sends the form. Reuse the tested parts of `hold.js`, then delete what is left of the old Shop scripts.
+- **Singles** are searched in the browser, by name and set, in any letter case and without accents. No match carries the typed name to the want list. While none are listed: no game buttons, and the button or Enter carries the name
+  there (D31.5). That address is `/shop/?want=` without `#want`, or the browser's jump takes the focus from the heading. Fast with 400 cards; try 2,000 and report the time.
+- **Want list and holds** use the shared form and `send()`. `/shop/?hold=<id>#hold-<id>` fills in the set, and with `&box=` the box, by its name from the `sets-data` block, or nothing for an unknown id; tested for every
+  release and every box. The heading ends inside the screen and stays there while pictures, fonts and the stock list arrive. What is sent has plain hyphens: the design writes ST-37 with a special one, and a manager's search for ST-37 then finds nothing. After a hold the page says "Not held yet" (06). Text from the address (`?q=`, `?want=`) is one line of at most 100 letters (line breaks become spaces; the design keeps them), always plain text, and only
+  fills a field: the visitor's own press sends the form. Then delete what is left of the old Shop scripts and their
+  tests: `hold.js`, `request-form.js`, `shop-live.js`, `product-live.js`, `rel-logic.js`, each only once nothing imports it.
+- List boxes grow with the text; `resize: vertical` on every text box (D34).
 - Every picture has its credit and real size, and the large one loads first. Put back three tests 08b removed with the old pages: the file a browser picks is at most twice its slot at 390, 768 and 1280; nothing sounds like online checkout;
   a One Piece starter deck is never called a pack.
 
