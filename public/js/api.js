@@ -29,4 +29,4 @@ export async function send(form, body) {
 
 // path without the prefix: admin('PATCH', 'items/<id>', { qty: 1 }). keepalive: a change made just before leaving the page still arrives.
 export const admin = (method, path, body) => call(`/admin/api/${path}`, { method, keepalive: method !== 'GET', redirect: 'manual', headers: { 'Content-Type': 'application/json' },
-  body: body === undefined ? undefined : JSON.stringify(body) }, () => failed(401, 'You were signed out. Reload to sign in.'));
+  body: body === undefined ? undefined : JSON.stringify(body) }, (r) => (r.status < 500 ? failed(401, 'You were signed out. Reload to sign in.') : failed(r.status, 'Something went wrong on our side.'))); // 5xx: an error page, and a change may have saved

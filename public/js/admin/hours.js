@@ -2,7 +2,7 @@
 import { doorsOn, fmtTime, hoursText, toWeek, zoned } from '../hours.js';
 import { $, BEFORE, TZ, act, api, ask, closePane, copyBtn, did, fill, h, keep, land, mark, now, openPane, problem, quiet, revive, tell, today, useForm } from './ui.js';
 import { everybody } from './night.js';
-import { asLive, dayOf, md, n, plus, sayDay } from './words.js';
+import { asLive, dayOf, md, n, plus, sayDay, siteWord, spans } from './words.js';
 
 const T = today(), data = JSON.parse($('#hours-data').textContent), week = toWeek(data.hours);
 export const usual = (date) => (week[dayOf(date)] ? hoursText(week[dayOf(date)]) : 'closed');
@@ -12,6 +12,8 @@ export const outside = (d, e) => e.date === d.date && (!d.open || (!!e.time && (
 export const NOT_SURE = 'The hours of this date are not confirmed, so the website says Check first.';
 // The doors of one date as the public pages work them out. .holiday = nobody has confirmed them.
 export const doorsOf = (date, events, days) => doorsOn(week, { date, day: dayOf(date) }, events.filter((e) => !e.hidden).map(asLive), data.holiday, date === T ? zoned(TZ, now()).min : -1, days.filter((d) => !d.hidden));
+// What the website says now for one night of the list.
+export const wordOf = (e, events, days) => siteWord(asLive(e), e.date === T, zoned(TZ, now()).min, doorsOf(e.date, events, days));
 // Events lists four weeks, and the championships of src/data at any distance. A later night comes on by itself.
 export const later = ({ id, date }) => { const from = plus(date, -27); return from > T && !data.listed.includes(id) ? from : ''; };
 export const shows = (row) => 'The website shows it' + (later(row) ? ' from ' + md(later(row)) : '') + '.';
@@ -22,9 +24,12 @@ export function hoursPane(o) {
   const nights = (d) => o.events().filter((e) => !e.cancelled && !e.hidden && outside(d, e)), heads = (e) => e.seated + e.waiting;
   const label = (e) => (e.time ? fmtTime(e.time) + ' ' : '') + e.title + (heads(e) ? ', ' + heads(e) + ' signed up' : '');
 
+  const unsure = (date) => doorsOf(date, o.events(), o.days()).holiday;
   function draw() {
+    const open = []; if (data.holiday) for (let d = data.holiday.from < T ? T : data.holiday.from; d <= data.holiday.until; d = plus(d, 1)) if (unsure(d)) open.push(d);
     const rows = o.days().filter((d) => d.date >= T && (!d.hidden || flash?.id === d.id)).sort((a, b) => (a.date < b.date ? -1 : 1));
-    $('#days').replaceChildren(rows.length ? h('ul', { class: 'lines' }, rows.map(line)) : h('p', { class: 'wait' }, 'Every coming date has its usual hours.'));
+    $('#days').replaceChildren(...(open.length ? [h('p', { class: 'wait' }, 'The hours of ' + spans(open) + ' are not confirmed, so the website says Check first.')] : []),
+      rows.length ? h('ul', { class: 'lines' }, rows.map(line)) : h('p', { class: 'wait' }, 'Every ' + (open.length ? 'other ' : '') + 'coming date has its usual hours.'));
   }
   const line = (d) => { const off = d.hidden ? [] : nights(d);
     return h('li', { class: 'date-hours' }, h('h3', { id: 'day-' + d.id, tabIndex: -1 }, sayDay(d.date)), d.hidden ? null : h('p', {}, h('b', {}, typed(d) + '.'), ' Usually ' + usual(d.date) + '.'),
@@ -35,7 +40,7 @@ export function hoursPane(o) {
     const res = await act(btn, 'Saving', () => api('PATCH', 'days/' + d.id, { hidden })); if (!res) return;
     if (!res.ok) { flash = { id: d.id, res, again: (ev) => flip(d, hidden, ev.currentTarget, back) }; return draw(); }
     keep(o.days(), res.data.row); flash = { id: d.id, undo: back ? null : (ev) => flip(d, 0, ev.currentTarget, true),
-      text: back ? 'Put back.' : doorsOf(d.date, o.events(), o.days()).holiday ? NOT_SURE : 'Usual hours again. Nights that were off because of the hours are back.' };
+      text: back ? 'Put back.' : unsure(d.date) ? NOT_SURE : 'Usual hours again. Nights that were off because of the hours are back.' };
     await o.refresh(); land('day-' + d.id); tell(flash.text);
   }
 
@@ -52,7 +57,7 @@ export function hoursPane(o) {
       if (!d) own.row = o.days().find((x) => x.date === at) ?? null;
       if (open && was !== 'open') { f.open.value = u?.open ?? '12:00'; f.close.value = u?.close ?? '24:00'; } else if (!open) f.open.value = f.close.value = '';
       was = f.doors.value; $('#times').hidden = !open;
-      $('#day-about').textContent = at ? (own.row && !own.row.hidden && !d ? 'It has its own hours already: ' + typed(own.row).toLowerCase() + '. Saving changes them. ' : '') + (d ? '' : sayDay(at) + '. ') + 'Usually ' + usual(at) + '.' : '';
+      $('#day-about').textContent = at ? (own.row && !own.row.hidden && !d ? 'It has its own hours already: ' + typed(own.row).toLowerCase() + '. Saving changes them. ' : '') + (d ? '' : sayDay(at) + '. ') + 'Usually ' + usual(at) + '.' + (unsure(at) ? ' ' + NOT_SURE : '') : '';
       const off = at ? nights({ date: at, open: f.open.value, close: f.close.value }) : [];
       $('#outside').replaceChildren(...(off.length ? [h('p', { class: 'warn' }, 'The website will show ' + (off.length > 1 ? 'these nights' : 'this night') + ' as Cancelled. Nobody is emailed.'), h('ul', { class: 'off' }, off.map((e) => h('li', {}, label(e))))] : []));
     }

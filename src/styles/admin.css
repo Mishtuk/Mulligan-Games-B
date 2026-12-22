@@ -64,7 +64,7 @@ summary::before { content: ""; width: .8rem; height: .8rem; background: currentC
 .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem .8rem; padding: .7rem 0; } .item .info { line-height: 1.3; } .item button.title { border: 0; background: none; text-align: left; min-height: 3rem; margin: -.7rem 0 -.6rem; padding: 0; color: var(--on-paper); } .item .sub { display: block; margin-top: .2rem; }
 .quick, .item .did { grid-column: 1 / -1; } .quick { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; } .quick .price { width: 6.4rem; } .quick .count { width: 3.4rem; text-align: center; border-inline: 0; padding-inline: 0; }
 .find :focus-visible { outline-color: var(--text); }
-.step { display: flex; } .step button { width: 3rem; height: 3rem; border: 2px solid var(--on-paper); background: none; font: 700 1.5rem/1 var(--body); } .step button:hover { background: #fff; } .quick [aria-invalid] { border-color: #a8240f; box-shadow: inset 0 0 0 1px #a8240f; }
+.step { display: flex; max-width: 100%; } .step button { width: 3rem; height: 3rem; border: 2px solid var(--on-paper); background: none; font: 700 1.5rem/1 var(--body); } .step button:hover { background: #fff; } .quick [aria-invalid] { border-color: #a8240f; box-shadow: inset 0 0 0 1px #a8240f; }
 
 /* ---------- Panes and questions ---------- */
 dialog { color: var(--on-paper); border: 0; padding: 0; margin: 0; max-width: none; max-height: none; } dialog::backdrop { background: rgb(0 0 0 / .66); }

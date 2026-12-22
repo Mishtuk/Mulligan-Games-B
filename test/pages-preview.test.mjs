@@ -50,6 +50,8 @@ test('Pages build: noindex, banner in the site\'s own colours on every HTML page
     assert.match(s, /<meta name="robots" content="noindex"/, f);
     assert.ok(s.includes(`Preview of a concept site. ${DEMO}</div>`), f);
   }
+  const staff = files.filter((f) => f.endsWith('.html') && isAdmin(f)); assert.equal(staff.length, 6);
+  for (const f of staff) assert.doesNotMatch(read(f), /preview-banner/, f + ': the bar with Start over is the only one');
   assert.ok(!fs.existsSync(path.join(out, '_headers')));
   assert.match(read(path.join(out, 'robots.txt')), /Disallow: \/\s/);
   assert.doesNotMatch(read(path.join(out, 'robots.txt')), /Allow: \//);
@@ -101,7 +103,7 @@ test('Pages build: theme-init.js ships under the base path, external, first in h
 });
 
 // A small managers' page and a public page through the same steps, in a scratch folder.
-test('Pages steps on a sample admin page: forms keep their names and cannot reach a URL, demo banner, links rewritten, the demo behind js/api.js', () => {
+test('Pages steps on a sample admin page: forms keep their names and cannot reach a URL, no second demo bar, links rewritten, the demo behind js/api.js', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mg-pages-'));
   const put = (f, s) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), s); }, get = (f) => read(path.join(dir, f));
   try {
@@ -119,7 +121,7 @@ test('Pages steps on a sample admin page: forms keep their names and cannot reac
     assert.equal(form, '<form method="dialog" id="f">');
     assert.doesNotMatch(admin, /action=|method="(?!dialog)|<p class="preview-note/);
     for (const n of ['title', 'game', 'notes', 'go']) assert.ok(admin.includes(`name="${n}"`), n);
-    assert.ok(admin.includes('<body class="a"><div class="preview-banner" role="note">Demo: changes stay in this browser. Nothing here reaches the store or its website.</div>'));
+    assert.ok(admin.includes('<body class="a"><a ')); assert.doesNotMatch(admin, /preview-banner|<style/, 'its own script draws the one bar');
     assert.doesNotMatch(admin, /Forms don't send|password|sign in/i);
     assert.match(admin, /<meta name="robots" content="noindex"/);
     assert.deepEqual([...admin.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]), [`${BASE}/admin/`, `${BASE}/`, `${BASE}/admin`, `${BASE}/admin/js/events.js`]);

@@ -1,9 +1,9 @@
 // One night, open: who is on it, cancel, add a person, take it off the website, move up, remove. Used by Today and Events.
-import { fmtTime, zoned } from '../hours.js';
+import { fmtTime } from '../hours.js';
 import { takesSeats } from '../nights.js';
 import { NOT_SURE, later, shows } from './hours.js';
-import { $, BEFORE, TZ, act, all, api, ask, chip, copyBtn, closePane, drop, h, load, now, openPane, problem, quiet, revive, slab, tell, today, useForm } from './ui.js';
-import { asLive, chips, dollars, list, mailTo, md, n, sayDay, sayWhen, siteWord, taken } from './words.js';
+import { $, BEFORE, act, all, api, ask, chip, copyBtn, closePane, drop, h, load, openPane, problem, quiet, revive, slab, tell, useForm } from './ui.js';
+import { chips, dollars, list, mailTo, md, n, sayDay, sayWhen, taken } from './words.js';
 
 // Everybody on these nights, oldest first: { ok, data: [rows, rows...] }
 export async function everybody(...ids) { const res = await all(...ids.map((id) => 'inbox/signups?event=' + encodeURIComponent(id))); return res.ok ? { ok: true, data: res.data.map((d) => d.rows.toReversed()) } : res; }
@@ -12,11 +12,11 @@ export const signedUp = (rows) => { const wait = seats(rows.filter((p) => p.wait
 export const names = (rows) => h('p', { class: 'names' }, rows.map((p) => p.name + (p.people > 1 ? ' (' + n(p.people, 'seat') + ')' : '')).join(', '));
 // Everything needed to tell these people something, and who cannot be reached that way.
 export const reach = (rows, message) => { const none = rows.filter((p) => !p.email); return [h('div', { class: 'acts' }, copyBtn(rows.map((p) => p.email), message)), none.length ? h('p', { class: 'sub' }, 'No email for ' + list(none.map((p) => p.name)) + '.') : null]; };
-export const nightRow = (e, open, on, line) => h('li', {},
+export const nightRow = (e, site, open, on, line) => h('li', {},
   h('button', { type: 'button', class: 'strip', id: 'night-' + e.id, onclick: () => open(e.id) },
-    h('b', { class: e.time ? 'at' : 'at none' }, e.time ? fmtTime(e.time) : 'No time yet'), h('span', { class: 'info' }, h('span', { class: 'title' }, e.title), ' ', h('span', { class: 'sub' }, (on && !e.cancelled && !e.shut && !e.hidden ? 'On now. ' : '') + taken(e))), h('span', { class: 'chips' }, chips(e).map(chip))), line);
+    h('b', { class: e.time ? 'at' : 'at none' }, e.time ? fmtTime(e.time) : 'No time yet'), h('span', { class: 'info' }, h('span', { class: 'title' }, e.title), ' ', h('span', { class: 'sub' }, (on && !e.cancelled && !e.shut && !e.hidden ? 'On now. ' : '') + taken(e))), h('span', { class: 'chips' }, chips(e, site).map(chip))), line);
 
-// o: { night(id), doors(date), refresh() (gives what did not load), edit: href or function, hours: href or function, weekly(id) }
+// o: { night(id), word(e) (what the website says for it), refresh() (gives what did not load), edit: href or function, hours: href or function, weekly(id) }
 export function nightPane(pane, o) {
   const box = $('.body', pane), title = $('h2', pane), form = $('#walkin'), f = form.elements; let people = [];
   async function send(btn, word, method, path, body, id, message) {
@@ -38,8 +38,7 @@ export function nightPane(pane, o) {
     const e = o.night(id), all = people, seated = all.filter((p) => !p.waitlist), waiting = all.filter((p) => p.waitlist), off = e.cancelled || e.shut;
     title.textContent = e.title;
     const typing = form.dirty && f.event_id.value === e.id; form.hidden = !typing; // a half-typed person outlives every other change
-    const says = () => { const word = siteWord(asLive(e), e.date === today(), zoned(TZ, now()).min, o.doors(e.date));
-      return word === 'Check first' ? [NOT_SURE + ' ', link('Close or change a date', o.hours, e.date)] : later(e) ? shows(e) : 'The website says "' + word + '".'; };
+    const word = o.word(e), says = () => (word === 'Check first' ? [NOT_SURE + ' ', link('Close or change a date', o.hours, e.date)] : later(e) ? shows(e) : 'The website says "' + word + '".');
     const cancel = async (ev) => {
       const btn = ev.currentTarget;
       if (all.length && !(await ask({ title: 'Cancel ' + e.title + '?', body: [h('p', {}, (e.hidden ? signedUp(all) : 'The website will show Cancelled, with ' + signedUp(all)) + '. Nobody is emailed, so write to them yourself.'), names(all), reach(all)], yes: 'Cancel this night' }))) return;
@@ -66,7 +65,7 @@ export function nightPane(pane, o) {
     const part = (id, head, rows) => (rows.length ? [h('h3', { id }, head + ' ', h('span', { class: 'sub' }, String(seats(rows)))), h('ul', { class: 'lines' }, rows.map(person))] : []);
     const add = h('button', { type: 'button', class: 'btn dark', id: 'add-person', hidden: typing, onclick: () => walkin(e) }, 'Add a person');
     box.replaceChildren(
-      h('p', { class: 'facts' }, h('b', {}, sayWhen(e), h('span', { class: 'chips' }, chips(e).map(chip))), h('span', {}, [taken(e), e.waiting ? e.waiting + ' waiting' : '', e.fee_cents !== null ? dollars(e.fee_cents) : 'no fee shown'].filter(Boolean).join(', ') + '.')),
+      h('p', { class: 'facts' }, h('b', {}, sayWhen(e), h('span', { class: 'chips' }, chips(e, word).map(chip))), h('span', {}, [taken(e), e.waiting ? e.waiting + ' waiting' : '', e.fee_cents !== null ? dollars(e.fee_cents) : 'no fee shown'].filter(Boolean).join(', ') + '.')),
       h('div', { class: 'said' }, message ?? []),
       ...(off && all.length ? [h('section', { class: 'tell' }, h('h3', {}, 'Tell them yourself'), reach(all, e.title + ' on ' + sayDay(e.date) + (e.time ? ' at ' + fmtTime(e.time) : '') + ' is cancelled. Our other nights are on the website. Mulligan Games, Warminster'))] : []),
       h('div', { class: 'acts pair-acts' }, e.cancelled ? h('button', { type: 'button', class: 'btn dark', onclick: back }, 'Bring this night back') : e.shut ? link('Change the hours', o.hours, e.date, 'btn dark') : h('button', { type: 'button', class: 'btn on-ink ink-red', onclick: cancel }, 'Cancel this night'), off || e.hidden ? null : add),

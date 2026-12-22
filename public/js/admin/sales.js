@@ -1,11 +1,12 @@
 // Sales: running, coming and ended, each drawn as the public page draws it.
 import { $, BEFORE, act, api, asked, chip, closePane, counts, did, draft, fill, h, isWide, keep, land, load, openPane, problem, quiet, read, revive, tell, today, useForm } from './ui.js';
+import { saleLine } from '../nights.js';
 import { md, n, span } from './words.js';
 
 let sales = [], flash = null;
 const T = today(), form = $('#form form'), stage = (s) => (s.ends_on < T ? 'Ended' : s.starts_on > T ? 'Coming' : 'Running now');
-// Must read as the sale line on Home does (drawSale in week.js).
-const asSite = (s) => h('p', { class: 'sale' }, h('b', {}, s.title || 'Title'), ' ', h('span', {}, [s.details && s.details + (/[.!?]$/.test(s.details) ? '' : '.'), s.ends_on && 'Until ' + md(s.ends_on) + '.'].filter(Boolean).join(' ')));
+// As drawSale in week.js has it. Without a last day, while somebody types, only the details.
+const asSite = (s) => h('p', { class: 'sale' }, h('b', {}, s.title || 'Title'), ' ', h('span', {}, s.ends_on ? saleLine(s) : s.details));
 // After a save. Without the new list the page draws what it knows and says so.
 async function refresh() { const res = await api('GET', 'sales'); if (res.ok) sales = res.data.rows; draw(); if (!res.ok) $('#list').prepend(problem(res, refresh, 'Not loaded')); }
 // Home has room for one: of those running, the first of this order (src/worker/public.js).

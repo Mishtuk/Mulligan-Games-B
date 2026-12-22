@@ -7,7 +7,7 @@ import { makeD1 } from '../src/worker/d1-shim.js';
 import { storeNow } from '../src/worker/store-day.js';
 import { addDays } from '../src/lib/seed-events.js';
 import { decide, settle } from '../public/js/admin/late.js';
-import { asLive, cents, mailTo, sentence, siteWord } from '../public/js/admin/words.js';
+import { asLive, cents, chips, mailTo, sentence, siteWord, spans } from '../public/js/admin/words.js';
 
 const SCHEMA = fs.readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
 
@@ -33,6 +33,14 @@ test('a night has the word the website shows', () => {
   assert.equal(word({ seated: 1 }), 'Hold a seat'); assert.equal(word({ seated: 2 }), 'Full: join the waitlist');
   assert.equal(word({ seated: 1, waiting: 1 }), 'Full: join the waitlist', 'somebody waits: the free seat is theirs');
   assert.equal(word({ cancelled: 1 }), 'Cancelled'); assert.equal(word({ shut: 1 }), 'Cancelled', 'outside the hours of its date');
+});
+
+test('on a date nobody confirmed a night is not called Open, and the dates are named together', () => {
+  const e = { seats: 2, fee_cents: 1500, signup_url: '', cancelled: 0, hidden: 0, shut: 0, seated: 2, waiting: 1 }, check = siteWord(asLive(e), false, 0, { holiday: true });
+  assert.equal(check, 'Check first'); assert.deepEqual(chips(e, check), [['Check first', ''], ['1 waiting', 'blue']]);
+  assert.deepEqual(chips({ ...e, cancelled: 1 }, 'Cancelled'), [['Cancelled', 'red']]); assert.deepEqual(chips({ ...e, seated: 0, waiting: 0 }, 'Hold a seat'), [['Open', '']]);
+  const link = { ...e, seats: null, fee_cents: null, signup_url: 'https://topdeck.gg/x', waiting: 0 }; assert.deepEqual(chips(link, siteWord(asLive(link), false, 0, { holiday: true })), [['Open', '']], 'sign-ups elsewhere go on, as on the website');
+  assert.equal(spans(['2026-12-24', '2026-12-25', '2026-12-27', '2026-12-30', '2026-12-31', '2027-01-01']), 'Dec 24 to 25, Dec 27 and Dec 30 to Jan 1'); assert.equal(spans(['2026-12-24']), 'Dec 24');
 });
 
 test('an address cannot add a reader or a subject to the mail', () => {

@@ -26,7 +26,6 @@ const rewrite = (s) => s.replace(REF, `$1${BASE}/`).replace(HOME, `$1${BASE}/$2`
 
 const STYLE = `<style>.preview-banner{background:var(--main,#f58b4c);color:var(--main-text,#16130f);font-family:var(--body,system-ui,sans-serif);font-weight:600;padding:.15rem 16px;text-align:center;min-height:28px;font-size:.875rem;line-height:1.3;display:flex;align-items:center;justify-content:center}.preview-note{margin:1.2rem 0 -.8rem;font-weight:700}.sent .preview-note{margin:.5rem 0 0}</style>`;
 const BANNER = `<div class="preview-banner" role="note">Preview of a concept site. ${DEMO}</div>`;
-const ADMIN_BANNER = `<div class="preview-banner" role="note">Demo: changes stay in this browser. Nothing here reaches the store or its website.</div>`;
 
 export function previewPass(out) {
   // _headers is a Cloudflare file; Pages ignores it and the CSP in it would not apply anyway.
@@ -48,8 +47,8 @@ export function previewPass(out) {
     }
     s = rewrite(s);
     if (ext === '.html') {
-      s = s.replace(/<head>/, `<head><meta name="robots" content="noindex" />${STYLE}`)
-        .replace(/(<body[^>]*>)/, `$1${isAdmin ? ADMIN_BANNER : BANNER}`);
+      s = s.replace(/<head>/, `$&<meta name="robots" content="noindex" />${isAdmin ? '' : STYLE}`);
+      if (!isAdmin) s = s.replace(/<body[^>]*>/, `$&${BANNER}`); // the managers' pages draw their own bar, with Start over (public/js/admin/ui.js)
     }
     fs.writeFileSync(f, s);
   }

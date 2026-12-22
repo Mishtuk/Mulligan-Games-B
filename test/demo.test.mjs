@@ -31,6 +31,10 @@ test('api.js: sends what the Worker expects, passes JSON on, and turns every fai
   assert.deepEqual(await real.admin('GET', 'me'), out); assert.equal(seen[1].keepalive, false, 'only a write outlives the page');
   answer = () => new Response('<html>', { headers: { 'Content-Type': 'text/html' } });
   assert.deepEqual(await real.admin('GET', 'me'), out);
+  for (const status of [500, 502, 522]) { answer = () => new Response('<html>', { status, headers: { 'Content-Type': 'text/html' } }); // an error page is not the sign-in page, and it does not say that nothing was saved
+    assert.deepEqual(await real.admin('PATCH', 'items/x', { qty: 1 }), { ok: false, status, data: { error: 'Something went wrong on our side.', fields: {} } }); }
+  answer = () => new Response('<html>', { status: 403, headers: { 'Content-Type': 'text/html' } }); assert.deepEqual(await real.admin('GET', 'me'), out);
+  answer = () => new Response('<html>', { headers: { 'Content-Type': 'text/html' } });
   assert.deepEqual(await real.stock(), { ok: false, status: 200, data: { error: 'Try again later.', fields: {} } });
   answer = () => { throw new TypeError('Failed to fetch'); };
   for (const r of [await real.admin('GET', 'me'), await real.live(), await real.stock()]) assert.deepEqual([r.ok, r.status, r.data.error], [false, 0, 'No connection. Check your internet and try again.']);

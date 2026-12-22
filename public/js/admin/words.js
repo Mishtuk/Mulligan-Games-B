@@ -1,8 +1,8 @@
 // Words, money and dates for the managers' screens. No page code in here.
 import { DAYS, DAY_SHORT, fmtTime, hoursText } from '../hours.js';
-import { MON, joins, seatWord, state, stateWord, takesSeats } from '../nights.js';
+import { GAMES, MON, joins, seatWord, state, stateWord, takesSeats } from '../nights.js';
 
-export const GAME = { magic: 'Magic', pokemon: 'Pokemon', 'one-piece': 'One Piece', riftbound: 'Riftbound', hololive: 'Hololive', tabletop: 'Tabletop', dnd: 'D&D', other: 'Other' };
+export const GAME = { ...GAMES, other: 'Other' };
 export const COND = { NM: 'Near mint', LP: 'Light play', MP: 'Medium play', HP: 'Heavy play', DMG: 'Damaged' };
 export const n = (count, one, many = one + 's') => count + ' ' + (count === 1 ? one : many);
 export const list = (words) => (words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words.at(-1));
@@ -24,6 +24,8 @@ export const shortDay = (date) => DAY_SHORT[dayOf(date)] + ', ' + md(date);
 export const sayWhen = (e) => sayDay(e.date) + ', ' + fmtTime(e.time);
 // "Dec 28 to Jan 3", "Jan 11 to 17"
 export const span = (a, b) => (a === b ? md(a) : md(a) + ' to ' + (a.slice(0, 7) === b.slice(0, 7) ? +b.slice(8) : md(b)));
+// "Dec 24 to 27 and Dec 30 to Jan 1": dates in order, those next to each other taken together
+export const spans = (dates) => list(dates.reduce((runs, d) => { const run = runs.at(-1); if (run && plus(run[1], 1) === d) run[1] = d; else runs.push([d, d]); return runs; }, []).map(([a, b]) => span(a, b)));
 // The database writes UTC, with a space or with T and Z.
 export const at = (s) => new Date(s.replace(' ', 'T').replace(/Z?$/, 'Z'));
 export function ago(s, now) {
@@ -31,10 +33,10 @@ export function ago(s, now) {
   return m < 1 ? 'just now' : m < 60 ? n(m, 'minute') + ' ago' : m < 1440 ? n(Math.floor(m / 60), 'hour') + ' ago' : n(Math.floor(m / 1440), 'day') + ' ago';
 }
 
-// [word, ink]: a night's state, always a word first. No ink = plain text.
-export function chips(e) {
+// [word, ink]: a night's state, always a word first. No ink = plain text. site = the website's word for it: where that is Check first, nobody can sign up, so it is not Open here either.
+export function chips(e, site) {
   if (e.cancelled || e.hidden || e.shut) return [e.cancelled ? ['Cancelled', 'red'] : e.shut && ['Outside hours', 'red'], e.hidden && ['Off the website', 'night']].filter(Boolean);
-  return [e.seats !== null && (e.seated >= e.seats || e.waiting) && takesSeats(e) ? ['Full', 'yellow'] : ['Open', ''], e.waiting ? [e.waiting + ' waiting', 'blue'] : null].filter(Boolean);
+  return [site === 'Check first' ? [site, ''] : e.seats !== null && (e.seated >= e.seats || e.waiting) && takesSeats(e) ? ['Full', 'yellow'] : ['Open', ''], e.waiting ? [e.waiting + ' waiting', 'blue'] : null].filter(Boolean);
 }
 export function taken(e) {
   if (!takesSeats(e) && !e.seated) return { 'Just come in': 'Just come in, no sign-ups', 'Register on TopDeck': 'Sign-ups are on TopDeck' }[seatWord(e)] ?? 'Sign-ups are on another site';

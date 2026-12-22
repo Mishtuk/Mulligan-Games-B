@@ -3,11 +3,11 @@ import { DAYS, fmtTime, zoned } from '../hours.js';
 import { joins, money, outside as elsewhere, seatText, seatWord, state } from '../nights.js';
 import { RULES } from '../rules.js';
 import { $, $$, BEFORE, TZ, act, all, api, ask, asked, chip, closePane, counts, did, draft, fill, h, keep, land, load, now, openPane, problem, quiet, read, revive, tell, today, useForm } from './ui.js';
-import { NOT_SURE, doorsOf, hoursPane, outside, shows, typed } from './hours.js';
+import { NOT_SURE, doorsOf, hoursPane, outside, shows, typed, wordOf } from './hours.js';
 import { everybody, names, nightPane, nightRow, reach } from './night.js';
 import { asLive, dayOf, dollars, list, md, n, plus, sayDay, siteWord, span } from './words.js';
 
-let events = [], weekly = [], days = [], flash = null;
+let events = [], weekly = [], days = [], flash = null; const word = (e) => wordOf(e, events, days);
 const T = today(), W = plus(T, -((dayOf(T) + 6) % 7)), form = $('#form form'), f = form.elements, get = () => all('events', 'weekly', 'days');
 const take = ([e, w, d]) => { events = e.rows; weekly = w.rows.sort((a, b) => (a.day + 6) % 7 - (b.day + 6) % 7); days = d.rows; draw(); hours.draw(); };
 // After a save. Without the new lists the page draws what it knows and says so.
@@ -15,7 +15,7 @@ async function refresh() {
   const res = await get(); if (res.ok) { take(res.data); return null; }
   draw(); hours.draw(); $('#coming').prepend(problem(res, refresh, 'Not loaded')); return res;
 }
-const night = nightPane($('#night'), { night: (id) => events.find((e) => e.id === id), doors: (date) => doorsOf(date, events, days), refresh, edit: (id) => edit('events', id), hours: (date) => openHours(date),
+const night = nightPane($('#night'), { night: (id) => events.find((e) => e.id === id), word, refresh, edit: (id) => edit('events', id), hours: (date) => openHours(date),
   weekly: (id) => { const w = weekly.find((x) => x.id === id); return w && h('p', { class: 'from' }, 'One date of ' + w.title + ', every ' + DAYS[w.day] + '. ', quiet('Change every ' + DAYS[w.day], () => edit('weekly', id))); } });
 
 const hours = hoursPane({ days: () => days, events: () => events, night: (id) => night.open(id), refresh }), own = (date) => days.find((d) => d.date === date && !d.hidden);
@@ -30,7 +30,7 @@ function draw() {
   $('#coming').replaceChildren(...(events.length ? weeks.map((k, i) => {
     const rows = events.filter((e) => weekOf(e.date) === k), off = rows.filter((e) => e.cancelled || e.shut).length;
     const el = h('details', { open: were.get(k) ?? i < 2 }, h('summary', {}, h('h2', {}, weekName(k)), h('span', { class: 'sub' }, n(rows.length, 'event') + (off ? ', ' + off + ' cancelled' : ''))),
-      [...new Set(rows.map((e) => e.date))].flatMap((d) => [h('h3', { class: 'date-line' }, (d === T ? 'Today, ' + md(d) : sayDay(d)) + (own(d) ? '. ' + typed(own(d)) : '')), h('ul', { class: 'lines' }, rows.filter((e) => e.date === d).map((e) => nightRow(e, night.open, false, line(e.id))))]));
+      [...new Set(rows.map((e) => e.date))].flatMap((d) => [h('h3', { class: 'date-line' }, (d === T ? 'Today, ' + md(d) : sayDay(d)) + (own(d) ? '. ' + typed(own(d)) : doorsOf(d, events, days).holiday ? '. Hours not confirmed' : '')), h('ul', { class: 'lines' }, rows.filter((e) => e.date === d).map((e) => nightRow(e, word(e), night.open, false, line(e.id))))]));
     el.dataset.week = k; return el;
   }) : [h('p', { class: 'wait' }, 'Nothing is coming up.'), quiet('Add an event', () => edit('events'))]));
   $('#weekly').replaceChildren(weekly.length ? h('ul', { class: 'lines' }, weekly.map((w) => h('li', {}, h('button', { type: 'button', class: 'strip', id: 'night-' + w.id, onclick: () => edit('weekly', w.id) },
