@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/shared.css';
+import '../styles/404.css';
+import Templates from '../components/Templates.astro';
+import { releasesData } from '../lib/product.js';
+import { jsonBlock } from '../lib/site.js';
+---
+<Base wait noindex title="Not in this hand | Mulligan Games" description="This page is not here. It may have moved. Deal yourself another one, or pick from the links." skip={['#ways', 'Skip to the links']}>
+<script is:inline slot="head" type="module" src="/js/404.js"></script>
+  <section class="lost" aria-labelledby="lost-h">
+    <div class="words"><h1 id="lost-h">Not in this hand.</h1><p>This page is not here. It may have moved, or the address has a typo.</p></div>
+    <ol class="deal"><li class="card" aria-hidden="true"><div class="turn"><div class="back"><svg viewBox="0 0 340 475"><use href="/img/art.svg#back"/></svg><img src="/img/logo/mulligan-games-480.webp" alt="" width="480" height="140"></div></div></li></ol>
+    <div class="then"><button class="mull needs-js" type="button"><b>Mulligan</b> <small>Deal me a page</small></button><p class="drew" role="status"></p>
+    <nav id="ways" tabindex="-1" aria-label="Pages"><a href="/events/">This week</a><a href="/shop/">Shop</a><a href="/sell/">Sell</a><a href="/visit/">Hours and directions</a><a href="/">Home</a></nav></div>
+  </section>
+
+<Fragment slot="end">
+<Templates card />
+<script type="application/json" id="releases-data" is:inline set:html={jsonBlock(releasesData)}></script>
+</Fragment>
+</Base>

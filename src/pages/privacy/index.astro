@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/shared.css';
+import '../../styles/privacy.css';
+
+// Every sentence is matched to what is stored (test/privacy.test.mjs reads migrations/). A new column or a new outside service changes this page first.
+// tools/build-pages.mjs puts "This is a demo" above the heading in the preview.
+---
+<Base title="Privacy | Mulligan Games" description="What each form on the Mulligan Games website keeps, and why." skip={['#kept', 'Skip to the list']}>
+  <article class="kept"><svg class="cat ink-night" viewBox="0 0 200 200" aria-hidden="true"><use href="/img/art.svg#o-cat"/></svg><div class="paper">
+    <h1>What we keep, and why</h1>
+    <p class="lede">What you type into a form, and the day and time you sent it. It goes on the store’s own list, for the people who run the store. The website sends no email.</p>
+    <table id="kept" tabindex="-1"><caption class="vh">What each form keeps, and why</caption><thead class="vh"><tr><th scope="col">Form</th><th scope="col">What we keep</th><th scope="col">Why</th></tr></thead><tbody>
+    <tr><th scope="row"><a href="/events/#seat">Holding a seat</a></th><td><b>We keep</b> your name, your email, the night, how many seats, and anything you add.</td><td><b>So that</b> the seat is yours, and the store can reach you.</td></tr>
+    <tr><th scope="row"><a href="/shop/#want">Want list, or asking us to hold one</a></th><td><b>We keep</b> your name, your email, the game and your list.</td><td><b>So that</b> the store knows what you are after, and can reach you.</td></tr>
+    <tr><th scope="row"><a href="/sell/#list">Selling cards</a></th><td><b>We keep</b> your name, your email, the cards, what you would rather have for them, and your note.</td><td><b>So that</b> we can go through the list with you at the counter.</td></tr>
+    <tr><th scope="row"><a href="/visit/#write">Writing to us</a></th><td><b>We keep</b> your name, your email and your message.</td><td><b>So that</b> the store can read it, and can reach you.</td></tr>
+    </tbody></table>
+    <h2>Our own notes</h2><p>We also note what we did with it: done, on the waitlist, or put aside until a day. At the counter we may write down your name and how many seats you want.</p>
+    <h2>Where it runs</h2><p>This site and its lists run at Cloudflare. It sees your internet address and the pages you open.</p>
+    <h2>Spam check</h2><p>Cloudflare checks that a person is sending the form, not a program. It looks at your browser and your internet address. The address also tells us when one form is sent too often. We do not save it. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a></p>
+    <h2>Searching</h2><p>Words you search for can stand in the address of the page. We do not save them.</p>
+    <h2>Ads and tracking</h2><p>No ads and no tracking code. Cloudflare counts visits for the store.</p>
+    <h2>Sun and moon</h2><p>Your choice of light or dark stays in your own browser. It is not sent to us.</p>
+    <h2>Leaving this site</h2><p>Instagram, Discord, TopDeck, Patreon, X and Google Maps have their own rules.</p>
+    <p class="ask">Questions? Ask at the counter or <a href="/visit/#write">write to us</a>.</p>
+  </div></article>
+</Base>

@@ -14,7 +14,7 @@
 .deal .card.off .turn { transform: rotateY(180deg); }
 .deal .card:first-child { grid-column: span 2; } .deal .card:not(:first-child) .art, .deal .txt, .deal .back > img { display: none; } .deal .card:first-child .art { width: 118%; left: -6%; height: auto; }
 .deal .idx { left: .9em; top: .9em; } .deal .idx h3 { font-size: 3.6em; } .deal .pips { display: flex; margin-top: .7em; gap: .4em; } .deal .pips svg, .deal .pips svg:only-child { width: 2.7em; height: 2.7em; } .deal .pips svg:nth-child(n+4) { display: none; }
-.deal .tag { width: auto; right: 1em; left: .6em; top: 1.2em; padding: .8em .7em .6em; } .deal .tag b { font-size: 2.5em; margin: 0; white-space: nowrap; } .deal .tag span { font-size: 2.3em; line-height: 1.2; } .deal .tag span:empty { display: none; }
+.deal .tag { width: max-content; left: .5em; top: 1.2em; padding: .8em .5em .6em; } .deal .tag b { font-size: 2.5em; margin: 0; white-space: nowrap; } .deal .tag span { font-size: 2.3em; line-height: 1.2; } .deal .tag span:empty { display: none; }
 .jump { position: absolute; inset: 0; z-index: 2; border-radius: 1.75em; color: transparent; overflow: hidden; } .jump:focus-visible { outline: 4px solid var(--text); outline-offset: 2px; }
 .deal .shut:not(:first-child) .turn { transform: rotateY(180deg); } 
 .deal .card.shut:first-child .art { width: 78%; left: auto; right: -7%; } .deal .closed { font: 400 max(2.6em, 1rem)/1 var(--display); }

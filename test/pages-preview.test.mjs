@@ -75,11 +75,15 @@ test('Pages build (D29): a form keeps its field names, nothing typed can reach a
   t.diagnostic(forms + ' forms');
   assert.match(read(path.join(out, 'index.html')), /\.preview-banner\{[^}]*min-height:28px/);
 });
+test('Pages build: Privacy starts with what is true of the demo, and only there', () => {
+  for (const f of html()) { const s = read(f), at = s.indexOf('<b>This is a demo</b>What you type stays in this browser, your name and email too, until you reset the demo or clear site data. The store does not get it.');
+    if (path.relative(out, f) === path.join('privacy', 'index.html')) assert.ok(at > s.indexOf('<main') && at < s.indexOf('<h1'), 'above the heading'); else assert.equal(at, -1, f); }
+});
 test('normal build has none of the Pages additions', needsBuild, (t) => {
   ranOn(t);
   for (const f of walk(dist).filter((f) => /\.(html|txt|xml)$/.test(f))) {
     const s = read(f);
-    assert.doesNotMatch(s, /Mulligan-Games-B|preview-note|Preview of a concept site/, f);
+    assert.doesNotMatch(s, /Mulligan-Games-B|preview-note|Preview of a concept site|This is a demo/, f);
   }
   for (const f of walk(dist)) assert.doesNotMatch(path.relative(dist, f), /demo|fixtures|sample|sql|^design/i);
   for (const f of walk(dist).filter((f) => /\.(html|js|css)$/.test(f))) assert.doesNotMatch(read(f), /\/design\/|fixtures\.js|api-demo|sample-rows/, f);

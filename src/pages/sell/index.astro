@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/shared.css';
+import '../../styles/sell.css';
+import FormEnd from '../../components/FormEnd.astro';
+import NoForm from '../../components/NoForm.astro';
+
+// The spill beside the box: a colour and a scene each, the backs have neither.
+const SPILL = [['red', 'ship'], ['lime', 'coin'], [], ['yellow', 'head'], ['blue', 'crown'], ['jade', 'beast'], [], ['lime', 'rift'], ['red', 'glass']];
+const WEAR = [['nm', 'Near mint', 'Straight from the pack, or close to it.'], ['lp', 'Light play', 'A few white spots on the edges.'], ['mp', 'Medium play', 'White edges and small scratches. Still flat.'],
+  ['hp', 'Heavy play', 'Worn all round, scuffed, maybe a bent corner.'], ['dmg', 'Damaged', 'Creased, torn, wet or written on.']];
+---
+<Base wait title="Sell your cards | Mulligan Games" description="Sell Magic, Pokemon and other cards at Mulligan Games, 445 York Road, Warminster. List them here or bring the box, and ask what we pay." skip={['#list', 'Skip to my list']}>
+<script is:inline slot="head" type="module" src="/js/sell.js"></script>
+  <section class="dump" aria-labelledby="sell-h">
+    <div class="spill" aria-hidden="true">{SPILL.map(([ink, scene]) => <div class:list={['loose', ink && 'ink-' + ink]}><svg viewBox="0 0 340 475">{scene ? <use href={'/img/art.svg#s-' + scene} width="475" height="475" x="-68"/> : <use href="/img/art.svg#back"/>}</svg></div>)}<svg class="longbox" viewBox="0 0 440 330"><use href="/img/art.svg#o-longbox"/></svg></div>
+    <div class="words"><h1 id="sell-h">Bring the whole closet.</h1>
+    <p>Singles, a binder, or the box nobody has opened since school. We buy cards. Ask at the counter what we pay.</p>
+    <p><a class="btn dark needs-js" href="#list">Start my list</a> <a class="all" href="/visit/">Or bring it in</a></p></div>
+  </section>
+
+  <section class="sheet slip-sheet"><div class="paper">
+    <ol class="how"><li><b>List it.</b> Write down what you have, or skip the list and bring the box.</li><li><b>Bring it.</b> We look at the cards with you at the counter and tell you what we can offer.</li><li><b>Decide.</b> Sell them to us, or take them home again.</li></ol>
+    <div id="list" tabindex="-1">
+    <form class="form slip-form" id="buylist" method="post" action="/api/buylist" novalidate data-refused="Your list did not reach us. Every card is still here, so send it once more or bring it in.">
+      <div class="needs-js"><div class="slip"><h2>My list</h2><div class="field ruled"><label for="f-cards">Your cards, one on each line</label><textarea id="f-cards" name="cards" aria-describedby="f-cards-help" rows="7" maxlength="5100" autocapitalize="words" spellcheck="false" data-empty="Write at least one card. Got too many to list? Bring the box." data-bad="Up to 50 lines, with 100 letters on a line."></textarea><small id="f-cards-help">Like this: 4 Brainstorm, light play</small></div></div>
+        <details class="guide"><summary><h2>How worn is it?</h2></summary><p>Add the wear if you know it. We look at the cards with you anyway.</p><ul>{WEAR.map(([id, name, line]) => <li><svg viewBox="0 0 362 497" aria-hidden="true"><rect width="362" height="497" rx="18" fill="#050504"/><use href="/img/art.svg#back" x="11" y="11" width="340" height="475"/><use href={'/img/art.svg#w-' + id} width="362" height="497"/></svg><div><h3>{name} <span>{id.toUpperCase()}</span></h3><p>{line}</p></div></li>)}</ul></details>
+        <fieldset class="field tick payout" aria-describedby="payout-wish"><legend>What would you rather have?</legend>{[['cash', 'Cash'], ['credit', 'Store credit']].map(([v, name]) => <label><input type="radio" name="payout" value={v} aria-describedby="f-payout-help" data-empty="Pick cash or store credit." data-bad="Pick cash or store credit."><span>{name}</span></label>)}<p id="payout-wish">Your wish, not a promise. Ask at the counter what we pay.</p><small id="f-payout-help" hidden></small></fieldset>
+        <div class="sign"><div class="field"><label for="f-note">Anything else? <span>(optional)</span></label><textarea id="f-note" name="note" aria-describedby="f-note-help" rows="3" maxlength="500" data-bad="Up to 500 letters."></textarea><small id="f-note-help">A big collection? Tell us roughly how many cards.</small></div><div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" aria-describedby="f-name-help" type="text" maxlength="80" autocomplete="name" data-empty="Type your name." data-bad="Up to 80 letters."><small id="f-name-help" hidden></small></div><div class="field"><label for="f-email">Your email</label><input id="f-email" name="email" aria-describedby="f-email-help" type="email" maxlength="120" autocomplete="email" spellcheck="false" data-empty="Type your email." data-bad="Check the email. It should look like sam@example.com."><small id="f-email-help">So the store can reach you. The website sends no email.</small></div></div>
+        <FormEnd button="Send my list" />
+      </div>
+      <NoForm />
+    </form>
+    <div class="sent msg" id="buylist-sent" role="status" tabindex="-1" hidden><b></b><div class="lines"></div><button class="all" type="button">Start another list</button></div>
+    </div>
+  </div></section>
+  <p class="where after-slip"><b>No list needed.</b> Come by with the box: <a class="all" href="/visit/">hours and directions</a> <a class="all" href="/shop/">See the shop</a> <a class="all" href="/events/">This week</a></p>
+</Base>

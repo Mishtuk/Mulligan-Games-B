@@ -72,7 +72,7 @@ test('fault 3: Home carries the mark, and clears it on the last line of its scri
 });
 
 test('fault 4: nothing newer than Safari 16.4; the spring has a plain fallback; no leaning cards on touch screens', () => {
-  for (const f of ['api', 'art', 'calendar', 'cards', 'events', 'form-state', 'forms', 'hand', 'home', 'items', 'outcome', 'product', 'shop', 'singles', 'rules', 'hours', 'nights', 'rel-logic', 'releases', 'shell', 'stage', 'theme', 'theme-init', 'week']) {
+  for (const f of ['404', 'api', 'art', 'calendar', 'cards', 'events', 'form-state', 'forms', 'hand', 'home', 'items', 'outcome', 'product', 'sell', 'shop', 'singles', 'visit', 'rules', 'hours', 'nights', 'rel-logic', 'releases', 'shell', 'stage', 'theme', 'theme-init', 'week']) {
     assert.doesNotMatch(read(`public/js/${f}.js`), /\bgroupBy\(|withResolvers|Promise\.try|\.(?:union|intersection|difference|isSubsetOf)\(|RegExp\.escape|\burl\.size|Iterator\.|startViewTransition\(/, f);
   }
   const css = read('src/styles/site.css'), i = css.indexOf('linear(');
