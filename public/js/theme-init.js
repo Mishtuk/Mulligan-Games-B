@@ -1,11 +1,10 @@
-// Runs in <head> before first paint (external, blocking, no inline script): dark is the default; a saved choice wins.
-// Storage is in try/catch, so if it is blocked the page just stays dark. CSS reads data-theme for colours and color-scheme.
+// Plain script, first in head: theme and the js class are set before anything is painted. A page marked data-wait needs its own script: if
+// that has not cleared the mark by the load event (a file failed), the js class goes and the scripts-off page shows. The bar colours match --table in site.css.
 (() => {
   let t = 'dark';
-  try { const s = localStorage.getItem('mg-theme'); if (s === 'light' || s === 'dark') t = s; } catch { /* blocked storage: stay dark */ }
+  try { if (localStorage.getItem('theme') === 'light') t = 'light'; } catch { /* storage blocked: stay dark */ }
   const d = document.documentElement;
-  d.setAttribute('data-theme', t);
-  d.style.colorScheme = t;
-  const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.setAttribute('content', t === 'light' ? '#FAF8FF' : '#120B1E');
+  d.dataset.theme = t; d.classList.add('js');
+  addEventListener('load', () => { if ('wait' in d.dataset) d.classList.remove('js'); });
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#cde3ee' : '#0c0b0a');
 })();

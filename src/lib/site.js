@@ -1,7 +1,9 @@
 // The one place the public origin lives. TO SET before launch (see HANDOFF "To set"): the real domain, no trailing slash.
 // PAGES=1 (npm run build:pages, the noindex GitHub Pages preview) uses the Pages origin incl. sub-path; the normal build is unchanged.
 export const SITE_URL = process.env.PAGES ? 'https://mishtuk.github.io/Mulligan-Games-B' : 'https://mulligangames.example';
-export const LOGO = { path: '/img/logo/mulligan-games-340.png', width: 340, height: 120 };
+export const LOGO = { path: '/img/logo/mulligan-games-640.png', width: 640, height: 187 };
+// The text of a JSON data block in a page: no "<", so nothing in the data can close the script tag.
+export const jsonBlock = (v) => JSON.stringify(v).replaceAll('<', '\\u003c');
 // True for an origin that must not ship: not https, localhost, or a reserved test name (.example, .test, .invalid, .localhost).
 export const isPlaceholderOrigin = (url) => {
   try { const u = new URL(url); return u.protocol !== 'https:' || /(^localhost$|\.(example|test|invalid|localhost)$|^example\.(com|org|net)$)/.test(u.hostname); } catch { return true; }

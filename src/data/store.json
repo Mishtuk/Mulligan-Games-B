@@ -53,6 +53,11 @@
     "discord": "https://discord.gg/7vuwJVebTR",
     "tiktok": null
   },
+  "notice": {
+    "text": "Holiday hours are not confirmed. Check our Instagram before you travel.",
+    "from": "2026-12-24",
+    "until": "2027-01-01"
+  },
   "phone": null,
   "email": null,
   "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Mulligan%20Games%2C%20445%20York%20Road%2C%20Warminster%2C%20PA%2018974",

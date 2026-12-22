@@ -32,18 +32,35 @@ export function toWeek(hours) {
   return week;
 }
 
-// Is the store open now, and what do we say. close "24:00" = midnight (no hours run past midnight).
-export function openState(week, tz, now = new Date()) {
-  const z = zoned(tz, now), h = week[z.day];
-  if (h && z.min >= mins(h.open) && z.min < mins(h.close)) {
-    return { open: true, day: z.day, text: `Open now, until ${fmtTime(h.close)}` };
+// What the doors do on one day. h = that weekday's usual hours or null, events = that date's rows ({ time, title, cancelled }).
+// The store opens at its usual time or for its first timed event that is not cancelled, whichever is earlier. A closed day opens for
+// an event, but nobody told us until when, so close stays null.
+export function doors(h, events = []) {
+  const [first] = events.filter((e) => !e.cancelled).sort(byTime), start = first?.time || null;
+  if (h) {
+    const open = start && mins(start) < mins(h.open) ? start : h.open, text = hoursText({ open, close: h.close });
+    return { open, close: h.close, text, line: `Open ${text}` };
   }
-  if (h && z.min < mins(h.open)) return { open: false, day: z.day, text: `Opens today ${fmtTime(h.open)}` };
+  if (!first) return { open: null, close: null, text: 'Closed', line: 'Closed' };
+  const text = start ? `from ${fmtTime(start)} for ${first.title}` : `${first.title}, ${fmtTime(null)}`;
+  return { open: start, close: null, text, line: start ? `Open ${text}` : text, title: first.title };
+}
+
+// Is the store open now, and what do we say. close "24:00" = midnight (no hours run past midnight). rows = events with a date, if known.
+export function openState(week, tz, now = new Date(), rows = []) {
+  const z = zoned(tz, now), say = (open, text) => ({ open, day: z.day, text });
+  const on = (i) => { const { date, day } = addDays(z.date, i); return doors(week[day], rows.filter((e) => e.date === date)); };
+  const d = on(0);
+  if (d.close && z.min < mins(d.open)) return say(false, `Opens today ${fmtTime(d.open)}`);
+  if (d.close && z.min < mins(d.close)) return say(true, `Open now, until ${fmtTime(d.close)}`);
+  // No closing time to go by: the green dot stays for four hours, as long as the event itself counts as on.
+  if (!d.close && d.open) return say(z.min >= mins(d.open) && z.min < mins(d.open) + 240, `Open today ${d.text}`);
+  if (d.title) return say(false, `${d.title} today, ${fmtTime(null)}`);
   for (let i = 1; i <= 7; i++) {
-    const d = (z.day + i) % 7, n = week[d];
-    if (n) return { open: false, day: z.day, text: `Opens ${DAY_SHORT[d]} ${fmtTime(n.open)}` };
+    const n = on(i);
+    if (n.open) return say(false, `Opens ${DAY_SHORT[(z.day + i) % 7]} ${fmtTime(n.open)}`);
   }
-  return { open: false, day: z.day, text: 'Hours' };
+  return say(false, 'Hours');
 }
 
 // Hours row as text: "2pm to midnight" or "Closed"
@@ -60,7 +77,7 @@ export function eventsToday(events, tz, now = new Date()) {
   return [...weekly, ...once].sort(byTime);
 }
 
-const addDays = (date, n) => {
+export const addDays = (date, n) => {
   const [y, m, d] = date.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d + n));
   return { date: t.toISOString().slice(0, 10), day: t.getUTCDay(), month: t.getUTCMonth(), dom: t.getUTCDate() };
 };

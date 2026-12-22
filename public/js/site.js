@@ -17,7 +17,7 @@
   }
 })();
 
-// Theme toggle: one button, the icon and name show the mode you will get. Saves the choice in this browser (key mg-theme).
+// Theme toggle: one button, the icon and name show the mode you will get. Saves the choice in this browser (key theme).
 (() => {
   const btn = document.querySelector('.theme-toggle');
   if (!btn) return;
@@ -30,7 +30,7 @@
     root.style.colorScheme = t;
     const m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute('content', t === 'light' ? '#FAF8FF' : '#120B1E');
-    try { localStorage.setItem('mg-theme', t); } catch { /* blocked storage: the choice lasts until reload */ }
+    try { localStorage.setItem('theme', t); } catch { /* blocked storage: the choice lasts until reload */ }
     label();
   });
 })();

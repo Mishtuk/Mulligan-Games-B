@@ -17,5 +17,6 @@ export default defineConfig({
   output: 'static',
   outDir: process.env.PAGES ? './dist-pages' : './dist',
   trailingSlash: 'always',
+  compressHTML: true, // Astro 7 otherwise drops the spaces at line breaks
   build: { format: 'directory', inlineStylesheets: 'never' },
 });

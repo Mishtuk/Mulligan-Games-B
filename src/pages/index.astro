@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import store from '../data/store.json';
+import events from '../data/events.json';
+import { gameId, isShown, upcomingOneoffs } from '../lib/events.js';
+import { DAYS, fmtTime, hoursText, toWeek, zoned } from '../lib/hours.js';
+import { asRow, inOrder, joins, money, outside, seatWord } from '../lib/nights.js';
+import { productReleases } from '../lib/product.js';
+import { isStale } from '../lib/releases.js';
+import { productHref } from '../lib/shop.js';
+import { jsonBlock } from '../lib/site.js';
+
+// The lists below are what people see with scripts off; public/js/home.js draws over them from the data blocks at the end.
+const week = toWeek(store.hours), order = [3, 4, 5, 6, 0, 1, 2], today = zoned(store.timezone).date;
+const weekly = events.weekly.filter(isShown).map((e) => ({ ...e, game: gameId(e.game) }));
+const oneoffs = upcomingOneoffs(events.oneoffs, today).map((e) => ({ ...e, game: gameId(e.game) }));
+const nights = (d: number) => weekly.filter((e) => e.day === d).map((e) => asRow({ ...e, label: e.format }, '')).sort(inOrder);
+const champs = oneoffs.map((e) => asRow(e, e.date)), seat = (e) => outside(e)?.href ?? '/events/';
+const releases = productReleases(), sets = releases.filter((r) => !isStale(r.releaseDate, today)).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));
+const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const [before, after] = store.notice?.text.split('Instagram') ?? [];
+const eventsData = { weekly: weekly.map(({ id, day, time, game, format, fee, cap }) => ({ id, day, time, game, format, fee, cap })),
+  oneoffs: oneoffs.map(({ id, date, time, title, game, fee, cap, signup }) => ({ id, date, time, title, game, fee, cap, signup })) };
+const releasesData = releases.map(({ id, name, gameId, tab, headline, line, aside, releaseDate, prereleaseDate, image, product, credit }) => ({ id, name, gameId, tab, headline, line, aside, releaseDate, prereleaseDate, image,
+  product: product && { webp: product.webp, width: product.width, height: product.height, alt: product.alt, credit: product.credit }, credit }));
+---
+<Base wait title="Mulligan Games, card and game shop in Warminster, PA" description="Game nights Wednesday to Sunday, new sets, and cash or credit for your cards. 445 York Road, Warminster." skip={['#week-h', 'Skip to this week']}>
+<script is:inline slot="head" type="module" src="/js/home.js"></script>
+  <section class="table" aria-label="Tonight and this week">
+    <div class="say">
+      <h1>Stop in and stay for a&nbsp;game.</h1>
+      <div class="tonight needs-js"><p class="say-now"></p><p class="say-more"></p><a class="btn go-seat" href="/events/" hidden>Hold a seat</a></div>
+      <p class="first"><b>Never played?</b> Come as you are. <span class="teach">Ask at the counter and we will show you how.</span></p>
+    </div>
+    <div class="hands-row needs-js" role="group" aria-label="Choose a hand"><button type="button">This week</button><button type="button">New and next</button><button type="button">Ways to play</button></div>
+    <div class="hands needs-js">
+      <section class="hand-wrap" data-title="This week" data-now aria-label="This week"><ol class="hand"></ol></section>
+      <section class="hand-wrap" data-title="New and next" aria-label="New and next"><ol class="hand"></ol></section>
+      <section class="hand-wrap" data-title="Ways to play" aria-label="Ways to play"><ol class="hand"></ol></section>
+    </div>
+    <div class="redraw needs-js"><button class="mull" type="button"><b>Mulligan</b> <small>Deals New and next</small></button><p>Don’t like your hand? Shuffle up and draw again. Mulligans are free here.</p></div>
+  </section>
+
+  <section class="sheet week-sheet" aria-labelledby="week-h"><div class="paper">
+    <div class="week-top">
+      <h2 id="week-h" tabindex="-1">This week</h2>
+      <p class="sale" id="sale" hidden><b></b> <span></span></p>
+      <p class="check" id="check">Nights can change. Check our <a href={store.links.instagram}>Instagram</a> before you travel.</p>
+    </div>
+    <ol class="week" id="week">
+      {order.map((d) => <li class:list={['day', !week[d] && 'shut']}><h3><b class="dow">{DAYS[d]}</b> <span class="when">{week[d] ? hoursText(week[d]) : ''}</span></h3>{nights(d).length
+        ? <ul class="rows">{nights(d).map((e) => <li class="row"><b class="time">{fmtTime(e.time)}</b><span class="what"><span class="name">{e.title}</span></span><span class="fee">{e.fee_cents ? money(e.fee_cents) : ''}</span>{joins(e) ? <a class="seat" href={seat(e)}>{seatWord(e)}<span class="vh">, {e.title}, {DAYS[d]}</span></a> : <span class="word">{seatWord(e)}</span>}</li>)}</ul>
+        : <p class="rest">{week[d] ? 'Free play' : 'Closed'}</p>}</li>)}
+      <li class="notes">No fee listed? Ask at the counter. {store.notice && <span id="notice" data-from={store.notice.from} data-until={store.notice.until} hidden>{before}{after !== undefined && <a href={store.links.instagram}>Instagram</a>}{after} </span>}<a class="all" href="/events/">All events</a></li>
+    </ol>
+  </div></section>
+
+  <section class="stage" id="new" aria-labelledby="new-h">
+    <div class="stage-top"><h2 id="new-h">New and next</h2><div class="tabs needs-js" role="tablist" aria-label="Sets"></div><button class="pause needs-js" type="button"><i aria-hidden="true"></i><span>Pause</span></button></div>
+    <div class="slides needs-js"></div>
+  </section>
+  <div class="later" id="later"><h2>New sets</h2><ul>{sets.map((r) => <li><b>{day(r.releaseDate)}</b><a href={productHref(r.id)}>{r.headline}</a></li>)}</ul><a class="all" href="/shop/">All new sets</a></div>
+
+  <section class="champs" aria-labelledby="champs-h">
+    <div class="words"><h2 id="champs-h">Bring your good deck</h2><p>Play for the title at our own tables. Register ahead on TopDeck.</p><p><a class="all" href={store.links.topdeck}>See the store on TopDeck</a></p></div>
+    <ol class="spread">
+      {champs.map((e) => <li class="plain-date"><b>{day(e.date)}</b><span>{e.title}. {e.time ? `Starts at ${fmtTime(e.time)}. ` : 'Start time to be announced. '}{e.fee_cents ? `${money(e.fee_cents)}. ` : ''}{joins(e) ? <a class="seat" href={seat(e)}>{seatWord(e)}</a> : <span class="word">{seatWord(e)}</span>}</span></li>)}
+    </ol>
+  </section>
+
+  <section class="sell" id="sell" aria-labelledby="sell-h">
+    <div class="pile" aria-hidden="true">
+      <div class="loose ink-red"><svg viewBox="0 0 340 475"><use href="/img/art.svg#s-ship" width="475" height="475" x="-68"/></svg></div>
+      <div class="loose ink-yellow"><svg viewBox="0 0 340 475"><use href="/img/art.svg#s-head" width="475" height="475" x="-68"/></svg></div>
+      <div class="loose"><svg viewBox="0 0 340 475"><use href="/img/art.svg#back"/></svg></div>
+      <div class="loose ink-lime"><svg viewBox="0 0 340 475"><use href="/img/art.svg#s-fan" width="475" height="475" x="-68"/></svg></div>
+      <div class="loose ink-jade"><svg viewBox="0 0 340 475"><use href="/img/art.svg#s-beast" width="475" height="475" x="-68"/></svg></div>
+      <div class="loose ink-blue"><svg viewBox="0 0 340 475"><use href="/img/art.svg#s-crown" width="475" height="475" x="-68"/></svg></div>
+    </div>
+    <div class="words"><h2 id="sell-h">Your cards for cash or credit</h2><p>Bring singles, a binder or the whole closet. We go through it with you at the counter, and you pick cash or store credit.</p><p>Rates are set at the counter. A list saves time.</p><p><a class="btn dark" href="/sell/">Start my list</a></p></div>
+  </section>
+
+  <section class="visit" id="visit" aria-labelledby="visit-h">
+    <h2 id="visit-h">{store.address.street} <span>{store.address.city}, {store.address.state} {store.address.zip}</span></h2>
+    <div class="come"><p class="open-now big">Open Wednesday to Sunday</p><p>New to a game, or buying for someone who plays? Tell us at the counter and we will help.</p><p><a class="btn" href={store.mapsUrl}>Get directions</a></p></div>
+    <div class="note-card"><svg class="cat ink-night" viewBox="0 0 200 200" aria-hidden="true"><use href="/img/art.svg#o-cat"/></svg><div class="paper"><table class="hours"><caption>Hours</caption><tbody>{[6, 0, 1, 2, 3, 4, 5].map((d) => <tr data-day={d} class={week[d] ? undefined : 'off'}><th scope="row">{DAYS[d]}</th><td>{hoursText(week[d])}</td></tr>)}</tbody></table></div></div>
+  </section>
+
+<Fragment slot="end">
+<template id="card-t"><li class="card"><div class="turn">
+  <article class="face"><svg class="art" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg><header class="idx"><h3><span class="top"></span> <b class="big"></b></h3><span class="pips" aria-hidden="true"></span></header>
+    <div class="txt"><p class="lead"></p><p class="note"></p><ul class="ev"></ul><p class="foot"></p></div><i class="sheen" aria-hidden="true"></i></article>
+  <div class="back" aria-hidden="true"><svg viewBox="0 0 340 475"><use href="/img/art.svg#back"/></svg><img src="/img/logo/mulligan-games-480.webp" alt="" width="480" height="140"><p class="tag"><b></b> <span></span></p></div>
+</div><button class="pick" type="button" aria-pressed="false"></button></li></template>
+<template id="day-t"><li class="day"><h3><b class="dow"></b> <span class="when"></span> <span class="open"></span></h3><ul class="rows"></ul></li></template>
+<template id="row-t"><li class="row"><b class="time"></b><span class="what"><span class="name"></span> <small class="plain"></small></span><span class="fee"></span><a class="seat" href="/events/">Hold a seat</a></li></template>
+<template id="set-t"><article class="set" role="tabpanel"><div class="floor"></div><div class="window"><img alt="" decoding="async"><svg aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg></div><div class="stand"><img decoding="async"></div>
+  <div class="words"><p class="date"></p><h3></h3><p class="line"></p><p class="aside"></p><p class="acts"><a class="btn dark">Hold one for me</a> <a class="more">More</a></p><p class="credit"></p></div></article></template>
+<script type="application/json" id="events-data" is:inline set:html={jsonBlock(eventsData)}></script>
+<script type="application/json" id="releases-data" is:inline set:html={jsonBlock(releasesData)}></script>
+</Fragment>
+</Base>
