@@ -134,7 +134,7 @@ Number of suits on a night decides the arrangement: none is the empty table (`s-
 | already on, or over | `.st-on`, `.st-past` | "On now" or "Started earlier", no link |
 | set with key art | `.photo` | picture fills the card |
 | set with a cut-out box | `.boxcard` | box stands on ink rays |
-| set without a picture | `.nopic` | scene for its game, suit, name, date, "Hold one for me" |
+| set without a picture | `.nopic` | scene for its game, suit, name, date, "Ask us to hold one" |
 | way to play | `.way` | name runs up the side on a plain strip |
 | championship | `.champ` | crown on cup, all dates on one card |
 
@@ -288,7 +288,48 @@ One page has one big thing. If a page does not need a card, do not deal one.
 
 ## Words
 
-Sentence case, no exclamation marks, 20 words at most. "Hold one for me", "at the counter". Times as 6pm. A tournament without a confirmed time says so. Headings and labels do not start with "The".
+The final words, slot by slot: `docs/copy/pages.md` (public) and `docs/copy/admin.md` (managers). A line that is not there needs the writer.
+
+**Voice:** the person behind the counter who likes cards. Warm, dry, short. One joke is enough, and never where somebody looks for a fact.
+
+**Rules**
+- Sentence case. 20 words at most in a sentence. No exclamation marks.
+- Headings and labels do not start with "The". Slogans and full sentences may.
+- Never: please, sorry, oops, easy, simply, invalid, or words of an online checkout.
+- Say only what the store has said or what the website does by itself. The website sends no email, so no line says we write, answer, look or check.
+- A fact nobody has confirmed says so: "Ask at the counter", "Check first", "Start time to be announced".
+- A mistake says what to do ("Type your name."). A refusal says that nothing typed is lost. A result says what happens next.
+- A price stands there only when the store typed it.
+- Event names, notes and sales stay as the store typed them.
+
+**Dates and times:** 6pm, noon, midnight, 6:30pm. Sat, Dec 26 in a list; Saturday, Dec 26 in a sentence. From 5pm on it is tonight, before that today.
+
+| We say | For | Not |
+|---|---|---|
+| event | one row in the list: "14 events" | night, in a count |
+| night | in running text and on the managers' screens | |
+| Commander | the format; one line says EDH is the same game | EDH, in our own words |
+| cEDH | Commander, played to win; only for the championships | |
+| Just come in | an event with no seats to count and no fee | free entry |
+| Hold a seat; Your seat is held | an event with a seat count or a fee. The website does this at once | book, reserve, ticket |
+| Join the waitlist | a full event. The store moves people up by hand | queue |
+| Register on TopDeck, Register online | an event with a link elsewhere | |
+| Check first | an event on a date with unconfirmed hours | |
+| Nothing is booked. Come in anyway. | an open day with no event | free play, until the owner says so |
+| We rest; Closed today | a usual closed day; one date the store closed | |
+| Ask us to hold one; Not held yet | a set or a box. A person has to say yes | hold one for me, reserve, preorder |
+| Out Jan 29; Out now | the release date | in store, in stock |
+| at the counter | where people pay, ask and sell | at checkout, in store |
+| want list | cards somebody is after | wishlist |
+| my list | cards somebody wants to sell | buylist |
+| Ask at the counter what we pay | how the store pays, until the owner says so | cash or credit, best prices |
+| starter deck | ST-37, ST-38 | pack |
+| Near mint, Light play, Medium play, Heavy play, Damaged | wear, on every screen | lightly played |
+| Take off the website; Put it back on the website | managers: players do not see it | hide, show, delete |
+| Cancel; Bring this night back | managers: players see it with the word Cancelled | take off |
+| Remove, Delete for good | managers: it is gone and cannot come back | |
+| Put aside until | managers: a held thing on the shelf | reserved |
+| Nobody is emailed | managers: in every question and result where somebody could think it | |
 
 ## Never
 
