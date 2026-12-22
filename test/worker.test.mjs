@@ -40,8 +40,8 @@ const FORMS = [
     valid: { event_id: 'fri-draft-1', name: 'Sam', email: 'sam@example.com', players_note: '2 players' },
     hostile: (s) => ({ event_id: 'fri-draft-1', name: s, email: 'h@example.com', players_note: s }) },
   { path: '/api/buylist', form: 'buylist', home: '/sell/', table: 'buylists', col: 'name',
-    valid: { name: 'Sam', email: 'sam@example.com', payout: 'cash', 'item_name[]': ['Sol Ring', 'Lightning Bolt'], 'item_set[]': ['C21', ''], 'item_cond[]': ['NM', 'LP'], 'item_qty[]': ['2', '1'], note: 'hi' },
-    hostile: (s) => ({ name: s, email: 'h@example.com', payout: 'credit', 'item_name[]': [s], 'item_set[]': [s], 'item_cond[]': ['NM'], 'item_qty[]': ['1'], note: s }) },
+    valid: { name: 'Sam', email: 'sam@example.com', payout: 'cash', cards: '2 Sol Ring, C21\r\n\r\n Lightning Bolt, light play ', note: 'hi' },
+    hostile: (s) => ({ name: s, email: 'h@example.com', payout: 'credit', cards: s, note: s }) },
   { path: '/api/request', form: 'request', home: '/shop/', table: 'requests', col: 'name',
     valid: { name: 'Sam', email: 'sam@example.com', game: 'magic', cards: 'Sol Ring\nCounterspell' },
     hostile: (s) => ({ name: s, email: 'h@example.com', game: 'magic', cards: s }) },
@@ -81,7 +81,7 @@ for (const f of FORMS) {
       assert.equal(await r.text(), '');
       assert.doesNotMatch(loc(r), /script|OR%20|OR 1|alert/);
       assert.equal(rows(env, `SELECT ${f.col} AS v FROM ${f.table}`)[0].v, hostile);
-      if (f.path === '/api/buylist') assert.equal(rows(env, 'SELECT item_name AS v FROM buylist_items')[0].v, hostile);
+      if (f.path === '/api/buylist') assert.equal(rows(env, 'SELECT cards AS v FROM buylists')[0].v, hostile);
       const tables = rows(env, "SELECT name FROM sqlite_master WHERE type = 'table'").map((t) => t.name);
       assert.ok(tables.includes('events') && tables.includes(f.table));
     });
@@ -107,34 +107,12 @@ for (const f of FORMS) {
   });
 }
 
-test('buylist: rows are stored with item fields and blank rows skipped', async () => {
-  const env = newEnv();
-  await post(env, '/api/buylist', FORMS[1].valid);
-  const items = rows(env, 'SELECT item_name, item_set, item_cond, qty FROM buylist_items ORDER BY id');
-  assert.deepEqual(items, [
-    { item_name: 'Sol Ring', item_set: 'C21', item_cond: 'NM', qty: 2 },
-    { item_name: 'Lightning Bolt', item_set: '', item_cond: 'LP', qty: 1 },
-  ]);
-});
-
-test('buylist: bad condition, bad qty, no items, or more than 40 items are errors', async () => {
-  const base = FORMS[1].valid;
-  const bad = [
-    { ...base, 'item_cond[]': ['XX', 'LP'] },
-    { ...base, 'item_qty[]': ['0', '1'] },
-    { ...base, 'item_qty[]': ['100', '1'] },
-    { ...base, 'item_name[]': [], 'item_set[]': [], 'item_cond[]': [], 'item_qty[]': [] },
-    { ...base, 'item_name[]': Array(41).fill('Card'), 'item_set[]': Array(41).fill(''), 'item_cond[]': Array(41).fill('NM'), 'item_qty[]': Array(41).fill('1') },
-  ];
-  for (const fields of bad) {
-    const env = newEnv();
-    assert.equal(loc(await post(env, '/api/buylist', fields)), '/sell/?buylist=error#buylist-err');
-    assert.equal(rows(env, 'SELECT * FROM buylists').length, 0);
-  }
-  const env = newEnv();
-  const forty = { ...base, 'item_name[]': Array(40).fill('Card'), 'item_set[]': Array(40).fill(''), 'item_cond[]': Array(40).fill('NM'), 'item_qty[]': Array(40).fill('1') };
-  assert.equal(loc(await post(env, '/api/buylist', forty)), '/sell/?sent=buylist#buylist-ok');
-  assert.equal(rows(env, 'SELECT * FROM buylist_items').length, 40);
+test('buylist: one card per line, blank lines dropped; 50 lines of 100 at most; a full list in Japanese arrives whole', async () => {
+  const send = async (cards) => { const env = newEnv(); return [loc(await post(env, '/api/buylist', { ...FORMS[1].valid, cards })), rows(env, 'SELECT cards FROM buylists')[0]?.cards]; };
+  const OK = '/sell/?sent=buylist#buylist-ok', NO = '/sell/?buylist=error#buylist-err', full = Array(50).fill('青'.repeat(100)).join('\n');
+  assert.deepEqual(await send(FORMS[1].valid.cards), [OK, '2 Sol Ring, C21\nLightning Bolt, light play']);
+  assert.deepEqual(await send(full.replaceAll('\n', '\r\n')), [OK, full]);
+  for (const bad of ['', ' \n ', full + '\nx', 'x'.repeat(101)]) assert.deepEqual(await send(bad), [NO, undefined]);
 });
 
 test('buylist: payout must be cash or credit', async () => {
@@ -150,6 +128,28 @@ test('signup: 2-seat event, third sign-up goes to the waitlist', async () => {
   assert.equal(loc(await go('c@example.com')), '/events/?sent=waitlist#signup-wait');
   assert.deepEqual(rows(env, 'SELECT email, waitlist FROM registrations ORDER BY id'),
     [{ email: 'a@example.com', waitlist: 0 }, { email: 'b@example.com', waitlist: 0 }, { email: 'c@example.com', waitlist: 1 }]);
+});
+
+test('signup: a party is seated only if all of it fits, else it waits together; 1 to 4 people, 1 when not sent', async () => {
+  const env = newEnv(), go = async (event_id, email, people) => loc(await post(env, '/api/signup', { event_id, name: 'P', email: email + '@example.com', ...(people === undefined ? {} : { people }) }));
+  const YES = '/events/?sent=signup#signup-ok', WAIT = '/events/?sent=waitlist#signup-wait', NO = '/events/?signup=error#signup-err';
+  addEvent(env, 'three', 3); addEvent(env, 'two', 2); addEvent(env, 'any', null);
+  assert.deepEqual((await Promise.all([go('three', 'a', '2'), go('three', 'b', '2')])).sort(), [YES, WAIT].sort(), 'two parties of 2 for the last 3 seats');
+  assert.equal(await go('two', 'a', '4'), WAIT, 'four people, an empty night, two seats');
+  assert.equal(await go('any', 'a', '4'), YES); assert.equal(await go('any', 'b'), YES);
+  for (const people of ['0', '5', '1.5', 'two', '-1', XSS, SQLI]) assert.equal(await go('any', 'c', people), NO, people);
+  assert.deepEqual(rows(env, 'SELECT event_id, sum(people) AS n, waitlist FROM registrations GROUP BY event_id, waitlist ORDER BY event_id, waitlist'),
+    [{ event_id: 'any', n: 5, waitlist: 0 }, { event_id: 'three', n: 2, waitlist: 0 }, { event_id: 'three', n: 2, waitlist: 1 }, { event_id: 'two', n: 4, waitlist: 1 }]);
+  assert.deepEqual(await (await worker.fetch(new Request(ORIGIN + '/api/seats'), env)).json(), { three: 0, two: 0 }, 'somebody waits: none left for the next one');
+});
+
+test('signup: refused on a date typed as closed and outside typed hours; open again once the date is hidden', async () => {
+  const env = newEnv(), date = inDays(2); addEvent(env, 'early', 5, { time: '11:00' }); addEvent(env, 'in', 5, { time: '14:00' }); addEvent(env, 'late', 5, { time: '17:00' }); addEvent(env, 'none', 5, { time: null });
+  let n = 0; const open = async () => { const out = []; n++; for (const id of ['early', 'in', 'late', 'none']) if (/sent=signup/.test(loc(await post(env, '/api/signup', { event_id: id, name: 'P', email: n + '@example.com' })))) out.push(id); return out; };
+  env.DB.raw.prepare("INSERT INTO days (id, date, open, close) VALUES ('d', ?, '12:00', '17:00')").run(date); assert.deepEqual(await open(), ['in', 'none']);
+  env.DB.raw.exec('UPDATE days SET open = NULL, close = NULL'); assert.deepEqual(await open(), []);
+  assert.deepEqual(await (await worker.fetch(new Request(ORIGIN + '/api/seats'), env)).json(), {});
+  env.DB.raw.exec('UPDATE days SET hidden = 1'); assert.deepEqual(await open(), ['early', 'in', 'late', 'none']);
 });
 
 test('signup: duplicate email makes no second row and is an error', async () => {

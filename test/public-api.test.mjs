@@ -32,15 +32,26 @@ test('live: seats left, cancelled shown as cancelled, hidden absent, never who s
   at(t, '2027-01-15T17:00:00Z');
   const env = newEnv();
   event(env, 'a', '2027-01-20', { seats: 3, fee_cents: 2000, notes: 'Bring sleeves', signup_url: 'https://topdeck.gg/x' });
-  event(env, 'full', '2027-01-21', { seats: 1 }); event(env, 'open', '2027-01-22'); event(env, 'off', '2027-01-23', { cancelled: 1 }); event(env, 'secret', '2027-01-24', { hidden: 1 });
-  for (const [e, n, w] of [['a', 'Ann', 0], ['a', 'Ben', 1], ['full', 'Ann', 0], ['full', 'Ben', 0]]) insert(env, 'registrations', { event_id: e, name: n, email: n + '@example.com', waitlist: w });
+  event(env, 'wait', '2027-01-20', { seats: 9, time: '20:00' }); event(env, 'full', '2027-01-21', { seats: 1 }); event(env, 'open', '2027-01-22'); event(env, 'off', '2027-01-23', { cancelled: 1 }); event(env, 'secret', '2027-01-24', { hidden: 1 });
+  for (const [e, n, w] of [['a', 'Ann', 0], ['wait', 'Ann', 0], ['wait', 'Ben', 1], ['full', 'Ann', 0], ['full', 'Ben', 0]]) insert(env, 'registrations', { event_id: e, name: n, email: n + '@example.com', people: 2, waitlist: w });
   insert(env, 'sales', { id: 'secret-sale', title: 'Hidden sale', starts_on: '2027-01-01', ends_on: '2027-02-01', hidden: 1 });
   const r = await get(env, '/api/live'), s = await r.text(), d = JSON.parse(s);
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('cache-control'), 'public, max-age=60');
-  assert.deepEqual(d.events[0], { id: 'a', date: '2027-01-20', time: '19:00', game: 'magic', title: 'Night a', fee_cents: 2000, seats: 3, seats_left: 2, notes: 'Bring sleeves', signup_url: 'https://topdeck.gg/x', cancelled: 0 });
-  assert.deepEqual(d.events.map((e) => [e.id, e.seats_left, e.cancelled]), [['a', 2, 0], ['full', 0, 0], ['open', null, 0], ['off', null, 1]]);
+  assert.deepEqual(d.events[0], { id: 'a', date: '2027-01-20', time: '19:00', game: 'magic', title: 'Night a', fee_cents: 2000, seats: 3, seats_left: 1, notes: 'Bring sleeves', signup_url: 'https://topdeck.gg/x', cancelled: 0 });
+  assert.deepEqual(d.events.map((e) => [e.id, e.seats_left, e.cancelled]), [['a', 1, 0], ['wait', 0, 0], ['full', 0, 0], ['open', null, 0], ['off', null, 1]]);
   assert.doesNotMatch(s, /Ann|Ben|example\.com|secret|hidden/i);
+});
+
+test('live: coming dates with their own hours; nights outside them are sent as cancelled, and are back once the date is hidden', async (t) => {
+  at(t, '2026-12-22T17:00:00Z');
+  const env = newEnv(), day = (id, date, open = null, close = null, hidden = 0) => insert(env, 'days', { id, date, open, close, hidden }), get2 = async () => (await get(env, '/api/live')).json();
+  for (const [id, date, time] of [['shut', '2026-12-25', '19:00'], ['shut-none', '2026-12-25', null], ['early', '2026-12-24', '11:00'], ['open', '2026-12-24', '12:00'], ['none', '2026-12-24', null], ['five', '2026-12-24', '17:00'], ['midnight', '2026-12-26', '23:59'], ['other', '2026-12-27', '12:00']]) event(env, id, date, { time });
+  day('old', '2026-12-21'); day('eve', '2026-12-24', '12:00', '17:00'); day('xmas', '2026-12-25'); day('sat', '2026-12-26', '10:00', '24:00'); day('off', '2026-12-27', null, null, 1); day('far', '2027-08-01');
+  const d = await get2();
+  assert.deepEqual(d.days, [{ date: '2026-12-24', open: '12:00', close: '17:00' }, { date: '2026-12-25', open: null, close: null }, { date: '2026-12-26', open: '10:00', close: '24:00' }, { date: '2027-08-01', open: null, close: null }]);
+  assert.deepEqual(d.events.filter((e) => e.cancelled).map((e) => e.id).sort(), ['early', 'five', 'shut', 'shut-none']);
+  env.DB.raw.exec('UPDATE days SET hidden = 1'); const back = await get2(); assert.deepEqual([back.days, back.events.filter((e) => e.cancelled)], [[], []]);
 });
 
 test('stock: singles only while there are some, sealed and other always, hidden absent', async () => {

@@ -41,6 +41,14 @@ CREATE TABLE items (
   release_id TEXT NOT NULL DEFAULT '',
   hidden INTEGER NOT NULL DEFAULT 0
 );
+-- A date with its own hours; it wins over the weekly ones. open and close both NULL = closed. close may be 24:00.
+CREATE TABLE days (
+  id TEXT PRIMARY KEY,
+  date TEXT NOT NULL UNIQUE,
+  open TEXT,
+  close TEXT,
+  hidden INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE sales (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
@@ -62,45 +70,43 @@ CREATE TABLE log (
   after TEXT
 );
 
--- Public forms.
+-- Public forms. AUTOINCREMENT: a deleted row's number is never used again, so a log line keeps meaning the same row.
+-- people = seats this sign-up takes. email NULL = a walk-in a manager added.
 CREATE TABLE registrations (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   event_id TEXT NOT NULL REFERENCES events(id),
   name TEXT NOT NULL,
-  email TEXT NOT NULL,
+  email TEXT,
+  people INTEGER NOT NULL DEFAULT 1 CHECK (people BETWEEN 1 AND 4),
   players_note TEXT NOT NULL DEFAULT '',
   waitlist INTEGER NOT NULL DEFAULT 0,
   created TEXT DEFAULT CURRENT_TIMESTAMP,
   UNIQUE (event_id, email)
 );
+-- cards: one per line, as in requests.
 CREATE TABLE buylists (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
   email TEXT NOT NULL,
   payout TEXT NOT NULL,
+  cards TEXT NOT NULL,
   note TEXT NOT NULL DEFAULT '',
   done INTEGER NOT NULL DEFAULT 0,
   created TEXT DEFAULT CURRENT_TIMESTAMP
 );
-CREATE TABLE buylist_items (
-  id INTEGER PRIMARY KEY,
-  buylist_id INTEGER NOT NULL REFERENCES buylists(id),
-  item_name TEXT NOT NULL,
-  item_set TEXT NOT NULL DEFAULT '',
-  item_cond TEXT NOT NULL,
-  qty INTEGER NOT NULL
-);
+-- until: put aside for this person until that date.
 CREATE TABLE requests (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
   email TEXT NOT NULL,
   game TEXT NOT NULL,
   cards TEXT NOT NULL,
+  until TEXT,
   done INTEGER NOT NULL DEFAULT 0,
   created TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE contacts (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
   email TEXT NOT NULL,
   message TEXT NOT NULL,

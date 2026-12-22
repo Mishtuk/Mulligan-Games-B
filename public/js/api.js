@@ -15,6 +15,6 @@ const tryLater = (r) => failed(r.status, 'Try again later.');
 export const live = () => call('/api/live', { signal: AbortSignal.timeout(4000) }, tryLater); // then the page keeps its built list
 export const stock = () => call('/api/stock', {}, tryLater);
 
-// path without the prefix: admin('PATCH', 'items/<id>', { qty: 1 })
-export const admin = (method, path, body) => call(`/admin/api/${path}`, { method, redirect: 'manual', headers: { 'Content-Type': 'application/json' },
+// path without the prefix: admin('PATCH', 'items/<id>', { qty: 1 }). keepalive: a change made just before leaving the page still arrives.
+export const admin = (method, path, body) => call(`/admin/api/${path}`, { method, keepalive: method !== 'GET', redirect: 'manual', headers: { 'Content-Type': 'application/json' },
   body: body === undefined ? undefined : JSON.stringify(body) }, () => failed(401, 'You were signed out. Reload to sign in.'));

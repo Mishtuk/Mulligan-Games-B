@@ -84,12 +84,13 @@ test('back-end code never imports the sample rows; SQL text only ever takes name
   assert.deepEqual(files.filter((f) => f.startsWith('src/demo/')), []);
   // Every ${...} inside a SQL string of the Worker, listed by hand: a new one fails here until somebody has looked at it.
   const KNOWN = new Set(['COLS(area)', 'ORDER.events', 'ORDER[area]', 'area', 'TAKEN', "cols.join(', ')", "', ?'.repeat(cols.length)", 'k', "changed.map((k) => `${k} = ?`).join(', ')",
-    'col', 'TABLE[form]', 'cols', 'table', 'DAYS_AHEAD - 1', 'd', 't', "OPEN('?5', '?6')", "OPEN('?1', '?2')"]);
+    'TABLE[form]', 'cols', 'table', 'DAYS_AHEAD - 1', 'd', 't', "OPEN('?6', '?7')", "OPEN('?1', '?2')", 'SHUT', 'SEATS_LEFT',
+    "k === 'seats' ? ` AND COALESCE((${TAKEN}events.id) <= ?, 1)` : ''", "event === null ? 'e.date >= ? ORDER BY r.id DESC LIMIT 200' : 'e.id = ? ORDER BY r.id DESC'"]);
   const inner = (sql) => { const out = []; for (let i = 0; (i = sql.indexOf('${', i)) >= 0;) { let depth = 1, j = i + 2; while (depth) { const c = sql[j++]; if (c === '{') depth++; if (c === '}') depth--; } out.push(sql.slice(i + 2, j - 1)); i = j; } return out; };
   let count = 0;
   for (const f of files.filter((x) => x.startsWith('src/'))) {
     const s = fs.readFileSync(path.join(root, f), 'utf8');
-    for (const m of s.matchAll(/`(?=\s*(?:SELECT|INSERT|UPDATE|DELETE|WITH|cancelled = 0))/g)) {
+    for (const m of s.matchAll(/`(?=\s*(?:SELECT|INSERT|UPDATE|DELETE|WITH|EXISTS|CASE|cancelled = 0))/g)) {
       let j = m.index + 1, depth = 0;
       for (; depth || s[j] !== '`'; j++) { if (s.startsWith('${', j)) { depth++; j++; } else if (s[j] === '}') depth--; }
       for (const x of inner(s.slice(m.index + 1, j))) { count++; assert.ok(KNOWN.has(x), `${f}: ${x}`); }

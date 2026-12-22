@@ -18,15 +18,11 @@ export function sampleRows(today, nights) {
     ],
     sales: [{ id: 'sample-sale-1', title: 'Sample: sleeves week', details: 'Two packs of sleeves for the price of one.', starts_on: today, ends_on: addDays(today, 7), hidden: 0 }],
     registrations: [
-      { id: 1, event_id: night.id, name: 'Sample: Player One', email: 'one@example.com', players_note: '', waitlist: 0 },
-      { id: 2, event_id: night.id, name: 'Sample: Player Two', email: 'two@example.com', players_note: 'First time here', waitlist: 1 },
+      { id: 1, event_id: night.id, name: 'Sample: Player One', email: 'one@example.com', people: 2, players_note: '', waitlist: 0 },
+      { id: 2, event_id: night.id, name: 'Sample: Player Two', email: 'two@example.com', people: 1, players_note: 'First time here', waitlist: 1 },
     ],
-    buylists: [{ id: 1, name: 'Sample: Seller', email: 'seller@example.com', payout: 'credit', note: 'Can come in on Friday.', done: 0 }],
-    buylist_items: [
-      { id: 1, buylist_id: 1, item_name: 'Sample: red goblin', item_set: 'Sample set', item_cond: 'NM', qty: 2 },
-      { id: 2, buylist_id: 1, item_name: 'Sample: white knight', item_set: '', item_cond: 'LP', qty: 1 },
-    ],
-    requests: [{ id: 1, name: 'Sample: Collector', email: 'collector@example.com', game: 'pokemon', cards: 'Sample: fire lizard', done: 0 }],
+    buylists: [{ id: 1, name: 'Sample: Seller', email: 'seller@example.com', payout: 'credit', cards: '2 Sample: red goblin\nSample: white knight, light play', note: 'Can come in on Friday.', done: 0 }],
+    requests: [{ id: 1, name: 'Sample: Collector', email: 'collector@example.com', game: 'pokemon', cards: 'Sample: fire lizard', until: null, done: 0 }],
     contacts: [{ id: 1, name: 'Sample: Parent', email: 'parent@example.com', message: 'Is Saturday good for a first visit?', done: 0 }],
   };
 }

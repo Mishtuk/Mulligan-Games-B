@@ -1,19 +1,20 @@
-// What anyone may read: nights from today on, sales running today, the stock list. Columns are named one by one, hidden rows
+// What anyone may read: nights from today on, coming dates with their own hours, sales running today, the stock list. Columns are named one by one, hidden rows
 // are skipped, and nothing here says who signed up.
 import { json } from './http.js';
-import { storeNow } from './store-day.js';
+import { SEATS_LEFT, SHUT, storeNow } from './store-day.js';
 
 const fresh = (data) => json(data, 200, { 'Cache-Control': 'public, max-age=60' });
 
 export async function live(db) {
   const { today } = storeNow();
-  const [events, sales] = await Promise.all([
+  const [events, days, sales] = await Promise.all([
     db.prepare(`SELECT id, date, time, game, title, fee_cents, seats,
-      max(0, seats - (SELECT count(*) FROM registrations WHERE event_id = e.id AND waitlist = 0)) AS seats_left, notes, signup_url, cancelled
-      FROM events e WHERE hidden = 0 AND date >= ? ORDER BY date, time IS NULL, time, title`).bind(today).all(),
+      ${SEATS_LEFT} AS seats_left, notes, signup_url, (cancelled OR ${SHUT}) AS cancelled
+      FROM events WHERE hidden = 0 AND date >= ? ORDER BY date, time IS NULL, time, title`).bind(today).all(),
+    db.prepare('SELECT date, open, close FROM days WHERE hidden = 0 AND date >= ? ORDER BY date').bind(today).all(),
     db.prepare('SELECT id, title, details, starts_on, ends_on FROM sales WHERE hidden = 0 AND starts_on <= ?1 AND ends_on >= ?1 ORDER BY ends_on, title').bind(today).all(),
   ]);
-  return fresh({ events: events.results, sales: sales.results });
+  return fresh({ events: events.results, days: days.results, sales: sales.results });
 }
 
 export async function stock(db) {

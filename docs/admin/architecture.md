@@ -2,6 +2,14 @@
 
 **Amended 2026-12-21 by D19 in `DECISIONS.md`, which cuts parts of this plan. Where they differ, D19 wins.**
 
+**Built, as of order 08c (2026-12-22).** The tables are in `migrations/0001_init.sql`, the field rules in `public/js/rules.js`; sections 2 and 3 below are the old plan.
+- **Sign-ups** (`registrations`): `people` 1 to 4. Seats taken is always the sum of `people` (`TAKEN` in `src/worker/store-day.js`), never a count of rows. A walk-in has `email` NULL and may go over the seats, as moving up may.
+- **Dates with their own hours** (`days`): one row per date, no times = closed. They win over the weekly hours and the holiday dates. A night outside them is sent as cancelled and takes no sign-ups (`SHUT`, same file); its own row never changes.
+- **Holds and want lists** (`requests`): `until` = put aside until that date. **Sell lists** (`buylists`): `cards`, one per line; there is no table of single cards.
+- **Routes:** `GET`, `POST /admin/api/<weekly|events|items|sales|days>`, `PATCH .../<id>`; `GET /admin/api/inbox/<signups|buylists|requests|contacts>`, `PATCH` and `DELETE .../<id>`;
+  `POST /admin/api/inbox/signups` adds a walk-in; `GET /admin/api/inbox/signups?event=<id>` gives everybody on one night. `/api/live` sends `events`, `days` and `sales`.
+- Inbox numbers are never used twice, so the number in a log line always means the same row. A log line about the inbox holds that number, never a name or email.
+
 Advisor plan, 2026-11-20, for the boss. Nothing is built yet. Owner goal (CONTEXT 2026-11-20): managers sign in, add singles,
 shop items, events and sales, make small changes, and see the site's logs, without a developer. Binding: hard rules 1, 3, 5,
 6; D3; D5 (Astro static + one Worker + D1); D10/D11 (the Pages preview never fakes a send or real data).

@@ -82,8 +82,8 @@ each('skip link first, the independence line and Privacy in the footer; nothing 
 });
 
 // The Worker reads these names; a page may lay its form out as it likes.
-const FIELDS = { buylist: ['item_name[]', 'item_set[]', 'item_cond[]', 'item_qty[]', 'payout', 'name', 'email', 'website'], contact: ['name', 'email', 'message', 'website'],
-  request: ['cards', 'game', 'name', 'email', 'website'], signup: ['event_id', 'name', 'email', 'players_note', 'website'] };
+const FIELDS = { buylist: ['cards', 'payout', 'name', 'email', 'website'], contact: ['name', 'email', 'message', 'website'],
+  request: ['cards', 'game', 'name', 'email', 'website'], signup: ['event_id', 'people', 'name', 'email', 'players_note', 'website'] };
 test('forms: every field has a label, and the names the Worker reads are there', needsBuild, (t) => {
   const forms = pages.flatMap((p) => [...html(p).matchAll(/<form\b[^>]*action="\/api\/(\w+)"[\s\S]*?<\/form>/g)].map((m) => ({ p, name: m[1], s: m[0] })));
   if (!forms.length) return t.skip('no built page has a form yet (orders 09 to 11 add them)');

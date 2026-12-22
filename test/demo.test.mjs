@@ -23,12 +23,12 @@ test('api.js: sends what the Worker expects, passes JSON on, and turns every fai
   t.mock.method(globalThis, 'fetch', async (url, init) => { seen = [url, init]; return answer(); });
   answer = () => Response.json({ row: { id: 'x' } }, { status: 201 });
   assert.deepEqual(await real.admin('POST', 'items', { name: '<b>' }), { ok: true, status: 201, data: { row: { id: 'x' } } });
-  assert.deepEqual(seen, ['/admin/api/items', { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/json' }, body: '{"name":"<b>"}' }]);
+  assert.deepEqual(seen, ['/admin/api/items', { method: 'POST', keepalive: true, redirect: 'manual', headers: { 'Content-Type': 'application/json' }, body: '{"name":"<b>"}' }]);
   answer = () => Response.json({ error: 'Check the marked fields.', fields: { qty: 'Required' } }, { status: 422 });
   assert.deepEqual(await real.admin('PATCH', 'items/x', {}), { ok: false, status: 422, data: { error: 'Check the marked fields.', fields: { qty: 'Required' } } });
   const out = { ok: false, status: 401, data: { error: 'You were signed out. Reload to sign in.', fields: {} } };
   answer = () => ({ type: 'opaqueredirect', status: 0, headers: new Headers() });
-  assert.deepEqual(await real.admin('GET', 'me'), out);
+  assert.deepEqual(await real.admin('GET', 'me'), out); assert.equal(seen[1].keepalive, false, 'only a write outlives the page');
   answer = () => new Response('<html>', { headers: { 'Content-Type': 'text/html' } });
   assert.deepEqual(await real.admin('GET', 'me'), out);
   assert.deepEqual(await real.stock(), { ok: false, status: 200, data: { error: 'Try again later.', fields: {} } });
@@ -96,7 +96,12 @@ test('demo: list, add, change, hide, cancel, move up, done, delete, log, refusal
   const waiting = (await ok(api, 'GET', 'inbox/signups')).rows.find((s) => s.waitlist);
   await ok(api, 'PATCH', 'inbox/signups/' + waiting.id, { waitlist: 0 });
   await ok(api, 'PATCH', 'inbox/contacts/1', { done: 1 });
-  assert.equal((await ok(api, 'GET', 'inbox/buylists')).rows[0].cards.length, 2);
+  const walkIn = (await ok(api, 'POST', 'inbox/signups', { event_id: waiting.event_id, name: 'Walk-in', people: 2 })).row;
+  assert.equal((await ok(api, 'GET', 'inbox/signups?event=' + waiting.event_id)).rows.find((s) => s.id === walkIn.id).people, 2);
+  await ok(api, 'PATCH', 'inbox/requests/1', { until: '2099-01-01' });
+  await ok(api, 'POST', 'days', { date: night.date });
+  assert.ok((await api.live()).data.events.filter((e) => e.date === night.date).every((e) => e.cancelled));
+  assert.equal((await ok(api, 'GET', 'inbox/buylists')).rows[0].cards.split('\n').length, 2);
   await ok(api, 'DELETE', 'inbox/buylists/1'); // after several saves
 
   const bad = await api.admin('POST', 'items', { kind: 'single', game: 'magic', name: 'x'.repeat(5000), qty: -1 });
@@ -109,12 +114,11 @@ test('demo: list, add, change, hide, cancel, move up, done, delete, log, refusal
   assert.equal((await api.stock()).data.items.find((i) => i.id === 'sample-item-1').price_cents, 1500);
   assert.deepEqual((await ok(api, 'GET', 'me')).counts, { buylists: 0, requests: 1, contacts: 0 });
   assert.deepEqual((await ok(api, 'GET', 'log')).rows.map((l) => [l.action, l.area]).reverse(), [['add', 'events'], ['change', 'events'], ['change', 'items'], ['change', 'items'], ['add', 'weekly'],
-    ['move up', 'signups'], ['done', 'contacts'], ['delete', 'buylists']]);
-  // The save is an ordinary SQLite file: the deleted buylist took its cards along, and no row points at nothing.
+    ['move up', 'signups'], ['done', 'contacts'], ['add', 'signups'], ['put aside', 'requests'], ['add', 'days'], ['delete', 'buylists']]);
+  // The save is an ordinary SQLite file, and no row points at nothing.
   const file = path.join(out, 'save.db');
   fs.writeFileSync(file, Buffer.from(JSON.parse(store.get(KEY)).db, 'base64'));
   const db = new DatabaseSync(file);
-  assert.equal(db.prepare('SELECT count(*) AS n FROM buylist_items').get().n, 0);
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
   db.close();
 

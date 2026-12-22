@@ -40,7 +40,7 @@ export function dayCards(week, min) {
     const today = d.i === 0, when = d.name + ', ' + d.mon + ' ' + d.dom;
     if (d.shut) {
       left = 'night';
-      return card({ cls: 'shut', ink: 'night', top: d.short, big: d.dom, art: [['s-closed']], lead: d.name + 's we rest', note: [backOn(d), ...d.off].join(' '), foot: 'Closed ' + d.name, pick: 'Pick up ' + when + ', closed', tag: [d.short + ' ' + d.dom, 'Closed'] });
+      return card({ cls: 'shut', ink: 'night', top: d.short, big: d.dom, art: [['s-closed']], lead: d.rest, note: [backOn(d), ...d.off].join(' '), foot: 'Closed ' + d.name, pick: 'Pick up ' + when + ', closed', tag: [d.short + ' ' + d.dom, 'Closed'] });
     }
     const suits = suitsOf(d.events), lead = suits[0] ?? 'fan'; let ink = inkFor(lead, [left]);
     if (used[ink]) { const other = inkFor(lead, [left, ink]); if (!used[other]) ink = other; }

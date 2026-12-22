@@ -9,9 +9,9 @@ import eventsData from '../src/data/events.json' with { type: 'json' };
 import games from '../src/data/games.json' with { type: 'json' };
 import releases from '../src/data/releases.json' with { type: 'json' };
 import { gameId } from '../src/lib/events.js';
-import { doors, inDates, openState, toWeek, zoned } from '../src/lib/hours.js';
+import { addDays, doors, inDates, openState, toWeek, zoned } from '../src/lib/hours.js';
 import { jsonBlock, LOGO } from '../src/lib/site.js';
-import { asRow, backOn, builtIn, champLine, champRows, isOld, joins, outside, sevenDays, state, tonight } from '../src/lib/nights.js';
+import { asRow, backOn, builtIn, champLine, champRows, isOld, joins, outside, seatWord, sevenDays, state, stateWord, tonight } from '../src/lib/nights.js';
 import { suitOf } from '../public/js/art.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -97,11 +97,62 @@ test('fault 6 and fix 3: holiday line, and no page prints usual hours for a date
   for (const z of ['2026-12-20T18:00:00Z', '2026-12-23T16:00:00Z', '2026-12-25T22:30:00Z', '2026-12-28T17:00:00Z']) assert.ok(v(z).days.every((d) => !inDates(store.notice, d.date) || !/\d(am|pm)|noon|midnight/.test(d.doors.line + d.doors.text + backOn({ back: d }))), z);
 });
 
-// What header and hero say at a moment. rows: the built list, or those given.
-function home(z, rows = builtIn(built, TZ, at(z)), holiday = null) {
-  const s = openState(week, TZ, at(z), rows, holiday), days = sevenDays(rows, week, TZ, at(z), holiday), { min } = zoned(TZ, at(z)), t = tonight(days, min);
+// What header and hero say at a moment. rows: the built list, or those given. typed: dates with their own hours.
+function home(z, rows = builtIn(built, TZ, at(z)), holiday = null, typed = []) {
+  const s = openState(week, TZ, at(z), rows, holiday, typed), days = sevenDays(rows, week, TZ, at(z), holiday, typed), { min } = zoned(TZ, at(z)), t = tonight(days, min);
   return { header: [s.open, s.text], days, min, say: t.say.replace(/\s/g, ' '), more: t.more, go: t.go, event: t.event };
 }
+
+// The built rows as /api/live sends them when these dates are typed.
+const shutRows = (z, typed) => builtIn(built, TZ, at(z)).map((e) => { const d = typed.find((x) => x.date === e.date); return { ...e, cancelled: d && (!d.open || (e.time && (e.time < d.open || e.time >= d.close))) ? 1 : 0 }; });
+
+test('a typed day wins over the weekly hours and the holiday dates: header, hero, card, list and table', () => {
+  const xmas = { date: '2026-12-25', open: null, close: null }, eve = { date: '2026-12-24', open: '12:00', close: '17:00' }, v = (z, typed) => home(z, shutRows(z, typed), store.notice, typed), H = 'Holiday hours: check our Instagram';
+  const shut = v('2026-12-25T17:00:00Z', [xmas, { date: '2026-12-26', open: '10:00', close: '24:00' }]), [d] = shut.days; // Friday, usually open
+  assert.deepEqual([shut.header, shut.say, shut.go, d.shut, d.rest, d.doors.line, d.hours], [[false, 'Opens Sat 10am'], 'Closed today', undefined, true, 'Closed today', 'Closed', null]);
+  assert.deepEqual(v('2026-12-25T17:00:00Z', [xmas]).header, [false, 'Closed today'], 'the next day is not confirmed');
+  assert.match(shut.more, /^Back on Saturday at 10am\. .* is cancelled\./); assert.ok(d.events.length && d.events.every((e) => state(e, true, shut.min, d.doors) === 'off'));
+  assert.equal(v('2026-12-24T01:00:00Z', [xmas]).days[2].rest, 'Closed', 'seen from two days before');
+  const noon = (z) => v(z, [eve]); // Thursday, usually 2pm to 10pm
+  assert.deepEqual([noon('2026-12-24T16:00:00Z').header, noon('2026-12-24T17:00:00Z').header, noon('2026-12-24T21:59:00Z').header], [[false, 'Opens today noon'], [true, 'Open now, until 5pm'], [true, 'Open now, until 5pm']]);
+  const day = noon('2026-12-24T18:00:00Z'); assert.deepEqual([day.say, day.days[0].doors.text, day.days[0].hours.close, day.days[0].shut], ['Free play today', 'noon to 5pm', '17:00', false]); assert.match(day.more, /tables are yours until 5pm\.$/);
+  for (const z of ['2026-12-24T22:00:00Z', '2026-12-25T00:30:00Z']) { const h = noon(z); assert.deepEqual([h.header, h.say, h.days[0].doors.line], [[false, H], 'Closed for tonight', 'Closed for tonight'], z); }
+  const late = [row('2026-12-24', '19:00', 'Not cancelled')]; // rows older than the typed day still never stretch it
+  assert.deepEqual([openState(week, TZ, at('2026-12-25T00:30:00Z'), late, null, [eve]).text, sevenDays([row('2026-12-24', '10:00', 'Early')], week, TZ, at('2026-12-24T13:00:00Z'), null, [eve])[0].doors.open], ['Opens Fri 2pm', '12:00']);
+  const mon = home('2027-01-11T18:00:00Z', [], null, [{ date: '2027-01-11', open: '12:00', close: '24:00' }]); assert.deepEqual([mon.header, mon.days[0].shut, mon.say], [[true, 'Open now, until midnight'], false, 'Free play tonight'], 'a usual closed day can be opened');
+  const away = Array.from({ length: 8 }, (_, i) => ({ date: '2027-01-' + (11 + i), open: null, close: null })), gone = home('2027-01-11T18:00:00Z', [], null, away); assert.deepEqual([gone.header, gone.more], [[false, 'Closed'], 'Back on Wednesday at 2pm.']);
+});
+
+test('the holiday line stays while a listed day in its range is not typed; usual closed days need no typing', () => {
+  const z = '2026-12-28T17:00:00Z', open = (date) => ({ date, open: '14:00', close: '22:00' }), left = (typed) => home(z, undefined, store.notice, typed).days.filter((d) => d.doors.holiday).map((d) => d.date); // a Monday
+  assert.deepEqual(left([]), ['2026-12-30', '2026-12-31', '2027-01-01']); assert.deepEqual(left(['2026-12-30', '2027-01-01'].map(open)), ['2026-12-31']); assert.deepEqual(left(['2026-12-30', '2026-12-31', '2027-01-01'].map(open)), []);
+  assert.match(read('public/js/home.js'), /#notice'\)\?\.toggleAttribute\('hidden', !week\.some\(\(d\) => d\.doors\.holiday\)\)/);
+});
+
+test('a night on a date with unconfirmed hours says "Check first"; Cancelled and an outside sign-up link stay', () => {
+  const rows = [row('2026-12-25', '19:00', 'Draft', { seats: 8, fee_cents: 2000 }), row('2026-12-25', '18:00', 'Walk-in'), row('2026-12-25', '19:00', 'Cup', { signup_url: 'https://topdeck.gg/x' }), row('2026-12-25', '19:00', 'Off', { cancelled: 1 })];
+  const words = (z, typed) => { const h = home(z, rows, store.notice, typed), d = h.days.find((x) => x.date === '2026-12-25'); return Object.fromEntries(d.events.map((e) => { const s = state(e, !d.i, h.min, d.doors); return [e.title, stateWord(e, s) ?? seatWord(e)]; })); };
+  for (const z of ['2026-12-23T17:00:00Z', '2026-12-25T17:00:00Z']) assert.deepEqual(words(z), { 'Walk-in': 'Check first', Cup: 'Register on TopDeck', Draft: 'Check first', Off: 'Cancelled' }, z);
+  assert.deepEqual(words('2026-12-26T00:30:00Z'), { 'Walk-in': 'Check first', Cup: 'Check first', Draft: 'Check first', Off: 'Cancelled' }, 'started: never "Started earlier"');
+  assert.deepEqual(words('2026-12-25T17:00:00Z', [{ date: '2026-12-25', open: '14:00', close: '24:00' }]), { 'Walk-in': 'Just come in', Cup: 'Register on TopDeck', Draft: 'Hold a seat', Off: 'Cancelled' }, 'typed hours are confirmed hours');
+});
+
+test('weeks are counted in dates: four calls list 28 different days in a row across both clock changes', () => {
+  for (const [z, first, lost] of [['2027-03-06T04:30:00Z', '2027-03-05', '2027-03-19'], ['2027-10-30T04:20:00Z', '2027-10-30', '2027-11-07']]) {
+    const now = at(z), rows = builtIn(built, TZ, now), days = [0, 7, 14, 21].flatMap((from) => sevenDays(rows, week, TZ, now, null, [], from));
+    assert.deepEqual(days.map((d) => d.date), Array.from({ length: 28 }, (_, i) => addDays(first, i).date)); assert.deepEqual(days.map((d) => d.i), days.map((_, i) => i));
+    const day = days.find((d) => d.date === lost); assert.ok(day.events.length && day.events.every((e) => e.date === lost)); assert.ok(days.every((d) => d.back?.date > d.date));
+  }
+});
+
+test('stage: sets with a picture first, then the nearest date; six at most (D24)', async () => {
+  globalThis.document ??= { getElementById: () => null }; const { pickStage } = await import('../public/js/stage.js');
+  const on = (today) => pickStage(releases, today).sets.map((r) => r.id);
+  assert.deepEqual(on('2026-12-22'), ['one-piece-st37-38', 'hololive-diva-fever', 'mtg-star-trek', 'pokemon-delta-reign', 'riftbound-legacy', 'hololive-volume-vortex']);
+  assert.deepEqual(on('2026-12-25'), ['one-piece-st37-38', 'mtg-star-trek', 'pokemon-delta-reign', 'riftbound-legacy', 'mtg-nauctis', 'hololive-volume-vortex']);
+  assert.deepEqual(on('2027-02-05'), ['mtg-nauctis', 'riftbound-legacy', 'hololive-bouncer-bound', 'one-piece-st37-38', 'mtg-star-trek', 'hololive-volume-vortex']);
+  assert.deepEqual(on('2027-02-12'), ['mtg-nauctis', 'riftbound-legacy', 'hololive-bouncer-bound', 'one-piece-eb06', 'one-piece-st37-38', 'hololive-volume-vortex']);
+});
 
 test('fix 1: from closing time nothing is on or open to join, but for what starts after it', () => {
   for (const z of ['2026-12-17T03:00:00Z', '2026-12-17T03:30:00Z', '2026-12-17T04:30:00Z']) { // Wednesday 10pm, 10:30pm, 11:30pm

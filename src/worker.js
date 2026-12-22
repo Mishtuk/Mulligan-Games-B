@@ -4,19 +4,18 @@ import { admin } from './admin/index.js';
 import { check } from './lib/rules.js';
 import { isLocal, json, plain, readCapped } from './worker/http.js';
 import { live, stock } from './worker/public.js';
-import { fill, storeNow } from './worker/store-day.js';
+import { SEATS_LEFT, SHUT, TAKEN, fill, storeNow } from './worker/store-day.js';
 
 const TEST_SECRET = '1x0000000000000000000000000000000AA'; // Cloudflare's public always-pass Turnstile test secret
-const MAX_ITEMS = 40;
 const MAX_BODY = 30000;
 
 // Open for sign-up at store date `d` and store time `t` (placeholders). A night without a time stays open until its day ends.
-const OPEN = (d, t) => `cancelled = 0 AND hidden = 0 AND (date > ${d} OR (date = ${d} AND (time IS NULL OR time > ${t}))) AND signup_url = ''`;
-// One statement, so two people cannot take the last seat: seated while seats remain (no seats = no limit) and nobody is waiting, else waitlist.
-const SIGNUP_SQL = `INSERT OR IGNORE INTO registrations (event_id, name, email, players_note, waitlist)
-  SELECT id, ?2, ?3, ?4, EXISTS (SELECT 1 FROM registrations WHERE event_id = ?1 AND waitlist = 1)
-    OR COALESCE((SELECT count(*) FROM registrations WHERE event_id = ?1 AND waitlist = 0) >= seats, 0)
-  FROM events WHERE id = ?1 AND ${OPEN('?5', '?6')}`;
+const OPEN = (d, t) => `cancelled = 0 AND hidden = 0 AND (date > ${d} OR (date = ${d} AND (time IS NULL OR time > ${t}))) AND signup_url = '' AND NOT ${SHUT}`;
+// One statement, so two people cannot take the last seat: seated while the whole party fits (no seats = no limit) and nobody is waiting, else it waits together.
+const SIGNUP_SQL = `INSERT OR IGNORE INTO registrations (event_id, name, email, players_note, people, waitlist)
+  SELECT id, ?2, ?3, ?4, ?5, EXISTS (SELECT 1 FROM registrations WHERE event_id = ?1 AND waitlist = 1)
+    OR COALESCE((${TAKEN}?1) + ?5 > seats, 0)
+  FROM events WHERE id = ?1 AND ${OPEN('?6', '?7')}`;
 
 const FORMS = {
   '/api/signup': { form: 'signup', home: '/events/', save: saveSignup },
@@ -26,34 +25,15 @@ const FORMS = {
 };
 const READS = { '/api/live': live, '/api/stock': stock, '/api/seats': seats };
 
-// Buylist rows arrive as parallel fields item_name[], item_set[], item_cond[], item_qty[]. Blank rows are skipped.
-function readItems(fd) {
-  const names = fd.getAll('item_name[]'), sets = fd.getAll('item_set[]'), conds = fd.getAll('item_cond[]'), qtys = fd.getAll('item_qty[]');
-  const rows = [];
-  for (let i = 0; i < Math.max(names.length, sets.length, qtys.length); i++) {
-    if (!String(names[i] ?? '').trim() && !String(sets[i] ?? '').trim()) continue;
-    const { errors, v } = check('card', { name: names[i], set: sets[i], cond: conds[i] ?? 'NM', qty: qtys[i] ?? '1' });
-    if (Object.keys(errors).length) return null;
-    rows.push([v.name, v.set, v.cond, v.qty]);
-  }
-  return rows.length >= 1 && rows.length <= MAX_ITEMS ? rows : null;
-}
-
 async function saveSignup(env, v) {
   const { today, time } = storeNow();
-  const r = await env.DB.prepare(SIGNUP_SQL).bind(v.event_id, v.name, v.email, v.players_note, today, time).run();
-  if (!r.meta.changes) return { ok: false }; // repeat email, cancelled, hidden, past or unknown event
+  const r = await env.DB.prepare(SIGNUP_SQL).bind(v.event_id, v.name, v.email, v.players_note, v.people, today, time).run();
+  if (!r.meta.changes) return { ok: false }; // repeat email, cancelled, shut, hidden, past or unknown event
   const row = await env.DB.prepare('SELECT waitlist FROM registrations WHERE event_id = ? AND email = ?').bind(v.event_id, v.email).first();
   return { ok: true, waitlist: !!row?.waitlist };
 }
-async function saveBuylist(env, v, fd) {
-  const items = readItems(fd);
-  if (!items) return { ok: false };
-  const r = await env.DB.prepare('INSERT INTO buylists (name, email, payout, note) VALUES (?, ?, ?, ?)').bind(v.name, v.email, v.payout, v.note).run();
-  for (const [name, set, cond, qty] of items) {
-    await env.DB.prepare('INSERT INTO buylist_items (buylist_id, item_name, item_set, item_cond, qty) VALUES (?, ?, ?, ?, ?)')
-      .bind(r.meta.last_row_id, name, set, cond, qty).run();
-  }
+async function saveBuylist(env, v) {
+  await env.DB.prepare('INSERT INTO buylists (name, email, payout, cards, note) VALUES (?, ?, ?, ?, ?)').bind(v.name, v.email, v.payout, v.cards, v.note).run();
   return { ok: true };
 }
 async function saveRequest(env, v) {
@@ -68,9 +48,9 @@ async function saveContact(env, v) {
 // Seats left per sign-up night. Kept until the Events page reads /api/live.
 async function seats(db) {
   const { today, time } = storeNow();
-  const { results } = await db.prepare(`SELECT id, seats - (SELECT count(*) FROM registrations WHERE event_id = e.id AND waitlist = 0) AS seats_left
-    FROM events e WHERE seats IS NOT NULL AND ${OPEN('?1', '?2')}`).bind(today, time).all();
-  return json(Object.fromEntries(results.map((r) => [r.id, Math.max(0, r.seats_left)])));
+  const { results } = await db.prepare(`SELECT id, ${SEATS_LEFT} AS seats_left
+    FROM events WHERE seats IS NOT NULL AND ${OPEN('?1', '?2')}`).bind(today, time).all();
+  return json(Object.fromEntries(results.map((r) => [r.id, r.seats_left])));
 }
 
 async function human(req, token, ip, env) {
@@ -134,7 +114,7 @@ export default {
     const { errors, v } = check(cfg.form, b);
     if (Object.keys(errors).length) return done(false);
     try {
-      const r = await cfg.save(env, v, fd);
+      const r = await cfg.save(env, v);
       return r.ok ? done(true, r.waitlist ? 'waitlist' : cfg.form) : done(false);
     } catch (err) {
       console.error('form save failed', url.pathname, err?.message);

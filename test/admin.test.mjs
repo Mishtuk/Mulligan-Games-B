@@ -48,10 +48,11 @@ const VALID = {
   events: { date: '2099-01-02', time: '18:00', game: 'pokemon', title: 'League cup' },
   items: { kind: 'single', game: 'magic', name: 'Sol Ring', cond: 'NM', price_cents: 150, qty: 2 },
   sales: { title: 'Sleeves week', starts_on: '2026-12-01', ends_on: '2099-01-01' },
+  days: { date: '2099-01-02', open: '12:00', close: '17:00' },
 };
 const FORM_ROWS = "INSERT INTO events (id, date, game, title, seats) VALUES ('e1', '2099-01-01', 'magic', 'Big night', 1);" +
   "INSERT INTO registrations (id, event_id, name, email, waitlist) VALUES (1, 'e1', 'Ann', 'ann@example.com', 0), (2, 'e1', 'Ben', 'ben@example.com', 1);" +
-  "INSERT INTO buylists (id, name, email, payout) VALUES (1, 'Ann', 'ann@example.com', 'cash'); INSERT INTO buylist_items (buylist_id, item_name, item_cond, qty) VALUES (1, 'Sol Ring', 'NM', 1);" +
+  "INSERT INTO buylists (id, name, email, payout, cards) VALUES (1, 'Ann', 'ann@example.com', 'cash', '1 Sol Ring');" +
   "INSERT INTO requests (id, name, email, game, cards) VALUES (1, 'Ann', 'ann@example.com', 'magic', 'Sol Ring'); INSERT INTO contacts (id, name, email, message) VALUES (1, 'Ann', 'ann@example.com', 'Hi');";
 
 // ---- sign-in ----
@@ -109,7 +110,8 @@ test('/admin pages: guarded before the files are read; security headers and no-s
 
 // ---- every route ----
 const ROUTES = [['GET', '/me'], ['GET', '/log'],
-  ...['weekly', 'events', 'items', 'sales'].flatMap((a) => [['GET', '/' + a], ['POST', '/' + a, VALID[a]], ['PATCH', '/' + a + '/ID', { hidden: 1 }]]),
+  ['POST', '/inbox/signups', { event_id: 'e1', name: 'Cy', people: 2 }], ['GET', '/inbox/signups?event=e1'], ['PATCH', '/inbox/requests/1', { until: '2099-01-01' }], ['PATCH', '/days/ID', { open: '10:00', close: '24:00' }],
+  ...['weekly', 'events', 'items', 'sales', 'days'].flatMap((a) => [['GET', '/' + a], ['POST', '/' + a, VALID[a]], ['PATCH', '/' + a + '/ID', { hidden: 1 }]]),
   ...['signups', 'buylists', 'requests', 'contacts'].flatMap((f) => [['GET', '/inbox/' + f], ['PATCH', '/inbox/' + f + (f === 'signups' ? '/2' : '/1'), f === 'signups' ? { waitlist: 0 } : { done: 1 }], ['DELETE', '/inbox/' + f + '/1', {}]])];
 
 test('every admin route: 403 without a token; every write also refuses a wrong or missing Origin, another site, non-JSON, unknown fields', async () => {
@@ -126,7 +128,7 @@ test('every admin route: 403 without a token; every write also refuses a wrong o
       assert.equal(await go({ Origin: null }), 403, what + ' no Origin');
       assert.equal(await go({ 'Sec-Fetch-Site': 'cross-site' }), 403, what + ' cross-site');
       for (const type of ['text/plain', 'application/x-www-form-urlencoded', 'text/plain; application/json', null]) assert.equal(await go({ 'Content-Type': type }), 415, what + ' ' + type);
-      for (const k of ['id', 'nope', '__proto__', 'weekly_id']) assert.equal(await go({}, JSON.stringify(body).replace(/\}$/, (Object.keys(body).length ? ',' : '') + '"' + k + '":1}')), 422, what + ' unknown ' + k);
+      for (const k of ['id', 'nope', '__proto__', 'weekly_id', 'email']) assert.equal(await go({}, JSON.stringify(body).replace(/\}$/, (Object.keys(body).length ? ',' : '') + '"' + k + '":1}')), 422, what + ' unknown ' + k);
       for (const b of ['{', '[]', 'null', '"x"']) assert.equal(await go({}, b), 400, what + ' ' + b);
       assert.equal(await go({}, JSON.stringify({ title: 'x'.repeat(17000) })), 413, what + ' too big');
     }
@@ -141,7 +143,8 @@ test('wrong method 405, unknown route or id 404 with no log row; the log has no 
   for (const m of ['POST', 'PATCH', 'DELETE', 'PUT']) assert.equal((await send(env, m, '/admin/api/log', {})).status, 405);
   assert.equal((await send(env, 'DELETE', '/admin/api/events/x', {})).status, 405);
   assert.equal((await send(env, 'GET', '/admin/api/events/x')).status, 405);
-  for (const a of ['weekly', 'events', 'items', 'sales']) await api(env, 'PATCH', '/' + a + '/nope', { hidden: 1 }, 404);
+  for (const a of ['weekly', 'events', 'items', 'sales', 'days']) await api(env, 'PATCH', '/' + a + '/nope', { hidden: 1 }, 404);
+  for (const f of ['buylists', 'requests', 'contacts']) assert.equal((await send(env, 'POST', '/admin/api/inbox/' + f, {})).status, 405);
   await api(env, 'PATCH', '/inbox/signups/99', { waitlist: 0 }, 404);
   for (const f of ['buylists', 'requests', 'contacts']) { await api(env, 'PATCH', '/inbox/' + f + '/99', { done: 1 }, 404); await api(env, 'DELETE', '/inbox/' + f + '/99', {}, 404); }
   for (const p of ['/registrations', '/log/1', '/inbox/registrations', '/inbox/constructor/1', '/inbox/signups/1%20OR%201=1', "/events/'%20OR%201=1"]) await api(env, 'GET', p, undefined, 404);
@@ -151,7 +154,7 @@ test('wrong method 405, unknown route or id 404 with no log row; the log has no 
 // ---- hostile text and field rules ----
 test('hostile text in every text field comes back as the same text or is refused; the tables survive', async () => {
   const FIELDS = { weekly: ['title', 'notes', 'time', 'game', 'day', 'seats'], events: ['title', 'notes', 'signup_url', 'date', 'time', 'game', 'seats'],
-    items: ['name', 'set_name', 'release_id', 'kind', 'cond', 'qty', 'price_cents'], sales: ['title', 'details', 'starts_on', 'ends_on'] };
+    items: ['name', 'set_name', 'release_id', 'kind', 'cond', 'qty', 'price_cents'], sales: ['title', 'details', 'starts_on', 'ends_on'], days: ['date', 'open', 'close'] };
   const PLAIN = ['title', 'notes', 'name', 'set_name', 'details'];
   for (const [area, fields] of Object.entries(FIELDS)) {
     for (const s of HOSTILE) {
@@ -164,19 +167,26 @@ test('hostile text in every text field comes back as the same text or is refused
         else { assert.ok(added.fields[f] && changed.fields[f], f); assert.doesNotMatch(JSON.stringify([added, changed]), /script|DROP/); }
       }
       const list = await api(env, 'GET', '/' + area), log = await api(env, 'GET', '/log');
-      assert.ok(list.rows.some((r) => Object.values(r).includes(s)) && log.rows.some((r) => Object.values(r.after).includes(s)));
+      const kept = fields.some((f) => PLAIN.includes(f)); // days has no free text
+      assert.equal(list.rows.some((r) => Object.values(r).includes(s)) && log.rows.some((r) => Object.values(r.after).includes(s)), kept);
       assert.equal(tables(env), n);
     }
   }
 });
 
-test('hostile text in the inbox writes is refused', async () => {
-  const env = newEnv(); env.DB.raw.exec(FORM_ROWS);
+test('hostile text in the inbox writes is refused; as a walk-in\'s name it stays that text, and as a night to list it finds nobody', async () => {
+  const env = newEnv(), n = tables(env); env.DB.raw.exec(FORM_ROWS);
   for (const s of HOSTILE) {
+    const { row } = await api(env, 'POST', '/inbox/signups', { event_id: 'e1', name: s });
+    assert.equal((await api(env, 'GET', '/inbox/signups?event=e1')).rows.find((r) => r.id === row.id).name, s);
+    for (const b of [{ event_id: s, name: 'Cy' }, { event_id: 'e1', name: 'Cy', people: s }]) assert.doesNotMatch(JSON.stringify(await api(env, 'POST', '/inbox/signups', b, 422)), /script|DROP/);
+    assert.deepEqual((await api(env, 'GET', '/inbox/signups?event=' + encodeURIComponent(s))).rows, []);
+    await api(env, 'PATCH', '/inbox/requests/1', { until: s }, 422);
     await api(env, 'PATCH', '/inbox/signups/2', { waitlist: s }, 422);
     for (const f of ['buylists', 'requests', 'contacts']) await api(env, 'PATCH', '/inbox/' + f + '/1', { done: s }, 422);
   }
   await api(env, 'PATCH', '/inbox/signups/1', { waitlist: 1 }, 422); // up only
+  assert.equal(tables(env), n); assert.doesNotMatch(JSON.stringify(await api(env, 'GET', '/log')), /script|DROP/);
 });
 
 test('field rules: lengths, ranges, real dates, https links, sale order; the games are games.json plus other', async () => {
@@ -188,6 +198,7 @@ test('field rules: lengths, ranges, real dates, https links, sale order; the gam
     ...['http://a.example', 'javascript:alert(1)', '//a.example', 'https://', 'https://a.example/a b', 'https://u:p@a.example', 'https:\\\\a.example'].map((signup_url) => ['events', { signup_url }]),
     ['items', { kind: 'pack' }], ['items', { cond: 'mint' }], ['items', { qty: 1000 }], ['items', { qty: null }], ['items', { set_name: 'x'.repeat(81) }], ['items', { release_id: '../x' }],
     ['sales', { starts_on: '2026-12-02', ends_on: '2026-12-01' }],
+    ['days', { date: '2026-02-30' }], ['days', { open: '' }], ['days', { close: null }], ['days', { open: '24:00', close: '24:00' }], ['days', { close: '24:01' }], ['days', { close: '12:00' }], ['days', { close: '11:00' }], ['days', { hidden: 2 }],
   ];
   for (const [area, f] of bad) {
     const r = await api(env, 'POST', '/' + area, { ...VALID[area], ...f }, 422);
@@ -220,13 +231,15 @@ test('a failed log insert leaves the row unchanged, and a new row unwritten', as
   env.DB.raw.exec(FORM_ROWS);
   const ids = {};
   for (const a of Object.keys(VALID)) ids[a] = (await api(env, 'POST', '/' + a, VALID[a])).row.id;
-  const all = () => ['weekly', 'events', 'items', 'sales', 'registrations', 'buylists', 'buylist_items', 'requests', 'contacts'].map((t) => rows(env, 'SELECT * FROM ' + t));
+  const all = () => ['weekly', 'events', 'items', 'sales', 'days', 'registrations', 'buylists', 'requests', 'contacts'].map((t) => rows(env, 'SELECT * FROM ' + t));
   const before = all();
   env.DB.raw.exec("CREATE TRIGGER no_log BEFORE INSERT ON log BEGIN SELECT RAISE(ABORT, 'log is broken'); END");
   const quiet = console.error; console.error = () => {};
   try {
-    for (const a of Object.keys(VALID)) { await api(env, 'POST', '/' + a, VALID[a], 500); await api(env, 'PATCH', '/' + a + '/' + ids[a], { hidden: 1 }, 500); }
+    for (const a of Object.keys(VALID)) { await api(env, 'POST', '/' + a, { ...VALID[a], ...(a === 'days' && { date: '2099-01-03' }) }, 500); await api(env, 'PATCH', '/' + a + '/' + ids[a], { hidden: 1 }, 500); }
     await api(env, 'PATCH', '/inbox/signups/2', { waitlist: 0 }, 500);
+    await api(env, 'POST', '/inbox/signups', { event_id: 'e1', name: 'Cy' }, 500);
+    await api(env, 'PATCH', '/inbox/requests/1', { until: '2099-01-01', done: 1 }, 500);
     for (const f of ['signups', 'buylists', 'requests', 'contacts']) await api(env, 'DELETE', '/inbox/' + f + '/1', {}, 500);
   } finally { console.error = quiet; }
   assert.deepEqual(all(), before);
@@ -297,7 +310,7 @@ test('inbox: lists, done, move up, delete one person; the log keeps the row id o
   assert.deepEqual((await api(env, 'GET', '/me')).counts, { buylists: 1, requests: 1, contacts: 1 });
   const { rows: signups } = await api(env, 'GET', '/inbox/signups');
   assert.deepEqual(signups.map((s) => [s.id, s.title, s.date, s.time, s.name, s.waitlist]), [[11, 'Old', '2027-01-08', null, 'Cy', 0], [2, 'Big night', '2099-01-01', null, 'Ben', 1], [1, 'Big night', '2099-01-01', null, 'Ann', 0]]);
-  assert.deepEqual((await api(env, 'GET', '/inbox/buylists')).rows[0].cards, [{ item_name: 'Sol Ring', item_set: '', item_cond: 'NM', qty: 1 }]);
+  assert.deepEqual((await api(env, 'GET', '/inbox/buylists')).rows[0].cards, '1 Sol Ring');
   assert.equal((await api(env, 'GET', '/inbox/requests')).rows[0].cards, 'Sol Ring');
   assert.equal((await api(env, 'GET', '/inbox/contacts')).rows[0].message, 'Hi');
 
@@ -308,12 +321,101 @@ test('inbox: lists, done, move up, delete one person; the log keeps the row id o
   await api(env, 'DELETE', '/inbox/signups/1', {});
   assert.equal((await send(env, 'DELETE', '/admin/api/inbox/buylists/1')).status, 200); // no body is fine for a delete
   assert.deepEqual(rows(env, 'SELECT id FROM registrations WHERE event_id = ?', 'e1'), [{ id: 2 }]);
-  assert.deepEqual([rows(env, 'SELECT * FROM buylists'), rows(env, 'SELECT * FROM buylist_items')], [[], []]);
+  assert.deepEqual(rows(env, 'SELECT * FROM buylists'), []);
   const { rows: log } = await api(env, 'GET', '/log');
   assert.deepEqual(log.map((l) => [l.action, l.area, l.row_id]).reverse(), [['move up', 'signups', '2'], ['done', 'buylists', '1'], ['done', 'requests', '1'], ['done', 'contacts', '1'],
     ['not done', 'contacts', '1'], ['delete', 'signups', '1'], ['delete', 'buylists', '1']]);
   assert.doesNotMatch(JSON.stringify(log), /Ann|Ben|ann@|ben@/);
   assert.ok(log.every((l) => l.label === '' && l.before === null && l.after === null));
+});
+
+test('people, not rows: lists, the check on fewer seats, moving up over the seats, and a weekly change of seats that skips fuller dates', async (t) => {
+  at(t, '2026-12-21T17:00:00Z'); // Monday
+  const env = newEnv(), id = (await api(env, 'POST', '/weekly', VALID.weekly)).row.id, night = id + '-2027-01-01';
+  const add = (event, email, people, waitlist = 0) => env.DB.raw.prepare('INSERT INTO registrations (event_id, name, email, people, waitlist) VALUES (?, ?, ?, ?, ?)').run(event, 'P', email, people, waitlist).lastInsertRowid;
+  add(night, 'a@example.com', 4); add(night, 'b@example.com', 3); const waiting = add(night, 'c@example.com', 2, 1);
+  const list = async () => (await api(env, 'GET', '/events')).rows.find((e) => e.id === night);
+  assert.deepEqual([(await list()).seated, (await list()).waiting], [7, 2]);
+  assert.equal((await api(env, 'PATCH', '/events/' + night, { seats: 6 }, 422)).fields.seats, '7 already signed up');
+  await api(env, 'PATCH', '/weekly/' + id, { seats: 6 });
+  const seats = () => rows(env, 'SELECT seats FROM events WHERE weekly_id = ? ORDER BY date', id).map((r) => r.seats);
+  assert.deepEqual(seats(), [6, 8, 6, 6], 'two rows, seven people: that date keeps its seats');
+  await api(env, 'PATCH', '/weekly/' + id, { seats: null }); assert.deepEqual(seats(), [null, 8, null, null]);
+  await api(env, 'PATCH', '/inbox/signups/' + waiting, { waitlist: 0 });
+  assert.deepEqual((await api(env, 'GET', '/inbox/signups')).rows.map((r) => [r.people, r.seats, r.seated]), [[2, 8, 9], [3, 8, 9], [4, 8, 9]], 'over the seats, and the screen can tell');
+});
+
+test('walk-in: seated at once, also over the seats and twice on one night without an email; only on a shown night from today on that is on', async (t) => {
+  at(t, '2026-12-23T04:00:00Z'); // Tuesday Dec 22, 11pm at the store
+  const env = newEnv(); env.DB.raw.exec(FORM_ROWS);
+  const ev = async (more) => (await api(env, 'POST', '/events', { ...VALID.events, ...more })).row.id, go = (event_id, status, more) => api(env, 'POST', '/inbox/signups', { event_id, name: 'Dee Walkin', ...more }, status);
+  const one = (await go('e1', 201, { people: 4 })).row, two = (await go('e1')).row;
+  assert.deepEqual(one, { id: 3, event_id: 'e1', name: 'Dee Walkin', people: 4, email: null, waitlist: 0 }); assert.equal(two.people, 1);
+  assert.deepEqual(rows(env, 'SELECT id, email, people, waitlist FROM registrations WHERE id > 2'), [{ id: 3, email: null, people: 4, waitlist: 0 }, { id: 4, email: null, people: 1, waitlist: 0 }]);
+  await go(await ev({ date: '2026-12-22', time: '18:00' })); // it started, they are standing there
+  await go(await ev({ signup_url: 'https://topdeck.gg/x' }));
+  await api(env, 'POST', '/days', { date: '2026-12-26' });
+  for (const id of [await ev({ date: '2026-12-21' }), await ev({ hidden: 1 }), await ev({ cancelled: 1 }), await ev({ date: '2026-12-26' }), 'nope']) assert.ok((await go(id, 422)).fields.event_id, id);
+  for (const more of [{ people: 0 }, { people: 5 }, { people: 1.5 }, { name: '' }, { name: 'x'.repeat(81) }, { email: 'dee@example.com' }]) assert.deepEqual(Object.keys((await go('e1', 422, more)).fields), Object.keys(more));
+  const log = (await api(env, 'GET', '/log')).rows.filter((l) => l.area === 'signups');
+  assert.deepEqual(log.map((l) => [l.action, l.row_id, l.label, l.before, l.after]), ['6', '5', '4', '3'].map((id) => ['add', id, '', null, null]));
+  assert.doesNotMatch(JSON.stringify(log), /Dee/);
+});
+
+test('inbox numbers are never used again, so a log line cannot come to mean somebody else', async () => {
+  const env = newEnv(); env.DB.raw.exec(FORM_ROWS);
+  const next = { registrations: "(event_id, name) VALUES ('e1', 'Cy')", buylists: "(name, email, payout, cards) VALUES ('Cy', 'c@example.com', 'cash', 'x')", requests: "(name, email, game, cards) VALUES ('Cy', 'c@example.com', 'magic', 'x')", contacts: "(name, email, message) VALUES ('Cy', 'c@example.com', 'x')" };
+  for (const [table, values] of Object.entries(next)) {
+    const last = rows(env, 'SELECT max(id) AS n FROM ' + table)[0].n;
+    await api(env, 'DELETE', '/inbox/' + (table === 'registrations' ? 'signups' : table) + '/' + last, {});
+    assert.equal(env.DB.raw.prepare('INSERT INTO ' + table + ' ' + values).run().lastInsertRowid, last + 1, table);
+  }
+});
+
+test('sign-ups of one night: everybody, also past the newest 200 and on a night long gone', async () => {
+  const env = newEnv(); env.DB.raw.exec(FORM_ROWS);
+  env.DB.raw.exec("INSERT INTO events (id, date, game, title, cancelled) VALUES ('big', '2001-01-01', 'magic', 'Big', 1); INSERT INTO registrations (event_id, name) WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 230) SELECT 'big', 'P' || i FROM n");
+  assert.equal(new Set((await api(env, 'GET', '/inbox/signups?event=big')).rows.map((r) => r.name)).size, 230);
+  assert.deepEqual((await api(env, 'GET', '/inbox/signups?event=e1')).rows.map((r) => r.name), ['Ben', 'Ann']);
+  assert.deepEqual((await api(env, 'GET', '/inbox/signups?event=nope')).rows, []);
+});
+
+test('days: one row per date, the log says the date, a night outside the hours is marked shut and its own row does not change', async (t) => {
+  at(t, '2026-12-21T17:00:00Z');
+  const env = newEnv(), ev = async (id, time) => env.DB.raw.prepare("INSERT INTO events (id, date, time, game, title) VALUES (?, '2026-12-24', ?, 'magic', ?)").run(id, time, id);
+  for (const [id, time] of [['early', '11:59'], ['noon', '12:00'], ['late', '16:59'], ['five', '17:00'], ['none', null]]) await ev(id, time);
+  const shut = async () => (await api(env, 'GET', '/events')).rows.filter((e) => e.shut).map((e) => e.id).sort(), before = rows(env, 'SELECT * FROM events');
+  const { row } = await api(env, 'POST', '/days', { date: '2026-12-24', open: '12:00', close: '17:00' });
+  assert.deepEqual(row, { id: row.id, date: '2026-12-24', open: '12:00', close: '17:00', hidden: 0 });
+  assert.deepEqual(await shut(), ['early', 'five']);
+  const twice = async (hidden) => { await api(env, 'PATCH', '/days/' + row.id, { hidden }); return (await api(env, 'POST', '/days', { date: '2026-12-24' }, 422)).fields; };
+  for (const hidden of [1, 0]) assert.deepEqual(await twice(hidden), { date: 'Already listed, maybe hidden. Change that one.' });
+  const other = (await api(env, 'POST', '/days', { date: '2026-12-31', open: '10:00', close: '24:00' })).row;
+  assert.ok((await api(env, 'PATCH', '/days/' + other.id, { date: '2026-12-24' }, 422)).fields.date);
+  assert.ok((await api(env, 'PATCH', '/days/' + row.id, { open: null }, 422)).fields.open, 'one time without the other');
+  await api(env, 'PATCH', '/days/' + row.id, { open: null, close: null }); assert.deepEqual(await shut(), ['early', 'five', 'late', 'none', 'noon']);
+  await api(env, 'PATCH', '/days/' + row.id, { hidden: 1 }); assert.deepEqual(await shut(), []);
+  assert.deepEqual(rows(env, 'SELECT * FROM events'), before);
+  assert.deepEqual((await api(env, 'GET', '/days')).rows.map((d) => d.date), ['2026-12-24', '2026-12-31']);
+  const { rows: log } = await api(env, 'GET', '/log'); assert.ok(log.every((l) => l.area === 'days' && /^2026-12-(24|31)$/.test(l.label)));
+  assert.deepEqual([log[1].before, log[1].after], [{ open: '12:00', close: '17:00' }, { open: null, close: null }]);
+});
+
+test('requests: until alone, done alone, both, and clearing; only what was sent changes', async () => {
+  const env = newEnv(); env.DB.raw.exec(FORM_ROWS);
+  const now = () => { const { until, done } = rows(env, 'SELECT until, done FROM requests')[0]; return [until, done]; }, go = async (b) => { await api(env, 'PATCH', '/inbox/requests/1', b); return now(); };
+  assert.deepEqual(now(), [null, 0]);
+  assert.deepEqual(await go({ until: '2027-01-05' }), ['2027-01-05', 0]);
+  assert.equal((await api(env, 'GET', '/inbox/requests')).rows[0].until, '2027-01-05');
+  assert.deepEqual(await go({ done: 1 }), ['2027-01-05', 1]);
+  assert.deepEqual(await go({ until: '' }), [null, 1]);
+  assert.deepEqual(await go({ until: '2027-01-06', done: 0 }), ['2027-01-06', 0]);
+  assert.deepEqual(await go({ until: null }), [null, 0]);
+  for (const until of ['2027-02-30', 'soon', 5]) await api(env, 'PATCH', '/inbox/requests/1', { until }, 422);
+  await api(env, 'PATCH', '/inbox/buylists/1', { until: '2027-01-05' }, 422);
+  const { rows: log } = await api(env, 'GET', '/log');
+  assert.deepEqual(log.map((l) => l.action).reverse(), ['put aside', 'done', 'not put aside', 'not done', 'put aside', 'not put aside']);
+  assert.ok(log.every((l) => l.area === 'requests' && l.row_id === '1' && l.label === '' && l.before === null && l.after === null));
 });
 
 // ---- seed ----

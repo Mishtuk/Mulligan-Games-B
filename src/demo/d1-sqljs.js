@@ -4,7 +4,7 @@ export function d1(db) {
     const s = db.prepare(sql), out = [];
     try { s.bind(args); while (s.step()) out.push(s.getAsObject()); return out; } finally { s.free(); }
   };
-  const run = (sql, args) => { db.run(sql, args); return { success: true, meta: { changes: db.getRowsModified() } }; };
+  const run = (sql, args) => { db.run(sql, args); return { success: true, meta: { changes: db.getRowsModified(), last_row_id: db.exec('SELECT last_insert_rowid()')[0].values[0][0] } }; };
   const stmt = (sql, args = []) => ({
     bind: (...a) => stmt(sql, a),
     run: async () => run(sql, args),

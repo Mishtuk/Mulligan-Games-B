@@ -51,28 +51,31 @@ export function doors(h, events = [], holiday = false) {
 }
 // Is this date one of a notice's (first and last day included)?
 export const inDates = ({ from, until }, date) => from <= date && date <= until;
-// The doors on one date. holiday = { from, until } or nothing. With min (now, for today) the day is over from closing time, but for what starts after it.
-export function doorsOn(week, { date, day }, rows, holiday, min = -1) {
-  const events = rows.filter((e) => e.date === date), d = doors(week[day], events, !!holiday && inDates(holiday, date));
+// The doors on one date. holiday = { from, until } or nothing. days = the dates a manager typed ({ date, open, close }, no times = closed): such a date
+// wins over both, and its nights never stretch it. With min (now, for today) the day is over from closing time, but for what starts after it.
+export function doorsOn(week, { date, day }, rows, holiday, min = -1, days = []) {
+  const typed = days.find((x) => x.date === date), events = typed ? [] : rows.filter((e) => e.date === date);
+  const d = doors(typed ? typed.open && typed : week[day], events, !typed && !!holiday && inDates(holiday, date));
   if (d.holiday || min < d.ends) return d;
   const late = doors(null, events.filter((e) => e.time && mins(e.time) >= d.ends));
   return late.open && min < late.ends ? { ...late, ends: d.ends } : { ...d, open: null, close: null, title: undefined, line: 'Closed for tonight', over: true };
 }
 
-// Is the store open now, and what do we say. close "24:00" = midnight (no hours run past midnight). rows = events with a date, if known.
-export function openState(week, tz, now = new Date(), rows = [], holiday = null) {
+// Is the store open now, and what do we say. close "24:00" = midnight (no hours run past midnight). rows = events with a date, days = typed dates, if known.
+export function openState(week, tz, now = new Date(), rows = [], holiday = null, days = []) {
   const z = zoned(tz, now), say = (open, text) => ({ open, day: z.day, text });
-  const on = (i, min) => doorsOn(week, addDays(z.date, i), rows, holiday, min), d = on(0, z.min);
+  const on = (i, min) => doorsOn(week, addDays(z.date, i), rows, holiday, min, days), d = on(0, z.min);
   if (d.holiday) return say(false, HOLIDAY);
   if (d.close) return z.min < mins(d.open) ? say(false, `Opens today ${fmtTime(d.open)}`) : say(true, `Open now, until ${fmtTime(d.close)}`);
   if (d.open) return say(z.min >= mins(d.open), `Open today ${d.text}`);
   if (d.title) return say(false, `${d.title} today, ${fmtTime(null)}`);
+  const shut = days.some((x) => x.date === z.date && !x.open);
   for (let i = 1; i <= 7; i++) {
     const n = on(i);
-    if (n.holiday) return say(false, HOLIDAY);
+    if (n.holiday) return say(false, shut ? 'Closed today' : HOLIDAY);
     if (n.open) return say(false, `Opens ${DAY_SHORT[(z.day + i) % 7]} ${fmtTime(n.open)}`);
   }
-  return say(false, 'Hours');
+  return say(false, days.length ? 'Closed' : 'Hours'); // a week of closed days, or no hours known
 }
 
 // Hours row as text: "2pm to midnight" or "Closed"

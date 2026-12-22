@@ -3,7 +3,7 @@
 import { RULES, check, unknown } from '../lib/rules.js';
 import { addDays } from '../lib/seed-events.js';
 import { isLocal, json, readCapped } from '../worker/http.js';
-import { fill, storeNow } from '../worker/store-day.js';
+import { SHUT, TAKEN, fill, storeNow } from '../worker/store-day.js';
 import { verifyAccess } from './auth.js';
 
 const MAX_BODY = 16 * 1024;
@@ -40,12 +40,12 @@ export async function admin(req, env) {
 }
 
 async function route(req, env, who) {
-  const { pathname } = new URL(req.url), db = env.DB;
+  const { pathname, searchParams } = new URL(req.url), db = env.DB;
   if (!pathname.startsWith('/admin/api/')) return env.ASSETS.fetch(req); // the pages themselves are static
   if (pathname === '/admin/api/me') { allow(req, 'GET'); return me(db, who); }
   if (pathname === '/admin/api/log') { allow(req, 'GET'); return readLog(db); }
 
-  const [, area, id] = pathname.match(/^\/admin\/api\/(weekly|events|items|sales)(?:\/([\w-]{1,150}))?$/) ?? [];
+  const [, area, id] = pathname.match(/^\/admin\/api\/(weekly|events|items|sales|days)(?:\/([\w-]{1,150}))?$/) ?? [];
   if (area && !id) {
     allow(req, 'GET', 'POST');
     return req.method === 'GET' ? list(db, area) : add(db, area, await body(req, area), who);
@@ -53,7 +53,10 @@ async function route(req, env, who) {
   if (area) { allow(req, 'PATCH'); return change(db, area, id, await body(req, area), who); }
 
   const [, form, row] = pathname.match(/^\/admin\/api\/inbox\/(signups|buylists|requests|contacts)(?:\/(\d{1,15}))?$/) ?? [];
-  if (form && !row) { allow(req, 'GET'); return json({ rows: await INBOX[form](db) }); }
+  if (form && !row) {
+    allow(req, 'GET', ...(form === 'signups' ? ['POST'] : []));
+    return req.method === 'GET' ? json({ rows: await INBOX[form](db, searchParams.get('event')) }) : walkIn(db, await body(req, 'walkin'), who);
+  }
   if (form) {
     allow(req, 'PATCH', 'DELETE');
     const b = await body(req, form);
@@ -90,22 +93,27 @@ async function readLog(db) {
   return json({ rows: results.map((r) => ({ ...r, before: JSON.parse(r.before), after: JSON.parse(r.after) })) });
 }
 
-// ---- weekly nights, events, items, sales ----
+// ---- weekly nights, events, items, sales, dates with their own hours ----
 const COLS = (area) => ['id', ...(area === 'events' ? ['weekly_id'] : []), ...Object.keys(RULES[area])].join(', ');
-const ORDER = { weekly: 'day, time, title', events: 'date, time IS NULL, time, title', items: 'name COLLATE NOCASE, id', sales: 'starts_on DESC, title' };
-const labelOf = (row) => row.title ?? row.name;
-const TAKEN = 'SELECT count(*) FROM registrations WHERE waitlist = 0 AND event_id = ';
+const ORDER = { weekly: 'day, time, title', events: 'date, time IS NULL, time, title', items: 'name COLLATE NOCASE, id', sales: 'starts_on DESC, title', days: 'date' };
+const labelOf = (row) => row.title ?? row.name ?? row.date;
 
 async function list(db, area) {
   const q = area === 'events'
-    ? db.prepare(`SELECT ${COLS(area)}, (${TAKEN}events.id) AS seated, (SELECT count(*) FROM registrations WHERE waitlist = 1 AND event_id = events.id) AS waiting
-        FROM events WHERE date >= ? ORDER BY ${ORDER.events}`).bind(storeNow().today)
+    ? db.prepare(`SELECT ${COLS(area)}, (${TAKEN}events.id) AS seated,
+        (SELECT COALESCE(sum(people), 0) FROM registrations WHERE waitlist = 1 AND event_id = events.id) AS waiting, ${SHUT} AS shut FROM events WHERE date >= ? ORDER BY ${ORDER.events}`).bind(storeNow().today)
     : db.prepare(`SELECT ${COLS(area)} FROM ${area} ORDER BY ${ORDER[area]}`);
   return json({ rows: (await q.all()).results });
 }
 
+// Hours for one date stand in one row. A hidden row counts too: the manager brings that one back.
+async function oneRow(db, area, id, v, errors) {
+  if (area === 'days' && !errors.date && await db.prepare('SELECT id FROM days WHERE date = ? AND id <> ?').bind(v.date, id).first()) errors.date = 'Already listed, maybe hidden. Change that one.';
+}
+
 async function add(db, area, b, who) {
   const { errors, v } = check(area, b);
+  await oneRow(db, area, '', v, errors);
   refuseFields(errors);
   const id = crypto.randomUUID(), cols = Object.keys(v);
   await db.batch([
@@ -128,14 +136,15 @@ async function change(db, area, id, b, who) {
     const { n } = await db.prepare(`SELECT (${TAKEN}?) AS n`).bind(id).first();
     if (v.seats < n) errors.seats = `${n} already signed up`;
   }
+  await oneRow(db, area, id, v, errors);
   refuseFields(errors);
   if (changed.length) {
     const only = (from) => Object.fromEntries(changed.map((k) => [k, from[k]]));
     await db.batch([
       db.prepare(`UPDATE ${area} SET ${changed.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).bind(...changed.map((k) => v[k]), id),
-      // Coming dates follow the weekly night, except a field somebody already changed for that one date.
-      ...(area === 'weekly' ? changed.map((k) => db.prepare(`UPDATE events SET ${k} = ? WHERE weekly_id = ? AND date >= ? AND ${k} IS ?`)
-        .bind(v[k], id, storeNow().today, row[k])) : []),
+      // Coming dates follow the weekly night, except a field somebody already changed for that one date, and fewer seats than people signed up.
+      ...(area === 'weekly' ? changed.map((k) => db.prepare(`UPDATE events SET ${k} = ? WHERE weekly_id = ? AND date >= ? AND ${k} IS ?${k === 'seats' ? ` AND COALESCE((${TAKEN}events.id) <= ?, 1)` : ''}`)
+        .bind(v[k], id, storeNow().today, row[k], ...(k === 'seats' ? [v[k]] : []))) : []),
       logRow(db, who, 'change', area, id, labelOf(v), only(row), only(v)),
       ...(area === 'weekly' ? [fill(db)] : []),
     ]);
@@ -147,30 +156,42 @@ async function change(db, area, id, b, who) {
 const TABLE = { signups: 'registrations', buylists: 'buylists', requests: 'requests', contacts: 'contacts' };
 const newest = async (db, cols, table) => (await db.prepare(`SELECT ${cols} FROM ${table} ORDER BY id DESC LIMIT 200`).all()).results;
 const INBOX = {
-  signups: async (db) => (await db.prepare(`SELECT r.id, r.event_id, e.title, e.date, e.time, r.name, r.email, r.players_note, r.waitlist, r.created
-    FROM registrations r JOIN events e ON e.id = r.event_id WHERE e.date >= ? ORDER BY r.id DESC LIMIT 200`).bind(addDays(storeNow().today, -7)).all()).results,
-  buylists: async (db) => {
-    const rows = await newest(db, 'id, name, email, payout, note, done, created', 'buylists');
-    const { results } = await db.prepare(`SELECT buylist_id, item_name, item_set, item_cond, qty FROM buylist_items
-      WHERE buylist_id IN (SELECT id FROM buylists ORDER BY id DESC LIMIT 200) ORDER BY id`).all();
-    const cards = Map.groupBy(results, (c) => c.buylist_id);
-    return rows.map((r) => ({ ...r, cards: (cards.get(r.id) ?? []).map(({ buylist_id, ...c }) => c) }));
-  },
-  requests: (db) => newest(db, 'id, name, email, game, cards, done, created', 'requests'),
+  // event = one night's id: everybody on it, or somebody is not told that it is cancelled.
+  signups: async (db, event) => (await db.prepare(`SELECT r.id, r.event_id, e.title, e.date, e.time, e.seats, (${TAKEN}e.id) AS seated, r.name, r.email, r.people, r.players_note, r.waitlist, r.created
+    FROM registrations r JOIN events e ON e.id = r.event_id WHERE ${event === null ? 'e.date >= ? ORDER BY r.id DESC LIMIT 200' : 'e.id = ? ORDER BY r.id DESC'}`)
+    .bind(event ?? addDays(storeNow().today, -7)).all()).results,
+  buylists: (db) => newest(db, 'id, name, email, payout, cards, note, done, created', 'buylists'),
+  requests: (db) => newest(db, 'id, name, email, game, cards, until, done, created', 'requests'),
   contacts: (db) => newest(db, 'id, name, email, message, done, created', 'contacts'),
 };
 
 // Log rows for the inbox hold the row id only, never a name or email.
-async function mark(db, form, id, b, who) {
-  const { errors, v } = check(form, b);
+// Somebody at the counter: seated at once, also over the seats.
+async function walkIn(db, b, who) {
+  const { errors, v } = check('walkin', b);
   refuseFields(errors);
-  const [col] = Object.keys(RULES[form]), row = await db.prepare(`SELECT ${col} AS was FROM ${TABLE[form]} WHERE id = ?`).bind(id).first();
+  const night = await db.prepare(`SELECT id FROM events WHERE id = ? AND hidden = 0 AND cancelled = 0 AND date >= ? AND NOT ${SHUT}`).bind(v.event_id, storeNow().today).first();
+  if (!night) refuseFields({ event_id: 'This night is over, cancelled or not on the website' });
+  const [added] = await db.batch([
+    db.prepare('INSERT INTO registrations (event_id, name, people) VALUES (?, ?, ?)').bind(v.event_id, v.name, v.people),
+    // The newest number is the row just written: the batch is one transaction and numbers are never used again.
+    db.prepare("INSERT INTO log (who, action, area, row_id) SELECT ?, 'add', 'signups', max(id) FROM registrations").bind(who),
+  ]);
+  return json({ row: { id: added.meta.last_row_id, ...v, email: null, waitlist: 0 } }, 201);
+}
+
+const ACTION = { waitlist: () => 'move up', done: (x) => (x ? 'done' : 'not done'), until: (x) => (x ? 'put aside' : 'not put aside') };
+async function mark(db, form, id, b, who) {
+  const cols = Object.keys(RULES[form]), row = await db.prepare(`SELECT ${cols.join(', ')} FROM ${TABLE[form]} WHERE id = ?`).bind(id).first();
   if (!row) refuse(404, 'Not found');
-  if (row.was !== v[col]) {
-    await db.batch([
-      db.prepare(`UPDATE ${TABLE[form]} SET ${col} = ? WHERE id = ?`).bind(v[col], id),
-      logRow(db, who, col === 'waitlist' ? 'move up' : v[col] ? 'done' : 'not done', form, id),
-    ]);
+  const { errors, v } = check(form, { ...row, ...b });
+  refuseFields(errors);
+  const changed = cols.filter((k) => v[k] !== row[k]);
+  if (changed.length) {
+    await db.batch(changed.flatMap((k) => [
+      db.prepare(`UPDATE ${TABLE[form]} SET ${k} = ? WHERE id = ?`).bind(v[k], id),
+      logRow(db, who, ACTION[k](v[k]), form, id),
+    ]));
   }
   return json({ row: { id, ...v } });
 }
@@ -178,7 +199,6 @@ async function mark(db, form, id, b, who) {
 async function remove(db, form, id, who) {
   if (!(await db.prepare(`SELECT id FROM ${TABLE[form]} WHERE id = ?`).bind(id).first())) refuse(404, 'Not found');
   await db.batch([
-    ...(form === 'buylists' ? [db.prepare('DELETE FROM buylist_items WHERE buylist_id = ?').bind(id)] : []),
     db.prepare(`DELETE FROM ${TABLE[form]} WHERE id = ?`).bind(id),
     logRow(db, who, 'delete', form, id),
   ]);

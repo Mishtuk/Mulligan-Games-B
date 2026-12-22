@@ -4,11 +4,11 @@ import { emailOk } from './form-state.js';
 export const GAMES = ['magic', 'pokemon', 'one-piece', 'riftbound', 'hololive', 'tabletop', 'dnd', 'other']; // games.json ids plus other (tested equal)
 export const CONDS = ['NM', 'LP', 'MP', 'HP', 'DMG'];
 
-// opt: may be empty (stored as '' for words, null for numbers, dates and times). def: value when nothing is sent. multi: line breaks allowed.
+// opt: may be empty (stored as '' for words, null for numbers, dates and times). def: value when nothing is sent. multi: line breaks allowed. midnight: 24:00 allowed.
 const text = (max, more) => ({ type: 'text', max, ...more });
 const int = (min, max, more) => ({ type: 'int', min, max, ...more });
 const pick = (of, more) => ({ type: 'pick', of, ...more });
-const opt = { opt: 1 }, notes = text(500, { opt: 1, multi: 1 }), flag = int(0, 1, { def: 0 }), email = { type: 'email' };
+const opt = { opt: 1 }, notes = text(500, { opt: 1, multi: 1 }), flag = int(0, 1, { def: 0 }), email = { type: 'email' }, people = int(1, 4, { def: 1 }), cards = { type: 'lines', max: 50, line: 100 };
 
 export const RULES = {
   // Manager tables: the keys are also the column names.
@@ -17,15 +17,16 @@ export const RULES = {
     signup_url: { type: 'https', max: 300, opt: 1 }, cancelled: flag, hidden: flag },
   items: { kind: pick(['single', 'sealed', 'other']), game: pick(GAMES), name: text(100), set_name: text(80, opt), cond: pick(CONDS, opt), foil: flag,
     price_cents: int(0, 1e6, opt), qty: int(0, 999), release_id: { type: 'slug', max: 80, opt: 1 }, hidden: flag },
+  days: { date: { type: 'date' }, open: { type: 'time', opt: 1 }, close: { type: 'time', opt: 1, midnight: 1 }, hidden: flag },
   sales: { title: text(100), details: notes, starts_on: { type: 'date' }, ends_on: { type: 'date' }, hidden: flag },
   // What a manager may change on an inbox row. A sign-up can only move up off the waitlist.
   signups: { waitlist: int(0, 0) },
-  buylists: { done: int(0, 1) }, requests: { done: int(0, 1) }, contacts: { done: int(0, 1) },
-  // Public forms. card = one row of the sell form.
-  signup: { event_id: text(150), name: text(80), email, players_note: text(200, { opt: 1, multi: 1 }) },
-  buylist: { name: text(80), email, payout: pick(['cash', 'credit']), note: notes },
-  card: { name: text(100), set: text(80, opt), cond: pick(CONDS), qty: int(1, 99) },
-  request: { name: text(80), email, game: pick(GAMES), cards: { type: 'lines', max: 50, line: 100 } },
+  buylists: { done: int(0, 1) }, requests: { done: int(0, 1), until: { type: 'date', opt: 1 } }, contacts: { done: int(0, 1) },
+  walkin: { event_id: text(150), name: text(80), people },
+  // Public forms.
+  signup: { event_id: text(150), name: text(80), email, people, players_note: text(200, { opt: 1, multi: 1 }) },
+  buylist: { name: text(80), email, payout: pick(['cash', 'credit']), cards, note: notes },
+  request: { name: text(80), email, game: pick(GAMES), cards },
   contact: { name: text(80), email, message: text(1000, { multi: 1 }) },
 };
 
@@ -40,7 +41,7 @@ const CHECKS = {
   pick: (s, f) => !f.of.includes(s) && 'Choose one',
   email: (s) => (s.length > 120 || !emailOk(s)) && 'Valid email required',
   date: (s) => !realDate(s) && 'Date as YYYY-MM-DD',
-  time: (s) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(s) && 'Time as HH:MM, 00:00 to 23:59',
+  time: (s, f) => !(/^([01]\d|2[0-3]):[0-5]\d$/.test(s) || (f.midnight && s === '24:00')) && `Time as HH:MM, 00:00 to ${f.midnight ? '24:00' : '23:59'}`,
   https: (s, f) => tooLong(s, f.max) || (!httpsUrl(s) && 'Link must start with https://'),
   slug: (s, f) => tooLong(s, f.max) || (!/^[a-z0-9-]+$/.test(s) && 'Small letters, numbers and dashes'),
   lines: (s, f) => (s.split('\n').length > f.max || s.split('\n').some((l) => l.length > f.line)) && `Up to ${f.max} lines of ${f.line} characters`,
@@ -65,6 +66,10 @@ export function check(name, b) {
     v[k] = f.type === 'int' ? Number(s) : s;
   }
   if (name === 'sales' && !errors.starts_on && !errors.ends_on && v.ends_on < v.starts_on) errors.ends_on = 'Must not be before the start';
+  if (name === 'days' && !errors.open && !errors.close) {
+    if (!v.open !== !v.close) errors[v.open ? 'close' : 'open'] = 'Give both times, or neither for closed';
+    else if (v.open && v.close <= v.open) errors.close = 'Must be after opening';
+  }
   return { errors, v };
 }
 
