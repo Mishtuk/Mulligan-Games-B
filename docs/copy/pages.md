@@ -371,7 +371,7 @@ These lines win over every older row for the same place. "Room" and "New" as in 
 |---|---|---|---|
 | Two nights that fit | Thu 14: Commander 5pm, Academy 7pm | 34 | The form: short day, date, colon, then each night in order of time |
 | Two of one kind | Sat 16: Commander 2pm and 7pm | 29 | The kind is said once |
-| Three or four that do not fit | Wed 13: Tabletop 5pm, Standard 7pm, +2 | 38 | Whole nights leave, never part of a word. "+2" is how many left |
+| Three or four that do not fit | Wed 13: Pauper 7pm, Standard 7pm, +2 | 36 | Whole nights leave, never part of a word. "+2" is how many left |
 | One is cancelled | Fri 15: Commander 5pm, Draft cancelled | 38 | The word takes the place of the time. It never leaves the line and is never in the "+" |
 | All are cancelled, the store is open | Fri 15: Both nights are cancelled. | 34 | Three or more: All ‹3› nights are cancelled. |
 | No time typed in | Sun 17: Commander (no time yet) | 31 | Stands last |
