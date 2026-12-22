@@ -19,9 +19,9 @@ to Mulligan Games. Managers can change events, stock and sales themselves.
 - Delete the first build's scripts and tests for that page; keep `form-state.js` (`rules.js` needs it). No `git stash`, `checkout`, `restore`, `reset` or `clean`.
 
 ## Events
-- Seven cards, filter, list, the three weeks after from 08c's one list of 28 dates, championships. "Nights can change" stays until live data loads.
-- The form offers only nights that take sign-ups here. `/events/?night=<id>#seat` picks one, or says that night takes none. The focus must end on the heading: today the browser takes it away again when the address has `#seat`.
-- **Sending, for all four forms:** `send(form, data)` in `api.js` posts to the Worker and reads the address it is sent back to: `sent=signup`, `sent=waitlist` or `signup=error`. The Worker's answers do not change. No connection, 403 and 429 have
+- Seven cards, filter, list, the three weeks after (`sevenDays` from day 7, 14 and 21, never plus 7 x 24 hours), championships. "Nights can change" stays until live data loads.
+- The form has `people`, 1 to 4, and the sent panel repeats it. It offers only nights that take sign-ups here, and leaves out "Check first" and shut nights. `/events/?night=<id>#seat` picks one, or says that night takes none. The focus must end on the heading: today the browser takes it away again when the address has `#seat`.
+- **Sending, for all four forms:** `send(form, data)` in `api.js` posts the FormData unchanged (URL-encoded, a full Japanese list is over the size limit) and reads the address it is sent back to: `sent=signup`, `sent=waitlist` or `signup=error`. The Worker's answers do not change. No connection, 403 and 429 have
   their own words; every other refusal has the page's one text. Nothing typed is lost, or put in an address.
 - **In the preview** the stand-in for `api.js` also exports `send`. It runs the Worker's own form code on the demo database in this browser, so a sign-up shows in the managers' demo (D29). The "forms don't send" script and page go. Fields keep
   their names, and forms get `method="dialog"`, so nothing typed reaches an address. The banner, a line by the button and the sent panel say: "Demo: this stays in your browser. The store does not get it."

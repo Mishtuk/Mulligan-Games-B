@@ -17,7 +17,7 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 05b | [x] Every other public page (accepted 2026-12-22, D31, f774811) | same designer | 05a | A stranger can tell the pages apart; every form and list state drawn |
 | 05c | [x] Managers' screens (accepted 2026-12-22, D31, f774811) | designer of c | 05a | Tonight cancelled in three taps; ten singles by keyboard alone |
 | 08c | What the forms and screens need underneath (ready) | coder, first | 08b | Two parties cannot share the last seats; a date typed as closed shows on Home and takes no sign-ups |
-| 05d | Six fixes to the public pages (ready) | designer of 05b, beside 08c | 05b | Every set is held under its own name; one box to sell; how many seats |
+| 05d | Seven fixes to the public pages (ready) | designer of 05b, beside 08c | 05b | Every set is held under its own name; one box to sell; how many seats |
 | 05e | Eleven fixes to the managers' screens (ready) | designer of 05c, beside 08c | 05c | A quantity is never lost; walk-ins; closed dates |
 | 06 | Words for every page and message (ready) | writer, beside 08c | 05b, 05c | No page needs a made-up line; every fact has a source; nothing promises an email |
 | 07 | Pictures for the new sets | designer picks, coder prepares | owner's OK to download | Each new set has a large credited picture, or a designed look without one |

@@ -6,7 +6,8 @@ to Mulligan Games. Managers can change events, stock and sales themselves.
 **To:** writer; the design advisor reads the decks for fit. **Task:** two lists of words: `docs/copy/pages.md` (public) and `docs/copy/admin.md` (managers). Per line: slot, file, words now, new words, most letters that fit, why. Only lines
 that change, plus every line that states a fact, with its source.
 **Read:** `CONTEXT.md`, `DESIGN.md` "Words", DECISIONS D22, D25, D26, D28 to D31, `docs/research/{web-writing,mulligan-games,instagram}.md`, the pages in `design/site/` at commit f774811, orders 05d and 05e (parts being added now).
-**May touch:** `docs/copy/`, the "Words" part of `DESIGN.md` (glossary). No page and no code: the coder puts the words in with orders 09 to 13.
+**May touch:** `docs/copy/`, and the "Words" part of `DESIGN.md` only after 05d is done, because its designer edits that file. No page and no code: the coder puts the words in with orders 09 to 13.
+**You own every final word;** the words in 05d and 05e are placeholders. Do the existing lines now, and the new slots after both designers' reports, which list them with the most letters that fit.
 
 ## Rulings to write from
 - **Promise only what the website does by itself.** It keeps what was sent and shows it to the managers. It emails nobody, and the owner has not said who answers or how fast. So these go: "We answer here", "We write to you here", "We write

@@ -154,6 +154,6 @@ used in two rounds gets deleted.
      size limit. The wear guide stays as help.
   4. *A typed day wins* over weekly hours and over the holiday dates in `store.json`. Nights on a closed date show as cancelled without being changed, so opening the date brings them back. So every page reads live data for its open line, which
      replaces that part of D27: the 330 KB is demo code and exists only in the preview.
-  5. *Singles and Diva Fever* stay as drawn. The first fills up when managers type cards; the second needs a picture (07). An empty page that says so is better than decoration.
+  5. *Singles and Diva Fever* need no decoration. While no singles are listed, the box on Singles leads to the want list instead of an empty search (design advisor, 05d); Diva Fever needs a picture (07). An empty page that says so is better than decoration.
   6. *"Every day we are open"* goes. It is true today, but the store never promised it, and one cancelled night makes it false (06).
   7. *Pages that never finish loading:* seen in the test browser with several tabs at once, while our server and the disk were idle. Cause not proven. `cdp.mjs` now fails loudly instead of waiting a minute (09).
