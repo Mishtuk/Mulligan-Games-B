@@ -48,7 +48,7 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 - 12: an event's notes stand under it on Events (09, D32), so the field is labelled "Shown on the website", with a help line to keep it short.
 - 12: an event added with a past date saves but is never listed. The date field starts at today and a past date gets a warning before saving.
 - 12: a weekly night's date cannot be moved, and a weekly seat change can go below the number signed up. The screen shows who is signed up first.
-- 14 and 16: real Cloudflare Access, real D1, the daily job and `wrangler.jsonc` are untested until the owner has a Cloudflare account; the first deploy proves each.
+- 14 and 16: real Cloudflare Access, real D1, the daily job and `wrangler.jsonc` are untested until the owner has a Cloudflare account; the first deploy proves each. Cloudflare can add its own visitor script by itself (Web Analytics, automatic setup): turn that off, or Privacy is wrong.
 
 ## Run
 `npm ci`, `npm run dev` (Home only so far). Screenshots: `node tools/shot.mjs` (usage at the top of the file).
