@@ -4,20 +4,20 @@ import { md, n, span } from './words.js';
 
 let sales = [], flash = null;
 const T = today(), form = $('#form form'), stage = (s) => (s.ends_on < T ? 'Ended' : s.starts_on > T ? 'Coming' : 'Running now');
-// Same words as the sale line on Home (design/site/js/week.js, drawSale).
-const asSite = (s) => h('p', { class: 'sale' }, h('b', {}, s.title || 'Title'), ' ', h('span', {}, [s.details, s.ends_on ? 'until ' + md(s.ends_on) + '.' : ''].filter(Boolean).join(', ')));
+// Must read as the sale line on Home does (drawSale in week.js).
+const asSite = (s) => h('p', { class: 'sale' }, h('b', {}, s.title || 'Title'), ' ', h('span', {}, [s.details && s.details + (/[.!?]$/.test(s.details) ? '' : '.'), s.ends_on && 'Until ' + md(s.ends_on) + '.'].filter(Boolean).join(' ')));
 async function refresh() { const res = await api('GET', 'sales'); if (res.ok) sales = res.data.rows; draw(); }
 function draw() {
   const group = (g) => { const rows = sales.filter((s) => stage(s) === g); return g === 'Ended' && !rows.length ? '' : h('section', {}, h('h2', {}, g), rows.length ? h('ul', { class: 'lines' }, rows.map(line)) : h('p', { class: 'wait' }, g === 'Coming' ? 'No sale is planned.' : 'No sale today, so the website shows none.')); };
   $('#list').replaceChildren(...(sales.length ? ['Running now', 'Coming', 'Ended'].map(group) : [h('p', { class: 'wait' }, 'No sales yet.'), quiet('Add a sale', () => edit(null))]));
 }
 const line = (s) => h('li', { class: 'sale-line' }, asSite(s), h('p', { class: 'sub' }, span(s.starts_on, s.ends_on) + ', ' + n(Math.round((Date.parse(s.ends_on) - Date.parse(s.starts_on)) / 864e5) + 1, 'day')),
-  h('div', { class: 'acts' }, s.hidden ? chip(['Hidden', 'night']) : null, quiet('Change', () => edit(s), { id: 'sale-' + s.id, 'aria-label': 'Change ' + s.title }), quiet(s.hidden ? 'Show' : 'Hide', (e) => flip(s, e.currentTarget), { 'aria-label': (s.hidden ? 'Show ' : 'Hide ') + s.title })),
+  h('div', { class: 'acts' }, s.hidden ? chip(['Off the website', 'night']) : null, quiet('Change', () => edit(s), { id: 'sale-' + s.id, 'aria-label': 'Change ' + s.title }), quiet(s.hidden ? 'Put it back on the website' : 'Take off the website', (e) => flip(s, e.currentTarget), { 'aria-label': (s.hidden ? 'Put it back on the website: ' : 'Take off the website: ') + s.title })),
   flash?.id !== s.id ? null : flash.res ? problem(flash.res, flash.again) : did(flash.text, flash.undo));
 async function flip(s, btn, back) {
   const res = await act(btn, 'Saving', () => api('PATCH', 'sales/' + s.id, { hidden: Number(!s.hidden) }));
   if (!res.ok) { flash = { id: s.id, res, again: (e) => flip(s, e.currentTarget, back) }; return draw(); }
-  const saved = res.data.row; flash = { id: s.id, text: back ? 'Put back.' : saved.hidden ? 'Hidden. It is off the website.' : 'Shown. The website has it on its dates.', undo: back ? null : (e) => flip(saved, e.currentTarget, true) }; await refresh(); land('sale-' + s.id); tell(flash.text);
+  const saved = res.data.row; flash = { id: s.id, text: back ? 'Put back.' : saved.hidden ? 'It is off the website.' : 'The website has it again, on its dates.', undo: back ? null : (e) => flip(saved, e.currentTarget, true) }; await refresh(); land('sale-' + s.id); tell(flash.text);
 }
 async function edit(s, quietly = false) { // quietly: the wide layout keeps the form ready without taking the focus
   if (quietly) $('#form').setAttribute('open', ''); else if (!(await openPane($('#form'), s ? 'sale-' + s.id : 'add'))) return;

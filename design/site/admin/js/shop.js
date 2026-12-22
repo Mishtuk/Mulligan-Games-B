@@ -6,6 +6,10 @@ import { COND, GAME, cents, dollars, n } from './words.js';
 let items = [], fresh = [], limit = 60, row = null, added = 0;
 const form = $('#form form'), f = form.elements, KINDS = { single: 'single', sealed: 'sealed product', other: 'other item' };
 const facts = (r) => [GAME[r.game], r.kind === 'sealed' && 'sealed', r.set_name, r.cond && COND[r.cond], r.foil && 'foil'].filter(Boolean).join(', '), price = (c) => (c === null ? 'ask at the counter' : dollars(c));
+// Changes that wait: for the next tap on - or +, or behind another save. Leaving the page sends them, so none is lost.
+const late = new Map();
+addEventListener('pagehide', () => { document.activeElement?.blur?.(); for (const { id, body } of late.values()) api('PATCH', 'items/' + id, body); late.clear(); });
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); // came back with the Back button: show what was saved
 const refused = (r, body, back) => (r.status === 401 || r.status === 403 ? quiet('Reload', () => location.reload()) : quiet('Try again', back));
 
 // ---- one row. It stays on the page while it saves, so typing in it is never lost ----
@@ -14,24 +18,26 @@ function line(r) {
   const cost = h('input', { type: 'text', inputMode: 'decimal', class: 'price', placeholder: 'Ask', autocomplete: 'off' }), qty = h('input', { type: 'text', inputMode: 'numeric', class: 'count', autocomplete: 'off' });
   const less = h('button', { type: 'button', onclick: () => step(-1) }, '−'), more = h('button', { type: 'button', onclick: () => step(1) }, '+'), gone = quiet('Sold out', () => { qty.value = 0; save({ qty: 0 }); });
   function paint() {
-    name.textContent = r.name; sub.textContent = facts(r) + (r.price_cents === null ? '. The website says: ask at the counter' : ''); tags.replaceChildren(...[!r.qty && chip(['Sold out', 'yellow']), r.hidden && chip(['Hidden', 'night'])].filter(Boolean)); gone.hidden = !r.qty;
+    name.textContent = r.name; sub.textContent = facts(r) + (r.price_cents === null ? '. The website says: ask at the counter' : ''); tags.replaceChildren(...[!r.qty && chip(['Sold out', 'yellow']), r.hidden && chip(['Off the website', 'night'])].filter(Boolean)); gone.hidden = !r.qty;
     for (const [el, text] of [[cost, 'Price of '], [qty, 'Quantity of '], [less, 'One less of '], [more, 'One more of '], [gone, 'Sold out: ']]) el.setAttribute('aria-label', text + r.name);
     if (document.activeElement !== cost) cost.value = r.price_cents === null ? '' : dollars(r.price_cents); if (document.activeElement !== qty) qty.value = r.qty;
   }
   let timer, turn = Promise.resolve();
+  const wait = (body) => late.set(r.id + Object.keys(body), { id: r.id, body });
   const wrong = (el, text) => { el.setAttribute('aria-invalid', 'true'); said.classList.add('bad'); said.replaceChildren(text); };
   function save(body, back) { // one save at a time, in order
-    clearTimeout(timer); for (const el of [cost, qty]) el.removeAttribute('aria-invalid'); said.classList.remove('bad'); said.replaceChildren('Saving');
+    clearTimeout(timer); for (const el of [cost, qty]) el.removeAttribute('aria-invalid'); said.classList.remove('bad'); said.replaceChildren('Saving'); wait(body);
     turn = turn.then(async () => {
-      const [k] = Object.keys(body), was = r[k]; if (was === body[k]) { said.replaceChildren(); return paint(); }
+      const [k] = Object.keys(body), was = r[k]; if (late.get(r.id + k)?.body !== body) return; // a newer one is on its way, or leaving has sent it
+      late.delete(r.id + k); if (was === body[k]) { said.replaceChildren(); return paint(); }
       const res = await api('PATCH', 'items/' + r.id, body);
       if (!res.ok) { said.classList.add('bad'); return said.replaceChildren(h('span', {}, 'Not saved. ' + (res.data.fields?.[k] ?? res.data.error) + ' '), refused(res, body, () => save(body, back))); }
       Object.assign(r, res.data.row); paint();
       said.replaceChildren(h('span', {}, back ? 'Put back.' : k === 'price_cents' ? 'Saved: ' + price(r.price_cents) + ', was ' + price(was) + '.' : r.qty ? 'Saved: ' + r.qty + ', was ' + was + '.' : r.kind === 'single' ? 'Sold out. It is off the website.' : 'The website says Sold out.'), back ? '' : quiet('Undo', () => save({ [k]: was }, true)));
     });
   }
-  const count = () => { const { errors, v } = check('items', { ...r, qty: qty.value }); return errors.qty ? wrong(qty, errors.qty) : save({ qty: v.qty }); };
-  const step = (by) => { qty.value = Math.min(999, Math.max(0, (/^\d+$/.test(qty.value) ? Number(qty.value) : r.qty) + by)); clearTimeout(timer); timer = setTimeout(count, 600); };
+  const count = () => { const { errors, v } = check('items', { ...r, qty: qty.value }); return errors.qty ? (late.delete(r.id + 'qty'), wrong(qty, errors.qty)) : save({ qty: v.qty }); };
+  const step = (by) => { qty.value = Math.min(999, Math.max(0, (/^\d+$/.test(qty.value) ? Number(qty.value) : r.qty) + by)); wait({ qty: Number(qty.value) }); clearTimeout(timer); timer = setTimeout(count, 600); };
   qty.onchange = count; cost.onchange = () => { const c = cents(cost.value); if (c === undefined || c > 1e6) return wrong(cost, c ? 'Up to $10,000.00' : 'Money as 3, 3.5 or $3.50'); cost.value = c === null ? '' : dollars(c); save({ price_cents: c }); };
   for (const el of [cost, qty]) { el.onfocus = () => el.select(); el.onkeydown = (e) => { if (e.key === 'Enter') { el.blur(); el.focus(); } }; } // Enter saves and stays
   paint(); return h('li', { class: 'item' }, h('div', { class: 'info' }, name, ' ', sub), tags, h('div', { class: 'quick' }, cost, h('span', { class: 'step' }, less, qty, more), gone), said);
@@ -59,7 +65,7 @@ async function edit(r, kind = 'single', name = '', quietly = false) { // quietly
   if (quietly) $('#form').setAttribute('open', ''); else if (!(await openPane($('#form'), r ? 'item-' + r.id : 'add'))) return;
   row = r; added = 0; form.reset(); fill(form, r ?? { kind, game: 'magic', qty: 1, name });
   $('#again').textContent = r ? 'Save' : 'Save and add another'; $('#once').hidden = !!r; $('#last').replaceChildren();
-  $('#hide').replaceChildren(...(r ? [quiet(r.hidden ? 'Show on the website' : 'Hide from the website', (e) => flip(r, e.currentTarget))] : []));
+  $('#hide').replaceChildren(...(r ? [quiet(r.hidden ? 'Put it back on the website' : 'Take off the website', (e) => flip(r, e.currentTarget)), h('a', { class: 'more', href: '/admin/log/?find=' + encodeURIComponent(r.name) }, 'Changes to this item')] : []));
   useForm(form, { area: 'items', row: r, live, async done(saved, by, sent) {
     if (r) { Object.assign(r, saved); await closePane(true); draw(); return after(r, sent ? 'Saved.' : 'Nothing was changed.'); }
     items.push(saved); fresh.unshift(saved); draw(); added++;
@@ -74,7 +80,7 @@ async function flip(r, btn, back) {
   const res = await act(btn, 'Saving', () => api('PATCH', 'items/' + r.id, { hidden: Number(!r.hidden) }));
   if (!res.ok) return back ? after(r, 'Not saved. ' + res.data.error) : $('.said', form).replaceChildren(problem(res, () => flip(r, btn)));
   Object.assign(r, res.data.row); if (!back) await closePane(); draw();
-  after(r, back ? 'Put back.' : r.hidden ? 'Hidden. It is off the website.' : 'Shown. It is on the website again.', back ? null : (e) => flip(r, e.currentTarget, true));
+  after(r, back ? 'Put back.' : r.hidden ? 'It is off the website.' : 'It is on the website again.', back ? null : (e) => flip(r, e.currentTarget, true));
 }
 $('#add').onclick = () => edit(null); counts();
 load($('#list'), 'items', () => api('GET', 'items'), async (data) => {

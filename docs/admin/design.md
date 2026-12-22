@@ -1,6 +1,6 @@
 # Design: managers' screens
 
-Drawn as working pages in `design/site/admin/` on 2026-12-22 (order 05c). This file says what is there; when the two differ, the pages win.
+Drawn as working pages in `design/site/admin/` on 2026-12-22 (orders 05c and 05e). This file says what is there; when the two differ, the pages win.
 Users: shop staff with a phone in one hand and a customer in front of them, sometimes the counter computer. Hard rules 1, 2, 3 and 13 of CONTEXT.md apply.
 
 ## Files
@@ -10,7 +10,8 @@ Users: shop staff with a phone in one hand and a customer in front of them, some
 | `admin.css` | Loads after `site.css`. Uses its type, inks, paper, buttons, fields and messages; adds rows, panes and the area bar |
 | `js/ui.js` | Page building (`h()`, text only), messages, questions, panes, forms, drafts |
 | `js/words.js` | Money, dates, chips and the log's sentences. No page code |
-| `js/night.js` | One night, open. Used by Today and Events |
+| `js/night.js` | One night, open, with Add a person. Used by Today and Events |
+| `js/hours.js` | Closed or other hours on a date. Used by Events, and by Today for its first line |
 | `js/today.js` ... `js/log.js` | One per page |
 | `js/fixtures.js` | Stand-in for `api.js`, with the back end's field names. The only place with made-up rows. The coder deletes it |
 
@@ -20,24 +21,26 @@ Forms and the stand-in both call `check()` from `public/js/rules.js`, so a limit
 - Site's type, inks and black table (light: its pale blue). Lists are flat rows on one strip of paper with a slightly cut edge.
 - No fan, tilt, shuffle, rotation, picture or chart. Only the logo is an image. Movement: a colour block grows a little under the pointer, the fold arrow turns, the theme button swaps sun and moon. None under reduced motion.
 - Orange = add. Red = takes something away from players. Black = everything else that is the main button. Underlined brown = quiet action.
-- A state is always a word. Open is plain text; Full yellow, Waiting blue, Cancelled red, Hidden black add a colour to the word.
+- A state is always a word. Open is plain text; Full yellow, Waiting blue, Cancelled and Outside hours red, Off the website black add a colour to the word.
 - Text 16px or more, targets 48px or more, contrast 4.5:1 or more in both themes.
 
 ## Shell
 - **Phone and tablet:** demo bar, logo, "See the website", theme button, page title with its Add button, the list, and a bar of six words at the bottom: Today, Events, Shop, Sales, Inbox (with the number waiting), Log. All six fit at 320px, so there is no "More" menu.
-- **From 64rem (1024px):** three columns. Areas down the left, the list in the middle, and what you open on the right, beside the list and not over it. When nothing is open the right column holds something useful: Today's three buttons and inbox counts, the weekly nights, the add form (Shop, Sales), Done (Inbox), the filters (Log).
+- **From 64rem (1024px):** three columns. Areas down the left, the list in the middle, and what you open on the right, beside the list and not over it. When nothing is open the right column holds something useful: Today's three buttons and inbox counts, Hours and the weekly nights, the add form (Shop, Sales), Put aside and Done (Inbox), the filters (Log).
 - Widths are container queries, so doubled text gets the phone layout. There the bottom bar stops sticking.
 - "Signed in as ..." closes each page. There is no sign-in page and no sign-out button of ours.
 - Skip link, one `h1`, landmarks, and the site's focus ring.
 
 ## Screens
-1. **Today.** Date and hours. Tonight's nights: time, title, seats taken, words. Three buttons: Add a single, Add an event, Add a sale; each opens its form with the cursor in it. Inbox counts by kind, each a link. Last five changes. A day with no nights names the next one.
-2. **Events.** Weeks as folding groups: This week and Next week open, the following two shut, everything after "Later". Weekly nights are a second list: a switch on a phone, the right column on a computer. One form serves both.
-3. **A night, open** (Today and Events). When, state, seats, fee; then Cancel this night, Change, Hide; the public words it has now; who signed up, who waits, with Move up and Remove; Copy emails. On a weekly date, a link to the weekly night.
-4. **Shop items.** Find, and Show (Everything, Singles, Sealed, Other, Sold out, Hidden). Each row has the price, the quantity with - and +, and Sold out. They save when you leave the field, press Enter, or stop tapping for 0.6 seconds. Tapping the name opens the full form, which also hides the item. A search with no match offers "Add it as a single" with the typed name.
-5. **Sales.** Running now, Coming, Ended. Each is drawn as the sale line on Home, then its dates and number of days, Change and Hide.
-6. **Inbox.** Longest wait first, everything already open: who, email, what they wrote, and for a sell list its cards (five, then "Show all"). Mark done, Copy email, Delete. Done is a second list. Filters: All, Want lists, Sell lists, Messages, Sign-ups. Sign-ups are grouped by night, and link to it.
-7. **Log.** One sentence per change with the time and person, by day. Filters: person, area. Read only, last 500. Inbox lines give a number and no name, on purpose, and the page says so.
+1. **Today.** Date and hours; a date with its own hours says so, then the usual ones. Tonight's nights: time, title, seats taken, words. Three buttons: Add a single, Add an event, Add a sale; each opens its form with the cursor in it. Inbox counts by kind, each a link. Last five changes. A day with no nights names the next one.
+2. **Events.** Weeks as folding groups: This week and Next week open, the following two shut, everything after "Later". Weekly nights and Hours are two more lists: three tabs on a phone, the right column on a computer. One form serves nights and weekly nights.
+   **Hours:** one form: date, Closed or Open at other times, Save. While typing it names the nights that fall outside and how many signed up. A saved date links to each of those nights (its Copy emails is there), and has Change and Use usual hours.
+3. **A night, open** (Today and Events). When, state, seats, fee. Buttons: Cancel this night, Add a person. Links: Change, Take off the website. The public words it has now. Waiting, with Move up, stands above Signed up. A name opens Email and Remove. Counts are seats, not rows. Copy emails, with the Bcc line; on a night that is off, "Tell them yourself" stands on top with Copy a message.
+   **Add a person:** name and 1 to 4 seats, for somebody at the counter. Seated at once, also over the seats, and it says so first ("This makes 17 of 16."). The row says "Added here" and has no email.
+4. **Shop items.** Find, and Show (Everything, Singles, Sealed, Other, Sold out, Off the website). Each row has the price, the quantity with - and +, and Sold out. They save when you leave the field, press Enter, or stop tapping for 0.6 seconds; leaving the page sends whatever waits. Tapping the name opens the full form, which also takes the item off the website and links to its changes in the Log. A search with no match offers "Add it as a single" with the typed name.
+5. **Sales.** Running now, Coming, Ended. Each is drawn as the sale line on Home, then its dates and number of days, Change and Take off the website. The form says that a sale changes no price.
+6. **Inbox.** Longest wait first, everything already open: who, email, what they wrote, cards one per line (six, then "Show all"). One button each: Put aside until a date (want lists and holds; a week ahead to start with), Mark done for the rest. Put aside is a second list, soonest first, with "Date passed"; Done is the third. A passed date counts as waiting again. Filters: All, Want lists, Sell lists, Messages, Sign-ups. Sign-ups are grouped by night, and link to it.
+7. **Log.** One sentence per change with the time and person, by day. Find looks for every word; filters: person, area. Read only, last 500. Inbox lines give a number and no name, on purpose, and the page says so.
 
 ## Adding ten singles
 "Save and add another" keeps what it is, game, set and condition, clears name, price and foil, sets quantity to 1 and puts the cursor in Name. Enter saves from any field. A card is: name, Tab, price, Enter. "3 added. Last: ..." stays above the name. New rows stay on top of the list until you leave.
@@ -49,13 +52,16 @@ One action asks before, or offers Undo after. Never both.
 |---|---|
 | Cancel a night, nobody signed up | Done at once, Undo |
 | Cancel a night with sign-ups | Asks: names, "Nobody is emailed", Copy emails. Later: Put it back on |
-| Hide a night, nobody signed up | Done at once, Undo |
-| Hide a night with sign-ups | Asks, and suggests cancelling instead |
-| Hide or show a weekly night | Asks both ways: it reaches every date, and showing it is not an exact way back |
-| Weekly seats below the people signed up | Asks, names them by date |
-| Price, quantity, sold out, hide an item or a sale | Done at once, Undo |
-| Move up, remove a sign-up, delete an inbox row | Asks: it cannot be undone |
-| Mark done | Done at once, Undo |
+| Take a night off the website, nobody signed up | Done at once, Undo |
+| Take a night with sign-ups off | Asks, and suggests cancelling instead |
+| Close a date or change its hours | Asks only when somebody signed up for a night that falls outside: nights, Copy emails |
+| Use usual hours again | Done at once, Undo |
+| Take a weekly night off, or put it back | Asks both ways: it reaches every date, and putting it back is not an exact way back |
+| Weekly seats below the people signed up | Asks, names the dates that keep their seats |
+| Price, quantity, sold out, an item or a sale off the website | Done at once, Undo. Older prices: Changes to this item |
+| Add a person | Done at once. Way back: Remove, behind the name |
+| Move up, remove a sign-up, delete an inbox row | Asks: it cannot be undone. Over the seats, Move up also offers "Remove someone first" |
+| Mark done, put aside | Done at once, Undo |
 | Leave a half-typed form | Asks |
 | Save a past date | Warns while typing, asks on save |
 | Start the demo over | Asks |
@@ -64,7 +70,7 @@ A question opens at the bottom, with the focus on the answer that changes nothin
 
 ## Messages
 - They sit where the action was: in the row, or in the open pane under the facts. No toasts. Nothing covers a field, nothing disappears by itself, and the log or the row's state is the lasting record.
-- Every message starts with a word: Cancelled, Back on, Hidden, Not saved, Signed out.
+- Every message starts with a word: Cancelled, Back on, Added, Off the website, Not saved, Signed out.
 - A hidden status line repeats them for screen readers. Failures are `role="alert"`.
 
 | State | Words |
@@ -91,20 +97,21 @@ Half-typed text is kept in the tab (`sessionStorage`) until it is saved or throw
 ## What the back end cannot do, and where the screen says so
 | Fact | Where |
 |---|---|
-| Nothing emails anybody | Cancel, hide, move up and remove questions; their results; top of Inbox |
+| Nothing emails anybody | Cancel, off the website, hours, move up and remove questions; their results; put aside; top of Inbox |
 | Nothing but inbox rows and sign-ups can be deleted | There is no Delete anywhere else |
 | Weekly changes skip dates changed by hand; the day cannot change | Top of the weekly form |
-| Showing a weekly night also shows dates hidden one by one; cancelled dates stay cancelled | Both weekly questions, with the dates |
+| A night outside a date's hours shows as Cancelled, and comes back with other hours | In the night, under its links |
+| Putting a weekly night back also puts back dates taken off one by one; cancelled dates stay cancelled | Both weekly questions, with the dates |
 | One date of a weekly night cannot move | Top of its form, which has no date field |
 | Seats of one date cannot go below the people signed up | Under Seats, and the server's refusal at the field |
 | An outside link turns sign-ups off | Under the link, in the preview, and a warning when people signed up here |
-| Only the newest 200 sign-ups are listed | On a night whose names are not all there |
+| Inbox lists only the newest 200 sign-ups; a night lists everybody | On a night in Inbox whose people are not all there |
 
 ## Demo
 The yellow bar reads "Demo: changes stay in this browser. Nothing here reaches the store or its website." with Start over. The log names the person "you (demo)". The live build has no bar.
 
 ## For review
-`?case=` `empty`, `closed`, `hostile` (rows); `loading`, `failed`, `cut`, `out` (lists); `saving`, `refused`, `offline`, `signedout` (saves). `?text=200` doubles the text. Scripts: `.work/05c/`.
+`?case=` `empty`, `closed`, `hostile` (rows); `loading`, `failed`, `cut`, `out` (lists); `saving`, `refused`, `offline`, `signedout` (saves). `?text=200` doubles the text. Scripts: `.work/05e/`.
 
 ## Left out on purpose
-Sign-in page, roles, staff list, photos, bulk paste, a releases screen, charts, duplicating an event, end times (the back end has none), replying from the inbox.
+Sign-in page, roles, staff list, photos, bulk paste, a releases screen, charts, duplicating an event, end times (the back end has none), replying from the inbox, repeating closed days, changing a sign-up, prices from a sale, a second Undo for old prices.

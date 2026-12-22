@@ -3,7 +3,7 @@
 // ?case=empty|hostile|closed: other rows.  loading|failed|cut|out: every list.  saving|refused|offline|signedout: every save.   ?text=200 doubles the root text size.
 import { RULES, check, unknown } from '/public/js/rules.js';
 
-const q = new URLSearchParams(location.search), what = q.get('case'), KEY = 'mulligan-design-admin', WHO = 'you (demo)';
+const q = new URLSearchParams(location.search), what = q.get('case'), KEY = 'mulligan-design-admin-2', WHO = 'you (demo)';
 if (q.get('text') === '200') document.documentElement.classList.add('text-200');
 export const now = () => new Date(what === 'closed' ? '2026-12-28T20:30:00Z' : '2026-12-26T20:30:00Z');
 export const demo = true;
@@ -20,13 +20,13 @@ if (location.pathname.startsWith('/design/site/')) document.addEventListener('cl
 const NAMES = 'Ada Ben Cleo Dev Eli Fay Gus Hana Ivo Jun Kit Lou Max Nia Oli Pam Quin Rae Sol Tess Uma Vic Wes Xan Yara Zed Amy Bo Cal Dot Ed'.split(' ');
 async function start() {
   const { weekly, oneoffs } = await (await fetch('/src/data/events.json')).json(), game = { Magic: 'magic', Pokemon: 'pokemon', Tabletop: 'tabletop' }, cents = (f) => (f == null ? null : Math.round(f * 100));
-  const d = { events: [], items: [], sales: [], registrations: [], buylists: [], requests: [], contacts: [], log: [],
+  const d = { days: [], events: [], items: [], sales: [], registrations: [], buylists: [], requests: [], contacts: [], log: [],
     weekly: weekly.map((w) => ({ id: w.id, day: w.day, time: w.time, game: game[w.game] ?? 'other', title: w.format, fee_cents: cents(w.fee), seats: w.cap ?? null, notes: '', hidden: 0 })) };
   if (what === 'empty') return { ...d, weekly: [] };
   d.events = oneoffs.filter((e) => e.date).map((e) => ({ id: e.id, weekly_id: null, date: e.date, time: e.time, game: game[e.game] ?? 'other', title: e.title, fee_cents: cents(e.fee), seats: e.cap ?? null, notes: '', signup_url: e.signup ?? '', cancelled: 0, hidden: 0 }));
   fill(d);
   const night = (id, date) => d.events.find((e) => e.id === id + '-' + date);
-  const sign = (e, seated, waiting = 0) => { for (let i = 0; e && i < seated + waiting; i++) d.registrations.push({ id: d.registrations.length + 1, event_id: e.id, name: 'Sample: ' + NAMES[i], email: NAMES[i].toLowerCase() + '@example.com', players_note: i === 2 ? 'First time here' : '', waitlist: Number(i >= seated), created: ago(3000 - i * 80 - d.registrations.length) }); };
+  const sign = (e, seated, waiting = 0) => { for (let i = 0, at = 0, people; e && at < seated + waiting; i++, at += people) { people = i === 3 ? 2 : 1; d.registrations.push({ people, id: d.registrations.length + 1, event_id: e.id, name: 'Sample: ' + NAMES[i], email: NAMES[i].toLowerCase() + '@example.com', players_note: i === 2 ? 'First time here' : '', waitlist: Number(at >= seated), created: ago(3000 - i * 80 - d.registrations.length) }); } };
   sign(night('sat-1800-draft', day(0)), 9); sign(night('wed-1900-pauper-night', '2026-12-30'), 28, 3); sign(night('thu-1900-pre-modern-weekly', '2026-12-31'), 4); sign(night('sat-1800-draft', '2027-01-02'), 12); sign(night('fri-1900-draft-fnm', '2027-01-01'), 11);
   Object.assign(night('thu-1900-pre-modern-weekly', '2026-12-31') ?? {}, { cancelled: 1 }); Object.assign(night('thu-1900-magic-academy-deck-building', '2026-12-31') ?? {}, { hidden: 1 });
   const item = (kind, g, name, more) => d.items.push({ id: 'sample-item-' + (d.items.length + 1), kind, game: g, name: 'Sample: ' + name, set_name: kind === 'single' ? 'Sample set' : '', cond: kind === 'single' ? 'NM' : '', foil: 0, price_cents: null, qty: 1, release_id: '', hidden: 0, ...more });
@@ -35,9 +35,10 @@ async function start() {
   item('single', 'magic', 'black knight', { price_cents: 325, qty: 2 }); item('single', 'magic', 'red goblin', { price_cents: 50, qty: 16 }); item('single', 'riftbound', 'storm caller', { price_cents: 425 });
   item('single', 'pokemon', 'fire lizard', { price_cents: 3400, hidden: 1 }); item('sealed', 'hololive', 'starter deck', { price_cents: 1800, qty: 0 }); item('other', 'tabletop', 'dice, set of seven', { price_cents: 900, qty: 7 });
   const sale = (title, details, a, b) => d.sales.push({ id: 'sample-sale-' + (d.sales.length + 1), title: 'Sample: ' + title, details, starts_on: a, ends_on: b, hidden: 0 });
-  sale('sleeves week', 'Two packs of sleeves for the price of one', day(-3), day(4)); sale('New Year singles', '20% off every single in the case', day(6), day(12)); sale('Black Friday boxes', '', '2026-11-27', '2026-11-29');
-  d.buylists.push({ id: 1, name: 'Sample: Seller', email: 'seller@example.com', payout: 'credit', note: 'Can come in on Friday.', done: 0, created: ago(190), cards: [['red goblin', 'NM', 2], ['white knight', 'LP', 1], ['old lotus', 'MP', 1], ['green elf', 'NM', 4], ['sea serpent', 'HP', 1], ['gold ring', 'NM', 3], ['stone giant', 'LP', 2]].map(([n, c, k], i) => ({ item_name: 'Sample: ' + n, item_set: i % 3 ? 'Sample set' : '', item_cond: c, qty: k })) });
-  d.requests.push({ id: 1, name: 'Sample: Collector', email: 'collector@example.com', game: 'pokemon', cards: 'Sample: fire lizard\nSample: water turtle, any condition', done: 0, created: ago(75) }, { id: 2, name: 'Sample: Captain', email: 'captain@example.com', game: 'one-piece', cards: 'Sample: starter deck ST-37, hold one for Tuesday', done: 0, created: ago(1500) });
+  sale('sleeves week', 'Two packs of sleeves for the price of one.', day(-3), day(4)); sale('New Year singles', '20% off every single in the case', day(6), day(12)); sale('Black Friday boxes', '', '2026-11-27', '2026-11-29');
+  d.buylists.push({ id: 1, name: 'Sample: Seller', email: 'seller@example.com', payout: 'credit', note: 'Can come in on Friday.', done: 0, created: ago(190), cards: ['2 red goblin', 'white knight, light play', 'old lotus, played', '4 green elf', 'sea serpent, heavy play', '3 gold ring', '2 stone giant', 'moon hare, foil'].map((c) => 'Sample: ' + c).join('\n') });
+  d.requests.push({ id: 1, name: 'Sample: Collector', email: 'collector@example.com', game: 'pokemon', cards: 'Sample: fire lizard\nSample: water turtle, any condition', until: null, done: 0, created: ago(75) }, { id: 2, name: 'Sample: Captain', email: 'captain@example.com', game: 'one-piece', cards: 'Sample: starter deck ST-37, hold one for Tuesday', until: null, done: 0, created: ago(1500) });
+  d.requests.push({ id: 3, name: 'Sample: Drummer', email: 'drummer@example.com', game: 'hololive', cards: 'Sample: starter deck, one', until: day(-1), done: 0, created: ago(9000) });
   d.contacts.push({ id: 1, name: 'Sample: Parent', email: 'parent@example.com', message: 'Is Saturday good for a first visit? My kid is nine and has played twice.', done: 0, created: ago(42) }, { id: 2, name: 'Sample: Regular', email: 'regular@example.com', message: 'Did anybody hand in a black deck box on Thursday?', done: 1, created: ago(2900) });
   const log = (min, who, action, area, row_id, label = '', before = null, after = null) => d.log.unshift({ id: d.log.length + 1, at: new Date(now() - min * 6e4).toISOString().slice(0, 19) + 'Z', who, action, area, row_id, label, before, after });
   const sam = 'sample-manager@example.com';
@@ -49,7 +50,6 @@ async function start() {
     for (const t of ['weekly', 'events', 'sales']) for (const r of d[t]) { r.title = 'Sample: ' + bad; if ('notes' in r) r.notes = bad; else r.details = bad; }
     for (const r of d.items) Object.assign(r, { name: 'Sample: ' + bad, set_name: bad });
     for (const t of ['registrations', 'buylists', 'requests', 'contacts']) for (const r of d[t]) { r.name = 'Sample: ' + bad; for (const k of ['players_note', 'note', 'cards', 'message']) if (typeof r[k] === 'string') r[k] = bad; }
-    for (const c of d.buylists[0].cards) c.item_name = c.item_set = bad;
     for (const r of d.log) { if (r.label) r.label = bad; if (r.after?.name) r.after.name = bad; }
   }
   return d;
@@ -71,16 +71,19 @@ const OUT = bad(401, 'You were signed out. Reload to sign in.'), CUT = bad(0, 'N
 const by = (...keys) => (a, b) => { for (const k of keys) { const x = a[k] ?? '~', y = b[k] ?? '~'; if (x !== y) return x < y ? -1 : 1; } return 0; };
 const note = (action, area, id, label = '', before = null, after = null) => db.log.unshift({ id: db.log.length + 1, at: now().toISOString().slice(0, 19) + 'Z', who: WHO, action, area, row_id: String(id), label, before, after });
 const TABLE = { signups: 'registrations', buylists: 'buylists', requests: 'requests', contacts: 'contacts' };
-const count = (id, w) => db.registrations.filter((r) => r.event_id === id && r.waitlist === w).length;
+const count = (id, w) => db.registrations.filter((r) => r.event_id === id && r.waitlist === w).reduce((sum, r) => sum + r.people, 0); // people, not rows
+const shut = (e) => Number(db.days.some((d) => !d.hidden && d.date === e.date && (!d.open || (!!e.time && (e.time < d.open || e.time >= d.close)))));
+const signups = (rows) => ({ rows: rows.map((r) => { const { title, date, time, seats } = db.events.find((e) => e.id === r.event_id); return { ...r, title, date, time, seats, seated: count(r.event_id, 0) }; }).reverse() });
 
 const LIST = {
-  me: () => ({ email: WHO, counts: Object.fromEntries(['buylists', 'requests', 'contacts'].map((t) => [t, db[t].filter((r) => !r.done).length])) }),
+  me: () => ({ email: WHO, counts: Object.fromEntries(['buylists', 'requests', 'contacts'].map((t) => [t, db[t].filter((r) => !r.done && !(r.until >= TODAY)).length])) }),
   log: () => ({ rows: db.log.slice(0, 500) }),
   weekly: () => ({ rows: db.weekly.toSorted(by('day', 'time', 'title')) }),
-  events: () => ({ rows: db.events.filter((e) => e.date >= TODAY).sort(by('date', 'time', 'title')).map((e) => ({ ...e, seated: count(e.id, 0), waiting: count(e.id, 1) })) }),
+  events: () => ({ rows: db.events.filter((e) => e.date >= TODAY).sort(by('date', 'time', 'title')).map((e) => ({ ...e, seated: count(e.id, 0), waiting: count(e.id, 1), shut: shut(e) })) }),
+  days: () => ({ rows: db.days.toSorted(by('date')) }),
   items: () => ({ rows: db.items.toSorted((a, b) => a.name.localeCompare(b.name)) }),
   sales: () => ({ rows: db.sales.toSorted((a, b) => (a.starts_on < b.starts_on ? 1 : -1)) }),
-  'inbox/signups': () => ({ rows: db.registrations.map((r) => { const { title, date, time } = db.events.find((e) => e.id === r.event_id); return { ...r, title, date, time }; }).reverse().slice(0, 200) }),
+  'inbox/signups': () => { const all = signups(db.registrations); return { rows: all.rows.slice(0, 200) }; },
   'inbox/buylists': () => ({ rows: db.buylists.toReversed() }), 'inbox/requests': () => ({ rows: db.requests.toReversed() }), 'inbox/contacts': () => ({ rows: db.contacts.toReversed() }),
 };
 
@@ -90,24 +93,33 @@ export async function admin(method, path, body) {
   if (get && ['failed', 'cut', 'out'].includes(what)) return { failed: BROKE, cut: CUT, out: OUT }[what];
   if (!get && ['refused', 'offline', 'signedout'].includes(what)) return { refused: BROKE, offline: CUT, signedout: OUT }[what];
   await open();
-  const res = structuredClone(get ? good(LIST[path]()) : write(method, path, structuredClone(body ?? {})));
+  const res = structuredClone(get ? good(path.startsWith('inbox/signups?event=') ? signups(db.registrations.filter((r) => r.event_id === decodeURIComponent(path.slice(20)))) : LIST[path]()) : write(method, path, structuredClone(body ?? {})));
   if (!get && res.ok) save();
   return res;
 }
+const ACTION = { waitlist: () => 'move up', done: (x) => (x ? 'done' : 'not done'), until: (x) => (x ? 'put aside' : 'not put aside') };
 function write(method, path, b) {
+  if (path === 'inbox/signups') { // a person added by hand: seated at once, also over the seats
+    const { errors, v } = check('walkin', b), e = db.events.find((x) => x.id === v.event_id);
+    if (!Object.keys(errors).length && (!e || e.hidden || e.cancelled || e.date < TODAY || shut(e))) errors.event_id = 'This night is over, cancelled or not on the website';
+    if (Object.keys(errors).length) return bad(422, 'Check the marked fields.', errors);
+    const made = { id: Math.max(0, ...db.registrations.map((r) => r.id)) + 1, ...v, email: null, players_note: '', waitlist: 0, created: now().toISOString().slice(0, 19).replace('T', ' ') };
+    db.registrations.push(made); note('add', 'signups', made.id); return good({ row: made }, 201);
+  }
   const [, form, n] = /^inbox\/(\w+)\/(\d+)$/.exec(path) ?? [];
   if (form) {
     const rows = db[TABLE[form]], i = rows.findIndex((r) => r.id === Number(n));
     if (i < 0) return bad(404, 'Not found');
     if (method === 'DELETE') { rows.splice(i, 1); note('delete', form, n); return good({ ok: true }); }
-    const { errors, v } = check(form, b); if (Object.keys(errors).length) return bad(422, 'Check the marked fields.', errors);
-    const [col] = Object.keys(v); if (rows[i][col] !== v[col]) { rows[i][col] = v[col]; note(col === 'waitlist' ? 'move up' : v[col] ? 'done' : 'not done', form, n); }
+    const { errors, v } = check(form, { ...rows[i], ...b }); if (Object.keys(errors).length) return bad(422, 'Check the marked fields.', errors);
+    for (const k of Object.keys(v)) if (rows[i][k] !== v[k]) { rows[i][k] = v[k]; note(ACTION[k](v[k]), form, n); }
     return good({ row: { id: Number(n), ...v } });
   }
   const [area, id] = path.split('/'), row = db[area].find((r) => r.id === id), odd = unknown(area, b);
   if (Object.keys(odd).length) return bad(422, 'Check the marked fields.', odd);
   if (id && !row) return bad(404, 'Not found');
-  const { errors, v } = check(area, { ...row, ...b }), label = v.title ?? v.name;
+  const { errors, v } = check(area, { ...row, ...b }), label = v.title ?? v.name ?? v.date;
+  if (area === 'days' && !errors.date && db.days.some((d) => d.date === v.date && d.id !== id)) errors.date = 'Already listed, maybe hidden. Change that one.';
   if (!id) {
     if (Object.keys(errors).length) return bad(422, 'Check the marked fields.', errors);
     const made = { id: crypto.randomUUID(), ...(area === 'events' && { weekly_id: null }), ...v }; db[area].push(made); note('add', area, made.id, label, null, v); if (area === 'weekly') fill(db); return good({ row: made }, 201);
@@ -119,7 +131,7 @@ function write(method, path, b) {
   if (Object.keys(errors).length) return bad(422, 'Check the marked fields.', errors);
   if (changed.length) {
     const only = (from) => Object.fromEntries(changed.map((k) => [k, from[k]])); note('change', area, id, label, only(row), only(v));
-    if (area === 'weekly') for (const k of changed) for (const e of db.events) if (e.weekly_id === id && e.date >= TODAY && e[k] === row[k]) e[k] = v[k];
+    if (area === 'weekly') for (const k of changed) for (const e of db.events) if (e.weekly_id === id && e.date >= TODAY && e[k] === row[k] && !(k === 'seats' && v.seats !== null && count(e.id, 0) > v.seats)) e[k] = v[k]; // fewer seats than people: that date keeps its seats
     Object.assign(row, v); if (area === 'weekly') fill(db);
   }
   return good({ row });

@@ -1,5 +1,5 @@
 // Words, money and dates for the managers' screens. No page code in here.
-import { DAYS, DAY_SHORT, fmtTime } from '/public/js/hours.js';
+import { DAYS, DAY_SHORT, fmtTime, hoursText } from '/public/js/hours.js';
 import { MON, seatWord, takesSeats } from '/design/site/js/nights.js';
 
 export const GAME = { magic: 'Magic', pokemon: 'Pokemon', 'one-piece': 'One Piece', riftbound: 'Riftbound', hololive: 'Hololive', tabletop: 'Tabletop', dnd: 'D&D', other: 'Other' };
@@ -33,8 +33,8 @@ export function ago(s, now) {
 
 // [word, ink]: a night's state, always a word first. No ink = plain text.
 export function chips(e) {
-  if (e.cancelled || e.hidden) return [e.cancelled && ['Cancelled', 'red'], e.hidden && ['Hidden', 'night']].filter(Boolean);
-  return [e.seats !== null && e.seated >= e.seats && takesSeats(e) ? ['Full', 'yellow'] : ['Open', ''], e.waiting ? [e.waiting + ' waiting', 'blue'] : null].filter(Boolean);
+  if (e.cancelled || e.hidden || e.shut) return [e.cancelled ? ['Cancelled', 'red'] : e.shut && ['Outside hours', 'red'], e.hidden && ['Off the website', 'night']].filter(Boolean);
+  return [e.seats !== null && (e.seated >= e.seats || e.waiting) && takesSeats(e) ? ['Full', 'yellow'] : ['Open', ''], e.waiting ? [e.waiting + ' waiting', 'blue'] : null].filter(Boolean);
 }
 export function taken(e) {
   if (!takesSeats(e) && !e.seated) return { 'Just come in': 'Just come in, no sign-ups', 'Register on TopDeck': 'Sign-ups are on TopDeck' }[seatWord(e)] ?? 'Sign-ups are on another site';
@@ -42,27 +42,31 @@ export function taken(e) {
 }
 
 // ---- the log, in sentences ----
-export const AREA = { weekly: 'Weekly nights', events: 'Events', items: 'Shop items', sales: 'Sales', signups: 'Sign-ups', requests: 'Want lists and holds', buylists: 'Sell lists', contacts: 'Messages' };
+export const AREA = { weekly: 'Weekly nights', events: 'Events', days: 'Hours', items: 'Shop items', sales: 'Sales', signups: 'Sign-ups', requests: 'Want lists and holds', buylists: 'Sell lists', contacts: 'Messages' };
 const ONE = { signups: 'sign-up', buylists: 'sell list', requests: 'want list', contacts: 'message' };
-const FIELD = { fee_cents: 'fee', price_cents: 'price', qty: 'quantity', set_name: 'set', cond: 'condition', signup_url: 'sign-up link', release_id: 'release', starts_on: 'start', ends_on: 'end' };
+const FIELD = { fee_cents: 'fee', price_cents: 'price', qty: 'quantity', set_name: 'set', cond: 'condition', signup_url: 'sign-up link', release_id: 'release', starts_on: 'start', ends_on: 'end', open: 'opening', close: 'closing', hidden: 'off the website' };
 const cut = (s) => (s.length > 70 ? s.slice(0, 68).trimEnd() + '...' : s);
 function value(k, v) {
   if (k === 'hidden' || k === 'cancelled' || k === 'foil') return v ? 'yes' : 'no';
-  if (v === null || v === '') return { price_cents: 'ask at the counter', fee_cents: 'no fee', time: 'to be announced', seats: 'no limit' }[k] ?? 'nothing';
+  if (v === null || v === '') return { price_cents: 'ask at the counter', fee_cents: 'no fee', time: 'to be announced', seats: 'no limit', open: 'closed', close: 'closed' }[k] ?? 'nothing';
   if (k === 'price_cents' || k === 'fee_cents') return dollars(v);
-  if (k === 'time') return fmtTime(v);
+  if (['time', 'open', 'close'].includes(k)) return fmtTime(v);
   if (k === 'day') return DAYS[v];
   if (['date', 'starts_on', 'ends_on'].includes(k)) return md(v);
   return k === 'game' ? GAME[v] ?? v : ['title', 'name', 'notes', 'details', 'set_name'].includes(k) ? '"' + cut(String(v)) + '"' : String(v);
 }
 // A weekly night's date is the end of its id, so the log can say which one.
-const which = (r) => { const d = r.area === 'events' && /-(\d{4}-\d\d-\d\d)$/.exec(r.row_id)?.[1]; return r.label + (d ? ' on ' + shortDay(d) : ''); };
+const which = (r) => { if (r.area === 'days') return shortDay(r.label); const d = r.area === 'events' && /-(\d{4}-\d\d-\d\d)$/.exec(r.row_id)?.[1]; return r.label + (d ? ' on ' + shortDay(d) : ''); };
 export function sentence(r) {
-  if (ONE[r.area]) return { done: 'Marked ' + ONE[r.area] + ' ' + r.row_id + ' done.', 'not done': 'Marked ' + ONE[r.area] + ' ' + r.row_id + ' not done.', delete: 'Deleted ' + ONE[r.area] + ' ' + r.row_id + ' for good.', 'move up': 'Moved sign-up ' + r.row_id + ' up from the waitlist.' }[r.action] ?? r.action;
-  const name = which(r);
+  if (ONE[r.area]) return { add: 'Added sign-up ' + r.row_id + ' by hand.', 'put aside': 'Put want list ' + r.row_id + ' aside.', 'not put aside': 'Want list ' + r.row_id + ' is no longer put aside.', done: 'Marked ' + ONE[r.area] + ' ' + r.row_id + ' done.', 'not done': 'Marked ' + ONE[r.area] + ' ' + r.row_id + ' not done.', delete: 'Deleted ' + ONE[r.area] + ' ' + r.row_id + ' for good.', 'move up': 'Moved sign-up ' + r.row_id + ' up from the waitlist.' }[r.action] ?? r.action;
+  const name = which(r), keys = Object.keys(r.after ?? {}), only = keys.length === 1 && keys[0];
+  if (r.area === 'days') { // a date's hours, in words
+    const say = (x) => (x.open ? hoursText(x) : 'closed'), fresh = r.action === 'add' || 'hidden' in r.after;
+    if (r.action === 'add' || ('open' in r.after && 'close' in r.after)) return 'Set ' + name + ' to ' + say(r.after) + (fresh ? '' : ', it was ' + say(r.before)) + '.';
+    if (only === 'hidden') return name + (r.after.hidden ? ' has its usual hours again.' : ' has its own hours again.');
+  }
   if (r.action === 'add') return 'Added ' + name + [r.after?.price_cents != null && ', ' + dollars(r.after.price_cents), r.after?.qty != null && ', quantity ' + r.after.qty, r.after?.date && ', ' + shortDay(r.after.date)].filter(Boolean).join('') + '.';
-  const keys = Object.keys(r.after ?? {}), only = keys.length === 1 && keys[0];
-  if (only === 'hidden') return (r.after.hidden ? 'Hid ' + name : 'Showed ' + name + ' again') + '.';
+  if (only === 'hidden') return (r.after.hidden ? 'Took ' + name + ' off' : 'Put ' + name + ' back on') + ' the website.';
   if (only === 'cancelled') return (r.after.cancelled ? 'Cancelled ' + name : 'Put ' + name + ' back on') + '.';
-  return 'Changed ' + name + ': ' + list(keys.map((k) => (FIELD[k] ?? k) + ' from ' + value(k, r.before?.[k]) + ' to ' + value(k, r.after[k]))) + '.';
+  return 'Changed ' + name + ': ' + list(keys.filter((k) => r.area !== 'days' || k !== 'hidden').map((k) => (FIELD[k] ?? k) + ' from ' + value(k, r.before?.[k]) + ' to ' + value(k, r.after[k]))) + '.';
 }

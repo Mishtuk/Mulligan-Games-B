@@ -14,7 +14,7 @@ export const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) { if (v === null || v === undefined || v === false) continue; if (typeof v === 'string') el.setAttribute(k, v); else el[k] = v; }
-  el.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false && k !== '')); return el;
+  el.append(...kids.flat(9).filter((k) => k !== null && k !== undefined && k !== false && k !== '')); return el;
 }
 export const chip = ([word, ink]) => h('span', { class: ink ? 'chip ink-' + ink : 'chip plain-chip' }, word);
 export const quiet = (text, onclick, more) => h('button', { type: 'button', class: 'more', onclick, ...more }, text);
@@ -54,12 +54,12 @@ export async function act(btn, word, job) {
   try { return await job(); } finally { btn.removeAttribute('aria-disabled'); btn.replaceChildren(...was); }
 }
 
-// ---- a question first. Focus starts on the answer that changes nothing ----
-export function ask({ title, body = [], yes, no = 'Keep it', ink = 'red' }) {
+// ---- a question first. Focus starts on the answer that changes nothing. other = a third answer; then this gives 'other' ----
+export function ask({ title, body = [], yes, no = 'Keep it', other, ink = 'red' }) {
   return new Promise((done) => {
     const d = h('dialog', { class: 'ask paper' }, h('h2', { id: 'ask-h' }, title), ...body, h('div', { class: 'acts' },
-      h('button', { type: 'button', class: 'btn on-ink ink-' + ink, onclick: () => d.close('yes') }, yes), h('button', { type: 'button', class: 'more', autofocus: true, onclick: () => d.close() }, no)));
-    d.setAttribute('aria-labelledby', 'ask-h'); d.onclose = () => { d.remove(); done(d.returnValue === 'yes'); };
+      h('button', { type: 'button', class: 'btn on-ink ink-' + ink, onclick: () => d.close('yes') }, yes), other ? quiet(other, () => d.close('other')) : null, h('button', { type: 'button', class: 'more', autofocus: true, onclick: () => d.close() }, no)));
+    d.setAttribute('aria-labelledby', 'ask-h'); d.onclose = () => { d.remove(); done(d.returnValue === 'other' ? 'other' : d.returnValue === 'yes'); };
     $('.page').append(d); d.showModal();
   });
 }
@@ -88,7 +88,7 @@ new ResizeObserver(() => { const p = $('.pane[open]'); if (p && p.matches(':moda
 const MONEY = ['fee_cents', 'price_cents'], KEEP = 'draft ' + location.pathname;
 const put = (k, text) => { try { text === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, text); } catch { /* storage blocked: the question on leaving still guards the text */ } };
 export function draft() { try { return JSON.parse(sessionStorage.getItem(KEEP)); } catch { return null; } }
-const clean = (form) => { form.dirty = false; put(KEEP, null); };
+export const clean = (form) => { form.dirty = false; put(KEEP, null); };
 addEventListener('beforeunload', (e) => { if (!leaving && [...document.forms].some((f) => f.dirty)) { e.preventDefault(); e.returnValue = true; } }); // returnValue: Safari 16
 
 export function fill(form, row) {
@@ -111,7 +111,7 @@ export function mark(form, k, text) { // text = what is wrong; '' = back to the 
   const small = $('small', box); if (!small) return false; small.dataset.help ??= small.textContent; small.textContent = text || small.dataset.help; box.classList.toggle('bad', !!text);
   for (const el of $$('input, select, textarea', box)) text ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid'); return true;
 }
-// o: { area, row (null = new), id for the draft, live(), sure(v, changed), done(row, button) }
+// o: { area (its rules), path (when it is not the area), row (null = new; live() may change it), live(), sure(v, changed), done(row, button) }
 export function useForm(form, o) {
   const said = $('.said', form); said.replaceChildren(); $('.back-text', form).replaceChildren(); form.dirty = false; for (const b of $$('[data-f]', form)) mark(form, b.dataset.f, '');
   form.oninput = ({ target: el }) => {
@@ -130,7 +130,7 @@ export function useForm(form, o) {
     if (Object.keys(errors).length) return show(errors);
     if (o.row && !changed.length) { clean(form); return o.done(o.row, by, false); }
     if (!(await (o.sure?.(v, changed) ?? true))) return;
-    form.busy = true; const res = await act(by, 'Saving', () => api(o.row ? 'PATCH' : 'POST', o.area + (o.row ? '/' + o.row.id : ''), Object.fromEntries((o.row ? changed : Object.keys(v)).map((k) => [k, v[k]])))); form.busy = false;
+    form.busy = true; const res = await act(by, 'Saving', () => api(o.row ? 'PATCH' : 'POST', (o.path ?? o.area) + (o.row ? '/' + o.row.id : ''), Object.fromEntries((o.row ? changed : Object.keys(v)).map((k) => [k, v[k]])))); form.busy = false;
     if (res.ok) { clean(form); return o.done(res.data.row, by, true); }
     if (Object.keys(res.data.fields ?? {}).length) return show(res.data.fields);
     said.replaceChildren(problem(res, () => form.requestSubmit(by), 'Not saved', ' What you typed is kept.')); said.scrollIntoView({ block: 'end' });
@@ -140,12 +140,16 @@ export function useForm(form, o) {
 // The page's saved half-typed form, if there is one: put it back and say so.
 export function revive(form, kept) { fill(form, kept.values); form.oninput({ target: $('input', form) }); $('.back-text', form).replaceChildren(slab('yellow', 'Your text is back', 'It is not saved yet.')); }
 
-export async function copy(btn, emails) {
-  const text = [...new Set(emails)].join(', ');
-  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied ' + n(new Set(emails).size, 'email'); tell(btn.textContent); }
-  catch { const box = h('textarea', { readOnly: true, rows: 3, 'aria-label': 'Emails to copy' }); box.value = text; btn.after(box); box.focus(); box.select(); }
+async function copy(btn, text, done) {
+  try { await navigator.clipboard.writeText(text); btn.textContent = done; tell(done); }
+  catch { const box = h('textarea', { readOnly: true, rows: 3, 'aria-label': 'Text to copy' }); box.value = text; btn.after(box); box.focus(); box.select(); }
 }
-export const copyBtn = (emails) => h('button', { type: 'button', class: 'more', onclick: (e) => copy(e.currentTarget, emails) }, emails.length === 1 ? 'Copy email' : 'Copy ' + n(emails.length, 'email'));
+// Copy the emails, and with more than one the warning that goes with it. message = a ready text to send them. No emails, no button.
+export function copyBtn(emails, message) {
+  const list = [...new Set(emails.filter(Boolean))], one = list.length === 1; if (!list.length) return [];
+  return [quiet(one ? 'Copy email' : 'Copy ' + n(list.length, 'email'), (e) => copy(e.currentTarget, list.join(', '), 'Copied ' + n(list.length, 'email'))),
+    message ? quiet('Copy a message', (e) => copy(e.currentTarget, message, 'Copied: ' + message)) : null, one ? null : h('span', { class: 'sub bcc' }, 'Paste them into Bcc, so players do not see each other\'s addresses.')];
+}
 // Opened from a link such as /admin/shop/?add=single: read it once, then tidy the address so a reload does not open it again.
 export function asked(...keys) { const q = new URLSearchParams(location.search), got = Object.fromEntries(keys.map((k) => [k, q.get(k)])); for (const k of keys) q.delete(k); history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '')); return got; }
 // The list that just changed: bring the row into view and leave a line in it saying what happened.
