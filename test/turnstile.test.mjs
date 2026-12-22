@@ -31,7 +31,7 @@ test('astro.config.mjs: DEPLOY=1 refuses a missing or test site key; a real-look
 
 test('local mode (no site key): built pages carry no widget and load nothing from Cloudflare', TURNSTILE_SITE_KEY ? { skip: 'dist/ built with a site key' } : needsBuild, (t) => {
   ranOn(t);
-  for (const p of pages) assert.doesNotMatch(html(p), /cf-turnstile|challenges\.cloudflare\.com|Turnstile/, p); // Privacy names no check that does not run
+  for (const p of pages) assert.doesNotMatch(html(p), /cf-turnstile|challenges\.cloudflare\.com|Turnstile/, p);
 });
 
 test('key mode: a build with TURNSTILE_SITE_KEY puts one widget inside each form that posts, and api.js once on those pages and on no other', (t) => {
@@ -50,7 +50,7 @@ test('key mode: a build with TURNSTILE_SITE_KEY puts one widget inside each form
       assert.deepEqual(scripts.map((x) => x.match(/src="([^"]+)"/)[1]), own.length ? [API] : [], f); for (const x of scripts) { assert.match(x, /\bdefer\b/); assert.ok(h.indexOf('type="module"') < h.indexOf(x), 'after the page\'s own modules, which make its callbacks'); }
     }
     t.diagnostic(`${list.length} page(s), ${forms} form(s)`);
-    if (fs.existsSync(path.join(out, 'privacy/index.html'))) assert.match(fs.readFileSync(path.join(out, 'privacy/index.html'), 'utf8'), /Cloudflare Turnstile/, 'Privacy names the third-party check');
+    assert.match(fs.readFileSync(path.join(out, 'privacy/index.html'), 'utf8'), /Cloudflare checks that a person is sending the form/, 'Privacy names the third-party check');
   } finally { fs.rmSync(out, { recursive: true, force: true }); }
 });
 

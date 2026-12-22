@@ -24,31 +24,30 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 08 | [x] Shell and Home (accepted 2026-12-22 with six fixes, D28, 1adcc57) | coder | 04, 05a | Home shows live data; its eight faults are fixed, one test each |
 | 08b | [x] Six fixes to Home, first build cleared out (accepted 2026-12-22, D30, f746994) | coder, beside 05b and 05c | 08 | `npm test` has no failures; Home passes the technical gate at 390, 768, 1280, 1600; carries the "Nights can change" line (D19) |
 | 09 | [x] Events and sign-up, live, and the shared form code (accepted 2026-12-22, D36, db44d9c) | coder | 08c, 05d | A cancelled night or closed date shows within about a minute; "Nights can change" stays unless live data loads (D19); scripts off says how to sign up (D25); `/api/seats` gone |
-| 10 | Shop, product pages, singles search, and four small fixes from 09 (goes out now) | coder | 09 | A card added by staff is found by name; an empty search leads to the want list |
-| 11 | Sell, Visit, Privacy, 404 (ready) | coder | 10 | Both forms send, and with scripts off say where to go (D25); Privacy says what is kept and how long |
+| 10 | [x] Shop, product pages, singles search, and four small fixes from 09 (accepted 2026-12-22, D37, e878a96) | coder | 09 | A card added by staff is found by name; an empty search leads to the want list |
+| 11 | Sell, Visit, Privacy, 404 (with the coder since 2026-12-22; ends with the one fix of D37.1) | coder | 10 | Both forms send, and with scripts off say where to go (D25); Privacy says what is kept and how long |
 | 12 | Managers' screens, live: all six (with the second coder since 2026-12-22; takes in the old 13, D35) | second coder, own worktree, beside 09 to 11 | 03, 05e, 08c; its last part 09 | On a phone, cancelling tonight takes three taps and shows on the public page; ten singles added without touching the mouse; a want list marked done |
-| 14 | Security check of the whole site | technical advisor, coder fixes | 09 to 12 | No open finding above low; each fix has a test |
-| 15 | Loops: jury, judge, fixes, technical gate (up to 6) | jury, judge, designer, coder | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
+| 14 | Security check of the whole site (order written, D38) | technical advisor, coder fixes | 09 to 12 | No open finding above low; each fix has a test |
+| 15 | Loops: jury, judge, fixes, technical gate (up to 6; order written, D38) | jury, judge, designer, coder | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
 | 16 | Hand-over: README, owner launch steps, restore drill, new preview | coder, boss | 15 | The owner can follow it alone; publishing and merging wait for the owner |
 
-09 goes first: it brings the shared forms. Then 10, then 11: they share built folders, styles and tests. An advisor reads each before it goes out.
+Next: check 11 and 12 as they land, merge 12, then 14, then 15. Both have their advisor's changes in and are final.
 
 **Carry into the orders when they are written (found while checking 02):**
 - 09 to 11: the Sunday flyer (`ig-series`) says cEDH starts at 2pm; do not show it until the owner answers the Sunday question below.
 - `design/site/` goes once 11 and 12 are accepted.
 - 12 runs in `V:/MulliganGamesB-managers` (branch `managers`). 09 is accepted, so the coordinator merges `rebuild` into it now (the second coder pauses and their work is committed first), and merges it back when 12 is, between two of the first coder's orders. After each merge: build, tests and the six pages again (D35).
 - 09 to 11: a page with a form never reloads itself (D27); only Home does. Words from `docs/copy/` go in with each page; what comes later goes in before 15.
-- 15: weak spots of Home named in D26 point 3; a sliver of the next line shows under a title cut at two lines on phones; nobody has tried Safari, Firefox, a real phone or a screen reader.
-- 10: product pages take titles and summaries from `copyFor(r)`, never `COPY[id]`; `D4` ("Contents not announced yet") only for a set that is not out.
-- 10: run `npm run build:pages` once pages exist; the demo and "no demo code in `dist/`" checks are only complete then.
+- 07: smaller files of Riftbound, Volume Vortex and ST-37 for small cards; no owner's yes needed (D37.4).
+- 16: nobody has tried Safari, Firefox, a real phone or a screen reader; put them on the owner's list.
 - 14 and 16: real Cloudflare Access, real D1, the daily job and `wrangler.jsonc` are untested until the owner has a Cloudflare account; the first deploy proves each. Cloudflare can add its own visitor script by itself (Web Analytics, automatic setup): turn that off, or Privacy is wrong.
 
 ## Run
-`npm ci`, `npm run dev` (Home and Events so far). Screenshots: `node tools/shot.mjs` (usage at the top of the file).
+`npm ci`, `npm run dev` (Home, Events and Shop so far). Screenshots: `node tools/shot.mjs` (usage at the top of the file).
 `npm run serve`: the Worker with an in-memory database, real nights and "Sample:" rows at http://localhost:4321; `/admin/api/*` is open there, on this computer only.
 
 ## Waiting on the owner
-Phone and email to publish; hours, and above all the hours from Dec 24 to Jan 1 (until then the site says they are not confirmed, D28; managers will be able to type them, 08c); which sets are stocked; shop photos; OK to download larger publisher pictures.
+Phone and email to publish; hours, and above all the hours from Dec 24 to Jan 1 (until then the site says they are not confirmed, D28; managers will be able to type them, 08c); which sets are stocked; shop photos; OK to download larger publisher pictures; OK to download wrangler, Cloudflare's own tool, to test the managers' door as it will really run (14).
 Sundays at 2pm: the store's flyer says cEDH, Wizards lists Commander Open Play; which is right, and what time do the monthly cEDH championships start?
 Learn to Play: from what age, what does it cost, how long is it? Do you answer people who use the website: which forms, who, and how fast? Does somebody read the Instagram messages? The site sends people there. Do you hold things, which ones, and for how long? May one person take up to four seats?
 From the words (06, D32). Each has a sentence ready in `docs/copy/`; until the answer the site says nothing it cannot keep:

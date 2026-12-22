@@ -39,10 +39,9 @@ test('fonts: each file has its @font-face, and every page preloads both', needsB
   }
 });
 
-// Files nothing uses yet, or that are not used by a page, each with its reason. An entry that is used or gone fails too, so the list stays true.
-const FORMS = 'forms of the first build, gone with the last page that has one (order 11)', LATER = 'kept on purpose for later pages (08b)';
+// No code is left here: only the font licences and what 08b keeps on purpose. An entry that is used or gone fails too, so the list stays true.
+const LATER = 'kept on purpose (08b)';
 const UNUSED = {
-  'public/js/visit-contact.js': 'order 11', 'public/js/visit-hours.js': 'order 11', 'public/js/form-check.js': FORMS,
   'public/fonts/familjen-grotesk-LICENSE.txt': 'the licence ships with the font', 'public/fonts/protest-strike-LICENSE.txt': 'the licence ships with the font',
   ...Object.fromEntries(['public/img/logo/mulligan-games-240.webp', 'public/img/logo/mulligan-games-960.webp', 'public/img/logo/mulligan-games-1280.webp', 'src/lib/photo.js', 'src/data/instagram.json',
     ...['championships', 'series'].flatMap((n) => ['480.webp', '960.webp', '960.jpg'].map((x) => `public/media/instagram/ig-${n}-${x}`))].map((f) => [f, LATER])),

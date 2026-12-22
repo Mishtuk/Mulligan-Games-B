@@ -6,18 +6,15 @@
 import { spawn } from 'node:child_process';
 import { launch, sleep } from './cdp.mjs';
 
-const ALL = ['/', '/events/', '/shop/', '/shop/singles/', '/sell/', '/visit/', '/privacy/', '/nope', ...['mtg-star-trek','pokemon-delta-reign','riftbound-legacy','hololive-volume-vortex','one-piece-st37-38','mtg-nauctis','hololive-diva-fever'].map((id) => `/shop/${id}/`)];
+const PATHS = ['/', '/events/', '/shop/', '/shop/singles/', '/sell/', '/visit/', '/privacy/', '/nope', ...['mtg-star-trek','pokemon-delta-reign','riftbound-legacy','hololive-volume-vortex','one-piece-st37-38','mtg-nauctis','hololive-diva-fever'].map((id) => `/shop/${id}/`)];
 let base = process.argv[2], server = null;
 if (!base) {
   const port = process.env.PORT || 4399; base = `http://localhost:${port}`;
   server = spawn(process.execPath, ['tools/serve.mjs'], { env: { ...process.env, PORT: String(port) }, stdio: 'ignore' });
   for (let i = 0; i < 30; i++) { try { if ((await fetch(base + '/')).ok) break; } catch {} await sleep(200); }
 }
-// Pages not built yet are named and left out; everything about them starts by itself once they are there.
-const PATHS = []; for (const p of ALL) { const r = await fetch(base + p), t = await r.text(); if (/<html/i.test(t) && (r.ok || p === '/nope')) PATHS.push(p); }
-const built = (p) => PATHS.includes(p), gone = ALL.filter((p) => !built(p));
-if (!built('/')) { console.error('a11y: no Home at ' + base); server?.kill(); process.exit(2); }
-if (gone.length) console.log('SKIP, not built yet: ' + gone.join(' '));
+const gone = []; for (const p of PATHS) { const r = await fetch(base + p), t = await r.text(); if (!/<html/i.test(t) || (!r.ok && p !== '/nope')) gone.push(p); }
+if (gone.length) { console.error('a11y: no page at ' + base + gone.join(' ')); server?.kill(); process.exit(2); }
 const fails = [];
 const ok = (c, m) => { if (!c) { fails.push(m); console.log('FAIL', m); } };
 
@@ -33,7 +30,7 @@ const settle = async (t, ms = 3000) => { let last = '', same = 0; for (const end
 const zoomProbe = `(() => { const out = [], de = document.documentElement;
  if (de.scrollWidth > innerWidth + 1) out.push('sideways scroll ' + de.scrollWidth + ' > ' + innerWidth);
  for (const e of document.querySelectorAll('body *')) { const cs = getComputedStyle(e), r = e.getBoundingClientRect();
-  if (!r.width || cs.visibility === 'hidden' || e.clientWidth === 1 || e.closest('[hidden],.vh,.hp,thead,.hand .card:not(.up),[inert],.deal,.on-edge,.thing[aria-hidden=true]')) continue;
+  if (!r.width || !e.checkVisibility({ visibilityProperty: true }) || e.clientWidth === 1 || e.closest('[hidden],.vh,.hp,thead,.hand .card:not(.up),[inert],.deal,.on-edge,.thing[aria-hidden=true]')) continue;
   if (r.right > innerWidth + 1) { let p = e.parentElement, scr = false; while (p && p !== document.body) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden' || (o === 'clip' && p.closest('[aria-hidden=true],section') && !e.textContent.trim())) { scr = true; break; } p = p.parentElement; } if (!scr) out.push('past right edge: ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 30)); }
   if (!e.children.length && cs.overflowX === 'hidden' && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 && cs.textOverflow !== 'ellipsis') out.push('clipped x: ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 30));
   if (cs.overflowY === 'hidden' && cs.webkitLineClamp === 'none' && e.scrollHeight > e.clientHeight + 2 && e.clientHeight > 0 && e.textContent.trim()) out.push('clipped y: ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 30)); }
@@ -110,10 +107,10 @@ try {
     }
     await t.close();
   }
-  // 1d. contrast behind all text of Home and Events but the cards still held in the fan (4.5:1, 3:1 at 24px+), 390 and 1280
-  for (const p of ['/', '/events/'].filter(built)) for (const th of ['dark', 'light']) for (const w of [390, 1280]) {
+  // 1d. contrast behind all text of Home, Events, Sell, Visit, Privacy and the not-found page but the cards still held in the fan (4.5:1, 3:1 at 24px+), 390 and 1280
+  for (const p of ['/', '/events/', '/sell/', '/visit/', '/privacy/', '/nope']) for (const th of ['dark', 'light']) for (const w of [390, 1280]) {
     const t = await b.page({ w, h: 800, reduce: true }); await themed(t, th); await t.go(base + p); // reduced motion: nothing turns between the picture and the reading
-    await until(t, `document.getElementById('check').hidden`, 10000); // live data is in: it may add a line, which would move everything between the picture and the reading
+    await until(t, `document.getElementById('check')?.hidden !== false`, 10000); // live data is in: it may add a line, which would move everything between the picture and the reading
     ok(await t.ev(`document.documentElement.dataset.theme`) === th, `contrast pass runs in the ${th} theme`);
     await t.ev(`document.querySelectorAll('img[src]').forEach((i) => (i.loading = 'eager')); document.querySelectorAll('header *, main *, footer *').forEach((e) => { e.style.setProperty('color', 'transparent', 'important'); e.style.setProperty('text-shadow', 'none', 'important'); e.style.setProperty('transition', 'none', 'important'); })`); await until(t, `[...document.querySelectorAll('img[src]')].every((i) => i.complete)`); await settle(t);
     const h = await t.ev(`document.documentElement.scrollHeight`);
@@ -134,24 +131,9 @@ try {
     const r = await t.ev(wordProbe); if (r.length) ok(false, `word broken mid-word ${w} ${p}: ${r.join('; ')}`);
     await t.close();
   }
-  // 1c. Sell side column: if it is ever sticky it must fit the window (loop 74 made it static, ending level with the slip)
-  if (built('/sell/')) for (const h of [500, 700, 800]) {
-    const t = await b.page({ w: 1280, h }); await t.go(base + '/sell/');
-    const q = (open) => t.ev(`(() => { document.querySelectorAll('.sell-side details').forEach((d) => (d.open = ${open})); const e = document.querySelector('.sell-side'); return { pos: getComputedStyle(e).position, tall: Math.round(e.getBoundingClientRect().height) }; })()`);
-    for (const open of [false, true]) {
-      const r = await q(open);
-      ok(r.pos !== 'sticky' || r.tall + 88 <= h, `sell side ${open ? 'guide open' : 'folded'} @1280x${h}: never sticky when taller than the window ${JSON.stringify(r)}`);
-    }
-    await t.close();
-  }
-  // 1e. Visit: the address placard and the storefront (drawn or photo) start level (within 4px) wherever they sit side by side (768-1600)
-  if (built('/visit/')) for (const w of [768, 1024, 1280, 1600]) {
-    const t = await b.page({ w, h: 900 }); await t.go(base + '/visit/'); await settle(t);
-    const r = await t.ev(`(() => { const p = document.querySelector('.placard').getBoundingClientRect(), f = [...document.querySelectorAll('.storefront, .visit-photo')].find((e) => e.getClientRects().length)?.getBoundingClientRect();
-      return { placard: Math.round(p.top), front: f ? Math.round(f.top) : null, sideBySide: !!f && f.left > p.right - 2 }; })()`);
-    ok(r.front !== null, `visit @${w}: a storefront is visible`);
-    if (r.sideBySide) ok(Math.abs(r.placard - r.front) <= 4, `visit @${w}: placard and storefront top edges level (4px) ${JSON.stringify(r)}`);
-    await t.close();
+  // 1c. Sell: the wear guide stands open beside the box from 60rem of page width and is one closed line below that, also with doubled text
+  for (const [w, z, want] of [[1280, '', true], [390, '', false], [1280, '200%', false]]) {
+    const t = await b.page({ w, h: 800 }); await t.go(base + '/sell/'); await t.ev(`document.documentElement.style.fontSize = '${z}'`); ok(await until(t, `document.querySelector('.guide').open === ${want}`), `sell guide ${want ? 'open' : 'closed'} @${w} ${z || '100%'}`); await t.close();
   }
   // 1g. theme toggle, both themes, every path at 390: reached by Tab (the last stop), named for the action and flipping with it, 48px round,
   // clear of the footer's last link at the bottom of the page, saves the choice across a reload, never a switch (no aria-pressed / role=switch)
@@ -192,7 +174,7 @@ try {
     await u.close();
   }
   // 2b. Events filter in the accessibility tree: days and nights of another game are gone from it, not just painted away, and a game with none says so.
-  if (built('/events/')) {
+  {
     const games = JSON.parse((await import('node:fs')).readFileSync('src/data/games.json', 'utf8')); let gone = 0, kept = 0;
     for (const g of games) {
       const t = await b.page({ w: 1280, h: 900 }); await t.go(base + '/events/?game=' + g.id); await until(t, `document.getElementById('check').hidden`, 10000);
@@ -244,13 +226,13 @@ try {
     await t.close();
   }
   // 4. forms: an empty submit marks every needed field, says why and focuses the first; a good one is sent for real, and the "sent" panel takes the focus and the form's place
-  const FORMS = [['/events/', 'signup'], ['/shop/', 'request'], ['/sell/', 'buylist'], ['/visit/', 'contact']].filter(([p]) => built(p));
+  const FORMS = [['/events/', 'signup'], ['/shop/', 'request'], ['/sell/', 'buylist'], ['/visit/', 'contact']];
   for (const [p, id] of FORMS) {
     const t = await b.page({ w: 390, h: 844 }); await t.go(base + p); await until(t, `document.getElementById('check')?.hidden !== false`, 10000);
     await t.ev(`window.__errs = []; addEventListener('error', (e) => __errs.push(e.message)); document.querySelector('#${id} [type=submit]').click()`); await until(t, `!!document.activeElement.closest('.field.bad')`);
     let s = await t.ev(`(() => { const bad = [...document.querySelectorAll('#${id} .field.bad')], a = document.activeElement; return { errs: __errs, bad: bad.length, first: a.closest('.field') === bad[0], said: bad.every((x) => x.querySelector('small').textContent.trim() && x.querySelector('[aria-invalid=true]')), read: document.getElementById(a.getAttribute('aria-describedby'))?.textContent, url: location.pathname + location.search }; })()`);
     ok(!s.errs.length && s.bad >= 3 && s.first && s.said && s.read && s.url === p, `form ${p}: empty submit marks the fields and focuses the first ${JSON.stringify(s)}`);
-    await t.ev(`(() => { const f = document.getElementById('${id}'), set = (n, v) => { const e = f.elements[n]; if (e) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } };
+    await t.ev(`(() => { const f = document.getElementById('${id}'), set = (n, v) => { let e = f.elements[n]; if (e instanceof RadioNodeList) { e = [...e].find((r) => r.value === v); e?.click(); } else if (e) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } };
       set('name', 'A11y'); set('email', 'a11y${Math.random().toString(36).slice(2, 9)}@example.com'); set('cards', 'Sol Ring'); set('message', 'Hello <b>&'); set('payout', 'cash'); set('game', 'magic'); if (f.elements.event_id) set('event_id', [...f.elements.event_id.options].at(-1).value); })()`);
     // a send that fails says so, and the words go with the next change (D36)
     await t.ev(`window.__fetch = fetch; window.fetch = async () => { throw 0; }; document.querySelector('#${id} [type=submit]').click()`); await until(t, `!document.querySelector('#${id} .said').hidden`);
@@ -274,7 +256,7 @@ try {
     await t.close();
   }
   // 6. asking for a set (/shop/?hold=<id>#hold-<id>): the box is filled, the heading has the focus and stays in view; an id we do not know fills nothing, says so and puts the cursor in the box
-  if (built('/shop/')) {
+  {
     const seen = `(() => { const a = document.activeElement, r = a.getBoundingClientRect(), n = document.getElementById('not-that'); return { id: a.id, top: Math.round(r.top), bottom: Math.round(r.bottom), vh: innerHeight, val: document.getElementById('f-cards').value, said: !n.hidden && n.getBoundingClientRect().bottom > 0 && n.getBoundingClientRect().top < innerHeight }; })()`;
     for (const [w, z] of [[390, ''], [390, '200%'], [1280, ''], [1280, '200%']]) for (const [id, at] of [['mtg-star-trek', 'want-h'], ['riftbound-legacy', 'want-h'], ['gone-set', 'f-cards'], ['%3Cimg%20src%3Dx%3E', 'f-cards']]) {
       const t = await b.page({ w, h: 844 }); if (z) await t.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `document.documentElement.style.fontSize = '${z}'` });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emailOk, plural } from '../public/js/form-check.js';
+import { emailOk } from '../public/js/form-state.js';
 import { holdHref } from '../src/lib/shop.js';
 
 globalThis.document = { getElementById: () => null }; // cards.js looks for its template as soon as it is read
@@ -11,9 +11,8 @@ test('holds: the link for a set, and for one box of it', () => {
   assert.equal(holdHref('mtg-star-trek', 'mtg-star-trek-bundle'), '/shop/?hold=mtg-star-trek&box=mtg-star-trek-bundle#hold-mtg-star-trek');
 });
 
-test('form helpers: an email address, one thing or more things', () => {
+test('form helpers: an email address', () => {
   assert.ok(emailOk('a@b.co') && !emailOk('a@b') && !emailOk('a b@c.d') && !emailOk(''));
-  assert.equal(plural(1), '1 thing'); assert.equal(plural(3), '3 things');
 });
 
 test('stock words: a price somebody typed, else ask; at 0 it is sold out', () => {

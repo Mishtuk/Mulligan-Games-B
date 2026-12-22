@@ -24,7 +24,9 @@ const HOME = /(href=["'])\/(["'])/g;     // href="/"
 const HASH_HOME = /(["'`])\/(#[\w-]*["'`])/g; // '/#x' style
 const rewrite = (s) => s.replace(REF, `$1${BASE}/`).replace(HOME, `$1${BASE}/$2`).replace(HASH_HOME, `$1${BASE}/$2`);
 
-const STYLE = `<style>.preview-banner{background:var(--main,#f58b4c);color:var(--main-text,#16130f);font-family:var(--body,system-ui,sans-serif);font-weight:600;padding:.15rem 16px;text-align:center;min-height:28px;font-size:.875rem;line-height:1.3;display:flex;align-items:center;justify-content:center}.preview-note{margin:1.2rem 0 -.8rem;font-weight:700}.sent .preview-note{margin:.5rem 0 0}</style>`;
+// Above everything on Privacy, which is about the finished site.
+const PRIVACY = '<div class="msg ink-yellow"><b>This is a demo</b>What you type stays in this browser, your name and email too, until you reset the demo or clear site data. The store does not get it. The rest of this page is about the finished site.</div>';
+const STYLE = `<style>.preview-banner{background:var(--main,#f58b4c);color:var(--main-text,#16130f);font-family:var(--body,system-ui,sans-serif);font-weight:600;padding:.15rem 16px;text-align:center;min-height:28px;font-size:.875rem;line-height:1.3;display:flex;align-items:center;justify-content:center}.preview-note{margin:1.2rem 0 -.8rem;font-weight:700}.sent .preview-note{margin:.5rem 0 0}.msg+h1{margin-top:1.4rem}</style>`;
 const BANNER = `<div class="preview-banner" role="note">Preview of a concept site. ${DEMO}</div>`;
 
 export function previewPass(out) {
@@ -45,6 +47,7 @@ export function previewPass(out) {
       // Said at the button and again once it is sent.
       if (!isAdmin) s = s.replace(/<button\b[^>]*type="submit"/g, `<p class="preview-note">${DEMO}</p>$&`).replaceAll('<div class="lines"></div>', `$&<p class="preview-note">${DEMO}</p>`);
     }
+    if (path.relative(out, f) === path.join('privacy', 'index.html')) s = s.replace('<h1>', PRIVACY + '$&');
     s = rewrite(s);
     if (ext === '.html') {
       s = s.replace(/<head>/, `$&<meta name="robots" content="noindex" />${isAdmin ? '' : STYLE}`);

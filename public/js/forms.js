@@ -28,7 +28,7 @@ export function startForm(form, { done, reset = () => {} }) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); if (btn.ariaDisabled === 'true') return;
     const bad = mistakes(); for (const f of [...wrong]) mark(f, ''); said.hidden = true;
-    if (bad.length) { for (const [f, words] of bad) mark(f, words); bad[0][0].focus(); return; }
+    if (bad.length) { for (const [f, words] of bad) mark(f, words); const [[first]] = bad; first.focus(); box(first).scrollIntoView({ block: 'nearest' }); return; } // a field that already has the focus is not scrolled to by focus()
     const label = btn.textContent; btn.ariaDisabled = 'true'; btn.textContent = 'Sending';
     await spam.token(); const data = values(), r = await send(rule, data); btn.ariaDisabled = null; btn.textContent = label; spam.reset();
     if (!r.ok) { show(WHY[r.status] ?? ['That did not go through', form.dataset.refused]); said.focus(); return; }

@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/shared.css';
+import '../../styles/visit.css';
+import FormEnd from '../../components/FormEnd.astro';
+import NoForm from '../../components/NoForm.astro';
+import Templates from '../../components/Templates.astro';
+import store from '../../data/store.json';
+import { DAYS, hoursText } from '../../lib/hours.js';
+import { eventsData, today, week } from '../../lib/listed.js';
+import { jsonBlock } from '../../lib/site.js';
+
+// Built true with scripts off: the usual week, and the holiday line while its dates are still to come. public/js/shell.js puts the real seven days in.
+const { street, city, state, zip } = store.address, [no, ...road] = street.split(' '), town = `${city}, ${state} ${zip}`;
+const notice = today <= store.notice?.until && store.notice.text.split('Instagram');
+---
+<Base wait title="Hours and directions | Mulligan Games" description="Mulligan Games is at 445 York Road, Warminster, PA 18974. Hours, directions, what to know on a first visit, and a way to write to us." skip={['#hours', 'Skip to the hours']}>
+<script is:inline slot="head" type="module" src="/js/visit.js"></script>
+  <section class="place" aria-labelledby="place-h">
+    <h1 id="place-h"><span class="no">{no}</span> <span class="rd">{road.join(' ')}</span></h1>
+    <p class="town">{town}</p>
+    <p class="to"><a class="btn" href={store.mapsUrl}>Get directions</a></p>
+  </section>
+  <section class="sheet doors" id="hours" tabindex="-1" aria-labelledby="hours-h"><div class="paper">
+    <h2 id="hours-h">Hours</h2><table class="hours"><caption class="vh">Hours for the week</caption><tbody>{[3, 4, 5, 6, 0, 1, 2].map((d) => <tr data-day={d} class={week[d] ? undefined : 'off'}><th scope="row">{DAYS[d]}</th><td>{hoursText(week[d])}</td></tr>)}</tbody></table>
+    <ul class="other-days" aria-label="Coming dates with other hours" hidden></ul>
+    {notice && <p class="notice" id="notice">{notice[0]}<a href={store.links.instagram}>Instagram</a>{notice[1]}</p>}</div>
+    <ol class="today-card needs-js"></ol>
+  </section>
+  <section class="new" aria-labelledby="new-h"><h2 id="new-h">First time here?</h2><ul>
+    <li class="ink-yellow"><svg class="obj" viewBox="0 0 200 200" aria-hidden="true"><use href="/img/art.svg#o-book"/></svg><div><h3>Never played?</h3><p><span class="teach">Say so at the counter. Everybody started somewhere.</span> Come as you are.</p><a class="all" href="/events/?game=magic">See Magic nights</a></div></li>
+    <li class="ink-blue"><svg class="obj" viewBox="0 0 200 200" aria-hidden="true"><use href="/img/art.svg#o-crown"/></svg><div><h3>Got a Commander deck?</h3><p>Look for the crown on this week’s cards. EDH is the same game.</p><a class="all" href="/events/">See this week</a></div></li>
+    <li class="ink-orange"><svg class="obj" viewBox="0 0 200 200" aria-hidden="true"><use href="/img/art.svg#o-pack"/></svg><div><h3>Buying for someone who plays?</h3><p>Tell us the game, or show us a photo of their cards. We help you pick.</p><a class="all" href="/shop/">See the sets</a></div></li>
+  </ul></section>
+  <section class="write ink-blue" id="write" aria-labelledby="write-h"><h2 id="write-h">Write to us</h2>
+    <div class="postcard paper"><div class="front" aria-hidden="true"><span class="stamp ink-orange"><svg viewBox="0 0 200 200"><use href="/img/art.svg#o-cat"/></svg></span><p>{store.name}<br>{street}<br>{town}</p></div>
+    <form class="form post" id="contact" method="post" action="/api/contact" novalidate data-refused="Your message did not reach us. It is still here, so send it once more or ask at the counter.">
+      <div class="needs-js"><div class="side"><div class="field"><label for="f-message">Your message</label><textarea id="f-message" name="message" aria-describedby="f-message-help" rows="8" maxlength="1000" data-empty="Write a line or two first." data-bad="Up to 1000 letters."></textarea><small id="f-message-help">Giving up a seat? Say which night.</small></div></div>
+        <div class="side to-whom"><div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" aria-describedby="f-name-help" type="text" maxlength="80" autocomplete="name" data-empty="Type your name." data-bad="Up to 80 letters."><small id="f-name-help" hidden></small></div><div class="field"><label for="f-email">Your email</label><input id="f-email" name="email" aria-describedby="f-email-help" type="email" maxlength="120" autocomplete="email" spellcheck="false" data-empty="Type your email." data-bad="Check the email. It should look like sam@example.com."><small id="f-email-help">So the store can reach you. The website sends no email.</small></div></div>
+        <FormEnd button="Send it" />
+      </div>
+      <NoForm />
+    </form>
+    <div class="sent msg" id="contact-sent" role="status" tabindex="-1" hidden><b></b><div class="lines"></div><button class="all" type="button">Write another</button></div></div>
+  </section>
+
+<Fragment slot="end">
+<Templates card />
+<script type="application/json" id="events-data" is:inline set:html={jsonBlock(eventsData)}></script>
+</Fragment>
+</Base>

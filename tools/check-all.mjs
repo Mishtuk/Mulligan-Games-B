@@ -1,11 +1,10 @@
-// npm run check:all: the owner's one command. build, test, check-site and gaps (every path that is built), a11y, each with a
+// npm run check:all: the owner's one command. build, test, check-site and gaps (every page below; a missing one fails), a11y, each with a
 // timeout; a failed or timed-out step is reported and the rest still run. Prints one summary; exit 0 only if every step passed.
 // Starts its own local server for check-site and kills it (and any Chrome a step left behind) when done.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 
 const PORT = process.env.PORT || '4380', BASE = `http://localhost:${PORT}`;
-const ALL = ['/', '/events/', '/shop/', '/sell/', '/visit/', '/privacy/', '/nope'];
+const PATHS = ['/', '/events/', '/shop/', '/shop/singles/', '/shop/mtg-star-trek/', '/sell/', '/visit/', '/privacy/', '/nope'];
 const node = process.execPath;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const kill = (p) => { try { if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(p.pid), '/T', '/F'], { stdio: 'ignore' }); else p.kill('SIGKILL'); } catch {} };
@@ -29,8 +28,6 @@ const step = async (name, args, ms) => { console.log(`running ${name} ...`); ret
 const results = [];
 results.push(await step('build', ['node_modules/astro/bin/astro.mjs', 'build'], 240000));
 results.push(await step('test', ['--test', 'test/*.test.mjs'], 240000));
-const PATHS = ALL.filter((p) => existsSync(p === '/nope' ? 'dist/404.html' : `dist${p}index.html`));
-if (PATHS.length < ALL.length) console.log('SKIP, not built yet: ' + ALL.filter((p) => !PATHS.includes(p)).join(' '));
 const SITE = `check-site (${PATHS.length} paths)`, GAPS = `gaps (${PATHS.length} paths)`;
 if (results[0].pass) {
   const server = spawn(node, ['tools/serve.mjs'], { env: { ...process.env, PORT }, stdio: 'ignore' });
