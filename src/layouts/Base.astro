@@ -11,6 +11,7 @@ interface Props { title: string; description: string; noindex?: boolean; skip?: 
 const { title, description, noindex = false, skip = ['#main', 'Skip to content'], wait = false } = Astro.props;
 const path = Astro.url.pathname, canonical = SITE_URL + path, logoUrl = SITE_URL + LOGO.path;
 const current = (href: string) => ((href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined);
+const travels = /^\/(?:events\/|shop\/(?!singles\/).*)?$/.test(path); // where a card can come from or go to
 const nav = [['Events', '/events/'], ['Shop', '/shop/'], ['Sell', '/sell/'], ['Visit', '/visit/']];
 
 const week = toWeek(store.hours), a = store.address, L = store.links;
@@ -37,6 +38,7 @@ const dated = events.oneoffs.filter((e) => e.date && isShown(e)).map(({ date, ti
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0c0b0a">
 <script is:inline src="/js/theme-init.js"></script>
+{travels && <script is:inline src="/js/travel.js"></script>}
 <title>{title}</title>
 <meta name="description" content={description}>
 {noindex ? <meta name="robots" content="noindex"> : <link rel="canonical" href={canonical}>}

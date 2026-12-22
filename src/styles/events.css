@@ -16,7 +16,7 @@
 .deal .card:first-child { grid-column: span 2; } .deal .card:not(:first-child) .art, .deal .txt, .deal .back > img { display: none; } .deal .card:first-child .art { width: 118%; left: -6%; height: auto; }
 .deal .idx { left: .9em; top: .9em; } .deal .idx h3 { font-size: 3.6em; } .deal .pips { display: flex; margin-top: .7em; gap: .4em; } .deal .pips svg, .deal .pips svg:only-child { width: 2.7em; height: 2.7em; } .deal .pips svg:nth-child(n+4) { display: none; }
 .deal .tag { width: max-content; left: .5em; top: 1.2em; padding: .8em .5em .6em; } .deal .tag b { font-size: 2.5em; margin: 0; white-space: nowrap; } .deal .tag span { font-size: 2.3em; line-height: 1.2; } .deal .tag span:empty { display: none; }
-.jump { position: absolute; inset: 0; z-index: 2; border-radius: 1.75em; color: transparent; overflow: hidden; } .jump:focus-visible { outline: 4px solid var(--text); outline-offset: 2px; }
+.jump { position: absolute; inset: 0; z-index: 2; border-radius: 1.75em; color: transparent; overflow: hidden; }
 .deal .shut:not(:first-child) .turn { transform: rotateY(180deg); } 
 .deal .card.shut:first-child .art { width: 78%; left: auto; right: -7%; } .deal .closed { font: 400 max(2.6em, 1rem)/1 var(--display); }
 .deal .card:first-child .tag { right: auto; width: max-content; max-width: calc(100% - 1.6em); }
@@ -51,7 +51,7 @@
 .lede { margin-top: .8rem; max-width: 34rem; } .where { margin-top: 1.6rem; } .where a { color: var(--paper-link); margin-left: .3rem; } /* The card here is replaced when the live list comes: the page must not hold on to it, or the form jumps */
 .your-night { overflow-anchor: none; }
 .page:has(#getting:not(:empty)) #not-that { visibility: hidden; }
-#seat:focus, #week-h:focus { outline: none; } .field label span { font-weight: 400; }
+#seat:focus, #week-h:focus { outline: none; } @container page (max-width: 59.9rem) { #seat { scroll-margin-top: 21.5rem; } } /* the card that came with you is in view, above the form */ .field label span { font-weight: 400; }
 
 @container page (max-width: 19rem) { .suits.suits { grid: auto / repeat(auto-fit, minmax(min(100%, 5.3rem), 1fr)); } .stairs .lead { font-size: 1.5em; } .deal { grid-template-columns: minmax(0, 1fr); } .deal .card, .deal .card:first-child { grid-column: 1; height: 5.2rem; } .week-after li { grid-template-columns: minmax(0, 1fr) 48px; padding: .4rem 0; } .week-after li > * { grid-column: 1; } .week-after .cal { grid-column: 2; grid-row: 1 / 4; } .week-after .dom:empty { display: none; } .your-night { --cw: min(9rem, 70cqi); } #week .rows { grid-template-columns: minmax(0, 1fr) auto; } #week .row.row > .what { grid-area: 2 / 1 / auto / 3; } #week .row.row > :is(.seat, .word) { grid-area: 3 / 1 !important; } #week .row.row > .cal { grid-area: 3 / 2; } #week .time.none { width: auto; } }
 @container page (max-width: 22rem) { .deal .tag b { font-size: 2em; } .deal .tag span { font-size: max(1.9em, .875rem); } .deal .card:not(:first-child) .pips svg:nth-child(n+3) { display: none; } }
@@ -63,7 +63,7 @@
   .deal :is(.face, .back) { border-width: 1.15em; } .deal .idx { left: 1.3em; top: 1.1em; } .deal .idx h3 { font-size: 4em; } .deal .pips { display: grid; grid-template-columns: repeat(3, 2.7em); gap: .3em; margin-top: 1em; } .deal .tag { width: 13em; right: auto; left: .7em; top: .9em; padding: .9em .3em .7em .9em; } .deal .tag b { font-size: 3.6em; } .deal .tag span { font-size: max(2.6em, .875rem); }
   .deal .closed { display: none; } .deal .shut:not(.off) .turn { transform: none; } .deal .shut + .shut:not(.off) .turn { transform: rotateY(180deg); }
   .deal .card:nth-child(1) { rotate: -1.6deg; z-index: 3; } .deal .card:nth-child(2) { rotate: .9deg; translate: 0 .5rem; } .deal .card:nth-child(3) { rotate: -.7deg; } .deal .card:nth-child(4) { rotate: 1.8deg; translate: 0 .8rem; } .deal .card:nth-child(5) { rotate: -1.2deg; translate: 0 -.2rem; } .deal .card:nth-child(6) { rotate: .6deg; translate: 0 .6rem; } .deal .card:nth-child(7) { rotate: 2.1deg; }
-  .deal .card { transition: translate .25s; } .deal .card:has(.jump:hover) { translate: 0 -.8rem; z-index: 6; }
+  .deal .card { transition: translate .25s; } .deal .card:has(.jump:is(:hover, :focus-visible)) { translate: 0 -.8rem; z-index: 6; }
   #week { columns: auto; }
 }
 /* one night on one line: under 48rem the name would have no room left */

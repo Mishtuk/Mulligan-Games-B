@@ -1,10 +1,11 @@
 // Shop: shelves by game, what the store has typed in, and the want list that also asks for a set.
 import { stock } from './api.js';
-import { el, pic, releaseCard, releaseInk } from './cards.js';
+import { releaseInk } from './art.js';
+import { el, pic } from './cards.js';
 import { startForm } from './forms.js';
 import { HOLD, bones, go, itemRow, none, oneLine } from './items.js';
 import { dayParts } from './nights.js';
-import { isOut, shownReleases } from './releases.js';
+import { isOut, releaseCard, shownReleases } from './releases.js';
 import { $, $$, fresh, read, today } from './shell.js';
 import { checkTheme } from './theme.js';
 import { drawSale } from './week.js';

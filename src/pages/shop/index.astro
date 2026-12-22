@@ -4,6 +4,7 @@ import '../../styles/shared.css';
 import '../../styles/shop.css';
 import FormEnd from '../../components/FormEnd.astro';
 import NoForm from '../../components/NoForm.astro';
+import SetCard from '../../components/SetCard.astro';
 import Templates from '../../components/Templates.astro';
 import games from '../../data/games.json';
 import { shortDay, today } from '../../lib/listed.js';
@@ -15,9 +16,8 @@ import { jsonBlock } from '../../lib/site.js';
 
 // The shelves in the order of the day this was built; public/js/shop.js puts them in today's. A game without a set keeps its shelf, unseen: the layout counts them.
 const sets = shownReleases(productReleases(), today), big = Object.keys(INK).flatMap((g) => sets.filter((r) => r.gameId === g)).find((r) => r.product);
-// A picture is as wide as its height allows (shop.css); a flat one takes the whole shelf on a phone.
-const shape = (r) => r.product && r.product.width / r.product.height, wide = (r) => shape(r) > 1.5;
-const sizes = (r) => `(min-width: 60rem) ${(shape(r) * (wide(r) ? 22 : 22.5)).toFixed(1)}vw, ${wide(r) ? '92vw' : `(min-width: 40rem) ${(shape(r) * 37.5).toFixed(1)}vw, ${Math.min(52, Math.round(shape(r) * 72))}vw`}`;
+// How wide the box is drawn (site.css, .cut-out; shop.css, --cw).
+const wide = (r) => r.product && r.product.width / r.product.height > 1.5, sizes = (r) => (wide(r) ? '(min-width: 60rem) 26vw, (min-width: 40rem) 31vw, 71vw' : '(min-width: 60rem) 19vw, (min-width: 40rem) 27vw, 200px');
 ---
 <Base wait title="New sets, singles and want lists | Mulligan Games" description="New Magic, Pokemon, One Piece, Riftbound and Hololive sets at Mulligan Games in Warminster. Ask us to hold one, and pay at the counter." skip={['#shelves', 'Skip to the shelves']}>
 <script is:inline slot="head" src="/js/asks.js"></script>
@@ -30,7 +30,7 @@ const sizes = (r) => `(min-width: 60rem) ${(shape(r) * (wide(r) ? 22 : 22.5)).to
 
   <div class="shelves" id="shelves" tabindex="-1">
   {Object.entries(INK).map(([g, ink]) => { const goods = sets.filter((r) => r.gameId === g); return <section class:list={['shelf', 'ink-' + ink]} id={g} data-game={g} aria-labelledby={'g-' + g} hidden={!goods.length}><h2 id={'g-' + g}>{GAMES[g]}</h2><ul class="goods">
-      {goods.map((r) => <li class:list={['good', !r.product ? 'no-box' : wide(r) ? 'wide' : shape(r) > .8 && 'broad']} data-set={r.id}><a class="on-edge" href={productHref(r.id)} tabindex="-1" aria-hidden="true">{r.product && <img src={r.product.webp.at(-1)[0]} srcset={r.product.webp.map(([u, w]) => u + ' ' + w + 'w').join(', ')} sizes={sizes(r)} width={r.product.width} height={r.product.height} alt="" loading={r === big ? undefined : 'lazy'} fetchpriority={r === big ? 'high' : undefined} decoding="async">}</a><div class="words"><h3><a href={productHref(r.id)}>{shortSet(r)}</a></h3><p class="date">{shortDay(r.releaseDate)}</p><a class="all needs-js" href={holdHref(r.id)}>Ask us to hold one<span class="vh">, {shortSet(r)}</span></a></div></li>)}
+      {goods.map((r) => <li class:list={['good', r.product && 'boxed', wide(r) && 'wide']} data-set={r.id}><a class="on-edge" href={productHref(r.id)} tabindex="-1" aria-hidden="true"><SetCard r={r} sizes={sizes(r)} first={r === big} /></a><div class="words"><h3><a href={productHref(r.id)}>{shortSet(r)}</a></h3><p class="date">{shortDay(r.releaseDate)}</p><a class="all needs-js" href={holdHref(r.id)}>Ask us to hold one<span class="vh">, {shortSet(r)}</span></a></div></li>)}
     </ul></section>; })}
   </div>
 

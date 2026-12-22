@@ -57,7 +57,7 @@ Put `.ink-orange .ink-blue .ink-lime .ink-yellow .ink-red .ink-jade .ink-night` 
 
 Text goes on `--g` or `--l`, never on `--d`. That is why the date on a card has a plain corner of `--g` cut behind it.
 
-Game inks: Magic blue, Pokemon yellow, One Piece red, Riftbound lime, Hololive orange, everything else jade. The second choice is used when a neighbour has the first.
+Game inks: Magic blue, Pokemon yellow, One Piece red, Riftbound lime, Hololive orange, everything else jade. A set's card always has its game's ink, also on a ground of the same ink: its black (white in light) edge and its shadow set it off. The second choice is for a stage slide beside one of the same game.
 
 ## Type
 
@@ -101,7 +101,7 @@ Protest Strike has one weight. Never bold it, stretch it, track it out or set it
 | `s-` | 340 | full scene for a card with one suit |
 | `w-` | 362 by 497 | wear that lies over a card back: `w-nm w-lp w-mp w-hp w-dmg`; `--tear` is the colour behind a torn corner |
 
-Two more: `i-cal` (Add to calendar) and `o-longbox` (440 by 330, the tipped box on Sell). A game with two sets without a picture has a second scene, `s-ship-b` and `s-mic-b`, named in `SCENE` in `js/cards.js`. That file is the one place for the ink and scene of a set, for the scripts and for the build.
+Two more: `i-cal` (Add to calendar) and `o-longbox` (440 by 330, the tipped box on Sell). A game with more sets without a box has another drawing for each, named in `SCENE` in `js/cards.js`: `s-ship-b`, `s-mic-b`, or one large `o-` object on rays. That file is the one place for the ink and scene of a set, for the scripts and for the build.
 
 A drawing nobody asks for is drawn by `tools/art.mjs` but not written (`UNUSED`), so the others keep their shape. `test/week.test.mjs` fails on a drawing without a user.
 
@@ -137,15 +137,31 @@ The paper never cuts the scene: `fit()` in `js/cards.js` measures the free heigh
 | cancelled | `.st-off` | name struck through, the word "Cancelled" stays |
 | full | `.st-full` | "Full" and "Join the waitlist" |
 | already on, or over | `.st-on`, `.st-past` | "On now" or "Started earlier", no link |
-| set with key art | `.photo` | picture fills the card |
-| set with a cut-out box | `.boxcard` | box stands on ink rays |
-| set without a picture | `.nopic` | scene for its game, suit, name, date, "Ask us to hold one" |
+| set with a box | `.boxcard.rays`, `.wide` or `.tall` by the box | the box in front of the deck's rays. See "The set's card" |
+| set without a box | `.nopic` | the scene of its game; with `.rays` one large object |
+| set without a box, on its own page | `.photo` | the publisher's picture fills the card, if there is one |
 | way to play | `.way` | name runs up the side on a plain strip |
 | championship | `.champ` | crown on cup, all dates on one card |
 
 `.night`, `.boxcard`, `.nopic`, `.champ` and the stage kinds are set by the scripts; those without a rule in the CSS are there as names to style from.
 
 The date never moves, whatever the night holds. Names take two lines at most on a card and full length in the list. Neighbouring cards never share an ink.
+
+### The set's card
+
+One object wherever a set stands: a card in its game's ink with date and game mark, a hard paper shadow (`--cast`, right and down), and in front of it the box or on it our drawing. `js/cards.js` decides what is on it (`releaseKind`, `releaseArt`, `releaseInk`), `site.css` how it looks.
+
+| Where | Made by | The box |
+|---|---|---|
+| Shop's shelf, the set's own page | `SetCard.astro` and `set-card.css`, built, no paper | stands on the card's lower edge and steps out of the frame to the right and below |
+| hand, Other sets, the stage's `.card-only` | `releaseCard`, with paper and words | stands on the paper, inside the frame |
+
+- **Rays** in `--d` and `--l`, never `--g`: the page behind has that. A plain corner of `--g` lies under date and mark, and neither the box nor a ray comes into it.
+- **The left edge of the card stays whole,** so the box never makes it another shape. Star Trek's box is as wide as the card allows: its shuttle looks past the left edge, low down.
+- **No box wider than in its publisher's file.** Star Trek 510px (`max-width` in `site.css`). A new picture: measure the box in the file, not the file.
+- **No soft shadow, no blur, no floor.** A picture with ragged edges gets a `clip-path` by its `data-set`.
+- A scene without paper fills the whole card. Key art is on the own page and the stage only.
+- It has to be the same thing at 90, 200 and 480px. Look at all three before you change a number.
 
 ### Held hand
 
@@ -196,7 +212,9 @@ Naming an approved picture in the data is the whole change. Six sets at most: pi
 | sending | `.btn[aria-disabled="true"]` | grey paper slab, the word "Sending" |
 | quiet link | `.all`, `.more`, `.seat` | bold, underlined |
 
-Hover grows the slab a little, press shrinks it. Focus is a 3px line in the text colour. Every target is 48px high; in lists and on cards the whole row is the target.
+Hover grows the slab a little, press shrinks it. Every target is 48px high; in lists and on cards the whole row is the target.
+
+**Focus** is one ring in two lines, everywhere: 3px of `--bone` between two lines of `--ink`, 2px off the part, so one of them shows on any ground. One rule in `site.css` (`:root :focus-visible`) does it and outranks the pages; do not write another. A card you pick up has the ring round the card (`.pick`). What a script puts the focus on (`tabindex="-1"`) has none.
 
 Theme button `.theme`: bottom right, away while scrolling down, back on scroll up, on keyboard focus and at the page end. It is never at rest on a control, a price (`.fee`, `.cost`) or a time, and reads its resting place from its own `bottom`. It looks when the page has loaded; a script that writes a line later calls `checkTheme()`.
 
@@ -271,8 +289,17 @@ Credit line in `.credit` under every publisher picture. Real shop photos follow 
 | Seat form: the picked night turns over | .7s spring | instant |
 | Singles: the first card turns up, later ones are drawn | .6s, .5s spring | instant |
 | 404: the card turns | .38s twice | instant |
+| a card travels to the next page | .38s, once | plain change of page |
 
 Anything that moves by itself has a visible Pause and stops on hover and focus. Nothing flashes. Things move because a hand moved them, so there are no entrance fades on scroll.
+
+**One card travels.** Tap a card that leads to a set or to the seat form, and that card goes along; Back brings it home the same way. The next page stands there at once, nothing fades, and only the card moves, over everything.
+
+- It goes straight from its old place and size to the new one, tips 5 degrees to the left and grows 6% on the way (`tip`, highest at 40%), and lands in .38s: quick off the hand, soft at the end (`cubic-bezier(.4,.1,.15,1)`). Its own tilt at both ends turns with it.
+- It is never stretched. Both ends are cards of 34 by 47.5, so as a rule nothing is cropped. An end of another shape crops it from the bottom up and lets go as it lands (type `cut`).
+- The new page's picture is on the way: the old card makes the trip (type `late`). It is never black or empty.
+- One name, `card`, given by `js/travel.js` and nothing else. The markup says only `data-card` on a card that leads somewhere, and `data-card="own"` on the one card a page is about.
+- On a phone `#seat` leaves room above it (`scroll-margin-top`), so the card that came along is in sight.
 
 ## Inner pages
 
@@ -281,9 +308,9 @@ Every page loads `js/shell.js` first: the open line, the hours table, the holida
 | Page | One big thing | Ground | Parts, in `src/styles/<page>.css` |
 |---|---|---|---|
 | Events | seven open cards in a row | table, paper, red steps | `.deal` cards, `.suits` filter, the week list with `.cal`, `.week-after` three weeks in small print, `.climb .stairs` championships on steps, `.your-night` the card that turns when you pick a night |
-| Shop | boxes standing on five shelves | one ink a game | `.shelf`, `.good` with `.on-edge`, `.no-box` a card tucked behind the edge (at very large text it stands free, so its name is never covered), `.counter` stock, `.pad` the want list |
+| Shop | boxes standing on five shelves | one ink a game | `.shelf`, `.good` with `.on-edge`, each set's card whole on the edge, `.boxed` and `.wide` with more room for a box, `.counter` stock, `.pad` the want list |
 | Singles | your own hand, beside one slot to type in | yellow, then paper | `.build` holds it all: `.look`, `.picks` games, `.found`, `table.singles`, `.mine` the hand. See "Build a hand" |
-| A set | the box, or the set's card whole and upright, on a ledge | the game's ink, then paper | `.one`, `.title` (`.mid`, `.long` by length), `.thing`, `.ledge`, `.as-card` when there is no picture, `.kin` the game's other sets on that ledge, `.boxes` and `.count` what is inside, `.small-fan` other sets. See "A set without a box" |
+| A set | the set's card, whole and upright, on a ledge | the game's ink, then paper | `.one`, `.title` (`.mid`, `.long` by length), `.thing`, `.ledge`, `.boxed` with a box, `.alone` without others on the ledge, `.kin` the game's other sets without a box, `.boxes` and `.count` what is inside, `.small-fan` other sets. See "A set's ledge" |
 | Sell | a long box tipped out | orange, then paper | `.dump`, `.spill .loose`, `.longbox`, `.slip` the list, `.payout`, `.guide` five worn cards: open beside the box from 60rem, one closed line under it on a phone |
 | Visit | the number 445 | table, paper, blue | `.place`, `.today-card`, `.hours`, `.other-days`, `.new`, `.postcard` with `.stamp` |
 | Privacy | one narrow sheet | table | `.kept` with the cat on its edge |
@@ -323,13 +350,13 @@ On Home the shop deals you a hand; on Singles you build your own. Nothing here i
 - `.price.words` and `.cost.words` are for "Ask at the counter", `.cost.words` also for "Sold out" on a box. A single that is sold out is not in the list the server sends.
 - The theme button stands above the strip. The row that opens scrolls clear of it.
 
-### A set without a box
+### A set's ledge
 
-The set's card stands there whole, as a box would, never cut by the ledge. Its scene fills the card, so it has no paper foot. The game's other sets stand smaller on the same ledge (`.kin`, from `#kin-t`: a box picture, or the card without `.txt` and `.back`), soonest first, each with `.name` and `.out`. On a phone they have a shelf of their own under it. The `li` carries `data-set`, because the crop of one picture hangs on it.
+The set's card stands there whole, never cut by the ledge, with or without a box. The game's other sets without a box stand smaller on the same ledge (`.kin`, from `#kin-t`: the card without `.txt` and `.back`), soonest first, each with `.name` and `.out`. On a phone they have a shelf of their own under it. The `li` carries `data-set`, because the crop of one picture hangs on it.
 
 - The card is in the page as built, so it is there without scripts.
-- `.alone`: the only set of its game, or the others are no longer on the shelves. Card and title grow, and the words take the middle.
-- `.next` and `.linked` are one line each and stay `hidden` without a set or a night to name.
+- `.alone`: it has a box, is the only one of its game without, or the others are no longer on the shelves. Card and title grow, and the words take the middle.
+- `.next` and `.linked` are one line each and stay `hidden` without a set or a night to name. `.linked` comes last, because its night arrives late: nothing under it may jump. `.date` keeps the height of today's words from the start.
 - Sets on the ledge are left out of "Other sets".
 - A word in a publisher's picture is whole or out of the crop, never cut through.
 

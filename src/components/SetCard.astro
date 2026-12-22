@@ -1,0 +1,16 @@
+---
+// The set's card without paper: Shop's shelf and the set's own page. js/releases.js draws the one with paper.
+import '../styles/set-card.css';
+import { releaseInk, suitOfGame } from '../../public/js/art.js';
+import { OBJECT, RAYS, releaseArt, releaseKind } from '../../public/js/releases.js';
+import { dayParts } from '../lib/nights.js';
+// own: the one this page is about; it has the words for the picture, and key art when there is no box.
+const { r, own = false, sizes, first = false } = Astro.props;
+const { mon, dom } = dayParts(r.releaseDate), art = releaseArt(r), scene = art[0] === 's', key = own && !r.product && r.image, p = r.product ?? key;
+const img = p && { src: p.webp.at(-1)[0], srcset: p.webp.map(([u, w]) => u + ' ' + w + 'w').join(', '), sizes, width: p.width, height: p.height, loading: first ? undefined : 'lazy', fetchpriority: first ? 'high' : undefined, decoding: first ? undefined : 'async' };
+---
+<div class={'card ink-' + releaseInk(r) + ' ' + (key ? 'photo' : releaseKind(r))} data-card={own ? 'own' : ''}><div class="turn"><div class="face">
+  {key ? <img class="pic" {...img} alt=""> : <svg class="art" viewBox={scene ? '0 0 340 490' : RAYS} preserveAspectRatio="xMidYMin slice" aria-hidden="true">{scene && <rect class="floor-k" y="338" width="340" height="160"/>}<use href={'/img/art.svg#' + (scene ? art : 'g-rays')} width="340" height="340"/>{art[0] === 'o' && <use href={'/img/art.svg#' + art} {...OBJECT}/>}</svg>}
+  <div class="idx" aria-hidden="true"><p><span class="top">{mon}</span> <b class="big">{dom}</b></p><span class="pips"><svg viewBox="0 0 120 120"><use href={'/img/art.svg#i-' + suitOfGame(r.gameId)}/></svg></span></div>
+  {r.product && <span class="cut-out">{own ? <img class="pic" {...img} alt={p.alt}> : <img class="pic" {...img} alt="">}</span>}
+</div></div></div>

@@ -1,10 +1,11 @@
 // One set. The page is whole without this file; it adds today's words, what comes next, the game's other sets on the ledge, the night and the stock that go with the set, and the fan at the end.
 import { stock } from './api.js';
-import { el, link, pic, releaseCard, releaseInk } from './cards.js';
+import { releaseInk } from './art.js';
+import { el, link, pic } from './cards.js';
 import { DAY_SHORT, fmtTime } from './hours.js';
 import { itemRow } from './items.js';
 import { GAMES, dayParts, seatHref, state, takesSeats, unsure } from './nights.js';
-import { isOut, preOf, shownReleases } from './releases.js';
+import { isOut, preOf, releaseCard, shownReleases } from './releases.js';
 import { $, $$, fresh, holiday, min, read, today } from './shell.js';
 import { checkTheme } from './theme.js';
 
@@ -30,7 +31,7 @@ if (ledge && !here.length) { ledge.remove(); one.classList.add('alone'); }
 // The rest in a small fan, each without the small print.
 const bare = (r, ink) => { const c = releaseCard(r, today, ink, false); for (const x of $$('.foot, .back, .sheen, .note', c)) x.remove(); return c; };
 const others = shown.filter((r) => r !== me && !here.includes(r)), near = (r) => Math.abs(Date.parse(r.releaseDate) - Date.parse(today)); let left = '';
-$('.small-fan').replaceChildren(...[...others].sort((a, b) => near(a) - near(b)).slice(0, 6).sort((a, b) => others.indexOf(a) - others.indexOf(b)).map((r) => { const c = bare(r, (left = releaseInk(r, left))); const i = c.querySelector('.pic'); if (i) i.sizes = r.image ? '(min-width: 60rem) 34vw, 68vw' : '(min-width: 60rem) 15vw, 30vw'; c.append(link(page(r), r.headline, 'jump')); return c; }));
+$('.small-fan').replaceChildren(...[...others].sort((a, b) => near(a) - near(b)).slice(0, 6).sort((a, b) => others.indexOf(a) - others.indexOf(b)).map((r) => { const c = bare(r, (left = releaseInk(r, left))); const i = c.querySelector('.pic'); if (i) i.sizes = '(min-width: 60rem) 10vw, 20vw'; c.append(link(page(r), r.headline, 'jump')); return c; }));
 
 // One night: the set's own, when a night of its game has the set's short name in the title, else the game's next. Not one that is cancelled or has started.
 const short = me.short.replace(/ \(.*/, '').split(':')[0].toLowerCase();

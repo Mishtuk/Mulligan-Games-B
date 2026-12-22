@@ -1,8 +1,9 @@
 // Not found: the button turns over a card for a real page. Every card comes from the same data as the page it leads to.
 import { $, at, fresh, holiday, min, read, today, tz, week7 } from './shell.js';
-import { card, dayCards, el, link, releaseCard, releaseInk } from './cards.js';
+import { releaseInk } from './art.js';
+import { card, dayCards, el, link } from './cards.js';
 import { sevenDays } from './nights.js';
-import { shownReleases } from './releases.js';
+import { releaseCard, shownReleases } from './releases.js';
 
 // The link stands under the card, so the card itself is only looked at.
 const bare = (c) => { for (const x of c.querySelectorAll('a, .pick, .sheen, .foot')) x.remove(); c.querySelector('h3').ariaLevel = 2; return c; };

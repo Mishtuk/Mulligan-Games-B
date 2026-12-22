@@ -68,16 +68,16 @@ test('a One Piece starter deck is a deck on every page and in a hold, never a pa
   for (const p of pages) assert.doesNotMatch(html(p).replace(/<script\b[\s\S]*?<\/script>/g, ''), /starter (?:deck )?packs?\b|booster[^<]{0,20}ST.3[78]|ST.3[78][^<]{0,12}\bpacks?\b/i, p);
 });
 
-test('a set without a box stands there as its card, scripts or not: its picture or drawing, its date, and the other sets of its game', { skip }, () => {
+test('every set stands there as its card, scripts or not: its picture or drawing, its date, and the other sets of its game without a box', { skip }, () => {
   let cards = 0;
   for (const r of productReleases()) {
-    const h = read(`shop/${r.id}/index.html`), thing = h.slice(h.indexOf('class="thing"'), h.indexOf('id="ledge"')), kin = releases.filter((x) => x.gameId === r.gameId && x.id !== r.id).length;
-    assert.equal(/class="card /.test(thing), !r.product, r.id); assert.equal(h.includes('id="kin-t"'), !r.product && kin > 0, r.id + ': the ledge'); assert.match(h, /class="next" hidden/); assert.match(h, /class="linked" hidden/);
-    if (r.product) continue; cards++;
+    const h = read(`shop/${r.id}/index.html`), thing = h.slice(h.indexOf('class="thing"'), h.indexOf('id="ledge"')), kin = releases.filter((x) => x.gameId === r.gameId && x.id !== r.id && !x.product).length;
+    assert.match(thing, /class="card [^>]*data-card="own"/, r.id); assert.equal(h.includes('id="kin-t"'), !r.product && kin > 0, r.id + ': the ledge'); assert.match(h, /class="next" hidden/); assert.match(h, /class="linked" hidden/);
+    cards++;
     assert.match(thing, new RegExp('>' + Number(r.releaseDate.slice(8)) + '</b>'), r.id);
-    if (r.image) assert.ok(thing.includes(r.image.webp.at(-1)[0]), r.id); else assert.match(thing, /art\.svg#s-/, r.id);
+    const p = r.product ?? r.image; if (p) assert.ok(thing.includes(p.webp.at(-1)[0]), r.id); else assert.match(thing, /art\.svg#s-/, r.id);
   }
-  assert.ok(cards >= 5, cards + ' cards');
+  assert.equal(cards, 10);
   const data = JSON.parse(read('shop/' + ids[0] + '/index.html').match(/id="releases-data"[^>]*>([\s\S]*?)<\/script>/)[1]); for (const x of data) assert.ok(x.short && x.short.length <= x.name.length, x.id);
 });
 

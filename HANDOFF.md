@@ -32,14 +32,15 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 15 | Loops: jury, judge, fixes, technical gate (up to 6; D38). **Loop 1: 4.05 of 4.5, not passed** (`docs/jury/loop-1-verdict.md`); fixes accepted (15a, D41.13). **Loop 2: 4.09, not passed** (`docs/jury/loop-2-verdict.md`); fixes in order 15b (D42), then loop 3. Under 0.1 more there: the loops stop | jury, judge, writer, designer, coders | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
 | 16 | Hand-over: README, owner launch steps, restore drill, new preview | coder, boss | 15 | The owner can follow it alone; publishing and merging wait for the owner |
 
-Next: order 15b (`docs/orders/15b-loop-2.md`) on 28ebf85: writer; then one designer and one coder on the shared step; then lanes A (branch `loop2-a`, worktree `V:/MulliganGamesB-managers`) and B; the boss drives both; loop 3. The judge's ceiling: about 4.3 without the owner's answers, 4.45 with them.
+Next: order 15b (`docs/orders/15b-loop-2.md`) runs in three folders: the shared step in `V:/MulliganGamesB` (`rebuild`), lane A in `V:/MulliganGamesB-sets` (`loop2-a`), lane B in `V:/MulliganGamesB-managers` (`loop2-b`). Then B goes in, then A; the boss drives both; loop 3. The judge's ceiling: about 4.3 without the owner's answers, 4.45 with them.
 
 **Carry into the orders when they are written (found while checking 02):**
 - The Sunday flyer (`ig-series`) says cEDH starts at 2pm; do not show it until the owner answers the Sunday question below.
 - A page with a form never reloads itself (D27); only Home does.
-- The worktree `V:/MulliganGamesB-managers` can go after 15b; copy its `.work/12/` (browser scripts for the managers' pages) first.
+- The worktrees `V:/MulliganGamesB-sets` and `V:/MulliganGamesB-managers` can go after 15b; copy `.work/12/` (browser scripts for the managers' pages) out of the second one first.
 - 07: smaller files of Riftbound, Volume Vortex and ST-37 for small cards; no owner's yes needed (D37.4).
 - 16: takes the ten first-deploy checks from `.work/14/report.md` into the README.
+- 16: "Take one off" in the Inbox does not remember that a card was taken, and two managers in the same second count down from one number (D42.9). Both need a column and a check in the Worker; tell the owner, or build it.
 - 16: nobody has tried Safari, Firefox, a real phone or a screen reader; put them on the owner's list.
 - 14 and 16: real Cloudflare Access, real D1, the daily job and `wrangler.jsonc` are untested until the owner has a Cloudflare account; the first deploy proves each. Cloudflare can add its own visitor script by itself (Web Analytics, automatic setup): turn that off, or Privacy is wrong.
 

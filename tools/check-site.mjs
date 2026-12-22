@@ -3,7 +3,7 @@
 // Usage: node tools/check-site.mjs <base-url> [/ /about.html ...] [--port 9222] [--chrome path]
 //   Without --port it starts a headless browser itself (CHROME env or --chrome, else Chrome, then Edge).
 //   With --port it attaches to one you started: chrome --headless=new --remote-debugging-port=9222 --user-data-dir=%TEMP%\chk about:blank
-// Checks per page: no sideways overflow at 320-1600; getAnimations() 0 with reduced motion emulated;
+// Checks per page: no sideways overflow at 320-1600; getAnimations() 0 with reduced motion emulated; the focus ring measured in the picture, 3:1 on both of its sides (390 and 1280);
 // no duplicate ids; no "null", "undefined", "NaN" or "[object" on the page; no console errors or CSP violations; Tab reaches every control with a visible ring (390 and 1280);
 // rendered-ground contrast (4.5:1, 3:1 at 24px+) and `.ln` width, scrolled down the whole page (390 and 1280).
 // Project copy (Mulligan-Games-B): text under the sticky header (and the product pages' bottom .holdbar) is skipped (loop 29: the 'What we play' 2.45 flake was the header's orange Menu button passing over the heading's corner at one scroll step, not a low-contrast ground; measured: the band is flat #5B2A86 at every scroll offset, 399 samples at 390 and 1280); radio groups count as one Tab stop; the deliberate 404 page status is not a console error.
@@ -12,6 +12,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { ring } from './ring.mjs';
 
 const args = process.argv.slice(2), opt = (n) => { const i = args.indexOf(n); return i < 0 ? null : args.splice(i, 2)[1]; };
 const port = opt('--port'), chromeArg = opt('--chrome'), theme = opt('--theme') === 'light' ? 'light' : 'dark'; // --theme light stores theme=light, so the whole run checks the light theme
@@ -21,6 +22,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // The SKILL step 4 rendered-ground check (text on the sampled pixels; text on a coloured box is skipped). Sampled at the corners of the words, not of their box, which a slanted shape does not fill (D39): best of 4 corners a line, the worst line counts. Text in a box of 1px is for screen readers and not drawn.
 // While a dialog is open as :modal it covers the page and the browser locks what is behind it, so Tab and contrast are judged inside it, scrolled to its end (D39.8).
 const GROUND = "async p=>{const f=[],im=await createImageBitmap(new Blob([Uint8Array.from(atob(p),c=>c.charCodeAt())])),c=new OffscreenCanvas(im.width,im.height).getContext('2d'),k=im.width/innerWidth,Y=a=>{const[r,g,b]=a.map(v=>(v/=255)<=.04?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b},md=document.querySelector('dialog:modal'),boxed=a=>{for(;a!=document.body&&a!=md;a=a.parentElement)if(getComputedStyle(a).backgroundColor!='rgba(0, 0, 0, 0)')return 1};c.drawImage(im,0,0);let hb=0,fb=1e9,tg=document.querySelector('.holdbar')&&document.querySelector('.theme')?.getBoundingClientRect();for(const a of document.querySelectorAll('body>*,.holdbar,header,nav')){const p=getComputedStyle(a).position;if((p=='sticky'||p=='fixed')&&a.getBoundingClientRect().top<innerHeight/2)hb=Math.max(hb,a.getBoundingClientRect().bottom);else if(p=='fixed'&&a.classList.contains('holdbar'))fb=a.getBoundingClientRect().top}for(const e of (md||document).querySelectorAll('*')){const own=[...e.childNodes].filter(n=>n.nodeType==3&&n.data.trim()),r=e.getBoundingClientRect(),s=getComputedStyle(e);if(!own.length||s.visibility!='visible'||e.closest('details:not([open])>:not(summary)')||s.color=='rgba(0, 0, 0, 0)'||boxed(e)||r.width<2||r.top<hb||r.bottom>fb||(tg&&r.bottom>tg.top&&r.right>tg.left&&r.top<tg.bottom)||r.bottom>innerHeight)continue;const t=Y(s.color.match(/[\\d.]+/g).slice(0,3).map(Number)),W=document.createRange(),q=Math.min(...own.flatMap(n=>(W.selectNodeContents(n),[...W.getClientRects()])).filter(w=>w.width).map(w=>Math.max(...[[w.left+2,w.top+2],[w.right-3,w.top+2],[w.left+2,w.bottom-3],[w.right-3,w.bottom-3]].map(([x,y])=>{const g=Y([...c.getImageData(x*k,y*k,1,1).data]);return(Math.max(g,t)+.05)/(Math.min(g,t)+.05)}))));if(q<(parseFloat(s.fontSize)>=24?3:4.5))f.push('contrast '+q.toFixed(2)+' '+e.tagName+' '+e.textContent.trim().slice(0,20))}document.querySelectorAll('.ln').forEach(l=>l.offsetWidth>l.parentElement.clientWidth+1&&f.push('.ln wider than box: '+l.textContent));return f}";
+// Two pictures of the same place, as base64: the luminance of each pixel, then ring() from ring.mjs.
+const RING = `async(p,q,box)=>{const im=async s=>{const b=await createImageBitmap(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt())])),c=new OffscreenCanvas(b.width,b.height).getContext('2d');c.drawImage(b,0,0);const d=c.getImageData(0,0,b.width,b.height).data,f=v=>(v/=255)<=.04?v/12.92:((v+.055)/1.055)**2.4;return{w:b.width,h:b.height,L:Float32Array.from({length:d.length/4},(_,i)=>.2126*f(d[4*i])+.7152*f(d[4*i+1])+.0722*f(d[4*i+2]))}},A=await im(p),B=await im(q);return(${ring})(A.L,B.L,A.w,A.h,box)}`;
 const FOCUSABLE = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[tabindex],[contenteditable=true]';
 
 async function connect() {
@@ -69,6 +72,7 @@ try {
     await cdp('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: false });
     const done = new Promise((r) => { loaded = r; setTimeout(r, 15000); });
     await cdp('Page.navigate', { url: base + path }); await done; loaded = null;
+    await ev(`document.readyState=='complete'||new Promise(r=>{addEventListener('load',()=>r(0));setTimeout(r,15000)})`); // the event can still be the last page's
     await ev('document.fonts.ready.then(()=>0)'); await sleep(500);
   }
   const scrollAll = async (each) => { const S = `(document.querySelector('dialog:modal')??document.documentElement)`, H = await ev(S + '.scrollHeight'), vh = await ev('innerHeight'); for (let y = 0; y < H; y += Math.floor(vh * 0.75)) { await ev(`${S}.scrollTo(0,${y});0`); await sleep(150); if (each) await each(); } await ev(S + '.scrollTo(0,0);0'); };
@@ -113,6 +117,19 @@ try {
         await press('Escape', 27); const at = await ev(`document.querySelector('dialog:modal')?'still open':window.__d(document.activeElement)`); await press('Enter', 13, '\r');
         if (at === 'still open' || !(await ev(`document.querySelector('dialog:modal')===window.__m`))) bad(`dialog @${w}`, 'after Escape the focus is not on what opened it: ' + at);
       }
+      await ev(`(()=>{const s=new CSSStyleSheet();s.replaceSync('*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}');document.adoptedStyleSheets=[...document.adoptedStyleSheets,s];window.__all=[...window.__seen].filter(e=>e.isConnected&&window.__vis(e)&&!e.closest('.cf-turnstile'))})()`);
+      const faint = new Set(), P = 24; // at least half of what is drawn (measured: 58% or more on every control; an orange line on an orange button 0 to 47% on the dark table; in the light theme that button has its own ink line around it, so there it can be seen), and half a side long: a neighbouring card may cover the rest
+      for (let i = await ev('window.__all.length'); i-- > 0;) {
+        const r = await ev(`(()=>{const e=window.__all[${i}];e.scrollIntoView({block:'center',behavior:'instant'});e.focus({focusVisible:true,preventScroll:true});const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,sx:scrollX,sy:scrollY,d:window.__d(e)}})()`);
+        const x = Math.max(0, r.x - P), y = Math.max(0, r.y - P), clip = { x: x + r.sx, y: y + r.sy, width: Math.min(w, r.x + r.w + P) - x, height: Math.min(900, r.y + r.h + P) - y, scale: 1 }, shot = () => cdp('Page.captureScreenshot', { format: 'png', clip });
+        let seen = 0, drawn = 0; const weak = () => seen < drawn / 2 || seen < Math.min(r.w, r.h) / 2;
+        for (let k = 0; k < 2 && weak(); k++) { // a second look before it is called a fault: on a busy computer a picture can be late
+          const a = await shot(); await ev(`window.__all[${i}].blur()`); const c = await shot(); await ev(`window.__all[${i}].focus({focusVisible:true,preventScroll:true})`); // one after the other: sent together, both can show the same moment
+          ({ seen, drawn } = await ev(`(${RING})("${a.data}","${c.data}",${JSON.stringify({ x: r.x - x, y: r.y - y, w: r.w, h: r.h })})`));
+        }
+        if (weak()) faint.add(`${r.d} (${seen} of ${drawn} pixels)`);
+      }
+      if (faint.size) bad(`focus ring @${w}`, `does not stand out 3:1 on both of its sides: ${[...faint].slice(0, 8).join('; ')}${faint.size > 8 ? ` (+${faint.size - 8} more)` : ''}`);
       if (noRing.size) bad(`focus ring @${w}`, `no visible ring on: ${[...noRing].slice(0, 8).join('; ')}`);
     }
     // 5. rendered-ground contrast + headline overflow, scrolled down the whole page
