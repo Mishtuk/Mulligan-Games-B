@@ -96,3 +96,6 @@ used in two rounds gets deleted.
 - **D20** (2026-12-21, boss): Order 02, the managers' back end? **Ruling:** accepted, with the coder's five differences: signing keys are always fetched when none are held (else a manager's first
   page fails); a weekly night's date cannot be moved, because its id holds the date; one night's seats cannot go below those signed up, a weekly change does not check; DELETE needs a JSON
   content type; the want list takes D&D. **Why:** each is safer or simpler than the order. Checked by the boss with separate forged tokens, cross-site writes and hostile text on a running server.
+- **D21** (2026-12-21, boss, on the technical advisor's advice): How does the preview's demo work? **Ruling:** it runs the Worker's own admin, live and stock code in the browser on sql.js (real SQLite),
+  not a hand-written stand-in. **Why:** a second back end would drift from the real one. **Cost:** one development-only package and about 660 KB of wasm before compression, on preview pages
+  that load live data; the real site gets neither. The coder proves one add and reload in a browser before building the rest.

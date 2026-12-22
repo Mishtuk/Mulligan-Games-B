@@ -1,8 +1,10 @@
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { addDemo, previewPass } from '../tools/build-pages.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const out = path.join(root, 'dist-pages');
@@ -16,7 +18,8 @@ before(() => {
   files = walk(out);
 });
 const text = () => files.filter((f) => /\.(html|css|js|xml|txt)$/.test(f));
-const html = () => files.filter((f) => f.endsWith('.html'));
+const isAdmin = (f) => path.relative(out, f).split(path.sep)[0] === 'admin'; // the managers' pages work in the preview: own test below
+const html = () => files.filter((f) => f.endsWith('.html') && !isAdmin(f));
 
 test('Pages build: no root-absolute internal URLs left', () => {
   const bad = [];
@@ -61,9 +64,8 @@ test('preview-forms.js: capture-phase, stops the real handlers, never claims suc
   assert.match(s, /Forms don't send in this preview/);
   assert.doesNotMatch(s, /thanks|success|received|we got/i);
 });
-test('normal build has none of the Pages additions', () => {
+test('normal build has none of the Pages additions', { skip: !fs.existsSync(path.join(root, 'dist')) && 'dist/ is not built: NOT CHECKED' }, () => {
   const dist = path.join(root, 'dist');
-  if (!fs.existsSync(dist)) return;
   for (const f of walk(dist).filter((f) => /\.(html|txt|xml)$/.test(f))) {
     const s = read(f);
     assert.doesNotMatch(s, /Mulligan-Games-B|preview-forms|Preview of a concept site/, f);
@@ -94,4 +96,47 @@ test('Pages build: product pages exist and every href, src and srcset starts wit
     assert.match(s, /<meta name="robots" content="noindex"/);
   }
   assert.match(read(path.join(out, 'sitemap.xml')), /\/shop\/mtg-star-trek\//);
+});
+
+// A small managers' page and a public page through the same steps, in a scratch folder.
+test('Pages steps on a sample admin page: forms keep their names and cannot reach a URL, demo banner, links rewritten, the demo behind js/api.js', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mg-pages-'));
+  const put = (f, s) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), s); }, get = (f) => read(path.join(dir, f));
+  try {
+    put('admin/events/index.html', '<!doctype html><html><head><title>x</title></head><body class="a"><a href="/admin/">Home</a><a href="/">Site</a><a href="/admin">A</a>' +
+      '<form id="f" action="/admin/events/" method="get"><label>Title <input name="title" type="text"></label><select name="game"></select><textarea name="notes"></textarea>' +
+      '<button name="go" value="1" formaction="/admin/x" formmethod="get">Save</button></form><script type="module" src="/admin/js/events.js"></script></body></html>');
+    put('admin/js/events.js', "import { admin } from '/js/api.js';\nlocation.assign('/admin/log/');\n");
+    put('index.html', '<!doctype html><html><head></head><body><a href="/admin/">Staff</a><form action="/api/contact" method="post"><input name="email"></form></body></html>');
+    put('js/api.js', read(path.join(root, 'public/js/api.js')));
+    put('_headers', '/*');
+    previewPass(dir);
+    addDemo(dir);
+
+    const admin = get('admin/events/index.html'), form = admin.match(/<form\b[^>]*>/)[0];
+    assert.equal(form, '<form method="dialog" id="f">');
+    assert.doesNotMatch(admin, /action=|method="(?!dialog)|preview-form/);
+    for (const n of ['title', 'game', 'notes', 'go']) assert.ok(admin.includes(`name="${n}"`), n);
+    assert.ok(admin.includes('<body class="a"><div class="preview-banner" role="note">Demo: changes stay in this browser. Nothing here reaches the store or its website.</div>'));
+    assert.doesNotMatch(admin, /Forms don't send|password|sign in/i);
+    assert.match(admin, /<meta name="robots" content="noindex"/);
+    assert.deepEqual([...admin.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]), [`${BASE}/admin/`, `${BASE}/`, `${BASE}/admin`, `${BASE}/admin/js/events.js`]);
+    assert.equal(get('admin/js/events.js'), `import { admin } from '${BASE}/js/api.js';\nlocation.assign('${BASE}/admin/log/');\n`);
+
+    const home = get('index.html');
+    assert.match(home, /<form action="\/Mulligan-Games-B\/preview-form\.html" method="get">/);
+    assert.doesNotMatch(home, / name="email"/);
+    assert.match(home, /preview-forms\.js/);
+
+    assert.match(get('js/api.js'), /from '\.\.\/demo\/src\/demo\/api-demo\.js'/);
+    // The copied back end is the accepted code, byte for byte, and every import in it lands on a file.
+    const copied = walk(path.join(dir, 'demo')).filter((f) => f.endsWith('.js'));
+    assert.ok(copied.length > 12);
+    for (const f of copied) {
+      const from = path.relative(path.join(dir, 'demo'), f);
+      if (!from.includes('generated')) assert.equal(read(f), read(path.join(root, from)), from);
+      for (const m of read(f).matchAll(/^(?:import|export)[^;]* from '([^']+)'/gm)) assert.ok(m[1].startsWith('.') && fs.existsSync(path.join(path.dirname(f), m[1])), from + ' ' + m[1]);
+    }
+    assert.ok(fs.existsSync(path.join(dir, 'demo/src/demo/generated/sql-wasm.wasm')) && /MIT/.test(get('demo/src/demo/generated/sql.js-LICENSE')));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

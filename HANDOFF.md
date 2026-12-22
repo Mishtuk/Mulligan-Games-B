@@ -11,7 +11,7 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 |---|---|---|---|---|
 | 01 | Three competing Home pages (running) | 3 designers, jury, judge | - | Judge names one winner and what to take from the others |
 | 02 | [x] Managers' back end (accepted 2026-12-21, D20) | coder | - | Every admin route refuses strangers and hostile text in tests; a change shows in `/api/live` and the log |
-| 03 | Demo mode for the preview (written) | coder | 02 | The same calls give the same answers in the demo and the Worker; no demo code in the real build |
+| 03 | Demo mode for the preview (advisor-checked, ready to send) | coder | 02 | The Worker's own code runs in the preview, an added item survives a reload, and the real build has no demo code (D21) |
 | 04 | Data refresh from `docs/research/refresh-2026-12-21.md` | coder | 01 (designers read these files now) | Past nights gone, cEDH and championship dates, Discord and new sets in; an event without a time breaks nothing |
 | 05 | Design system: DESIGN.md, every page and admin screen | designer | 01 | A coder can build any page from it without asking; both themes measured at 4.5:1 |
 | 06 | Words for every page and message | writer, with designer | 05 | No page needs a made-up line; every fact has a source |
