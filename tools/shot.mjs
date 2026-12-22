@@ -57,3 +57,4 @@ try {
     await page.close();
   }
 } finally { await browser.quit(); server.close(); }
+process.exit(0); // the page-load timeouts would otherwise hold the process open for seconds
