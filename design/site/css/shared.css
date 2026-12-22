@@ -9,11 +9,18 @@ summary { cursor: pointer; }
 .field small[hidden] { display: none; }
 .field select { appearance: none; padding-right: 2.6rem; text-overflow: ellipsis; background: #fff linear-gradient(var(--on-paper), var(--on-paper)) no-repeat right 1rem center / 0 0; }
 .pick-one > select { grid-area: 2 / 1; } .pick-one::after { content: ""; grid-area: 2 / 1; place-self: center end; margin-right: 1rem; width: .9rem; height: .55rem; background: var(--on-paper); clip-path: polygon(0 0, 100% 0, 50% 100%); pointer-events: none; }
+/* a ruled pad: one card or set on a line */
+.ruled textarea { field-sizing: content; max-height: 70svh; border-width: 0 0 2px; padding: 0 .4rem; min-height: 14rem; line-height: 2rem; background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--paper-rule) calc(2rem - 1px) 2rem) local; font-size: 1.25rem; font-weight: 600; } .ruled.bad textarea { border-width: 2px; }
+/* a row of answers, one is ticked */
+.tick { border: 0; padding: 0; margin-inline: 0; display: grid; gap: .8rem; min-width: 0; } .tick legend { padding: 0; } .tick small { grid-column: 1 / -1; } .tick label { position: relative; display: block; }
+.tick input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; margin: 0; cursor: pointer; } .tick label span { display: flex; align-items: center; gap: .7rem; min-height: 4.6rem; padding: .6rem 1rem; font: 400 1.5rem/1 var(--display); background: #fff; border: 2px solid var(--on-paper); } .tick label span::before { content: ""; flex: none; width: 1.25rem; height: 1.25rem; border: 2px solid currentColor; border-radius: 50%; } .tick input:checked + span { background: var(--ink); color: var(--bone); } .tick input:checked + span::before { background: radial-gradient(circle, var(--main) 0 45%, transparent 48%); } .tick input:focus-visible + span { outline: 3px solid var(--on-paper); outline-offset: 3px; } .tick.bad label span { border-color: #a8240f; }
+.people { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; } .people legend { font-weight: 700; margin-bottom: .3rem; } .people label span { justify-content: center; min-height: 3.6rem; padding: .3rem; } .people label span::before { display: none; } .people small { color: var(--on-paper); font-weight: 700; } .people small:empty { display: none; }
+.field label span { font-weight: 400; }
 .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* The spam check draws itself in here when it wants a tap: 300 by 65, also inside a 288px column */
 .robot { display: grid; place-items: center; width: 300px; height: 65px; margin: 1.2rem calc((min(100%, 300px) - 300px) / 2) 0; border: 2px dashed var(--paper-dim); color: var(--paper-dim); font-size: 1rem; }
 .msg { overflow-wrap: anywhere; } .msg a { font-weight: 700; } .msg:focus { outline: none; } .said b + span { display: block; }
-.sent { padding: 1.8rem 1.6rem 1.2rem; margin-top: 1.6rem; } .sent b { font-size: 2.25rem; line-height: 1; margin-bottom: .6rem; } .sent p + p { margin-top: .5rem; } .sent .all { border: 0; background: none; padding: 0; margin-top: .4rem; text-decoration: underline; text-underline-offset: .2em; }
+.sent { padding: 1.8rem 1.6rem 1.2rem; margin-top: 1.6rem; } .sent b { font-size: 2.25rem; line-height: 1; margin-bottom: .6rem; } .sent p + p { margin-top: .5rem; } .sent .all { display: flex; align-items: center; width: fit-content; min-height: 3rem; border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: .2em; }
 
 /* ---------- Lists that are filled in later: loading, empty, failed ---------- */
 .none { max-width: 34rem; } .none b { display: block; font: 400 clamp(1.75rem, 3.4cqi, 2.75rem)/1 var(--display); margin-bottom: .6rem; text-wrap: balance; overflow-wrap: anywhere; } .none .btn { margin-top: 1rem; } .none .btn + .all { margin-left: 1.2rem; }

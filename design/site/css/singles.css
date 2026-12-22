@@ -3,6 +3,8 @@
 .look h1 { font-size: clamp(3.4rem, 15.6cqi, 14rem); line-height: .86; } .look h1 label { display: block; }
 .look input { display: block; width: 100%; margin-top: 1.2rem; min-height: 4.2rem; padding: .3rem .9rem; border: 3px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font: 400 clamp(1.75rem, 5cqi, 4.5rem)/1.1 var(--display); } .look input:focus-visible { outline-color: var(--ink); }
 .picks { display: flex; flex-wrap: wrap; gap: 0 1.2rem; margin: .5rem 0 0; } .picks button { min-height: 3rem; min-width: 3rem; padding: 0; border: 0; background: none; font: 400 1.25rem/1 var(--display); } .picks button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: .2em; text-underline-offset: .3em; } .picks button:hover { text-decoration: underline; text-underline-offset: .3em; }
+/* waiting: is there anything to search? The row keeps its place. bare: nothing is listed, the field leads to the want list. */
+.waiting .picks { visibility: hidden; } .bare .picks, form:not(.bare) > .to-want { display: none; } .to-want { margin-top: 1rem; }
 .found { position: relative; margin-top: -2cqi; padding: calc(2cqi + 1.2rem) var(--gut) 4rem; min-height: 60svh; clip-path: polygon(0 1.4cqi, 71% 0, 100% 1.9cqi, 100% 100%, 0 100%); } .found:focus { outline: none; } #tally { font-weight: 700; min-height: 1.7rem; margin-bottom: .6rem; }
 .found .btn { margin-top: 1.6rem; } .found .none { padding-top: 1rem; } .found .none .all { margin: .6rem 0 0; border: 0; background: none; padding: 0; color: var(--paper-link); text-decoration: underline; text-underline-offset: .2em; } .found .bones { padding-top: .6rem; }
 /* phone: name and price on the first line, the rest under them */

@@ -2,7 +2,7 @@
 import { fmtTime } from '/public/js/hours.js';
 import { isOut } from '/public/js/releases.js';
 import { draw, icon, inkFor, layers, suitOf, suitOfGame, suitsOf } from './art.js';
-import { dayParts, fold, joins, money, seatHref, seatText, seatWord, state } from './nights.js';
+import { dayParts, fold, joins, money, seatHref, rest, seatText, seatWord, state } from './nights.js';
 
 const tpl = document.getElementById('card-t');
 export const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -38,9 +38,9 @@ export function dayCards(week, min) {
   let left = ''; const used = {};
   return week.map((d) => {
     const today = d.i === 0, when = d.name + ', ' + d.mon + ' ' + d.dom;
-    if (!d.hours && !d.events.length) {
+    if (d.shut) {
       const back = [...week.slice(d.i + 1), ...week].find((x) => x.hours), first = back?.events.find((e) => !e.cancelled); left = 'night';
-      return card({ cls: 'shut', ink: 'night', top: d.short, big: d.dom, art: [['s-closed']], lead: d.name + 's we rest', note: back ? 'Back on ' + back.name + ' at ' + fmtTime(back.hours.open) + (first ? ' with ' + first.title + '.' : '.') : '', foot: 'Closed ' + d.name, pick: 'Pick up ' + when + ', closed', tag: [d.short + ' ' + d.dom, 'Closed'] });
+      return card({ cls: 'shut', ink: 'night', top: d.short, big: d.dom, art: [['s-closed']], lead: rest(d), note: back ? 'Back on ' + back.name + ' at ' + fmtTime(back.hours.open) + (first ? ' with ' + first.title + '.' : '.') : '', foot: 'Closed ' + d.name, pick: 'Pick up ' + when + ', closed', tag: [d.short + ' ' + d.dom, 'Closed'] });
     }
     const suits = suitsOf(d.events), lead = suits[0] ?? 'fan'; let ink = inkFor(lead, [left]);
     if (used[ink]) { const other = inkFor(lead, [left, ink]); if (!used[other]) ink = other; }

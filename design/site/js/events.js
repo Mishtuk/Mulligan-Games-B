@@ -74,15 +74,22 @@ function drawNights(id = select.value) {
   select.replaceChildren(select.options[0], ...groups.filter((g) => g.children.length)); select.value = list.some(({ e }) => e.id === id) ? id : ''; drawMine();
 }
 function drawMine() {
-  const hit = openNights().find(({ e }) => e.id === select.value), old = mine.firstElementChild; if (old && old.dataset.id === select.value) return;
-  const c = dayCards([{ ...(hit?.d ?? weeks[0][0]), i: hit?.d === weeks[0][0] ? 0 : 2, hours: { open: '14:00', close: '22:00' }, events: hit ? [hit.e] : [] }], min)[0], q = (s) => c.querySelector(s);
+  const hit = openNights().find(({ e }) => e.id === select.value), old = mine.firstElementChild; sayParty(); if (old && old.dataset.id === select.value) return;
+  const c = dayCards([{ ...(hit?.d ?? weeks[0][0]), i: hit?.d === weeks[0][0] ? 0 : 2, shut: false, hours: { open: '14:00', close: '22:00' }, events: hit ? [hit.e] : [] }], min)[0], q = (s) => c.querySelector(s);
   q('.pick')?.remove(); q('.sheen').remove(); q('.foot')?.remove(); q('.tag')?.remove(); for (const a of c.querySelectorAll('.seat')) a.remove(); c.dataset.id = select.value;
   mine.replaceChildren(c); c.classList.add('off'); mine.offsetWidth; if (hit) c.classList.remove('off');
-  $('#signup [type=submit]').textContent = hit?.e.seats_left === 0 ? 'Join the waitlist' : 'Hold my seat'; // full: say so before you send
 }
+// A party that does not fit is told before it sends: how many are left, and that the button now joins the waitlist.
+const people = () => +$('[name=people]:checked').value;
+function sayParty() {
+  const n = people(), left = night()?.e.seats_left ?? Infinity, note = $('.people small'), over = n > left;
+  note.textContent = !over || !left ? '' : (left === 1 ? '1 seat left. Choose 1' : left + ' seats left. Choose ' + left) + ', or join the waitlist for all ' + n + '.';
+  $('#signup [type=submit]').textContent = over ? 'Join the waitlist' : n > 1 ? 'Hold my seats' : 'Hold my seat';
+}
+for (const r of $$('[name=people]')) r.addEventListener('change', sayParty);
 const night = () => openNights().find(({ e }) => e.id === select.value);
-const seatForm = startForm($('#signup'), { reset: () => drawNights(''), done: ({ waitlist }) => { const { e, d } = night(), when = d.name + ', ' + d.mon + ' ' + d.dom + (e.time ? ' at ' + fmtTime(e.time) : '');
-  return waitlist ? ['You are on the waitlist', e.title + ', ' + when + '.', 'If a seat opens we write to you, in the order people signed up.'] : ['Your seat is held', e.title + ', ' + when + '.', (money(e.fee_cents) ? money(e.fee_cents) + ' at the counter. ' : '') + 'Give your name when you come in.']; } });
+const seatForm = startForm($('#signup'), { reset: () => drawNights(''), done: ({ waitlist, data }) => { const { e, d } = night(), n = +data.get('people'), many = n > 1 ? n + ' seats: ' : '1 seat: ', when = d.name + ', ' + d.mon + ' ' + d.dom + (e.time ? ' at ' + fmtTime(e.time) : '');
+  return waitlist ? ['You are on the waitlist', many + e.title + ', ' + when + '.', (n > 1 ? 'If ' + n + ' seats open' : 'If a seat opens') + ' we write to you, in the order people signed up.'] : [n > 1 ? 'Your seats are held' : 'Your seat is held', many + e.title + ', ' + when + '.', (e.fee_cents ? money(e.fee_cents) + (n > 1 ? ' each' : '') + ' at the counter. ' : '') + 'Give your name when you come in.']; } });
 select.addEventListener('change', () => { $('#not-that').hidden = true; drawMine(); });
 function pickNight(id) { drawNights(id); $('#not-that').hidden = !!select.value; if (select.value) seatForm.mark(select, ''); $('#signup').hidden = false; $('#signup-sent').hidden = true; goTo($('#seat-h')); }
 document.addEventListener('click', (ev) => {
@@ -92,14 +99,14 @@ document.addEventListener('click', (ev) => {
 });
 $('#no-night button').addEventListener('click', () => { choose(''); $('.suits button').focus(); });
 
-function draw(rows) {
-  weeks = [0, 1, 2, 3].map((w) => sevenDays(rows, week7, tz, new Date(+at + w * 7 * 864e5))); $('.teach').textContent = teacher(rows, today);
+function draw(rows, days) {
+  weeks = [0, 1, 2, 3].map((w) => sevenDays(rows, week7, tz, new Date(+at + w * 7 * 864e5), days)); $('.teach').textContent = teacher(rows, today);
   drawSuits(); drawCards(); drawList(); drawAfter(); drawNone(); drawNights();
 }
 draw(builtIn(events, tz, at));
 const champs = champCards(events.oneoffs, today); $('.climb').hidden = !champs.length; $('.stairs').replaceChildren(...champs); const n = events.oneoffs.filter((e) => e.date >= today).length;
 $('.climb .words p').textContent = (n === 1 ? 'One date' : (['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n - 2] ?? n) + ' dates') + ' at our own tables. Register ahead on TopDeck.';
 live().then(({ ok, data }) => {
-  if (ok) { draw(data.events); drawSale(data.sales, today); } $('#check').hidden = ok; checkTheme();
+  if (ok) { draw(data.events, data.days); drawSale(data.sales, today); } $('#check').hidden = ok; checkTheme();
   if (first && url.has('night')) pickNight(url.get('night')); first = false;
 });

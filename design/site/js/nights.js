@@ -14,10 +14,15 @@ export function builtIn(data, tz, now, days = 28) {
       fee_cents: e.fee === null || e.fee === undefined ? null : Math.round(e.fee * 100), seats: e.cap ?? null, seats_left: null, signup_url: e.signup ?? '', cancelled: false })); }).flat();
 }
 
-export function sevenDays(rows, hours, tz, now) {
+export const nextDates = (from, n) => Array.from({ length: n }, (_, i) => { const t = new Date(Date.parse(from + 'T12:00:00Z') + i * 864e5); return { date: t.toISOString().slice(0, 10), day: t.getUTCDay() }; });
+// The hours of one date. days = dates with their own hours, { date, open, close }, both empty = closed. Such a date wins over the usual hours.
+export const dayHours = (hours, days, date) => { const d = days.find((x) => x.date === date); return d ? (d.open ? { open: d.open, close: d.close } : null) : hours[new Date(date + 'T12:00:00Z').getUTCDay()]; };
+
+// shut = nobody is there that day. typed = the date has its own hours.
+export function sevenDays(rows, hours, tz, now, days = []) {
   const today = zoned(tz, now).date, start = Date.parse(today + 'T17:00:00Z');
-  return Array.from({ length: 7 }, (_, i) => { const at = new Date(start + i * 864e5), date = at.toISOString().slice(0, 10), day = at.getUTCDay();
-    return { date, day, i, name: DAYS[day], short: DAY_SHORT[day], ...dayParts(date), hours: hours[day], open: hoursText(hours[day]), events: rows.filter((e) => e.date === date).sort(byTime) }; });
+  return Array.from({ length: 7 }, (_, i) => { const at = new Date(start + i * 864e5), date = at.toISOString().slice(0, 10), day = at.getUTCDay(), h = dayHours(hours, days, date), events = rows.filter((e) => e.date === date).sort(byTime);
+    return { date, day, i, name: DAYS[day], short: DAY_SHORT[day], ...dayParts(date), hours: h, open: hoursText(h), events, typed: days.some((x) => x.date === date), shut: !h && events.every((e) => e.cancelled) }; });
 }
 
 // Which stage is this night at? 'off' cancelled, 'on' started in the last four hours, 'past' before that, 'full', or 'free' to join.
@@ -37,6 +42,8 @@ export const seatWord = (e) => { const u = outside(e); return u ? (/(^|\.)topdec
 
 const NB = String.fromCharCode(160); // keeps "at 6" on one line
 const clock = (t) => (mins(t) >= 1020 ? 'tonight at' + NB + fmtTime(t).replace('pm', '') : 'today at' + NB + fmtTime(t));
+// "Mondays we rest" is a habit. A date that is typed as closed is only that date.
+export const rest = (d) => (!d.typed ? d.name + 's we rest' : d.i ? 'Closed' : 'Closed today');
 // { say, more, event, go } for the hero: the next thing you can still join, then what is already going. With no event left, go says the shop is open.
 export function tonight(week, min) {
   const [day] = week, on = day.events.filter((e) => state(e, true, min) === 'on'), next = day.events.find((e) => ['free', 'full'].includes(state(e, true, min)));
@@ -47,7 +54,7 @@ export function tonight(week, min) {
     return { event: next, say: next.title.length > 34 ? when[0].toUpperCase() + when.slice(1) + ': ' + next.title : next.title + ' ' + when, more: [facts && facts + '.', !joins(next) && 'Just come in.', seats === 'full' && 'Full, with a waitlist.', ...going, ...off].filter(Boolean).join(' ') }; }
   if (next) return { event: next, say: next.title + ' today', more: ['Start time to be announced.', !joins(next) && 'Just come in.', ...going, ...off].filter(Boolean).join(' ') };
   if (!day.hours) { const back = week.find((d) => d.i && d.hours), first = back?.events.find((e) => !e.cancelled);
-    return { event: null, say: day.name + 's we rest', more: back ? 'Back on ' + back.name + ' at ' + fmtTime(back.hours.open) + (first ? ' with ' + first.title + '.' : '.') : '' }; }
+    return { event: null, say: rest(day), more: back ? 'Back on ' + back.name + ' at ' + fmtTime(back.hours.open) + (first ? ' with ' + first.title + '.' : '.') : '' }; }
   if (on.length) return { event: null, go: true, say: on[0].title + ' is on now', more: ['Come in and join.', ...off].join(' ') };
   return { event: null, go: true, say: 'Free play tonight', more: [...off, 'Nothing is booked, so the tables are yours until ' + fmtTime(day.hours.close) + '.'].join(' ') };
 }

@@ -29,10 +29,11 @@
 <!-- /shared header -->
 
 <main>
-<section class="look ink-yellow" aria-labelledby="look-h"><form id="look" role="search" action="/shop/singles/" method="get">
+<section class="look ink-yellow" aria-labelledby="look-h"><form id="look" class="waiting" role="search" action="/shop/singles/" method="get">
     <h1 id="look-h"><label for="q">Which card?</label></h1>
     <input class="needs-js" id="q" name="q" type="search" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-describedby="tally">
     <div class="picks needs-js" role="group" aria-label="Game"><button type="button" aria-pressed="true" data-game="">Every game</button><button type="button" aria-pressed="false" data-game="magic">Magic</button><button type="button" aria-pressed="false" data-game="pokemon">Pokemon</button><button type="button" aria-pressed="false" data-game="one-piece">One Piece</button><button type="button" aria-pressed="false" data-game="riftbound">Riftbound</button><button type="button" aria-pressed="false" data-game="hololive">Hololive</button></div>
+    <button class="btn dark to-want needs-js" type="submit">Put it on my want list</button>
   </form></section>
   <section class="found paper" id="found" tabindex="-1" aria-label="Singles">
     <p class="no-js msg ink-yellow"><b>Ask us instead</b>This search needs JavaScript. Ask at the counter or message us on <a href="https://www.instagram.com/mulligangames/">Instagram</a>.</p>

@@ -1,5 +1,5 @@
 // The only place with test rows. The coder points the pages at api.js (live, stock, send) and the real clock instead, and deletes this file.
-// ?case=busy|long|empty|closed|cancelled|full|notime|sale|nolive|picture|few    ?text=200 doubles the root text size.   ?day=2027-09-01 is that afternoon.
+// ?case=busy|long|empty|closed|cancelled|full|two|notime|sale|nolive|days|picture|few    ?text=200 doubles the root text size.   ?day=2027-09-01 is that afternoon.
 // Stock and singles: ?case=stock|many|loading|failed    A night for a set: event    Forms: sending|refused|slow|offline|waitlist|robot|blocked    Two at once: ?case=full,offline
 import { eventsToday } from '/public/js/hours.js';
 
@@ -33,6 +33,7 @@ if (is('long')) {
 if (is('empty')) events = events.filter((e) => e.date !== sat);
 if (is('cancelled')) draft().cancelled = true;
 if (is('full')) draft().seats_left = 0;
+if (is('two')) draft().seats_left = 2;
 if (is('notime')) { events = events.filter((e) => e.date !== sat); add(null, 'magic', 'Monthly cEDH Championship', { signup_url: 'https://topdeck.gg/event/mulligan-championship-series-monthly-january' }); }
 if (is('sale')) sales.push({ id: 'test-sale', title: 'Sample: winter sale', details: '10% off sleeves, deck boxes and dice', starts_on: '2026-12-26', ends_on: '2026-12-31' });
 
@@ -45,7 +46,11 @@ if (rel && is('few')) rel.textContent = JSON.stringify(JSON.parse(rel.textConten
 
 if (is('event')) add('14:00', 'magic', 'Star Trek Commander Party', { date: '2027-01-09', fee_cents: 500, seats: 32, seats_left: 20 });
 
-export const live = async () => (is('nolive') ? { ok: false, status: 0, data: {} } : { ok: true, status: 200, data: { events, sales } });
+// Dates with their own hours, both times empty = closed. The Worker sends a night outside them as cancelled; its own row does not change.
+const days = is('days') ? [{ date: '2026-12-27', open: '12:00', close: '17:00' }, { date: '2026-12-30', open: null, close: null }, { date: '2027-01-07', open: '12:00', close: '17:00' }] : [];
+for (const e of events) { const d = days.find((x) => x.date === e.date); if (d && (!d.open || (e.time && (e.time < d.open || e.time >= d.close)))) e.cancelled = true; }
+
+export const live = async () => (is('nolive') ? { ok: false, status: 0, data: {} } : { ok: true, status: 200, data: { events, sales, days } });
 
 // Rows in the shape of /api/stock. Plain view: nothing typed in yet, as on the first day.
 const item = (kind, game, name, more = {}) => ({ id: 'test-' + name, kind, game, name: 'Sample: ' + name, set_name: '', cond: '', foil: 0, price_cents: null, qty: 1, release_id: '', ...more });
@@ -60,6 +65,8 @@ export const stock = async () => (is('loading') ? new Promise(() => {}) : is('fa
 
 // One form sent. The answer is { ok, status, waitlist }: status 0 no connection, 429 too many tries, any other failure refused.
 // The coder's version: fetch('/api/' + form, { method: 'POST', body }), then read "sent" from the address the Worker sends you back to.
-export const send = async () => { if (is('sending')) return new Promise(() => {}); await new Promise((r) => setTimeout(r, 400)); return is('refused') ? { ok: false, status: 200 } : is('slow') ? { ok: false, status: 429 } : is('offline') ? { ok: false, status: 0 } : { ok: true, status: 200, waitlist: is('waitlist') || is('full') }; };
+export const send = async (form, data) => { if (is('sending')) return new Promise(() => {}); await new Promise((r) => setTimeout(r, 400)); return is('refused') ? { ok: false, status: 200 } : is('slow') ? { ok: false, status: 429 } : is('offline') ? { ok: false, status: 0 } : { ok: true, status: 200, waitlist: is('waitlist') || tooMany(data) }; };
+// A party sits together or waits together.
+const tooMany = (data) => { const e = events.find((x) => x.id === data.get('event_id')); return !!e && e.seats_left !== null && +data.get('people') > e.seats_left; };
 // The spam check: 'quiet' as usual, 'ask' when it wants a tap, 'blocked' when it did not load.
 export const spam = is('blocked') ? 'blocked' : is('robot') ? 'ask' : 'quiet';

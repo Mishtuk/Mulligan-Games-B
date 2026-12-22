@@ -7,7 +7,7 @@ import { DAY_SHORT } from '/public/js/hours.js';
 import { shownReleases } from '/public/js/releases.js';
 
 const { ok, data } = await live(), day = new Date(today + 'T12:00:00Z').getUTCDay(), bare = (c) => { for (const x of c.querySelectorAll('a, .pick, .sheen, .foot')) x.remove(); return c; };
-const [tonight] = ok ? dayCards(sevenDays(data.events, week7, tz, now()), min) : [], sets = shownReleases(read('releases-data'), today); let left = '';
+const [tonight] = ok ? dayCards(sevenDays(data.events, week7, tz, now(), data.days), min) : [], sets = shownReleases(read('releases-data'), today); let left = '';
 const deck = [
   tonight && [bare(tonight), 'See this week', '/events/'],
   ...sets.map((r) => [bare(releaseCard(r, today, (left = releaseInk(r, left)), false)), 'See this set', '/shop/' + encodeURIComponent(r.id) + '/', ', ' + r.headline]),

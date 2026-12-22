@@ -2,13 +2,13 @@
 import { live, stock } from './fixtures.js';
 import { $, $$, goTo, read, today } from './shell.js';
 import { el, pic, releaseCard, releaseInk } from './cards.js';
-import { startForm } from './forms.js';
+import { lineCount, startForm } from './forms.js';
 import { bones, go, itemRow, none } from './items.js';
 import { dayParts } from './nights.js';
 import { drawSale } from './week.js';
 import { isOut, shownReleases } from '/public/js/releases.js';
 
-const rows = read('releases-data'), boxes = read('boxes-data'), shown = shownReleases(rows, today), url = new URLSearchParams(location.search);
+const rows = read('releases-data'), sets = read('sets-data'), shown = shownReleases(rows, today), url = new URLSearchParams(location.search);
 const GAMES = Object.fromEntries([...$('#f-game').options].slice(1).map((o) => [o.value, o.textContent]));
 /* ---------- shelves: what is out first, then what comes next; a set without a box stands there as a card ---------- */
 for (const shelf of $$('.shelf')) {
@@ -31,21 +31,23 @@ async function drawStock() {
     ul.append(...list.map(itemRow)); return s; }),
     go('all', singles ? 'See ' + singles + (singles === 1 ? ' single' : ' singles') : 'Search singles', '/shop/singles/'));
 }
+// The page above gets shorter or longer when the list and the fonts arrive. Until the visitor does something, the place we sent them to stays where it was.
+let aim = null; new ResizeObserver(() => aim?.()).observe($('main')); for (const t of ['wheel', 'pointerdown', 'keydown']) addEventListener(t, () => { aim = null; }, { passive: true });
+function land(n, block = 'start') { goTo(n, block); aim = () => n.scrollIntoView({ block }); }
 drawStock();
 /* ---------- want list, and holding a set ---------- */
-const lines = $('#f-cards'), held = $('.held'), count = (s) => s.split('\n').filter((l) => l.trim()).length;
-const form = startForm($('#request'), { reset: () => held.replaceChildren(), done: ({ data }) => ['We have your list', count(data.get('cards')) === 1 ? 'We write to you at ' + data.get('email') + ' if we have it.' : count(data.get('cards')) + ' lines. We write to you at ' + data.get('email') + ' about the ones we have.', 'Want to know today? Ask at the counter.'] });
-const name = (r) => $('[data-set="' + r.id + '"] h3')?.textContent ?? r.name;
+const lines = $('#f-cards'), held = $('.held');
+const form = startForm($('#request'), { reset: () => held.replaceChildren(), done: ({ data }) => ['We have your list', lineCount(data.get('cards')) === 1 ? 'We write to you at ' + data.get('email') + ' if we have it.' : lineCount(data.get('cards')) + ' lines. We write to you at ' + data.get('email') + ' about the ones we have.', 'Want to know today? Ask at the counter.'] });
 // Only a set we know fills the box. Its words come from our own data, never from the address.
 function hold(id, boxId) {
-  const r = shown.find((x) => x.id === id), b = r && Object.hasOwn(boxes[r.id] ?? {}, boxId ?? '') ? boxes[r.id][boxId] : ''; $('#not-that').hidden = !!r; $('#request').hidden = false; $('#request-sent').hidden = true;
+  const r = shown.find((x) => x.id === id), { name, boxes } = (r && sets[r.id]) ?? {}, b = r && Object.hasOwn(boxes, boxId ?? '') ? boxes[boxId] : ''; $('#not-that').hidden = !!r; $('#request').hidden = false; $('#request-sent').hidden = true;
   if (r) {
-    const line = 'Hold one: ' + (b || GAMES[r.gameId] + ', ' + name(r)), old = lines.value.trimEnd(); if (!old.split('\n').includes(line)) lines.value = (old ? old + '\n' : '') + line; $('#f-game').value = r.gameId; form.mark(lines, ''); form.mark($('#f-game'), '');
+    const line = 'Hold one: ' + (b || GAMES[r.gameId] + ', ' + name), old = lines.value.trimEnd(); if (!old.split('\n').includes(line)) lines.value = (old ? old + '\n' : '') + line; $('#f-game').value = r.gameId; form.mark(lines, ''); form.mark($('#f-game'), '');
     let x; if (r.product) { x = el('li', 'held-box'); const i = el('img'); i.sizes = '40vw'; i.alt = ''; i.width = r.product.width; i.height = r.product.height; Object.assign(i, pic(r.product)); x.append(i); } else { x = releaseCard(r, today, releaseInk(r, ''), false); x.querySelector('.foot')?.remove(); } held.replaceChildren(x);
   }
-  $('#want-h').textContent = r ? 'Hold ' + (b || name(r)) + ' for me' : 'Tell us what you are after'; goTo(r ? $('#want-h') : lines, r ? 'start' : 'center');
+  $('#want-h').textContent = r ? 'Hold ' + (b || name) + ' for me' : 'Tell us what you are after'; if (r) land($('#want-h')); else land(lines, 'center');
 }
 document.addEventListener('click', (e) => { const a = e.target.closest('a[href*="/shop/?hold="]'); if (a) { e.preventDefault(); const q = new URL(a.href).searchParams; hold(q.get('hold'), q.get('box')); } });
-if (url.get('want')) { lines.value = url.get('want').slice(0, 100); goTo($('#want-h')); }
+if (url.has('want')) { lines.value = url.get('want').slice(0, 100); land($('#want-h')); }
 if (url.has('hold')) hold(url.get('hold'), url.get('box'));
 live().then(({ ok, data }) => { if (ok) drawSale(data.sales, today); });

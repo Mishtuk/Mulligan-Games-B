@@ -24,10 +24,9 @@ html:not(.js) .no-box { grid-template-columns: minmax(0, 1fr); clip-path: none; 
 .counter .all { color: var(--paper-link); }
 
 /* ---------- Want list: a ruled pad ---------- */
-.want { padding: 3.5rem var(--gut) 3rem; scroll-margin-top: 1rem; } .pitch p { margin-top: 1rem; max-width: 27rem; } #want-h:focus { outline: none; }
+.want { padding: 3.5rem var(--gut) 3rem; scroll-margin-top: 1rem; } .pitch p { margin-top: 1rem; max-width: 27rem; } #want-h { scroll-margin-top: 1rem; } #want-h:focus { outline: none; }
 .pad { margin-top: 2rem; filter: drop-shadow(0 1.2rem 1.6rem var(--shade)); } .pad .paper { padding: 1.6rem clamp(1rem, 5cqi, 2.8rem) 2.4rem; clip-path: polygon(0 .9rem, 42% 0, 100% 1.2rem, 99% 100%, .8% calc(100% - .8rem)); }
-.ruled textarea { border-width: 0 0 2px; padding: 0 .4rem; min-height: 14rem; line-height: 2rem; background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--paper-rule) calc(2rem - 1px) 2rem) local; font-size: 1.25rem; font-weight: 600; } .ruled.bad textarea { border-width: 2px; }
-.held { margin-top: 1.4rem; } .held:empty { display: none; } .held .card { --cw: 11rem; rotate: -4deg; margin: 0 auto; } .held .back { display: none; } .held-box img { width: auto; max-height: 13rem; margin: 0 auto; filter: drop-shadow(0 .4rem .3rem rgb(0 0 0 / .5)); }
+.held { margin-top: 1.4rem; } .held:empty { display: none; } .held .card { --cw: min(11rem, 78cqi); rotate: -4deg; margin: 0 auto; } .held .back { display: none; } .held-box img { width: auto; max-height: 13rem; margin: 0 auto; filter: drop-shadow(0 .4rem .3rem rgb(0 0 0 / .5)); }
 .pics { padding: 0 var(--gut) 1.4rem; max-width: 60rem; color: var(--dim); }
 
 @container page (max-width: 19rem) { .find-row, .good { display: block; } .find input { width: 100%; border-right: 2px solid; } .find .btn { margin-top: .5rem; } .on-edge img { max-height: 60cqi; } .on-edge .card { --cw: 44cqi; } .no-box .on-edge { min-height: 61.5cqi; } .good .words { position: relative; padding-top: 1.5rem; } .good::before { height: auto; top: 40%; } .lot li { grid-template-columns: minmax(0, 1fr); gap: .1rem; } .cost, .left { text-align: left; } }

@@ -10,9 +10,9 @@ export function drawWeek(week, min) {
   const notes = document.querySelector('.notes');
   $('week').replaceChildren(...week.map((d) => {
     const li = $('day-t').content.firstElementChild.cloneNode(true), q = (s) => li.querySelector(s), today = d.i === 0;
-    li.id = 'day-' + d.date; li.classList.toggle('today', today); li.classList.toggle('shut', !d.hours && !d.events.length);
+    li.id = 'day-' + d.date; li.classList.toggle('today', today); li.classList.toggle('shut', d.shut);
     q('.dow').textContent = today ? 'Tonight' : d.name; q('.when').textContent = (today ? d.name + ', ' : '') + d.mon + ' ' + d.dom; q('.open').textContent = today && d.hours ? 'Open ' + d.open : '';
-    if (!d.events.length) { const p = document.createElement('p'); p.className = 'rest'; p.textContent = d.hours ? 'Free play. Come in and use a table.' : rest++ ? 'Closed too' : 'Closed'; q('.rows').replaceWith(p); if (d.hours) rest = 0; return li; }
+    if (d.shut || !d.events.length) { const p = document.createElement('p'); p.className = 'rest'; p.textContent = d.hours ? 'Free play. Come in and use a table.' : rest++ ? 'Closed too' : 'Closed'; q('.rows').replaceWith(p); if (d.hours) rest = 0; return li; }
     rest = 0;
     q('.rows').replaceChildren(...d.events.map((e) => {
       const r = $('row-t').content.firstElementChild.cloneNode(true), at = (s) => r.querySelector(s), s = state(e, today, min), suit = suitOf(e);

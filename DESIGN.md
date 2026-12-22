@@ -158,7 +158,8 @@ One test decides the last column everywhere, `takesSeats` in `js/nights.js`: a s
 - Closed days take one line.
 - No price in the data means no price on the page. The note under the list says to ask.
 - `.sale` is one line above the list and leaves no gap when there is none.
-- `.check` ("Nights can change") shows until live events have loaded.
+- `.check` ("Nights can change") shows until live events have loaded. The holiday line is a second `.check` with `data-from` and `data-until`, beside "This week". It goes when every open day left in those dates has hours of its own.
+- **A date with its own hours** wins over the usual ones: header, hero, cards, list and table. Closed looks like any closed day; its title is "Closed" or "Closed today", because "Mondays we rest" is a habit. Other hours stand where the hours stand, and a night outside them says "Cancelled". In `.hours` such a row has its date in `small`; dates after the seven go in `.other-days` under it on Visit. `?case=days`.
 - With scripts off the same list names weekdays only: no date, no "tonight".
 
 ## Release stage
@@ -205,14 +206,16 @@ Always on `.paper`, one column (the postcard on Visit is the one with two), `.fi
 | field wrong | `.field.bad` | red edge, bold help that says how to fix it | |
 | sending | `.btn[aria-disabled="true"]` | grey paper slab, "Sending" | `sending` |
 | sent | `.sent.msg.ink-lime` | takes the place of the form: what we have, what happens next, a way to send another | |
-| on the waitlist (seat) | `.sent.msg.ink-yellow` | "You are on the waitlist" | `waitlist`, `full` |
+| on the waitlist (seat) | `.sent.msg.ink-yellow` | "You are on the waitlist", with the number of seats | `waitlist`, `full`, `two` |
 | refused or failed | `.said.msg.ink-red` | above the button, takes focus, the form stays filled in | `refused`, `slow` |
 | no connection | `.said.msg.ink-red` | "No connection" | `offline` |
 | spam check wants a tap | `.robot` | 300 by 65, above the button | `robot` |
 | spam check blocked | `.shut-out.msg.ink-yellow` | takes the place of the button, the typed text stays | `blocked` |
 | scripts off | `.no-js.msg.ink-yellow` | takes the place of all fields and the button | |
 
-`.field.pick-one` is a select with its own arrow. `.hp` is the trap field for robots.
+`.field.pick-one` is a select with its own arrow. `.field.tick` is a row of answers of which one is ticked: cash or credit, and `.people`, how many seats, 1 to 4. `.field.ruled` is the pad for a list, one card or set on a line; it grows to 70% of the screen, then scrolls.
+
+More seats than are left: the line under `.people` says how many there are and the button says "Join the waitlist", before anything is sent (`two`). A full night only changes the button. `.sent` has room for one link between its lines and "Hold another seat". `.hp` is the trap field for robots.
 
 ## Lists the store fills in
 
@@ -222,14 +225,14 @@ Stock, singles and the stock on a set's page. A name is plain text, a price is t
 |---|---|---|---|
 | loading | `.bones` | cut strips of paper and "Getting the list." Nothing moves | `loading` |
 | loaded | `.lot` (Shop, a set), `table.singles` | hairline rows: name, price or "Ask at the counter", how many | `stock` |
-| empty | `.none` | a heading, one sentence, one button to the want list | |
+| empty | `.none` | a heading and one sentence. On Singles the yellow field changes (`#look.bare`): no game buttons, and its button puts the typed name on the want list | |
 | failed | `.none` | "The list did not load", Try again | `failed` |
 | very long | `.singles` | 50 rows, then "Show 50 more"; focus goes to the first new row | `many` |
 | no match | `.none` | the typed name, "Put it on my want list", "Show every card" | |
 
 On a set's page loading, empty and failed all read "Ask there what is on the shelf", so nothing has to appear or go away.
 
-Nights have the states of the card table above. On Events a filter that matches nothing shows `#no-night`: "No Pokemon this week." with the next date if there is one. `?case=busy|long|empty|closed|cancelled|full|notime|sale|nolive`.
+Nights have the states of the card table above. On Events a filter that matches nothing shows `#no-night`: "No Pokemon this week." with the next date if there is one. `?case=busy|long|empty|closed|cancelled|full|two|notime|sale|nolive|days`.
 
 ## Picture slots
 
@@ -260,23 +263,23 @@ Anything that moves by itself has a visible Pause and stops on hover and focus. 
 
 ## Inner pages
 
-Every page but Home loads `js/shell.js` first: the open line, the current page in the menu (`aria-current`, underlined) and the theme button. Header, footer and theme button are the same bytes on every page.
+Every page loads `js/shell.js` first: the open line, the hours table, the holiday line, the current page in the menu (`aria-current`, underlined) and the theme button. Header, footer and theme button are the same bytes on every page.
 
 | Page | One big thing | Ground | Parts, in `css/<page>.css` |
 |---|---|---|---|
 | Events | seven open cards in a row | table, paper, red steps | `.deal` cards, `.suits` filter, the week list with `.cal`, `.week-after` three weeks in small print, `.climb .stairs` championships on steps, `.your-night` the card that turns when you pick a night |
-| Shop | boxes standing on five shelves | one ink a game | `.shelf`, `.good` with `.on-edge`, `.no-box` a card tucked behind the edge, `.counter` stock, `.pad` the ruled want list |
+| Shop | boxes standing on five shelves | one ink a game | `.shelf`, `.good` with `.on-edge`, `.no-box` a card tucked behind the edge, `.counter` stock, `.pad` the want list |
 | Singles | one slot to type in | yellow, then paper | `.look`, `.picks` games, `.found`, `table.singles` |
 | A set | the box, wider than the text | the game's ink, then paper | `.one`, `.title` (`.mid`, `.long` by length), `.thing`, `.ledge`, `.as-card` when there is no picture, `.boxes` and `.count` what is inside, `.small-fan` other sets |
-| Sell | a long box tipped out | orange, then paper | `.dump`, `.spill .loose`, `.longbox`, `.one-card` a line of the list, `.payout`, `.guide` five worn cards |
-| Visit | the number 445 | table, paper, blue | `.place`, `.today-card`, `.hours`, `.new`, `.postcard` with `.stamp` |
+| Sell | a long box tipped out | orange, then paper | `.dump`, `.spill .loose`, `.longbox`, `.slip` the list, `.payout`, `.guide` five worn cards: open beside the box from 60rem, one closed line under it on a phone |
+| Visit | the number 445 | table, paper, blue | `.place`, `.today-card`, `.hours`, `.other-days`, `.new`, `.postcard` with `.stamp` |
 | Privacy | one narrow sheet | table | `.kept` with the cat on its edge |
 | Not found | one card face down | table | `.lost`, `.deal`, `.mull` |
 | Managers' screens | rows | | same type, inks and suits. No fan, tilt or shuffle |
 
 - **Events on a phone:** the seven cards shrink to their corners (day, date, suits) and jump to the day in the list. Full cards from 40rem.
-- **A link to one night** is `/events/?night=<id>#seat`, to a set `/shop/?hold=<id>#hold-<id>` (with `&box=<product>` for one box). An id that is unknown, over, cancelled or a walk-in chooses nothing and says so. The id is never shown.
-- **A set** says nothing about contents we do not know. A count is a big number and its thing small under it; a line without a number is a note.
+- **A link to one night** is `/events/?night=<id>#seat`, to a set `/shop/?hold=<id>#hold-<id>` (with `&box=<product>` for one box). An id that is unknown, over, cancelled or a walk-in chooses nothing and says so. The id is never shown. The name of a set comes from the page's data, never from the drawn card. The page keeps the heading in place until the visitor does something.
+- **A set** says nothing about contents we do not know. A count is a big number and its thing small under it; a line without a number is a note. One bracket at the end of a line goes small; a line with brackets anywhere else stays whole.
 - **Shop on a laptop:** a ledge has room for a two-line name and a two-line date. A longer name in the data needs a look at 1024 and 1280.
 - **Names taken by `site.css`:** `.line .big .back .set .date .words .week`. A page that needs one of these words picks another.
 - **Events filter** by suit. A link can ask for a whole game with `?game=magic`; that game then gets its own button.
