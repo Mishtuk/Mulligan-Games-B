@@ -1,112 +1,110 @@
-# Design: Manager area ("Back office")
+# Design: managers' screens
 
-**Amended 2026-12-21: "Look" is void (D17, DESIGN.md will replace it); "Sign in", roles, item photos and bulk paste are cut (D19).**
-Owner 2026-11-20: managers sign in and make minute changes to events, sales and shop items, and see logs, without a developer. Users: busy non-technical staff, phone at the counter or laptop. Hard rules 1, 2, 3, 13 apply (escaped output, prepared statements, a test per form). Dark and light follow `docs/meeting/spec-dark.md`.
+Drawn as working pages in `design/site/admin/` on 2026-12-22 (order 05c). This file says what is there; when the two differ, the pages win.
+Users: shop staff with a phone in one hand and a customer in front of them, sometimes the counter computer. Hard rules 1, 2, 3 and 13 of CONTEXT.md apply.
+
+## Files
+| File | What |
+|---|---|
+| `index.html`, `events/`, `shop/`, `sales/`, `inbox/`, `log/` | One page each, final address `/admin/...`. The part between `<!-- shared shell -->` is the same in all six |
+| `admin.css` | Loads after `site.css`. Uses its type, inks, paper, buttons, fields and messages; adds rows, panes and the area bar |
+| `js/ui.js` | Page building (`h()`, text only), messages, questions, panes, forms, drafts |
+| `js/words.js` | Money, dates, chips and the log's sentences. No page code |
+| `js/night.js` | One night, open. Used by Today and Events |
+| `js/today.js` ... `js/log.js` | One per page |
+| `js/fixtures.js` | Stand-in for `api.js`, with the back end's field names. The only place with made-up rows. The coder deletes it |
+
+Forms and the stand-in both call `check()` from `public/js/rules.js`, so a limit lives in one place.
 
 ## Look
-Same tokens and fonts as the site (Titan One for page titles only, Atkinson body, Space Mono for numbers and ids). Calmer: `--bg` ground, `--card` panels, 2px `--line` borders (not 3), 3px shadow only on the primary button, 4px radius, 16px minimum text, 56px rows, 12px gutters. Logo top left on its sign plate, mono tab "BACK OFFICE" so it never reads as the public site. No images, no theme colours, no motion or transitions; toasts and dialogs appear instantly.
+- Site's type, inks and black table (light: its pale blue). Lists are flat rows on one strip of paper with a slightly cut edge.
+- No fan, tilt, shuffle, rotation, picture or chart. Only the logo is an image. Movement: a colour block grows a little under the pointer, the fold arrow turns, the theme button swaps sun and moon. None under reduced motion.
+- Orange = add. Red = takes something away from players. Black = everything else that is the main button. Underlined brown = quiet action.
+- A state is always a word. Open is plain text; Full yellow, Waiting blue, Cancelled red, Hidden black add a colour to the word.
+- Text 16px or more, targets 48px or more, contrast 4.5:1 or more in both themes.
 
 ## Shell
-- 390: top bar (logo, title, "Me" menu) and a fixed bottom nav of 5: Today, Events, Shop, Inbox, More (Sales, Sealed, Log, Sign out). 48px+ targets, label under icon, `aria-current="page"`. Page padding-bottom clears the nav.
-- 1280: left rail 220px with all 7 sections, content max 1040px, "View site" opens the public site in a new tab.
-- Skip link, one `h1` per screen, landmarks, 3px focus ring.
-
-## Demo mode banner (GitHub Pages preview)
-Sticky top bar, sky fill, `--line` bottom border, never dismissible: "DEMO MODE - changes stay in this browser. Nothing here goes to the live site." plus "Reset demo data" (confirm dialog). Sign-in shows the same words above the form and the hint "Demo sign-in: any name, password demo". Data lives in localStorage; the Log still works. Real mode shows no banner. Root has `data-mode="demo|live"` for tests.
-
-## Sign in
-Email and password, labelled, show-password toggle. Error: "That email or password is not right" (never says which). Lockout notice after 5 tries. "Forgot password: ask the owner" in v1. 8h idle timeout with a plain notice; unsaved forms keep a draft.
+- **Phone and tablet:** demo bar, logo, "See the website", theme button, page title with its Add button, the list, and a bar of six words at the bottom: Today, Events, Shop, Sales, Inbox (with the number waiting), Log. All six fit at 320px, so there is no "More" menu.
+- **From 64rem (1024px):** three columns. Areas down the left, the list in the middle, and what you open on the right, beside the list and not over it. When nothing is open the right column holds something useful: Today's three buttons and inbox counts, the weekly nights, the add form (Shop, Sales), Done (Inbox), the filters (Log).
+- Widths are container queries, so doubled text gets the phone layout. There the bottom bar stops sticking.
+- "Signed in as ..." closes each page. There is no sign-in page and no sign-out button of ours.
+- Skip link, one `h1`, landmarks, and the site's focus ring.
 
 ## Screens
-1. **Dashboard (Today)**: date and open hours; "Tonight" list (time, game, seats `6/8`, waitlist, Edit); "New in inbox" count cards (Want lists, Holds, Buylists, Sign-ups, Messages), each a link; Quick actions as big buttons: Add a single, Add an event, Add a sale, Open inbox; last 5 log lines.
-2. **Events**: grouped by week, sticky week header, Wed-first like the site (Mon/Tue show "Closed"). Row: time, game, title, seats, status chip (Open, Full, Waitlist n, Cancelled). Buttons: Add one-off event, Add weekly night. Form: game, title, date or weekday, start and end time, fee, details, seats (number or "no limit"), waitlist on/off, "Show on site". Row actions: Edit, Duplicate, Cancel. Cancel dialog: "Cancel Commander Night on Fri Nov 21? 6 people signed up. You will see their names to contact." Default focus "Keep it". The cancelled event stays with a "Cancelled" chip, Undo for 30s, then "Restore". Weekly night: weekday, time, "repeats until" (default 12 weeks); on save, "just this one / all future". Sign-ups list: remove, promote from waitlist, "Copy list".
-3. **Shop items**: search plus filters (game, in stock, sold out). Fast add: Game (remembers last), Name, Set, Condition (NM/LP/MP/HP/DMG real radios), Price, Qty (stepper), optional photo. "Save and add another" (primary) keeps Game, Set, Condition and clears Name and Price; "Save". Bulk: "Add many" is a 5-row table on laptop, repeated cards on phone, plus a paste-from-spreadsheet box that previews rows before saving. List row: name, set, cond, price, qty, "Sold out" toggle (one tap, Undo toast), "Remove" (confirm).
-4. **Sealed and preorders**: by release. Product, game, release date, price, limit per person, status (Preorder, In stock, Sold out), "Hold one" on/off. Mirrors `releases.json`; shows a preview of the public status line.
-5. **Sales and promos**: title, details (500 chars with counter), start date, end date, Active toggle. Chip: Scheduled, Live, Ended. Preview card as on the site. Overlap with another live sale warns, never blocks.
-6. **Inbox**: tabs Want lists, Holds, Buylists, Sign-ups, Messages with counts. Row: who, what, when, contact (tap to call or email). Detail: Mark done (primary), Reply, Note. Filter New / Done / All. Done items sink, never vanish; Undo 30s.
-7. **Log**: table at 1280, cards at 390. When (local), Who, What ("Changed price of Sol Ring from $2 to $3"), Where. Filters: person, area, date range; default Today; "Load 50 more". Read-only, no delete; sign-ins and failed sign-ins included. Empty: "Nothing logged for these filters."
+1. **Today.** Date and hours. Tonight's nights: time, title, seats taken, words. Three buttons: Add a single, Add an event, Add a sale; each opens its form with the cursor in it. Inbox counts by kind, each a link. Last five changes. A day with no nights names the next one.
+2. **Events.** Weeks as folding groups: This week and Next week open, the following two shut, everything after "Later". Weekly nights are a second list: a switch on a phone, the right column on a computer. One form serves both.
+3. **A night, open** (Today and Events). When, state, seats, fee; then Cancel this night, Change, Hide; the public words it has now; who signed up, who waits, with Move up and Remove; Copy emails. On a weekly date, a link to the weekly night.
+4. **Shop items.** Find, and Show (Everything, Singles, Sealed, Other, Sold out, Hidden). Each row has the price, the quantity with - and +, and Sold out. They save when you leave the field, press Enter, or stop tapping for 0.6 seconds. Tapping the name opens the full form, which also hides the item. A search with no match offers "Add it as a single" with the typed name.
+5. **Sales.** Running now, Coming, Ended. Each is drawn as the sale line on Home, then its dates and number of days, Change and Hide.
+6. **Inbox.** Longest wait first, everything already open: who, email, what they wrote, and for a sell list its cards (five, then "Show all"). Mark done, Copy email, Delete. Done is a second list. Filters: All, Want lists, Sell lists, Messages, Sign-ups. Sign-ups are grouped by night, and link to it.
+7. **Log.** One sentence per change with the time and person, by day. Filters: person, area. Read only, last 500. Inbox lines give a number and no name, on purpose, and the page says so.
 
-## Forms and feedback
-- Visible labels above fields, hint text under, required written "(required)". Inline validation on blur and submit; error text with icon tied by `aria-describedby`, field `aria-invalid`; on submit an error summary with links takes focus. Price accepts "3", "3.5", "$3.50" and shows `$3.50`.
-- Destructive: native `<dialog>` confirm naming the item (focus trap, Esc closes), or act then Undo toast. Never both for the same action.
-- Toasts: bottom-left (above the nav at 390), `role="status"`, stay 10s, pause on hover and focus, have Dismiss and Undo, and are never the only record (Log has it). Errors use `role="alert"` and stay until dismissed.
-- States per list: loading (static "Loading events..." text, no spinner), empty (a sentence and the add button), error ("Could not load. [Try again]", old data kept), saving ("Saving..." disabled button, then "Saved").
-- Unsaved-changes prompt on leaving a dirty form; double submit blocked.
-- Roles v1: Manager (everything); Owner also manages users.
+## Adding ten singles
+"Save and add another" keeps what it is, game, set and condition, clears name, price and foil, sets quantity to 1 and puts the cursor in Name. Enter saves from any field. A card is: name, Tab, price, Enter. "3 added. Last: ..." stays above the name. New rows stay on top of the list until you leave.
 
-## Accessibility
-Keyboard order matches visual order; tables use `<th scope>`; status is word plus icon, never colour alone; 4.5:1 text, 3:1 borders; 200% zoom without horizontal scroll; no auto-refresh; steppers are number inputs with buttons.
+## Asking and undoing
+One action asks before, or offers Undo after. Never both.
 
-## Wireframes
-### Dashboard 390
-```
-+--------------------------------+
-|DEMO MODE - changes stay in this|
-|browser.            [Reset demo]|
-+--------------------------------+
-|[logo] Today            [Me v]  |
-| Thu Nov 20 - open 12-9         |
-| TONIGHT                        |
-| 6:00 Commander   6/8  [Edit]   |
-| 7:00 Pokemon     3/12 [Edit]   |
-| NEW IN INBOX                   |
-| [Holds 3 ] [Want lists 2]      |
-| [Sign-ups 5] [Messages 1]      |
-| QUICK ACTIONS                  |
-| [ + Add a single            ]  |
-| [ + Add an event            ]  |
-| [ + Add a sale              ]  |
-| LATEST CHANGES                 |
-| Sam - Price of Sol Ring - 2:14 |
-+--------------------------------+
-|Today|Events|Shop|Inbox|More   |
-+--------------------------------+
-```
-### Dashboard 1280
-```
-+DEMO MODE - changes stay in this browser. Nothing goes to the live site.   [Reset]+
-|BACK OFFICE |Today  Thu Nov 20                                   Sam v  View site|
-| Today      |+-Tonight-------------+ +-New in inbox---------+ +-Quick actions---+|
-| Events     || 6:00 Commander 6/8 E| |Holds 3  Want lists 2 | |[+ Add a single] ||
-| Shop       || 7:00 Pokemon  3/12 E| |Sign-ups 5 Messages 1 | |[+ Add an event] ||
-| Sealed     |+---------------------+ +----------------------+ |[+ Add a sale]   ||
-| Sales      |+-Latest changes (Log)--------------------------+ +-----------------+|
-| Inbox (11) || 2:14p Sam  Shop   Price of Sol Ring $2 -> $3  |                    |
-| Log        |+-----------------------------------------------+                    |
-+------------+---------------------------------------------------------------------+
-```
-### Events editor 390 / 1280
-```
-390                              1280
-+------------------------+       +-Events > Edit---------------------------------+
-|< Events   Edit event   |       |Game [Magic v]      Title [Commander Night   ] |
-|Game (required)         |       |Date [Fri Nov 21]  Start [6:00p] End [9:00p]   |
-|[Magic              v]  |       |Fee [$5]  Seats [8] [x] Waitlist  [x] On site  |
-|Title (required)        |       |Details [............................]         |
-|[Commander Night    ]   |       |Sign-ups (6)  Ana  Ben  Cy  ... [Remove]       |
-|Date  [Fri Nov 21   ]   |       |[Save]  [Duplicate]             [Cancel event] |
-|Start [6:00p] End[9:00p]|       +------------------------------------------------+
-|Fee [$5] Seats [-][8][+]|
-|[x] Waitlist [x] On site|
-|Details [.............] |
-|Sign-ups (6) >          |
-|[ Save                ] |
-|[Duplicate][Cancel event]|
-+------------------------+
-```
-### Shop item editor 390 / 1280
-```
-390                              1280
-+------------------------+       +-Shop > Add a single---------------------------+
-|< Shop    Add a single  |       |Game [Magic v]   Set [Bloomburrow  ]           |
-|Game  [Magic        v]  |       |Name [Sol Ring            ]  Photo [Add]       |
-|Name  [Sol Ring     ]   |       |Condition (o)NM ( )LP ( )MP ( )HP ( )DMG       |
-|Set   [Commander Ms ]   |       |Price [$3.50]   Qty [-][1][+]  [ ] Sold out    |
-|Condition               |       |[Save and add another]  [Save]  [Add many ->]  |
-|(o)NM ( )LP ( )MP ( )HP |       +-Last added: Lightning Bolt NM $1.50 x4 [Undo]+
-|Price [$3.50]           |
-|Qty  [-][ 1 ][+]        |
-|[Save and add another]  |
-|[Save]    [Add many]    |
-+------------------------+
-```
+| Action | What happens |
+|---|---|
+| Cancel a night, nobody signed up | Done at once, Undo |
+| Cancel a night with sign-ups | Asks: names, "Nobody is emailed", Copy emails. Later: Put it back on |
+| Hide a night, nobody signed up | Done at once, Undo |
+| Hide a night with sign-ups | Asks, and suggests cancelling instead |
+| Hide or show a weekly night | Asks both ways: it reaches every date, and showing it is not an exact way back |
+| Weekly seats below the people signed up | Asks, names them by date |
+| Price, quantity, sold out, hide an item or a sale | Done at once, Undo |
+| Move up, remove a sign-up, delete an inbox row | Asks: it cannot be undone |
+| Mark done | Done at once, Undo |
+| Leave a half-typed form | Asks |
+| Save a past date | Warns while typing, asks on save |
+| Start the demo over | Asks |
+
+A question opens at the bottom, with the focus on the answer that changes nothing.
+
+## Messages
+- They sit where the action was: in the row, or in the open pane under the facts. No toasts. Nothing covers a field, nothing disappears by itself, and the log or the row's state is the lasting record.
+- Every message starts with a word: Cancelled, Back on, Hidden, Not saved, Signed out.
+- A hidden status line repeats them for screen readers. Failures are `role="alert"`.
+
+| State | Words |
+|---|---|
+| Loading | "Loading events" in the list's place |
+| Empty | A sentence and the add button |
+| List failed | "Not loaded. Something went wrong on our side. Try again" |
+| No connection | "No connection. Check your internet and try again. Try again" |
+| Saving | The button says Saving and ignores a second press |
+| Saved | A line in the row or pane that says what changed |
+| Field wrong | Red line at the field; focus goes to the first one |
+| Refused by the server | "Not saved", the reason, "What you typed is kept.", Try again. A reason about one field shows at that field |
+| Signed out | "You were signed out. Reload to sign in." Typed text comes back after Reload: "Your text is back. It is not saved yet." |
+
+Half-typed text is kept in the tab (`sessionStorage`) until it is saved or thrown away. Anything a player or manager typed is put on the page as text, never as HTML.
+
+## Forms
+- Labels above, help or error below, one main button that stays in view.
+- Event form: fields, then "As the website shows it", drawn with the public row and its words (Hold a seat, Just come in, Register on TopDeck), changing as you type, with one line saying why.
+- Notes carry the tag "Shown on the website". Date starts at today.
+- Money takes 3, 3.5 or $3.50 and shows $3.50. Anything unclear, such as 3,50, is asked again.
+- From 80% of a text limit the help line counts: "84 of 100 characters". The limits themselves are in `rules.js`.
+
+## What the back end cannot do, and where the screen says so
+| Fact | Where |
+|---|---|
+| Nothing emails anybody | Cancel, hide, move up and remove questions; their results; top of Inbox |
+| Nothing but inbox rows and sign-ups can be deleted | There is no Delete anywhere else |
+| Weekly changes skip dates changed by hand; the day cannot change | Top of the weekly form |
+| Showing a weekly night also shows dates hidden one by one; cancelled dates stay cancelled | Both weekly questions, with the dates |
+| One date of a weekly night cannot move | Top of its form, which has no date field |
+| Seats of one date cannot go below the people signed up | Under Seats, and the server's refusal at the field |
+| An outside link turns sign-ups off | Under the link, in the preview, and a warning when people signed up here |
+| Only the newest 200 sign-ups are listed | On a night whose names are not all there |
+
+## Demo
+The yellow bar reads "Demo: changes stay in this browser. Nothing here reaches the store or its website." with Start over. The log names the person "you (demo)". The live build has no bar.
+
+## For review
+`?case=` `empty`, `closed`, `hostile` (rows); `loading`, `failed`, `cut`, `out` (lists); `saving`, `refused`, `offline`, `signedout` (saves). `?text=200` doubles the text. Scripts: `.work/05c/`.
+
+## Left out on purpose
+Sign-in page, roles, staff list, photos, bulk paste, a releases screen, charts, duplicating an event, end times (the back end has none), replying from the inbox.

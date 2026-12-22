@@ -139,3 +139,8 @@ used in two rounds gets deleted.
 - **D29** (2026-12-22, boss, on the technical advisor's advice): Orders 08b to 11. **Ruling:** his points are in, one changed: "a day whose only event is cancelled counts as closed" holds for Monday and Tuesday only, because on other days
   the shop is open for free play. On holiday dates no page prints usual hours. 11 follows 10. **Do forms work in the preview?** Yes, through the demo database in the visitor's own browser, so the store can see a sign-up reach the
   managers' side. This replaces the preview's "forms don't send" rule. Nothing typed leaves the browser, and the banner, the form and the "sent" panel each say it is a demo, so nobody thinks they hold a real seat.
+- **D30** (2026-12-22, boss): Order 08b? **Ruling:** accepted. The boss compared each deleted test with what stands now: every `.ics` test (escaping, folding, hostile title) is still there and 09 moves them; the logic tests for holds, sell rows
+  and form helpers moved to `helpers.test.mjs`. Three rules worth keeping went with the old pages and come back in 10. `pickStage` never had a test; 09 adds it.
+  1. *Nights on a date whose hours are not confirmed:* the word is "Check first", never "Hold a seat", "Just come in" or "Started earlier" (built in 09). **Why:** a held seat is a promise, and nobody has said the doors open.
+  2. *Should a coming set beat one already out when neither has a picture?* No, D24 stays. Counted day by day to April: Nauctis takes the sixth place by itself from Dec 25. The other rule would push out sets in their first two weeks: on Feb 5
+     Hololive's Bouncer Bound, a week old, would lose to a One Piece set a month away. A picture for Nauctis (07) settles it for good.

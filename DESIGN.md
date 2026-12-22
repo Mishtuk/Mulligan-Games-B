@@ -1,14 +1,14 @@
 # Mulligan Games design
 
 Cut paper on a dark table. Every night, set and championship is a printed card from one deck, and the visitor holds the hand.
-The finished example is `design/site/` (Home). Class names below are in `design/site/site.css`. If this file and Home disagree, Home wins and this file gets fixed.
+The finished examples are the pages in `design/site/`. Tokens and shared parts are in `site.css`, parts that several inner pages use are in `css/shared.css`, and what belongs to one page is in `css/<page>.css`. If this file and a page disagree, the page wins and this file gets fixed.
 
 ## Four ideas to keep
 
 1. **Hand and mulligan.** Seven days are seven cards. The blue Mulligan button deals another hand.
 2. **Own drawings.** Flat shapes with straight, slightly wrong cuts. No publisher's logo or symbol, ever.
 3. **Paper for facts.** Times, prices, hours and forms sit on bone paper in dark ink, in rows that line up.
-4. **Black is the ground.** Colour comes from cards and from at most three full-width ink areas a page.
+4. **Black is the ground.** Colour comes from cards and from at most three full-width ink areas a page. Shop is the one exception: five shelves, one ink a game.
 
 ## Tokens
 
@@ -39,7 +39,7 @@ Same in both themes: `--ink` #16130f, `--bone` #f4eee0, `--paper` #f4eee0, `--pa
 | Mulligan button on table | 10.2 | 14.0 |
 | open dot on table | 9.5 | 3.9 |
 
-On paper: text 16.0, dim 6.8, link 7.1, card foot 7.2, error 6.2.
+On paper: text 16.0, dim 6.8, link and counted numbers 7.1, card foot 7.2, error 6.2. On a white field: text 18.5, error edge 7.2.
 
 ### Inks
 
@@ -99,6 +99,9 @@ Protest Strike has one weight. Never bold it, stretch it, track it out or set it
 | `o-` | 200 | one object, clear at 90px |
 | `g-` | 340 | ground for several objects |
 | `s-` | 340 | full scene for a card with one suit |
+| `w-` | 362 by 497 | wear that lies over a card back: `w-nm w-lp w-mp w-hp w-dmg`; `--tear` is the colour behind a torn corner |
+
+Two more: `i-cal` (Add to calendar) and `o-longbox` (440 by 330, the tipped box on Sell). A game with two sets without a picture has a second scene, `s-ship-b` and `s-mic-b`, named in `SCENE` in `js/cards.js`.
 
 Titles pick the suit for Magic nights: crown Commander and cEDH, pack Draft and FNM, banner Standard, coin Pauper, glass Premodern, book Academy, head Legacy, hat any other Magic night. Games pick the rest: beast Pokemon, ship One Piece, rift Riftbound, mic Hololive, die tabletop, d20 D&D, fan other.
 
@@ -187,12 +190,46 @@ Theme button `.theme`: bottom right, away while scrolling down, back on scroll u
 
 ## Forms and messages
 
-Always on `.paper`, one column, `.field` around each label and input. Label above, help under it in `small`. White input, 2px ink border, square corners, 3.25rem high.
+Always on `.paper`, one column (the postcard on Visit is the one with two), `.field` around each label and input. Label above, help under it in `small`. White input, 2px ink border, square corners, 3.25rem high.
 
 - Wrong answer: `.field.bad`, `aria-invalid`, and `small` says how to fix it.
 - `.msg.ink-lime` ok, `.msg.ink-red` error, `.msg.ink-yellow` waiting. Each starts with a bold line, so colour is never the only sign.
 - Use `role="status"` for ok and waiting, `role="alert"` for errors.
 - An error keeps everything the visitor typed.
+
+`js/forms.js` runs all four forms. The form's id is its rule in `rules.js`: `signup`, `request`, `buylist`, `contact`. The words for a mistake are on the field: `data-empty` when nothing is typed, `data-bad` when it is wrong. Mistakes show on send, focus goes to the first one, and a mistake goes away while you type.
+
+| State | Class | Looks like | `?case=` |
+|---|---|---|---|
+| empty | `.form` | labels, help, one orange button that says what it does | |
+| field wrong | `.field.bad` | red edge, bold help that says how to fix it | |
+| sending | `.btn[aria-disabled="true"]` | grey paper slab, "Sending" | `sending` |
+| sent | `.sent.msg.ink-lime` | takes the place of the form: what we have, what happens next, a way to send another | |
+| on the waitlist (seat) | `.sent.msg.ink-yellow` | "You are on the waitlist" | `waitlist`, `full` |
+| refused or failed | `.said.msg.ink-red` | above the button, takes focus, the form stays filled in | `refused`, `slow` |
+| no connection | `.said.msg.ink-red` | "No connection" | `offline` |
+| spam check wants a tap | `.robot` | 300 by 65, above the button | `robot` |
+| spam check blocked | `.shut-out.msg.ink-yellow` | takes the place of the button, the typed text stays | `blocked` |
+| scripts off | `.no-js.msg.ink-yellow` | takes the place of all fields and the button | |
+
+`.field.pick-one` is a select with its own arrow. `.hp` is the trap field for robots.
+
+## Lists the store fills in
+
+Stock, singles and the stock on a set's page. A name is plain text, a price is there only when the store typed one, and "Sold out" is a word. Rows come from `js/items.js`.
+
+| State | Class | Looks like | `?case=` |
+|---|---|---|---|
+| loading | `.bones` | cut strips of paper and "Getting the list." Nothing moves | `loading` |
+| loaded | `.lot` (Shop, a set), `table.singles` | hairline rows: name, price or "Ask at the counter", how many | `stock` |
+| empty | `.none` | a heading, one sentence, one button to the want list | |
+| failed | `.none` | "The list did not load", Try again | `failed` |
+| very long | `.singles` | 50 rows, then "Show 50 more"; focus goes to the first new row | `many` |
+| no match | `.none` | the typed name, "Put it on my want list", "Show every card" | |
+
+On a set's page loading, empty and failed all read "Ask there what is on the shelf", so nothing has to appear or go away.
+
+Nights have the states of the card table above. On Events a filter that matches nothing shows `#no-night`: "No Pokemon this week." with the next date if there is one. `?case=busy|long|empty|closed|cancelled|full|notime|sale|nolive`.
 
 ## Picture slots
 
@@ -215,18 +252,34 @@ Credit line in `.credit` under every publisher picture. Real shop photos follow 
 | stage changes set and ink | .5s and .9s fade | instant, by hand only |
 | stage turns by itself | every 8s while seen | never, and no Pause button |
 | button hover | .18s | none |
+| Events: a filter turns the other days face down | .55s spring | instant |
+| Seat form: the picked night turns over | .7s spring | instant |
+| 404: the card turns | .38s twice | instant |
 
 Anything that moves by itself has a visible Pause and stops on hover and focus. Nothing flashes. Things move because a hand moved them, so there are no entrance fades on scroll.
 
-## Other pages
+## Inner pages
 
-- **Events:** seven cards open in a row, suits as the filter, then the week list. Each night has Hold a seat or TopDeck, and Add to calendar.
-- **Shop:** boxes standing on cut edges, one ink a game. Singles are a plain search list. An empty search leads to the want list.
-- **Product:** one box very large on its game's cut edge, contents as a counted list, Hold one for me, other sets as a small fan.
-- **Sell:** the orange area with the loose pile is the header. List builder and condition guide are on plain paper.
-- **Visit:** giant address, today's hours raised like tonight's card, directions, the newcomer line.
-- **404:** one face-down card, "Not in this hand", a Mulligan button that deals a real page, and the four main links.
-- **Managers' screens:** same type, inks and suits on flat rows. No fan, tilt or shuffle.
+Every page but Home loads `js/shell.js` first: the open line, the current page in the menu (`aria-current`, underlined) and the theme button. Header, footer and theme button are the same bytes on every page.
+
+| Page | One big thing | Ground | Parts, in `css/<page>.css` |
+|---|---|---|---|
+| Events | seven open cards in a row | table, paper, red steps | `.deal` cards, `.suits` filter, the week list with `.cal`, `.week-after` three weeks in small print, `.climb .stairs` championships on steps, `.your-night` the card that turns when you pick a night |
+| Shop | boxes standing on five shelves | one ink a game | `.shelf`, `.good` with `.on-edge`, `.no-box` a card tucked behind the edge, `.counter` stock, `.pad` the ruled want list |
+| Singles | one slot to type in | yellow, then paper | `.look`, `.picks` games, `.found`, `table.singles` |
+| A set | the box, wider than the text | the game's ink, then paper | `.one`, `.title` (`.mid`, `.long` by length), `.thing`, `.ledge`, `.as-card` when there is no picture, `.boxes` and `.count` what is inside, `.small-fan` other sets |
+| Sell | a long box tipped out | orange, then paper | `.dump`, `.spill .loose`, `.longbox`, `.one-card` a line of the list, `.payout`, `.guide` five worn cards |
+| Visit | the number 445 | table, paper, blue | `.place`, `.today-card`, `.hours`, `.new`, `.postcard` with `.stamp` |
+| Privacy | one narrow sheet | table | `.kept` with the cat on its edge |
+| Not found | one card face down | table | `.lost`, `.deal`, `.mull` |
+| Managers' screens | rows | | same type, inks and suits. No fan, tilt or shuffle |
+
+- **Events on a phone:** the seven cards shrink to their corners (day, date, suits) and jump to the day in the list. Full cards from 40rem.
+- **A link to one night** is `/events/?night=<id>#seat`, to a set `/shop/?hold=<id>#hold-<id>` (with `&box=<product>` for one box). An id that is unknown, over, cancelled or a walk-in chooses nothing and says so. The id is never shown.
+- **A set** says nothing about contents we do not know. A count is a big number and its thing small under it; a line without a number is a note.
+- **Shop on a laptop:** a ledge has room for a two-line name and a two-line date. A longer name in the data needs a look at 1024 and 1280.
+- **Names taken by `site.css`:** `.line .big .back .set .date .words .week`. A page that needs one of these words picks another.
+- **Events filter** by suit. A link can ask for a whole game with `?game=magic`; that game then gets its own button.
 
 One page has one big thing. If a page does not need a card, do not deal one.
 

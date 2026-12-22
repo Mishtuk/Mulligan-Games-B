@@ -1,0 +1,27 @@
+/* Parts that more than one page uses and Home does not. Loaded after site.css, before the page's own file. */
+.skip { max-width: calc(100% - 2rem); }
+.js .no-js { display: none; }
+.bar nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--second); text-decoration-thickness: .2em; text-underline-offset: .3em; }
+summary { cursor: pointer; }
+
+/* ---------- Forms ---------- */
+.form, .sent { max-width: 36rem; } .form .field { max-width: none; align-content: start; } .form .btn { margin-top: 1.6rem; }
+.field small[hidden] { display: none; }
+.field select { appearance: none; padding-right: 2.6rem; text-overflow: ellipsis; background: #fff linear-gradient(var(--on-paper), var(--on-paper)) no-repeat right 1rem center / 0 0; }
+.pick-one > select { grid-area: 2 / 1; } .pick-one::after { content: ""; grid-area: 2 / 1; place-self: center end; margin-right: 1rem; width: .9rem; height: .55rem; background: var(--on-paper); clip-path: polygon(0 0, 100% 0, 50% 100%); pointer-events: none; }
+.hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* The spam check draws itself in here when it wants a tap: 300 by 65, also inside a 288px column */
+.robot { display: grid; place-items: center; width: 300px; height: 65px; margin: 1.2rem calc((min(100%, 300px) - 300px) / 2) 0; border: 2px dashed var(--paper-dim); color: var(--paper-dim); font-size: 1rem; }
+.msg { overflow-wrap: anywhere; } .msg a { font-weight: 700; } .msg:focus { outline: none; } .said b + span { display: block; }
+.sent { padding: 1.8rem 1.6rem 1.2rem; margin-top: 1.6rem; } .sent b { font-size: 2.25rem; line-height: 1; margin-bottom: .6rem; } .sent p + p { margin-top: .5rem; } .sent .all { border: 0; background: none; padding: 0; margin-top: .4rem; text-decoration: underline; text-underline-offset: .2em; }
+
+/* ---------- Lists that are filled in later: loading, empty, failed ---------- */
+.none { max-width: 34rem; } .none b { display: block; font: 400 clamp(1.75rem, 3.4cqi, 2.75rem)/1 var(--display); margin-bottom: .6rem; text-wrap: balance; overflow-wrap: anywhere; } .none .btn { margin-top: 1rem; } .none .btn + .all { margin-left: 1.2rem; }
+.bones li { height: 1.1rem; margin: 1.4rem 0; background: var(--paper-rule); clip-path: polygon(0 12%, 99% 0, 100% 88%, .6% 100%); } .bones li:nth-child(3n+1) { width: 72%; } .bones li:nth-child(3n+2) { width: 88%; } .bones li:nth-child(3n) { width: 56%; }
+
+/* What the store has typed in: name, price or a word, how many */
+.lot { padding: .8rem 0 1rem; } .lot h3 { font-size: 1.5rem; padding-bottom: .5rem; border-bottom: 2px solid var(--on-paper); } .lot li { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.6rem; gap: .8rem; align-items: baseline; padding: .6rem 0; border-bottom: 1px solid var(--paper-rule); } .lot .name { font-weight: 600; overflow-wrap: anywhere; } .lot small { display: block; }
+.cost { font: 400 1.375rem/1 var(--display); text-align: right; } .cost.words { font: 600 1rem/1.2 var(--body); } .left { color: var(--paper-dim); font-size: 1rem; text-align: right; } .gone { color: var(--paper-dim); } .gone .cost { color: #a8240f; }
+
+/* Add to calendar */
+.cal { display: inline-flex; align-items: center; gap: .45rem; min-height: 3rem; min-width: 3rem; padding: 0; border: 0; background: none; font-weight: 600; } .cal svg { width: 1.35rem; height: 1.35rem; fill: currentColor; flex: none; } .cal span:not(.vh) { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: .08em; }

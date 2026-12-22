@@ -19,6 +19,9 @@ to Mulligan Games. Managers can change events, stock and sales themselves.
 
 ## Events
 - Seven cards, filter, list, the weeks after, championships, all from `/api/live`. "Nights can change" stays until it loads.
+- **On a date whose hours are not confirmed** (D28 point 4) a night keeps its name, time and fee, but its word is "Check first", on Home, in the list and on the cards: no "Hold a seat", "Just come in" or "Started earlier". Cancelled stays
+  Cancelled, and an outside sign-up link stays. One rule in `nights.js`, one test. The form leaves these nights out.
+- `pickStage` (D24) has no test: add one, with the days Dec 22, Dec 25, Feb 5 and Feb 12.
 - The form offers only nights that take sign-ups here. `/events/?night=<id>#seat` picks one, or says that night takes no sign-ups.
 - **Sending, for all four forms:** `send(form, data)` in `api.js` posts to the Worker and reads the address it is redirected to: `sent=signup`, `sent=waitlist` or `signup=error`. The Worker's answers do not change. No connection, 403
   and 429 have their own words. The Worker gives one error for every other refusal, so sign-up has one text for all causes: "That did not go through. If you signed up before, you already have your place." Nothing typed is ever lost, or
@@ -27,7 +30,8 @@ to Mulligan Games. Managers can change events, stock and sales themselves.
   keep their names, and forms get `method="dialog"` as the managers' pages do, so nothing typed reaches an address with scripts off. The banner, a line by the button and the "sent" panel all say: "Demo: this stays in your browser. The
   store does not get it." Nobody may leave the preview believing they hold a real seat.
 - **Spam check:** one component, drawn only when the site key is set. Its token works once, so it is reset after every failed send. Blocked or not loaded: the help text shows and typed text stays. The hidden `website` field stays.
-- **One calendar file maker:** the page's own (`calendar.js`), because a night a manager adds exists only in live data. Move the escaping, folding and hostile-title tests to it. From `src/lib/events.js`
+- **One calendar file maker:** the page's own (`calendar.js`), because a night a manager adds exists only in live data. Move every `.ics` test in `test/events.test.mjs` to it, as strict as now: escaping, 75-byte
+  folding, line ends, hostile title, all-day entry without a time, store time zone. One difference is allowed: a line break in a title becomes a space. From `src/lib/events.js`
   remove only the calendar part.
 - Remove `/api/seats`, its test and its line in `build-pages.mjs`.
 

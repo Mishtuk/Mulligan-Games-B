@@ -19,7 +19,7 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 06 | Words for every page and message | writer, with designer | 05b, 05c | No page needs a made-up line; every fact has a source |
 | 07 | Pictures for the new sets | designer picks, coder prepares | owner's OK to download | Each new set has a large credited picture, or a designed look without one |
 | 08 | [x] Shell and Home (accepted 2026-12-22 with six fixes, D28, 1adcc57) | coder | 04, 05a | Home shows live data; its eight faults are fixed, one test each |
-| 08b | Six fixes to Home, then clear out the first build (ready, advisor-checked) | coder, beside 05b and 05c | 08 | `npm test` has no failures; Home passes the technical gate at 390, 768, 1280, 1600; carries the "Nights can change" line (D19) |
+| 08b | [x] Six fixes to Home, first build cleared out (accepted 2026-12-22, D30, f746994) | coder, beside 05b and 05c | 08 | `npm test` has no failures; Home passes the technical gate at 390, 768, 1280, 1600; carries the "Nights can change" line (D19) |
 | 09 | Events and sign-up, live, and the shared form code (drafted) | coder | 05b, 08b | A cancelled night shows cancelled within a minute; "Nights can change" line stays unless live data loads (D19); with scripts off the page says how to sign up instead (D25); `/api/seats` gone |
 | 10 | Shop, product pages, singles search (drafted) | coder | 09 | A card added by staff is found by name; an empty search leads to the want list |
 | 11 | Sell, Visit, Privacy, 404 (drafted) | coder | 10 | Both forms send, and with scripts off say where to go (D25); Privacy says what is kept and how long |
@@ -38,7 +38,7 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 - 09 to 11: a page with a form never reloads itself (D27); only Home does.
 - 09: `/events/?night=<id>#seat` picks from known nights only (D26); the word per night comes from `nights.js`.
 - 06: Home says "Tonight" over a day whose events start at noon or 2pm; decide when it should say "Today".
-- 15: weak spots of Home named in D26 point 3; a sliver of the next line shows under a title cut at two lines on phones; nobody has tried Safari, Firefox, a real phone or a screen reader.
+- 15: weak spots of Home named in D26 point 3; the hours table says "Holiday hours: check our Instagram" on up to five rows; a sliver of the next line shows under a title cut at two lines on phones; nobody has tried Safari, Firefox, a real phone or a screen reader.
 - 10: product pages take titles and summaries from `copyFor(r)`, never `COPY[id]`; `D4` ("Contents not announced yet") only for a set that is not out.
 - 10: run `npm run build:pages` once pages exist; the demo and "no demo code in `dist/`" checks are only complete then.
 - 12: managers can set an outside sign-up link (TopDeck); the site then takes no sign-ups for that event, so the field warns when people already signed up here.

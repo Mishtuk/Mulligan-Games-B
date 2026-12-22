@@ -13,7 +13,8 @@ to Mulligan Games. Managers can change events, stock and sales themselves.
 - **Stock** comes from `/api/stock`. No price is "Ask at the counter"; sold out is a word. Empty stock looks finished, failed stock says so. Nothing on the page promises stock the store has not typed in.
 - **Singles** are searched in the browser, by name and set, in any letter case and without accents. No match carries the typed name to the want list. Fast with 400 cards; try 2,000 and report the time.
 - **Want list and holds** use the shared form and `send()`. `/shop/?hold=<id>#hold-<id>` fills in the set, or nothing for an unknown id. Reuse the tested parts of `hold.js`, then delete what is left of the old Shop scripts.
-- Every picture has its credit and real size, and the large one loads first.
+- Every picture has its credit and real size, and the large one loads first. Put back three tests 08b removed with the old pages: the file a browser picks is at most twice its slot at 390, 768 and 1280; nothing sounds like online checkout;
+  a One Piece starter deck is never called a pack.
 
 ## Done when
 - [ ] On `npm run serve`: a card added through `/admin/api` is found by name, marked sold out it says so, hidden it is gone. A card named `<img src=x onerror=alert(1)>` is plain text in the list, the search and the want list.

@@ -9,7 +9,7 @@ export const el = (tag, cls, text) => { const n = document.createElement(tag); i
 export const link = (href, text, cls) => { const a = el('a', cls, text); a.href = href; return a; };
 export const pic = (p) => ({ src: '/public' + p.webp[0][0], srcset: p.webp.map(([u, w]) => '/public' + u + ' ' + w + 'w').join(', ') });
 
-function card({ cls, ink, top, big, suits = [], art, lead, note, rows = [], foot, pick, tag }) {
+export function card({ cls, ink, top, big, suits = [], art, lead, note, rows = [], foot, pick, tag }) {
   const c = tpl.content.firstElementChild.cloneNode(true), $ = (s) => c.querySelector(s);
   c.className = 'card ink-' + ink + (cls ? ' ' + cls : ''); c.dataset.ink = ink;
   if (art) draw($('.art'), art); else $('.art').remove();
@@ -56,7 +56,8 @@ export function dayCards(week, min) {
 
 const gameInk = { magic: ['blue', 'orange'], pokemon: ['yellow', 'jade'], 'one-piece': ['red', 'blue'], riftbound: ['lime', 'jade'], hololive: ['orange', 'blue'] };
 export const releaseInk = (r, left) => (gameInk[r.gameId] ?? ['jade', 'lime']).find((k) => k !== left);
-export const releaseArt = (r) => [[/sunken|deep|sea|ocean|tide/i.test(r.name) ? 's-deep' : 's-' + suitOfGame(r.gameId)]];
+const SCENE = { 'one-piece-op19': 's-ship-b', 'hololive-bouncer-bound': 's-mic-b' }; // a second scene where one game has two sets without a picture
+export const releaseArt = (r) => [[SCENE[r.id] ?? (/sunken|deep|sea|ocean|tide/i.test(r.name) ? 's-deep' : 's-' + suitOfGame(r.gameId))]];
 export function releaseCard(r, today, ink, pick = true) {
   const { mon, dom } = dayParts(r.releaseDate), out = isOut(r.releaseDate, today), p = r.image ?? r.product;
   const c = card({ cls: r.image ? 'photo' : r.product ? 'boxcard' : 'nopic', ink, top: mon, big: dom, suits: p ? [] : [suitOfGame(r.gameId)], art: r.image ? null : r.product ? [['g-rays']] : releaseArt(r), lead: r.headline, note: (out ? 'Out now. ' : 'In store ' + mon + ' ' + dom + '. ') + r.line,

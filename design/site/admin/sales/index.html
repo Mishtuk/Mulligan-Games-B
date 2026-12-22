@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0b0a">
+<script src="/design/site/js/theme-init.js"></script>
+<title>Sales, managers, Mulligan Games</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/public/favicon-32.png">
+<link rel="preload" href="/design/site/fonts/protest-strike.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/design/site/site.css">
+<link rel="stylesheet" href="/design/site/admin/admin.css">
+<script type="module" src="/design/site/admin/js/sales.js"></script>
+</head>
+<body class="admin">
+<a class="skip" href="#main">Skip to Sales</a>
+<div class="page"><div class="desk">
+<!-- shared shell -->
+<div class="demo" hidden><span>Demo: changes stay in this browser. Nothing here reaches the store or its website.</span> <button type="button" class="more">Start over</button></div>
+<header class="shell">
+  <a class="logo" href="/admin/"><img src="/public/img/logo/mulligan-games-480.webp" width="480" height="140" alt="Mulligan Games, managers: today"></a>
+  <a class="more" href="/">See the website</a>
+  <button class="theme" type="button" aria-label="Switch to light theme"><svg viewBox="0 0 120 120" aria-hidden="true"><path class="sun" d="m60 2 10 21 21-10 1 24 25 4-14 20 14 20-25 4 1 23-22-8-11 20-11-20-22 9 1-24-25-4 14-20L3 41l25-4-1-24 22 10z"/><path class="moon" d="M72 8C40 12 18 34 20 64c2 30 28 48 56 44 12-2 22-8 29-18-26 6-46-6-50-28C52 40 58 22 72 8z"/></svg></button>
+</header>
+<nav class="areas" aria-label="Managers"><a href="/admin/">Today</a><a href="/admin/events/">Events</a><a href="/admin/shop/">Shop</a><a href="/admin/sales/" aria-current="page">Sales</a><a href="/admin/inbox/">Inbox <b data-count hidden></b></a><a href="/admin/log/">Log</a></nav>
+<!-- /shared shell -->
+<main>
+<div class="top"><h1 id="main" tabindex="-1">Sales</h1><button class="btn" type="button" id="add">Add a sale</button></div>
+<div class="paper slip"><div id="list"><p class="wait">Loading</p></div></div>
+</main>
+<div class="side">
+<div class="idle wide-only"><p class="lede">A running sale shows on the website between its first and last day. It comes and goes by itself.</p></div>
+<dialog class="pane paper" id="form" aria-labelledby="form-h">
+  <div class="pane-top"><h2 id="form-h" tabindex="-1">Add a sale</h2><button class="more close" type="button">Close</button></div>
+  <form novalidate>
+    <div class="back-text"></div>
+    <div class="field" data-f="title"><label for="f-title">Title</label><input id="f-title" name="title" aria-describedby="f-title-s" type="text" autocomplete="off"><small id="f-title-s"></small></div>
+    <div class="field" data-f="details"><label for="f-details">Details</label><textarea id="f-details" name="details" aria-describedby="f-details-s" rows="3"></textarea><small id="f-details-s">Up to 500 characters. Shown after the title.</small></div>
+    <div class="two"><div class="field" data-f="starts_on"><label for="f-starts_on">First day</label><input id="f-starts_on" name="starts_on" aria-describedby="f-starts_on-s" type="date" autocomplete="off"><small id="f-starts_on-s"></small></div><div class="field" data-f="ends_on"><label for="f-ends_on">Last day</label><input id="f-ends_on" name="ends_on" aria-describedby="f-ends_on-s" type="date" autocomplete="off"><small id="f-ends_on-s"></small></div></div>
+    <section class="shown" aria-label="As the website shows it"><p class="sub">As the website shows it</p><div id="as-site"></div><p class="sub" id="state" role="status"></p></section>
+    <div class="said"></div>
+    <div class="acts foot-acts"><button class="btn" type="submit">Save</button></div>
+  </form>
+</dialog>
+</div>
+<p class="me" id="me"></p>
+<p class="vh" id="tell" role="status"></p>
+</div></div>
+</body>
+</html>

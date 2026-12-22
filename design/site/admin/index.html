@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0b0a">
+<script src="/design/site/js/theme-init.js"></script>
+<title>Today, managers, Mulligan Games</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/public/favicon-32.png">
+<link rel="preload" href="/design/site/fonts/protest-strike.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/design/site/site.css">
+<link rel="stylesheet" href="/design/site/admin/admin.css">
+<script type="module" src="/design/site/admin/js/today.js"></script>
+</head>
+<body class="admin">
+<a class="skip" href="#main">Skip to Today</a>
+<div class="page"><div class="desk">
+<!-- shared shell -->
+<div class="demo" hidden><span>Demo: changes stay in this browser. Nothing here reaches the store or its website.</span> <button type="button" class="more">Start over</button></div>
+<header class="shell">
+  <a class="logo" href="/admin/"><img src="/public/img/logo/mulligan-games-480.webp" width="480" height="140" alt="Mulligan Games, managers: today"></a>
+  <a class="more" href="/">See the website</a>
+  <button class="theme" type="button" aria-label="Switch to light theme"><svg viewBox="0 0 120 120" aria-hidden="true"><path class="sun" d="m60 2 10 21 21-10 1 24 25 4-14 20 14 20-25 4 1 23-22-8-11 20-11-20-22 9 1-24-25-4 14-20L3 41l25-4-1-24 22 10z"/><path class="moon" d="M72 8C40 12 18 34 20 64c2 30 28 48 56 44 12-2 22-8 29-18-26 6-46-6-50-28C52 40 58 22 72 8z"/></svg></button>
+</header>
+<nav class="areas" aria-label="Managers"><a href="/admin/" aria-current="page">Today</a><a href="/admin/events/">Events</a><a href="/admin/shop/">Shop</a><a href="/admin/sales/">Sales</a><a href="/admin/inbox/">Inbox <b data-count hidden></b></a><a href="/admin/log/">Log</a></nav>
+<!-- /shared shell -->
+<main>
+<div class="top"><h1 id="main" tabindex="-1">Today</h1><p class="lede"></p></div>
+<div class="paper slip"><h2 class="vh">Nights today</h2><div id="tonight"><p class="wait">Loading</p></div></div>
+<section class="latest"><h2>Last changes</h2><div class="paper slip"><div id="changes"><p class="wait">Loading</p></div><p><a class="more" href="/admin/log/">Whole log</a></p></div></section>
+</main>
+<div class="side">
+<div class="idle">
+<div class="big-three"><a class="ink-orange" href="/admin/shop/?add=single"><b>Add a single</b></a><a class="ink-blue" href="/admin/events/?add=event"><b>Add an event</b></a><a class="ink-lime" href="/admin/sales/?add=sale"><b>Add a sale</b></a></div>
+<h2>Waiting in the inbox</h2>
+<div class="paper slip"><ul class="lines waits"><li><a class="strip" href="/admin/inbox/?show=requests"><b class="num" data-n="requests"></b><span class="title">Want lists and holds</span></a></li><li><a class="strip" href="/admin/inbox/?show=buylists"><b class="num" data-n="buylists"></b><span class="title">Sell lists</span></a></li><li><a class="strip" href="/admin/inbox/?show=contacts"><b class="num" data-n="contacts"></b><span class="title">Messages</span></a></li></ul></div>
+</div>
+<dialog class="pane paper" id="night" aria-labelledby="night-h">
+  <div class="pane-top"><h2 id="night-h" tabindex="-1">Night</h2><button class="more close" type="button">Close</button></div>
+  <div class="body"></div>
+</dialog>
+</div>
+<p class="me" id="me"></p>
+<p class="vh" id="tell" role="status"></p>
+</div></div>
+<script type="application/json" id="hours-data">{"hours":[{"day":0,"open":"13:00","close":"22:00"},{"day":1,"closed":true},{"day":2,"closed":true},{"day":3,"open":"14:00","close":"22:00"},{"day":4,"open":"14:00","close":"22:00"},{"day":5,"open":"14:00","close":"24:00"},{"day":6,"open":"14:00","close":"24:00"}]}</script>
+</body>
+</html>
