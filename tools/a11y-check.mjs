@@ -25,12 +25,12 @@ const settle = async (t, ms = 3000) => { let last = '', same = 0; for (const end
 
 // Not counted: on Events the seven cards, which show what fits and link to the list below, and words clipped to a point for screen readers only (.cal on a phone).
 // Not counted: the cards still held in the fan (their paper is pushed below the edge on purpose) and names cut after two lines with "..." (the list under the cards has them whole).
-// Not counted: the card that stands for a set without a box (Shop's shelves, a set's page): a picture, and its name and date are in the text beside it.
+// Not counted: the card that stands for a set without a box (Shop's shelves, a set's page and its ledge): a picture, and its name and date are in the text beside it.
 // Sideways scroll, anything past the right edge outside a scroller, clipped text.
 const zoomProbe = `(() => { const out = [], de = document.documentElement;
  if (de.scrollWidth > innerWidth + 1) out.push('sideways scroll ' + de.scrollWidth + ' > ' + innerWidth);
  for (const e of document.querySelectorAll('body *')) { const cs = getComputedStyle(e), r = e.getBoundingClientRect();
-  if (!r.width || !e.checkVisibility({ visibilityProperty: true }) || e.clientWidth === 1 || e.closest('[hidden],.vh,.hp,thead,.hand .card:not(.up),[inert],.deal,.on-edge,.thing[aria-hidden=true]')) continue;
+  if (!r.width || !e.checkVisibility({ visibilityProperty: true }) || e.clientWidth === 1 || e.closest('[hidden],.vh,.hp,thead,.hand .card:not(.up),[inert],.deal,.on-edge,.thing[aria-hidden=true],.stands[aria-hidden=true]')) continue;
   if (r.right > innerWidth + 1) { let p = e.parentElement, scr = false; while (p && p !== document.body) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden' || (o === 'clip' && p.closest('[aria-hidden=true],section') && !e.textContent.trim())) { scr = true; break; } p = p.parentElement; } if (!scr) out.push('past right edge: ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 30)); }
   if (!e.children.length && cs.overflowX === 'hidden' && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 && cs.textOverflow !== 'ellipsis') out.push('clipped x: ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 30));
   if (cs.overflowY === 'hidden' && cs.webkitLineClamp === 'none' && e.scrollHeight > e.clientHeight + 2 && e.clientHeight > 0 && e.textContent.trim()) out.push('clipped y: ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 30)); }

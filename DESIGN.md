@@ -96,16 +96,20 @@ Protest Strike has one weight. Never bold it, stretch it, track it out or set it
 | Prefix | Box | What |
 |---|---|---|
 | `i-` | 120 | small suit, one colour |
-| `o-` | 200 | one object, clear at 90px |
-| `g-` | 340 | ground for several objects |
+| `o-` | 200 | one object, clear at 90px, and large on a busy day |
+| `g-` | 340 | ground behind a product picture; one is left, `g-rays` |
 | `s-` | 340 | full scene for a card with one suit |
 | `w-` | 362 by 497 | wear that lies over a card back: `w-nm w-lp w-mp w-hp w-dmg`; `--tear` is the colour behind a torn corner |
 
-Two more: `i-cal` (Add to calendar) and `o-longbox` (440 by 330, the tipped box on Sell). A game with two sets without a picture has a second scene, `s-ship-b` and `s-mic-b`, named in `SCENE` in `js/cards.js`.
+Two more: `i-cal` (Add to calendar) and `o-longbox` (440 by 330, the tipped box on Sell). A game with two sets without a picture has a second scene, `s-ship-b` and `s-mic-b`, named in `SCENE` in `js/cards.js`. That file is the one place for the ink and scene of a set, for the scripts and for the build.
+
+A drawing nobody asks for is drawn by `tools/art.mjs` but not written (`UNUSED`), so the others keep their shape. `test/week.test.mjs` fails on a drawing without a user.
 
 Titles pick the suit for Magic nights: crown Commander and cEDH, pack Draft and FNM, banner Standard, coin Pauper, glass Premodern, book Academy, head Legacy, hat any other Magic night. Games pick the rest: beast Pokemon, ship One Piece, rift Riftbound, mic Hololive, die tabletop, d20 D&D, fan other.
 
-Number of suits on a night decides the arrangement: none is the empty table (`s-open`), one is a full scene, two has three arrangements that alternate, three is a stage, four is a table, five and more is a crowd. A championship puts the crown on the cup (`s-crown-champ`, `s-coin-champ`).
+A card shows one full scene, that of the first suit in `suitsOf`: a championship or cEDH, then a night with a fee, then the others, plain Commander last. So the crown is large only on a night that has nothing else. No suit is the empty table (`s-open`). A championship puts the crown on the cup (`s-crown-champ`, `s-coin-champ`). The second crown or pack night of a week takes the second drawing (`-b`). The small signs under the date still name every suit.
+
+The paper never cuts the scene: `fit()` in `js/cards.js` measures the free height and sets `--art`, the scale from the top right corner. Cards in the fan show it at full size. When the scene would be under two thirds, the day you hold up shows one large `o-` object instead (the lamp when nothing is on), cut by the edge and the paper.
 
 ### Make a new suit
 
@@ -125,8 +129,9 @@ Number of suits on a night decides the arrangement: none is the empty table (`s-
 |---|---|---|
 | tonight | `.night.up` | raised, paper up, title "Tonight" |
 | other day | `.night` | in the fan; date and suits show |
-| busy | `.n4`, `.n5` | art gives up height, text one step smaller, one link plus "+3 more tonight" to the day in the list |
+| busy | `.n4`, `.n5` | the drawing gets smaller, text one step smaller, one link plus "+3 more tonight" to the day in the list |
 | empty | `.n0` | lamp over a free table, "Free play" |
+| not known yet | `.off` | face down, built into the page (`Backs.astro`), day and date on a paper tag; read aloud "Monday, Dec 28, not turned over yet" |
 | closed | `.shut` | in the fan it is face down with a paper `.tag`; raised it is the sleeping cat on night ink |
 | no time | `.untimed` | comes last, "Time to be announced" |
 | cancelled | `.st-off` | name struck through, the word "Cancelled" stays |
@@ -146,20 +151,26 @@ The date never moves, whatever the night holds. Names take two lines at most on 
 
 `.table` sets the fan: `--cw` card width, `--seat` size of held cards, `--step` degrees between them, `--shift` and `--dip`. `.hands-row` names the three hands as buttons, the current one with `aria-pressed`. `.mull` keeps its name and says what it deals next. Drag a thumb along the fan or use the arrow keys to look; tap or Enter to raise.
 
-At very large text the hand becomes a plain column of cards.
+Until the live week is in, the fan of seven backs is placed by CSS alone (`.hand .off`), where `fan()` puts the cards later. A back cannot be picked up. The Mulligan works meanwhile.
+
+At very large text the hand becomes a plain column of cards, and one back stands in its place until the week is in.
 
 ## Week list
 
 `.week-sheet .paper` holds `ol.week`. Each `.day` has `h3` and `.rows`; each `.row` has `.time`, `.what` (`.name`, `.plain`), `.fee` and `.seat` or `.word`. Columns are a subgrid, so times and prices line up down the whole day.
 
-One test decides the last column everywhere, `takesSeats` in `js/nights.js`: a seat count or a fee above $0. Such a night says "Hold a seat" (`.seat`), or "Join the waitlist" when full. A night with its own link says "Register on TopDeck" for topdeck.gg and "Register online" for any other host. Every other night says "Just come in" (`.word`), plain text and no link. When a walk-in leads the hero the orange button is "Get directions".
+One test decides the last column everywhere, `takesSeats` in `js/nights.js`: a seat count or a fee above $0. Such a night says "Hold a seat" (`.seat`), or "Join the waitlist" when full. A night with its own link says "Register on TopDeck" for topdeck.gg and "Register online" for any other host. Every other night says "Just come in" (`.word`), plain text and no link. When a walk-in leads the hero the orange button is "Get directions". On any other night Home has it as a quiet link after tonight's second line.
 
 - Today is first and is the only large day (`.today`; `.tall` when it has four or more).
-- Closed days take one line.
+- Closed days take one line. Two cancelled nights or more are one sentence there, on the card and in tonight's line: "All 3 nights are cancelled." ("Both nights are cancelled." for two). One night keeps its name.
 - No price in the data means no price on the page. The note under the list says to ask.
 - `.sale` is one line above the list and leaves no gap when there is none.
-- `.check` ("Nights can change") shows until live events have loaded. The holiday line is a second `.check` with `data-from` and `data-until`, beside "This week". It goes when every open day left in those dates has hours of its own.
+- While the live week is on its way (4 seconds at most) the list keeps its height, unseen, and `#getting` says "Getting this week’s nights." Everything under it stays in sight. Tonight's line never waits. After that the live list shows, or the page's own list with `.check` ("Nights can change"). The holiday line is a second `.check` with `data-from` and `data-until`, beside "This week". It goes when every open day left in those dates has hours of its own.
 - **A date with its own hours** wins over the usual ones: header, hero, cards, list and table. Closed looks like any closed day; its title is "Closed" or "Closed today", because "Mondays we rest" is a habit. Other hours stand where the hours stand, and a night outside them says "Cancelled". In `.hours` such a row has its date in `small`; dates after the seven go in `.other-days` under it on Visit. `?case=days`.
+- Each kind of night has one plain line, `KINDS` in `js/nights.js`, shown at its first night of the week and on Ways to play. A kind without a sure line has none. The store's own note stands above it, unchanged.
+- The calendar button is an icon at the right edge of every row. Its words are only read aloud.
+- In the three later weeks a date the store closed itself says "Closed" beside the date.
+- **A seat you just took** counts at once on card, list, form and Home. The tab keeps night, number and time for two minutes (`held` in sessionStorage), never a name or an email. The lower of that and the live number shows. A waitlist place changes nothing.
 - With scripts off the same list names weekdays only: no date, no "tonight".
 
 ## Release stage
@@ -187,7 +198,7 @@ Naming an approved picture in the data is the whole change. Six sets at most: pi
 
 Hover grows the slab a little, press shrinks it. Focus is a 3px line in the text colour. Every target is 48px high; in lists and on cards the whole row is the target.
 
-Theme button `.theme`: bottom right, away while scrolling down, back on scroll up, on keyboard focus and at the page end. It hides instead of resting on a control, price or time.
+Theme button `.theme`: bottom right, away while scrolling down, back on scroll up, on keyboard focus and at the page end. It is never at rest on a control, a price (`.fee`, `.cost`) or a time, and reads its resting place from its own `bottom`. It looks when the page has loaded; a script that writes a line later calls `checkTheme()`.
 
 ## Forms and messages
 
@@ -252,7 +263,8 @@ Credit line in `.credit` under every publisher picture. Real shop photos follow 
 | card rises or sits down | .75s spring | instant |
 | paper slides up on a card | .45s | instant |
 | mulligan: gather, cut, deal | about 2.6s; a press during it is dealt next | new hand at once |
-| stage changes set and ink | .5s and .9s fade | instant, by hand only |
+| Home and Events: backs turn when the week is in | .5s and .55s spring, once | instant |
+| stage changes set and ink | .5s and .9s fade; the old words are gone (.15s) before the new ones come (after .3s) | instant, by hand only |
 | stage turns by itself | every 8s while seen | never, and no Pause button |
 | button hover | .18s | none |
 | Events: a filter turns the other days face down | .55s spring | instant |
@@ -264,7 +276,7 @@ Anything that moves by itself has a visible Pause and stops on hover and focus. 
 
 ## Inner pages
 
-Every page loads `js/shell.js` first: the open line, the hours table, the holiday line, the current page in the menu (`aria-current`, underlined) and the theme button. Header, footer and theme button are the same bytes on every page.
+Every page loads `js/shell.js` first: the open line, the hours table, the holiday line, the current page in the menu (`aria-current`, underlined) and the theme button. Header, footer and theme button are the same bytes on every page. Home is the measure of weight (`test/budget.test.mjs`): what one page needs goes in that page's own file, not in one Home loads.
 
 | Page | One big thing | Ground | Parts, in `src/styles/<page>.css` |
 |---|---|---|---|
@@ -278,12 +290,12 @@ Every page loads `js/shell.js` first: the open line, the hours table, the holida
 | Not found | one card face down | table | `.lost`, `.deal`, `.mull` |
 | Managers' screens | rows | | same type, inks and suits. No fan, tilt or shuffle |
 
-- **Events on a phone:** the seven cards shrink to their corners (day, date, suits) and jump to the day in the list. Full cards from 40rem.
-- **A link to one night** is `/events/?night=<id>#seat`, to a set `/shop/?hold=<id>#hold-<id>` (with `&box=<product>` for one box). An id that is unknown, over, cancelled or a walk-in chooses nothing and says so. The id is never shown. The name of a set comes from the page's data, never from the drawn card. The page keeps the heading in place until the visitor does something.
+- **Events on a phone:** the seven cards shrink to their corners (day, date, suits) and jump to the day in the list. Full cards from 40rem, four and three to a row; all seven in one row from 75rem.
+- **A link to one night** is `/events/?night=<id>#seat`, to a set `/shop/?hold=<id>#hold-<id>` (with `&box=<product>` for one box). An id that is unknown, over, cancelled or a walk-in chooses nothing and says so. The id is never shown. The name of a set comes from the page's data, never from the drawn card. The page opens at the form with the focus on its heading (`h2#seat`, `#want-h`) and keeps it in place until the visitor does something. A weekly night that is over keeps the place of its message until the live list is in. `.your-night` has `overflow-anchor: none`, so its new card does not move the form. On Shop `js/asks.js` hides the shelves until the form is there.
 - **A set** says nothing about contents we do not know. A count is a big number and its thing small under it; a line without a number is a note. One bracket at the end of a line goes small; a line with brackets anywhere else stays whole.
 - **Shop on a laptop:** a ledge has room for a two-line name and a two-line date. A longer name in the data needs a look at 1024 and 1280.
 - **Names taken by `site.css`:** `.line .big .back .set .date .words .week .first .when`. A page that needs one of these words picks another.
-- **Events filter** by suit. A link can ask for a whole game with `?game=magic`; that game then gets its own button.
+- **Events filter** by suit. `.suits` has two rows, and one from 88rem with up to nine buttons, so one more game never moves the cards. On a phone what does not fit is reached sideways; the button pressed or in focus comes wholly into sight. A link can ask for a whole game with `?game=magic`; that game then gets its own button.
 
 One page has one big thing. If a page does not need a card, do not deal one.
 
@@ -295,12 +307,12 @@ On Home the shop deals you a hand; on Singles you build your own. Nothing here i
 |---|---|---|
 | row | `tr.ink-*` from `#single-t` | a small card `.mini` with the suit, name, one line `.from` (set, wear, foil), price, how many. `.take` is the button; a click anywhere in the row counts |
 | taken | `.picked` | the row turns into a slab of its ink and the small card leaves an empty slot. `aria-pressed` says it too |
-| foil, sold out | `.is-foil`, `.gone` | a paper star on the small card; "Sold out" in the price's place |
+| foil | `.is-foil` | a paper star on the small card |
 | taken last, under 60rem | `.open` | the row lies open like the card itself, facts in `td.opened`. A name over 24 letters gets `.long` on `.take` |
 | hand | `.mine` with `ol.fan` | from 60rem it stands right of the search and stays while the list goes by. The last `li` is the whole card, those before it are tucked: suit and price down the side |
 | card | `#picked-t` | `.suit .price .pips .name .foil .txt`, and `#facts-t` in `.txt` |
 | strip, under 60rem | the same `.mine` | yellow, at the foot, the small cards look over its edge, with `.count` and `.ask` |
-| a line by the button | `.note` | full hand, or how many are sold out. Empty: `hidden` |
+| a line by the button | `.note` | full hand. Else `hidden` |
 
 - **Nothing picked:** the static card `li.start` lies face down. `.first-pick`, `.up-to` and `.how-to` show only when there is a list. There is no strip. Keep the `li.start` node: it comes back when the hand is empty.
 - **None listed, or the list failed:** `#mine` is `hidden`, and the search takes the full width again.
@@ -308,14 +320,14 @@ On Home the shop deals you a hand; on Singles you build your own. Nothing here i
 - **The ask is a link** to Shop's form: one `want` for each card, and their `game` (`other` for two games). `askHref` in `js/items.js` writes it. The hand is stored nowhere.
 - **By keyboard:** Tab from a picked row comes to "Your hand" (`.to-hand`, seen only with the focus, over the price), which leads to the ask. "Put it back" takes the focus back to the card's row. `#said` tells a screen reader each pick.
 - **Motion:** the first card turns up (`.turned`), later ones are drawn (`.drawn`). Both only on a pick, never on load. Do not call them `first` or `new`: `site.css` has a `.first`.
-- `.price.words` and `.cost.words` are for "Ask at the counter" and "Sold out".
+- `.price.words` and `.cost.words` are for "Ask at the counter", `.cost.words` also for "Sold out" on a box. A single that is sold out is not in the list the server sends.
 - The theme button stands above the strip. The row that opens scrolls clear of it.
 
 ### A set without a box
 
 The set's card stands there whole, as a box would, never cut by the ledge. Its scene fills the card, so it has no paper foot. The game's other sets stand smaller on the same ledge (`.kin`, from `#kin-t`: a box picture, or the card without `.txt` and `.back`), soonest first, each with `.name` and `.out`. On a phone they have a shelf of their own under it. The `li` carries `data-set`, because the crop of one picture hangs on it.
 
-- The card is in the page as built, so it is there without scripts. `test/product.test.mjs` compares its ink and scene with `js/cards.js`.
+- The card is in the page as built, so it is there without scripts.
 - `.alone`: the only set of its game, or the others are no longer on the shelves. Card and title grow, and the words take the middle.
 - `.next` and `.linked` are one line each and stay `hidden` without a set or a night to name.
 - Sets on the ledge are left out of "Other sets".

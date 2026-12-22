@@ -27,7 +27,7 @@ function want(name) { const f = el('form'), b = el('button', 'btn dark', name ? 
 const mine = $('#mine'), fan = $('.fan'), start = $('.start'), ask = $('.ask'), hand = []; let open = null;
 const copy = (id) => $(id).content.cloneNode(true), inkOf = (i) => releaseInk({ gameId: i.game }, '');
 function tell(n, text) { if (text) n.textContent = text; else n.remove(); }
-function cost(n, i) { n.textContent = price(i); n.classList.toggle('words', !i.qty || !i.price_cents); }
+function cost(n, i) { n.textContent = price(i); n.classList.toggle('words', !i.price_cents); }
 function facts(i, inRow) {
   const f = copy('#facts-t'), back = $('.put-back', f);
   if (WEAR[i.cond]) $('.worn', f).setAttribute('href', ART + 'w-' + i.cond.toLowerCase()); else $('.wear', f).remove();
@@ -51,11 +51,11 @@ function mark(i) {
 }
 // What stands around the hand, and the size its name fits in. full = somebody tried an eighth.
 function update(full) {
-  const n = hand.length, gone = hand.filter((i) => !i.qty).length, note = $('.note', mine), first = !n && !!$('tbody', box);
+  const n = hand.length, note = $('.note', mine), first = !n && !!$('tbody', box);
   for (const x of [$('.how-to'), $('.first-pick', start), $('.up-to')]) x.hidden = !first;
-  note.textContent = full ? 'Seven is a full hand. Put one back to pick another.' : gone && gone < n ? gone + (gone === 1 ? ' of them is sold out.' : ' of them are sold out.') : ''; note.hidden = !note.textContent;
+  note.textContent = full ? 'Seven is a full hand. Put one back to pick another.' : ''; note.hidden = !full;
   $('.count', mine).textContent = n + (n === 1 ? ' card' : ' cards'); ask.hidden = !n;
-  if (n) { ask.textContent = (gone ? 'Put ' : 'Ask us to hold ') + (n > 1 ? 'them' : 'it') + (gone ? ' on my want list' : ''); ask.href = askHref(hand); }
+  if (n) { ask.textContent = 'Ask us to hold ' + (n > 1 ? 'them' : 'it'); ask.href = askHref(hand); }
   fit(); checkTheme();
 }
 function fit() { const n = $('.card:last-child .name', fan); if (n) for (let f = 1; f < 9; f++) { n.className = 'name f' + f; if (n.scrollHeight <= n.clientHeight + 1 && n.scrollWidth <= n.clientWidth + 1) break; } }
@@ -77,7 +77,7 @@ function putBack(i, e) {
 /* ---------- the list ---------- */
 function row(i) {
   const r = i.row = copy('#single-t').firstElementChild, take = $('.take', r), from = [i.set_name, WEAR[i.cond], i.foil && 'foil'].filter(Boolean).join(', ');
-  r.className = 'ink-' + inkOf(i) + (i.qty ? '' : ' gone') + (i.foil ? ' is-foil' : ''); $('.mini', r).append(icon(suitOfGame(i.game))); $('.name', r).textContent = i.name; tell($('.from', r), from && from[0].toUpperCase() + from.slice(1));
+  r.className = 'ink-' + inkOf(i) + (i.foil ? ' is-foil' : ''); $('.mini', r).append(icon(suitOfGame(i.game))); $('.name', r).textContent = i.name; tell($('.from', r), from && from[0].toUpperCase() + from.slice(1));
   cost($('.cost', r), i); $('.left', r).textContent = left(i); take.classList.toggle('long', i.name.length > 24); mark(i);
   r.addEventListener('click', (e) => { if (!e.target.closest('.opened, .to-hand')) hand.includes(i) ? putBack(i, e) : pick(i); }); return r; // the whole row takes the card; the keyboard has the button in it
 }

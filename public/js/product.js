@@ -36,7 +36,7 @@ $('.small-fan').replaceChildren(...[...others].sort((a, b) => near(a) - near(b))
 const short = me.short.replace(/ \(.*/, '').split(':')[0].toLowerCase();
 fresh.then(({ ok, data }) => { const nights = ok ? data.events.filter((x) => x.game === me.gameId && /free|full/.test(state(x, x.date === today, min))) : [], own = nights.find((x) => x.title.toLowerCase().includes(short)), e = own ?? nights[0]; if (!e) return;
   const p = $('.linked'), check = unsure(e.date, holiday, data.days), when = DAY_SHORT[new Date(e.date + 'T12:00:00Z').getUTCDay()] + ', ' + say(e.date) + (e.time ? ' at ' + fmtTime(e.time) : '');
-  p.append(el('b', '', own ? 'Play it here. ' : 'Play ' + GAMES[me.gameId] + ' here. '), link(!check && takesSeats(e) ? seatHref(e) : '/events/', e.title + ', ' + when), check ? '. Check first.' : ''); p.hidden = false; if (own && /pre-?release/i.test(own.title)) asks.remove(); });
+  p.append(el('b', '', own ? 'Play it here. ' : 'Play ' + GAMES[me.gameId] + ' here. '), link(!check && takesSeats(e) ? seatHref(e) : '/events/', e.title + ', ' + when), check ? '. Check first.' : ''); p.hidden = false; if (own && /pre-?release/i.test(own.title)) asks.remove(); }).then(checkTheme); // the new line may lie where the button rests
 // Nothing typed in, still loading or not reachable all read the same: ask at the counter.
 stock().then(({ ok, data }) => { const mine = ok ? data.items.filter((i) => i.release_id === me.id) : []; if (!mine.length) return;
   $('.here .lot').replaceChildren(...mine.sort((a, b) => (b.qty > 0) - (a.qty > 0)).map(itemRow)); $('.here').hidden = false; $('.shelf-line').replaceChildren('You pay at the counter. ', link('#here', 'See what is here now', 'all')); checkTheme(); });

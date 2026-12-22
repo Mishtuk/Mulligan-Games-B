@@ -2,23 +2,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { html, needsBuild } from './built.mjs';
+import { askHref, askLine, HOLD, oneLine } from '../public/js/items.js';
+import { html, needsBuild, pages } from './built.mjs';
 
-globalThis.document ??= { getElementById: () => null }; // cards.js looks for its template when it loads
-const { askHref, askLine, HOLD, oneLine } = await import('../public/js/items.js');
 const { skip } = needsBuild, code = (f) => fs.readFileSync(new URL('../public/js/' + f, import.meta.url), 'utf8');
 const card = { game: 'magic', name: 'Sol Ring', set_name: 'Commander Masters', cond: 'LP', foil: 0, qty: 3 }, EVIL = '<img src=x onerror=alert(1)>';
 
 test('a card is one line of at most 100 letters, and its name is never cut', () => {
   assert.equal(askLine(card), 'Hold one: Magic, Sol Ring, Commander Masters, light play');
   assert.equal(askLine({ ...card, foil: 1, cond: 'NM' }), 'Hold one: Magic, Sol Ring, Commander Masters, near mint, foil');
-  assert.equal(askLine({ ...card, qty: 0 }), 'Magic, Sol Ring, Commander Masters, light play', 'sold out: nothing to hold');
   assert.equal(askLine({ ...card, game: 'chess', set_name: '', cond: '' }), 'Hold one: Sol Ring');
   assert.equal(askLine({ ...card, name: 'Sol\nRing' }).split('\n').length, 1);
-  for (let n = 1; n <= 100; n++) for (const s of [0, 1, 17, 80]) for (const qty of [0, 1]) {
-    const name = 'N'.repeat(n), l = askLine({ ...card, name, set_name: 's'.repeat(s), qty, foil: 1 });
+  for (let n = 1; n <= 100; n++) for (const s of [0, 1, 17, 80]) {
+    const name = 'N'.repeat(n), l = askLine({ ...card, name, set_name: 's'.repeat(s), foil: 1 });
     assert.ok(l.length <= 100 && l.includes(name), n + ' ' + s + ': ' + l); assert.equal(oneLine(l), l, 'Shop reads it as it was sent');
-    if (qty && n <= 90) assert.ok(l.startsWith(HOLD), l); if (n + s < 40) assert.ok(l.endsWith('light play, foil') && l.includes('s'.repeat(s)), l);
+    if (n <= 90) assert.ok(l.startsWith(HOLD), l); if (n + s < 40) assert.ok(l.endsWith('light play, foil') && l.includes('s'.repeat(s)), l);
   }
   assert.match(askLine({ ...card, set_name: 'Universes Beyond: '.repeat(4) + 'end', foil: 1 }), /^Hold one: Magic, Sol Ring, Universes .+…, light play, foil$/, 'the set is shortened first');
 });
@@ -26,7 +24,7 @@ test('a card is one line of at most 100 letters, and its name is never cut', () 
 test('the hand is one address: a line for each card, their game, "other" when they are of two', () => {
   const at = (hand) => { const u = new URL(askHref(hand), 'https://shop.test'); return [u.pathname, u.searchParams.getAll('want'), u.searchParams.getAll('game'), u.hash]; };
   assert.deepEqual(at([card]), ['/shop/', [askLine(card)], ['magic'], '']);
-  assert.deepEqual(at([card, { ...card, name: 'Opt', qty: 0 }]).slice(1, 3), [[askLine(card), askLine({ ...card, name: 'Opt', qty: 0 })], ['magic']]);
+  assert.deepEqual(at([card, { ...card, name: 'Opt' }]).slice(1, 3), [[askLine(card), askLine({ ...card, name: 'Opt' })], ['magic']]);
   assert.deepEqual(at([card, { ...card, game: 'pokemon', name: 'Fire & Ice #1 + 2 = ?' }])[2], ['other']);
   assert.equal(at([{ ...card, name: 'Fire & Ice #1 + 2 = ?' }])[1][0], 'Hold one: Magic, Fire & Ice #1 + 2 = ?, Commander Masters, light play');
   assert.equal(at([{ ...card, name: EVIL }])[1][0], 'Hold one: Magic, ' + EVIL + ', Commander Masters, light play'); assert.doesNotMatch(askHref([{ ...card, name: EVIL }]), /[<>"]/);
@@ -44,4 +42,9 @@ test('Singles as built: the list and the hand have what the script fills, the as
   assert.match(h, /<p class="vh" id="said" role="status"><\/p>/); assert.match(h, /<section class="mine needs-js[^>]*aria-label="Your hand"/);
   assert.match(hand, /<a class="btn dark ask" hidden>Ask us to hold it<\/a>/); assert.match(hand, /class="note" hidden/); assert.match(h, /Ask at the counter or message us on/);
   assert.match(h, /<button class="take" type="button" aria-pressed="false">/); assert.match(h, /<button class="put-back" type="button">Put it back<\/button>/);
+});
+
+test('somebody who comes for the form on Shop sees the form first: asks.js stands in the head of Shop, before the paint, and on no other page', { skip }, () => {
+  for (const p of pages) { const h = html(p), head = h.slice(0, h.indexOf('</head>')), at = p === 'shop/index.html'; assert.equal(h.includes('asks.js'), at, p); if (at) assert.match(head, /<script src="\/js\/asks\.js"><\/script>/); }
+  assert.match(code('shop.js'), /classList\.remove\('asks'\); aim\(first\)/, 'shop.js shows the page again');
 });

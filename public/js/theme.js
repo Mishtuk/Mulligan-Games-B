@@ -22,4 +22,4 @@ function moved() {
 }
 addEventListener('scroll', moved, { passive: true });
 addEventListener('resize', moved);
-export const checkTheme = moved;
+export const checkTheme = moved; moved();

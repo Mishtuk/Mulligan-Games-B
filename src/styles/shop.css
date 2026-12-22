@@ -24,7 +24,7 @@ html:not(.js) .no-box { grid-template-columns: minmax(0, 1fr); clip-path: none; 
 .counter .all { color: var(--paper-link); }
 
 /* ---------- Want list: a ruled pad ---------- */
-.want { padding: 3.5rem var(--gut) 3rem; scroll-margin-top: 1rem; } .pitch p { margin-top: 1rem; max-width: 27rem; } #want-h { scroll-margin-top: 1rem; } #want-h:focus { outline: none; } .js.asks[data-wait] main { visibility: hidden; } /* somebody who comes for the form does not see the shelves first: the class is set in theme-init.js, shop.js takes it off */
+.want { padding: 3.5rem var(--gut) 3rem; scroll-margin-top: 1rem; } .pitch p { margin-top: 1rem; max-width: 27rem; } #want-h { scroll-margin-top: 1rem; } #want-h:focus { outline: none; } .js.asks[data-wait] main { visibility: hidden; } /* somebody who comes for the form does not see the shelves first: the class is set in asks.js, shop.js takes it off */
 .pad { margin-top: 2rem; filter: drop-shadow(0 1.2rem 1.6rem var(--shade)); } .pad .paper { padding: 1.6rem clamp(1rem, 5cqi, 2.8rem) 2.4rem; clip-path: polygon(0 .9rem, 42% 0, 100% 1.2rem, 99% 100%, .8% calc(100% - .8rem)); }
 .held { margin-top: 1.4rem; } .held:empty { display: none; } .held .card { --cw: min(11rem, 78cqi); rotate: -4deg; margin: 0 auto; } .held .back { display: none; } .held-box img { width: auto; max-width: 100%; height: auto; max-height: 18rem; margin: 0 auto; filter: drop-shadow(0 .4rem .3rem rgb(0 0 0 / .5)); }
 .pics { padding: 0 var(--gut) 1.4rem; max-width: 60rem; color: var(--dim); }

@@ -5,6 +5,7 @@ import '../../styles/product.css';
 import Templates from '../../components/Templates.astro';
 import { today } from '../../lib/listed.js';
 import { suitOfGame } from '../../../public/js/art.js';
+import { releaseArt, releaseInk } from '../../../public/js/cards.js';
 import { GAMES, dayParts } from '../../lib/nights.js';
 import { D4, copyFor, productReleases, productsFor, releasesData, shortSet, splitLine } from '../../lib/product.js';
 import { isOut } from '../../lib/releases.js';
@@ -20,11 +21,10 @@ const credit = [r.image && r.credit, p && p.credit].filter(Boolean).sort((a, b) 
 // The box in the picture stands open. The name of the set is above, so a box goes by the rest of its name.
 const open = Math.max(0, boxes.findIndex((b) => p?.alt.includes(b.alt))), own = (b) => [name + ' ', name.split(':')[0] + ' '].reduce((s, lead) => (s.startsWith(lead) ? s.slice(lead.length) : s), b.name).replace(/([A-Z]{2})-(?=\d)/g, '$1‑'); // ST-37 stays on one line
 const kin = releasesData.filter((x) => x.gameId === r.gameId && x.id !== r.id).length;
-// The card that stands there without a box. Ink and scene are those of public/js/cards.js, which only loads in a browser (compared in test/product.test.mjs).
-const { mon, dom } = dayParts(r.releaseDate), pic = r.image, ink = { magic: 'orange', pokemon: 'jade', 'one-piece': 'blue', riftbound: 'jade', hololive: 'blue' }[r.gameId];
+// The card that stands there without a box.
+const { mon, dom } = dayParts(r.releaseDate), pic = r.image, ink = releaseInk(r, INK[r.gameId]), [[scene]] = releaseArt(r);
 // How wide a picture is drawn that fills the card's height (product.css; Volume Vortex is cropped to its top 1/1.6).
 const k = pic && pic.width / pic.height * (r.id === 'hololive-volume-vortex' ? 1.6 : 1), wide = pic && `(min-width: 107rem) ${Math.round(724 * k)}px, (min-width: 60rem) ${Math.round(42 * k)}vw, (min-width: 36rem) ${Math.round(512 * k)}px, ${Math.round(88 * k)}vw`;
-const scene = { 'mtg-nauctis': 's-deep', 'one-piece-op19': 's-ship-b', 'hololive-bouncer-bound': 's-mic-b' }[r.id] ?? 's-' + suitOfGame(r.gameId);
 const lines = (b) => b.lines.map((s) => ({ ...splitLine(s), soon: /not announced/.test(s) })).filter((x) => !x.soon || !out);
 ---
 <Base wait title={title} description={description} skip={['#ledge', 'Skip to dates and holding one']}>

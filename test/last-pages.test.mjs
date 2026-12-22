@@ -10,7 +10,7 @@ const main = (p) => { const h = html(p); return h.slice(h.indexOf('<main'), h.in
 test('D32: Sell and the not-found page do not say how the store pays; the choice is a wish, on a line that a mistake cannot take', needsBuild, () => {
   const sell = main('sell/index.html');
   for (const s of [text(sell), text(main('404.html')), read('public/js/404.js'), read('public/js/sell.js')]) assert.doesNotMatch(s, /for cash|cash or (?:store )?credit\b|credit buys|make an offer|best price|we pay you/i);
-  assert.match(sell, /<p id="payout-wish">Your wish, not a promise\. Ask at the counter what we pay\.<\/p><small id="f-payout-help" hidden><\/small>/);
+  assert.match(sell, /<p id="payout-wish">Your wish, not a promise\.<\/p><small id="f-payout-help" hidden><\/small>/);
   assert.match(sell, /<details class="guide">/, 'closed as built; public/js/sell.js opens it where there is room');
   assert.equal(sell.match(/<(?:input|select|textarea)\b[^>]*name="([^"]+)"/g).length, 7, 'cards, two answers, note, name, email and the trap: nothing asks for a condition');
 });

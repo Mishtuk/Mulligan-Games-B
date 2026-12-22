@@ -16,7 +16,7 @@ export const WEAR = { NM: 'near mint', LP: 'light play', MP: 'medium play', HP: 
 export const HOLD = 'Hold one: '; // a line in the box on Shop that starts like this asks for something to be put aside
 // One card as a line of the want list. The box takes 100 letters: the set is shortened first, then whole facts go. The name is never cut, so one too long for "Hold one: " goes alone.
 export function askLine(i) {
-  const f = [GAMES[i.game], oneLine(i.name), oneLine(i.set_name), WEAR[i.cond], i.foil && 'foil'], say = () => (i.qty ? HOLD : '') + f.filter(Boolean).join(', ');
+  const f = [GAMES[i.game], oneLine(i.name), oneLine(i.set_name), WEAR[i.cond], i.foil && 'foil'], say = () => HOLD + f.filter(Boolean).join(', ');
   const room = f[2].length - (say().length - 100); if (room < f[2].length) f[2] = room > 3 ? f[2].slice(0, room - 1).trimEnd() + '…' : '';
   for (const k of [0, 4, 3]) if (say().length > 100) f[k] = '';
   return say().length > 100 ? f[1] : say();

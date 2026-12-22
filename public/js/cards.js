@@ -4,13 +4,12 @@ import { isOut } from './releases.js';
 import { draw, icon, inkFor, scene, suitOf, suitOfGame, suitsOf } from './art.js';
 import { backOn, champLine, dayParts, dayWord, joins, kindLine, money, seatHref, seatText, seatWord, state, stateWord, wayFoot } from './nights.js';
 
-const tpl = document.getElementById('card-t');
 export const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 export const link = (href, text, cls) => { const a = el('a', cls, text); a.href = href; return a; };
 export const pic = (p) => ({ width: p.width, height: p.height, src: p.webp[0][0], srcset: p.webp.map(([u, w]) => u + ' ' + w + 'w').join(', ') });
 
 export function card({ cls, ink, top, big, suits = [], art, lead, note, rows = [], foot, pick, tag }) {
-  const c = tpl.content.firstElementChild.cloneNode(true), $ = (s) => c.querySelector(s);
+  const c = document.getElementById('card-t').content.firstElementChild.cloneNode(true), $ = (s) => c.querySelector(s);
   c.className = 'card ink-' + ink + (cls ? ' ' + cls : ''); c.dataset.ink = ink;
   if (art) draw($('.art'), art); else $('.art').remove();
   $('.top').textContent = top; $('.big').textContent = big;

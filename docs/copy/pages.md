@@ -259,6 +259,7 @@ Pick the line by the words in the title, any letter case, not by the drawing: Mo
 | While the week loads, read aloud once | status line | (new) | Getting this week’s nights. | no limit | Same form as "Getting the list." |
 | Live week failed, or 4 seconds passed | `Week.astro` | Nights can change. Check our Instagram before you travel. | no change | 186 in 4 lines. Longest: 57 | Good. Only then, and with scripts off |
 | Closed date in the next three weeks | `events.js` | (new) | Closed | 29 in 1 line. Longest: 6 | Beside the date. Same word as in the week |
+| Closed day with two nights or more | `nights.js`: card, list, tonight’s line | ‹Cup› is cancelled. ‹Draft› is cancelled. | Both nights are cancelled. / All ‹3› nights are cancelled. | not measured. Longest: 27 | The names pushed the paper over the date. One night, or a day the store is open, keeps the names |
 | Add to calendar | Events, cards and list | Add to calendar | (leaves the screen) |  | The icon stays; its name for screen readers stays as it is |
 | Note under the list, Events | `events.astro` | No fee listed? ... | see "Events" above | 187 in 4 lines. Longest: 98 | Home keeps its own shorter note |
 | Help under the wish, Sell | `sell/index.astro` | Your wish, not a promise. Ask at the counter what we pay. | Your wish, not a promise. | 102 in 2 lines. Longest: 25 | 5i. No lane owns this file in 15a: the second coder, after the merge |
@@ -274,7 +275,7 @@ Pick the line by the words in the title, any letter case, not by the drawing: Mo
 | Picked card, set | open card | (new) | ‹Modern Horizons 2› | Wraps | As typed |
 | Picked card, wear | open card, by the drawing | (new) | Wear: ‹light play› | New. 17 | "Light play" alone told a parent nothing. No wear typed in: no line |
 | Picked card, foil and how many | open card | (new) | Foil / ‹3› here | New. 4 and 7 | Same words as in the list |
-| Picked card, price | open card | (new) | ‹$12› / Ask at the counter / Sold out | New. 18 | Same as in the row (D13) |
+| Picked card, price | open card | (new) | ‹$12› / Ask at the counter | New. 18 | Same as in the row (D13) |
 | Put a card back | open card, and in the open row at 390 | (new) | Put it back | 28 in 1 line. Longest: 11 | Picking the row again does the same. Read aloud: Put ‹Sol Ring› back |
 | A card tucked behind, read aloud | the hand | (new) | Show ‹Sol Ring›, ‹$2› | no limit | On screen only price and suit |
 | Full: an eighth pick | by the hand; in the strip at 390 | (new) | Seven is a full hand. Put one back to pick another. | New. 51, 2 lines | The eighth card is not picked |
@@ -282,9 +283,6 @@ Pick the line by the words in the title, any letter case, not by the drawing: Mo
 | Count in the strip | foot of the page, 390 | (new) | 1 card / ‹3› cards | New. 7 | May stand above the button at 320 |
 | Ask, one card | hand and strip | (new) | Ask us to hold it | 28 in 1 line. Longest: 17 | Same as on Shop |
 | Ask, several | hand and strip | (new) | Ask us to hold them | 28 in 1 line. Longest: 19 | The count stands beside it. No sum |
-| Ask, one card, sold out | hand and strip | (new) | Put it on my want list | 28 in 1 line. Longest: 22 |  |
-| Ask, several, one or more sold out | hand and strip | (new) | Put them on my want list | 28 in 1 line. Longest: 24 | True for all of them: the form is the want list |
-| Line above that button, only when some are still here | hand and strip | (new) | 1 of them is sold out. / ‹2› of them are sold out. | New. 23 | Says why the button changed |
 
 The three texts for no singles, no match and a list that failed stay as they are. Only one of them shows at a time.
 
@@ -294,16 +292,15 @@ The head and the button go by the lines in the box that start with "Hold one: ".
 
 | Slot | Place | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
-| A line in the box, still here | `singles.js`, read by `shop.js` | (new) | Hold one: ‹Magic›, ‹Sol Ring›, ‹Commander Masters›, ‹light play›, ‹foil› | 100, the field’s own limit | The set is shortened first. The card’s name is never cut |
-| A line in the box, sold out | the same | (new) | ‹Magic›, ‹Sol Ring›, ‹Commander Masters›, ‹light play›, ‹foil› | 100 | It asks for nothing to be held |
+| A line in the box | `singles.js`, read by `shop.js` | (new) | Hold one: ‹Magic›, ‹Sol Ring›, ‹Commander Masters›, ‹light play›, ‹foil› | 100, the field’s own limit | The set is shortened first. The card’s name is never cut |
 | Head, one card | `shop.js` | (new) | Ask us to hold this card | 96 in 5 lines. Longest: 24 |  |
-| Head, several, all here | `shop.js` | (new) | Ask us to hold these ‹3› cards | 96 in 5 lines. Longest: 28 |  |
-| Head, one or more sold out, or a name from a search | `shop.js` | Tell us what you are after | no change | 96 in 5 lines. Longest: 26 | Button: Send my list, no change |
+| Head, several | `shop.js` | (new) | Ask us to hold these ‹3› cards | 96 in 5 lines. Longest: 28 |  |
+| Head, other lines in the box, or a name from a search | `shop.js` | Tell us what you are after | no change | 96 in 5 lines. Longest: 26 | Button: Send my list, no change |
 | Button of the form, one / several | `shop.js` | Ask us to hold it | Ask us to hold it / Ask us to hold them | 32 in 1 line. Longest: 19 | Under the two heads above |
 | Sent, heading, one line or more asks to hold | `shop.js` | Not held yet | no change | 34 in 2 lines. Longest: 12 | D37 |
 | Sent, first line | `shop.js` | The store has your request for ‹Star Trek›. | The store has your request for ‹1 card›. / ‹3 cards›. / ‹Star Trek› and ‹2 cards›. | 153 in 4 lines. Longest: 90 | Cards are counted, sets are named |
 | Sent, second line | `shop.js` | It is yours once somebody at the store says so. | no change for one / They are yours once somebody at the store says so. | 85 in 3 lines at 320. Longest: 50 |  |
-| Sent, a line more, only when other lines were on the list | `shop.js` | (new) | 1 more line is on your want list. / ‹2› more lines are on your want list. | 85 in 3 lines at 320. Longest: 35 | Sold-out cards and what the visitor wrote. Stands before the Instagram line, which does not change |
+| Sent, a line more, only when other lines were on the list | `shop.js` | (new) | 1 more line is on your want list. / ‹2› more lines are on your want list. | 85 in 3 lines at 320. Longest: 35 | What the visitor wrote. Stands before the Instagram line, which does not change |
 
 ### Lane A: set pages
 

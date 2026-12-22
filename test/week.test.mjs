@@ -100,6 +100,7 @@ test('words: the counter is named once on Events and twice on Home; "Add to cale
 
 test('the theme button keeps off a cost too, and measures its own resting place', () => {
   const s = read('public/js/theme.js'); assert.match(s, /TAKEN = '[^']*\.cost/); assert.match(s, /getComputedStyle\(btn\)\.bottom/);
+  assert.match(s, /checkTheme = moved; moved\(\);/, 'it looks when a page has loaded'); assert.match(read('public/js/product.js'), /asks\.remove\(\); \}\)\.then\(checkTheme\)/, 'and when the night of a set is written');
 });
 
 test('the stage: the old headline is gone before the new one comes', () => {
