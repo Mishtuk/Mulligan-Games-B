@@ -15,7 +15,7 @@ Preview only: nothing is deployed or live.
 ```
 npm install
 npm run dev          # Astro dev server
-npm run build        # static build into dist/
+npm run build        # static build into dist/ (comments and spaces leave its scripts, tools/strip.mjs)
 npm test             # unit and built-page tests (build first; some skip without dist/)
 npm run serve        # dist/ + Worker + in-memory D1 with the real seed and "Sample:" rows at http://localhost:4321 (PORT=... to change); /admin/api/* is open there, only on this computer
 node tools/check-site.mjs http://localhost:PORT / /events/ /shop/ /sell/ /visit/ /privacy/ /nope   # overflow, motion, ids, focus, contrast, console/CSP (needs the server running)

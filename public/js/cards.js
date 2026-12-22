@@ -54,7 +54,7 @@ export function dayCards(week, min) {
     if (used[ink]) { const other = inkFor(lead, [left, ink]); if (!used[other]) ink = other; }
     if (!suits.length) ink = left === 'yellow' ? 'blue' : 'yellow';
     used[ink] = 1; left = ink; seen[lead] = (seen[lead] ?? -1) + 1;
-    const show = d.events.length > 5 ? d.events.slice(0, 4) : d.events, open = show.filter((e) => joins(e) && /free|full/.test(state(e, today, min, d.doors))), [next] = open, rows = show.map((e) => eventRow(e, d, min, show.length < 4 || e === next)); // a full card has room for one link
+    const show = d.events.length > 5 ? d.events.slice(0, 4) : d.events, open = show.filter((e) => joins(e) && /free|full/.test(state(e, today, min, d.doors))), [next] = open, rows = show.map((e) => eventRow(e, d, min, show.length < 4 || e === next)); // a full card has room for one 48px link; the list has them all
     const more = d.events.length - show.length, jump = more > 0 ? '+' + more + ' more ' + (today ? dayWord(min).toLowerCase() : 'that day') : show.length > 3 && open.length > 1 ? 'More seats in the list' : '', foot = jump ? link('#day-' + d.date, jump, 'more') : d.doors.line;
     const c = card({ cls: 'night n' + Math.min(show.length, 5), ink, top: d.short, big: d.dom, suits, art: scene(d.events, seen[lead]), lead: today ? dayWord(min) : d.i === 1 ? 'Tomorrow' : d.name, rows, foot,
       note: d.events.length || !d.doors.open ? '' : 'Nothing is booked. Come in anyway.', pick: 'Pick up ' + when + ', ' + (d.events.map((e) => e.title).join(', ') || 'nothing booked') });
@@ -64,7 +64,7 @@ export function dayCards(week, min) {
 
 const gameInk = { magic: ['blue', 'orange'], pokemon: ['yellow', 'jade'], 'one-piece': ['red', 'blue'], riftbound: ['lime', 'jade'], hololive: ['orange', 'blue'] };
 export const releaseInk = (r, left) => (gameInk[r.gameId] ?? ['jade', 'lime']).find((k) => k !== left);
-const SCENE = { 'one-piece-op19': 's-ship-b', 'hololive-bouncer-bound': 's-mic-b' }; // one game, two sets without a picture
+const SCENE = { 'one-piece-op19': 's-ship-b', 'hololive-bouncer-bound': 's-mic-b' }; // a second scene where one game has two sets without a picture
 export const releaseArt = (r) => [[SCENE[r.id] ?? (/sunken|deep|sea|ocean|tide/i.test(r.name) ? 's-deep' : 's-' + suitOfGame(r.gameId))]];
 export const holdLink = (r, a = el('a', 'seat')) => { a.href = '/shop/?hold=' + encodeURIComponent(r.id) + '#hold-' + encodeURIComponent(r.id); a.replaceChildren('Ask us to hold one', el('span', 'vh', ', ' + r.name)); return a; };
 export function releaseCard(r, today, ink, pick = true) {

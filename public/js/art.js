@@ -5,11 +5,12 @@ const TITLES = [['book', /academy|learn|teach|workshop|beginner/i], ['crown', /\
 const GAMES = { magic: 'hat', pokemon: 'beast', 'one-piece': 'ship', riftbound: 'rift', hololive: 'mic', tabletop: 'die', dnd: 'd20', other: 'fan' };
 const INKS = { crown: ['blue', 'red'], pack: ['orange', 'blue'], banner: ['jade', 'yellow'], coin: ['lime', 'jade'], glass: ['red', 'yellow'], head: ['yellow', 'orange'], book: ['yellow', 'red'],
   hat: ['orange', 'blue'], beast: ['jade', 'yellow'], ship: ['red', 'blue'], rift: ['lime', 'jade'], mic: ['blue', 'orange'], die: ['jade', 'lime'], d20: ['red', 'orange'], fan: ['lime', 'red'] };
-// The ground under the drawing.
+// What the ground turns into under the drawing, where the paper panel starts.
 const FLOOR = { 's-crown-b': 'g', 's-pack': 'g', 's-pack-b': 'g', 's-coin': 'd', 's-coin-champ': 'g', 's-book': 'g', 's-hat': 'g', 's-die': 'l', 's-open': 'd', 's-closed': 'd', 'g-rays': 'g' };
 
 export const suitOf = (e) => (e.game && e.game !== 'magic' ? GAMES[e.game] ?? 'fan' : TITLES.find(([, re]) => re.test(e.title ?? ''))?.[0] ?? 'hat');
 export const suitOfGame = (g) => GAMES[g] ?? 'fan';
+// First ink nobody next to it is using; then its second; then any that is free.
 export const inkFor = (suit, taken = []) => [...INKS[suit], 'orange', 'blue', 'lime', 'yellow', 'red', 'jade'].find((k) => !taken.includes(k));
 // The suits on a night, the rarest first: a championship or cEDH, a fee, the others, plain Commander.
 export function suitsOf(events) {

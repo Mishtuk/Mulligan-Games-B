@@ -151,6 +151,7 @@ test('stage: sets with a picture first, then the nearest date; six at most (D24)
   const on = (today) => pickStage(releases, today).sets.map((r) => r.id);
   assert.deepEqual(on('2026-12-22'), ['one-piece-st37-38', 'hololive-diva-fever', 'mtg-star-trek', 'pokemon-delta-reign', 'riftbound-legacy', 'hololive-volume-vortex']);
   assert.deepEqual(on('2026-12-25'), ['one-piece-st37-38', 'mtg-star-trek', 'pokemon-delta-reign', 'riftbound-legacy', 'mtg-nauctis', 'hololive-volume-vortex']);
+  for (const d of ['2027-01-28', '2027-01-29', '2027-02-01', '2027-02-04']) assert.ok(on(d).includes('mtg-nauctis'), d + ': on the stage from its prerelease until it is out');
   assert.deepEqual(on('2027-02-05'), ['mtg-nauctis', 'riftbound-legacy', 'hololive-bouncer-bound', 'one-piece-st37-38', 'mtg-star-trek', 'hololive-volume-vortex']);
   assert.deepEqual(on('2027-02-12'), ['mtg-nauctis', 'riftbound-legacy', 'hololive-bouncer-bound', 'one-piece-eb06', 'one-piece-st37-38', 'hololive-volume-vortex']);
 });

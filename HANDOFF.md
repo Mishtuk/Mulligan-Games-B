@@ -29,10 +29,10 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 12 | [x] Managers' screens, live: all six (accepted 2026-12-22, D39, cf55a73) | second coder, own worktree, beside 09 to 11 | 03, 05e, 08c; its last part 09 | On a phone, cancelling tonight takes three taps and shows on the public page; ten singles added without touching the mouse; a want list marked done |
 | 13 | [x] Last fixes before the checks (accepted 2026-12-22, D39, 347dae0) | coder | 11, 12 | No "null", nothing sideways at 320; `check:all` also opens the managers' pages, in both themes |
 | 14 | [x] Security check of the whole site (accepted 2026-12-22, D40; two checks and a recheck; reports in `.work/14/`, not in git) | technical advisor, coder fixes | 09 to 12; its fixes 13 | No open finding above low; each fix has a test |
-| 15 | Loops: jury, judge, fixes, technical gate (up to 6; D38). **Loop 1: 4.05 of 4.5, not passed** (`docs/jury/loop-1-verdict.md`); fixes in order 15a, two lanes (D41) | jury, judge, writer, designer, coders | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
+| 15 | Loops: jury, judge, fixes, technical gate (up to 6; D38). **Loop 1: 4.05 of 4.5, not passed** (`docs/jury/loop-1-verdict.md`); fixes of order 15a accepted (D41.13); loop 2 next | jury, judge, writer, designer, coders | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
 | 16 | Hand-over: README, owner launch steps, restore drill, new preview | coder, boss | 15 | The owner can follow it alone; publishing and merging wait for the owner |
 
-Next: order 15a, both lanes are built. Lane B: seven points (D41.11), then commit it; merge it into lane A (`V:/MulliganGamesB-managers`, branch `loop1-a`), four points there (D41.12), the whole gate; the boss drives lane A; merge; then the small step of D41.10 (comments and spaces out of the built scripts, limits down); loop 2.
+Next: order 15a is in and accepted (432b75b, D41.13). The first coder finishes D41.10 (comments and spaces out of the built scripts, limits down) with the two small changes of D41.13; gate; then loop 2 of the jury (order 15). `loop1-a` is merged.
 
 **Carry into the orders when they are written (found while checking 02):**
 - The Sunday flyer (`ig-series`) says cEDH starts at 2pm; do not show it until the owner answers the Sunday question below.

@@ -14,7 +14,7 @@ function paint(rows = data.dated, days = []) {
   const now = openState(week7, tz, at, rows, holiday, days);
   const next = Array.from({ length: 7 }, (_, i) => { const d = addDays(today, i); return { ...d, doors: doorsOn(week7, d, rows, holiday, -1, days), own: days.some((x) => x.date === d.date) }; });
   for (const n of $$('.open-now')) { n.textContent = now.text; n.classList.toggle('is-open', now.open); }
-  for (const { date, day, doors, own } of next) for (const tr of $$('.hours tr[data-day="' + day + '"]')) { // a day with its own hours gets its date
+  for (const { date, day, doors, own } of next) for (const tr of $$('.hours tr[data-day="' + day + '"]')) { // each of the next seven days on its weekday, with its date when it has its own hours
     $('td', tr).textContent = doors.text; tr.classList.toggle('today', date === today); tr.classList.toggle('off', doors.text === 'Closed');
     $('small', tr)?.remove(); if (own) { const s = document.createElement('small'), { mon, dom } = dayParts(date); s.textContent = mon + ' ' + dom; $('th', tr).append(' ', s); }
   }

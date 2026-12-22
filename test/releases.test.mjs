@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zoned } from '../src/lib/hours.js';
-import { isOut, isStale, shownReleases, fmtDate } from '../src/lib/releases.js';
+import { isOut, isStale, preOf, shownReleases, fmtDate } from '../src/lib/releases.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = JSON.parse(fs.readFileSync(path.join(root, 'src/data/releases.json'), 'utf8'));
@@ -14,6 +14,13 @@ test('status: out now on and after the release day, coming before', () => {
   assert.ok(isOut('2026-11-13', '2026-11-13') && isOut('2026-11-13', '2026-11-20') && !isOut('2027-02-06', '2026-11-20'));
   assert.equal(fmtDate('2027-02-06', '2026-11-20'), 'Feb 6, 2027');
   assert.equal(fmtDate('2026-11-06', '2026-11-20'), 'Nov 6');
+});
+
+test('prerelease: said from the first news through the last day before release, also on the day itself; never once the set is out', () => {
+  const r = rel.find((x) => x.id === 'mtg-nauctis'), on = (t) => preOf(r, t);
+  assert.deepEqual(['2027-01-28', '2027-01-29', '2027-02-04', '2027-02-05'].map(on), ['2027-01-29', '2027-01-29', '2027-01-29', null]);
+  assert.equal(preOf({ releaseDate: '2027-02-05', prereleaseDate: null }, '2027-01-29'), null);
+  for (const f of ['stage', 'product']) assert.doesNotMatch(fs.readFileSync(path.join(root, `public/js/${f}.js`), 'utf8'), /prereleaseDate/, f + '.js asks preOf');
 });
 
 test('status: too old after 90 days, kept at exactly 90', () => {

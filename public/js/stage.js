@@ -1,14 +1,13 @@
 // The release stage: one set at a time.
-import { isOut, shownReleases } from './releases.js';
+import { fmtDate, isOut, preOf, shownReleases } from './releases.js';
 import { ROTATE_MS, shouldRun, step, tabKey } from './rel-logic.js';
 import { el, holdLink, link, pic, releaseCard, releaseInk } from './cards.js';
 import { draw } from './art.js';
-import { dayParts } from './nights.js';
 
-const day = (d) => Date.parse(d + 'T12:00:00Z') / 864e5;
-// Six at most: with a picture first, then the nearest date (or prerelease). Shown in the store's order.
+const say = (d) => fmtDate(d, d), day = (d) => Date.parse(d + 'T12:00:00Z') / 864e5;
+// Six at most: sets with a picture first, then the nearest date, the prerelease counting as the date until the set is out. Shown in the store's own order.
 export function pickStage(rows, today) {
-  const near = (r) => Math.abs(day(r.prereleaseDate && r.prereleaseDate > today ? r.prereleaseDate : r.releaseDate) - day(today)), has = (r) => (r.image || r.product ? 0 : 1);
+  const near = (r) => Math.abs(day(preOf(r, today) ?? r.releaseDate) - day(today)), has = (r) => (r.image || r.product ? 0 : 1);
   const all = shownReleases(rows, today), six = new Set([...all].sort((a, b) => has(a) - has(b) || near(a) - near(b) || rows.indexOf(a) - rows.indexOf(b)).slice(0, 6));
   const sets = all.filter((r) => six.has(r)); return { sets, rest: all.filter((r) => !six.has(r)), open: Math.max(0, sets.findIndex((r) => r.image)) };
 }
@@ -19,10 +18,10 @@ export function startStage(rows, today) {
   if (!sets.length) { stage.hidden = true; return { sets, rest }; }
   const inks = sets.map((r) => (left = releaseInk(r, left)));
   const slides = sets.map((r, i) => {
-    const s = document.getElementById('set-t').content.firstElementChild.cloneNode(true), q = (x) => s.querySelector(x), out = isOut(r.releaseDate, today), d = dayParts(r.releaseDate), pre = r.prereleaseDate && r.prereleaseDate > today ? dayParts(r.prereleaseDate) : null;
+    const s = document.getElementById('set-t').content.firstElementChild.cloneNode(true), q = (x) => s.querySelector(x), out = isOut(r.releaseDate, today), pre = preOf(r, today);
     s.classList.add('ink-' + inks[i], r.image && r.product ? 'both' : r.image ? 'view' : r.product ? 'box' : 'card-only'); s.id = 'set-' + i; s.dataset.set = r.id; s.setAttribute('aria-labelledby', 'tab-' + i);
-    q('.date').textContent = out ? 'Out now' : d.mon + ' ' + d.dom; q('h3').textContent = r.headline;
-    q('.line').textContent = r.line + (pre ? ' Prerelease ' + pre.mon + ' ' + pre.dom + '.' : ''); if (r.aside) q('.aside').textContent = r.aside; else q('.aside').remove();
+    q('.date').textContent = out ? 'Out now' : say(r.releaseDate); q('h3').textContent = r.headline;
+    q('.line').textContent = r.line + (pre ? ' Prerelease ' + say(pre) + '.' : ''); if (r.aside) q('.aside').textContent = r.aside; else q('.aside').remove();
     holdLink(r, q('.btn'));
     q('.more').href = '/shop/' + encodeURIComponent(r.id) + '/'; q('.more').append(el('span', 'vh', ' about ' + r.name));
     const credit = [r.image && r.credit, r.product && r.product.credit !== r.credit && r.product.credit].filter(Boolean); if (credit.length) q('.credit').textContent = credit.sort((a, b) => b.length - a.length)[0]; else q('.credit').remove();
@@ -52,5 +51,5 @@ export function startStage(rows, today) {
 }
 export function drawRest(rest, today) {
   const box = document.getElementById('later'); box.querySelector('h2').textContent = 'More sets'; if (!rest.length) { box.hidden = true; return; }
-  box.querySelector('ul').replaceChildren(...rest.map((r) => { const li = el('li'), d = dayParts(r.releaseDate); li.append(el('b', '', isOut(r.releaseDate, today) ? 'Out now' : d.mon + ' ' + d.dom), link('/shop/' + encodeURIComponent(r.id) + '/', r.headline)); return li; }));
+  box.querySelector('ul').replaceChildren(...rest.map((r) => { const li = el('li'); li.append(el('b', '', isOut(r.releaseDate, today) ? 'Out now' : say(r.releaseDate)), link('/shop/' + encodeURIComponent(r.id) + '/', r.headline)); return li; }));
 }

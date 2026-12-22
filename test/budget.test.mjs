@@ -6,8 +6,9 @@ import zlib from 'node:zlib';
 import { dist, html, needsBuild, pages, ranOn, read, root, walk } from './built.mjs';
 
 const bytes = (f) => fs.readFileSync(path.join(dist, f));
-// Home, and Events for a page with a form (D36), as measured on 2026-12-22 (HTML, CSS and scripts gzipped; raw adds the fonts), plus 5%. Trim before raising them.
-const HOME = { raw: 150633, gzip: 38915 }, FORM = { raw: 175604, gzip: 48768 };
+// The most a page may weigh (HTML, CSS and scripts gzipped; raw adds the fonts): Home and Events (a page with a form, D36) as measured on 2026-12-22 plus 5%,
+// less what the comments and spaces weighed that no longer ship (D41.10: 5,362 and 6,945 bytes gzipped). That room is speed for visitors: trim before raising a limit.
+const HOME = { raw: 143015, gzip: 35499 }, FORM = { raw: 165146, gzip: 44261 };
 
 // Every CSS and JS file the page loads: linked files plus the modules they import.
 function assets(h) {
@@ -20,12 +21,12 @@ function assets(h) {
 }
 const fonts = () => fs.readdirSync(path.join(dist, 'fonts')).filter((f) => f.endsWith('.woff2')).map((f) => '/fonts/' + f);
 
-test('page weight: HTML, CSS, scripts and fonts stay within Home as measured plus 5%, with a form within Events', needsBuild, (t) => {
+test('page weight: HTML, CSS, scripts and fonts stay within the limit for Home, with a form within the one for Events', needsBuild, (t) => {
   ranOn(t); const f = fonts().reduce((n, x) => n + bytes(x).length, 0);
   for (const p of pages) {
     const most = /<form\b[^>]*method="post"/.test(html(p)) ? FORM : HOME, files = [bytes(p), ...assets(html(p)).map(bytes)], raw = files.reduce((n, x) => n + x.length, f), gzip = files.reduce((n, x) => n + zlib.gzipSync(x).length, 0);
     t.diagnostic(`${p}: ${raw} raw, ${gzip} gzipped`);
-    assert.ok(raw <= most.raw * 1.05, `${p}: ${raw} raw`); assert.ok(gzip <= most.gzip * 1.05, `${p}: ${gzip} gzipped`);
+    assert.ok(raw <= most.raw, `${p}: ${raw} raw`); assert.ok(gzip <= most.gzip, `${p}: ${gzip} gzipped`);
   }
 });
 

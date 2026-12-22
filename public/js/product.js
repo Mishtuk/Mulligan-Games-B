@@ -4,13 +4,13 @@ import { el, link, pic, releaseCard, releaseInk } from './cards.js';
 import { DAY_SHORT, fmtTime } from './hours.js';
 import { itemRow } from './items.js';
 import { GAMES, dayParts, seatHref, state, takesSeats, unsure } from './nights.js';
-import { isOut, shownReleases } from './releases.js';
+import { isOut, preOf, shownReleases } from './releases.js';
 import { $, $$, fresh, holiday, min, read, today } from './shell.js';
 import { checkTheme } from './theme.js';
 
 const rows = read('releases-data'), one = $('.one'), me = rows.find((r) => r.id === one.dataset.set), say = (date) => { const d = dayParts(date); return d.mon + ' ' + d.dom; };
-const out = isOut(me.releaseDate, today), pre = me.prereleaseDate > today;
-$('.ledge .date').replaceChildren(el('b', '', out ? 'Out now' : 'Out ' + say(me.releaseDate)), ' ', el('span', '', out ? 'since ' + say(me.releaseDate) : pre ? 'prerelease from ' + say(me.prereleaseDate) : ''));
+const out = isOut(me.releaseDate, today), pre = preOf(me, today);
+$('.ledge .date').replaceChildren(el('b', '', out ? 'Out now' : 'Out ' + say(me.releaseDate)), ' ', el('span', '', out ? 'since ' + say(me.releaseDate) : pre ? 'prerelease from ' + say(pre) : ''));
 const asks = el('p', '', 'Prerelease here? Ask at the counter.'); if (pre) $('.line').after(asks);
 if (out) for (const n of $$('[data-soon]')) n.remove(); // "not announced yet", from the day the set is out
 const page = (r) => '/shop/' + encodeURIComponent(r.id) + '/', shown = shownReleases(rows, today), kin = rows.filter((r) => r !== me && r.gameId === me.gameId).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));

@@ -34,7 +34,7 @@ function drawCards() {
 }
 // A closed day above the large one is a line inside it, with the same id.
 function drawList() {
-  const week = weeks[0]; drawWeek(week, min);
+  const week = weeks[0]; drawWeek(week, min, true);
   week.forEach((d) => {
     const li = $('#day-' + d.date); li.hidden = !!only && !d.events.some(fits);
     li.querySelectorAll('.row').forEach((r, k) => { const e = d.events[k], b = r.querySelector('.cal'); r.hidden = !fits(e); r.querySelector('.name').after(...told(e)); if (/off|past|on/.test(state(e, d.i === 0, min, d.doors))) b.remove(); else calButton(b, e); });

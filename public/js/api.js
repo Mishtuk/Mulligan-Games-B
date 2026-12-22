@@ -1,5 +1,5 @@
 // All calls to the back end. They resolve to { ok, status, data } and never throw: data.error is a sentence to show, data.fields one per field.
-// The preview build puts a stand-in in this file's place.
+// No connection = status 0. The preview build puts a stand-in in this file's place.
 import { outcome } from './outcome.js';
 
 const failed = (status, error) => ({ ok: false, status, data: { error, fields: {} } });
@@ -18,7 +18,7 @@ const tryLater = (r) => failed(r.status, 'Try again later.');
 export const live = () => call('/api/live', { signal: AbortSignal.timeout(4000) }, tryLater); // then the page keeps its built list
 export const stock = () => call('/api/stock', { signal: AbortSignal.timeout(8000) }, tryLater); // then the page says the list did not load
 
-// A public form as it is, never in an address. ok = saved; data.waitlist = waits for a seat.
+// One of the four public forms, its fields as they are. Not one word of it goes in an address. ok = it is saved; data.waitlist = it waits for a seat.
 export async function send(form, body) {
   try {
     const r = await fetch(`/api/${form}`, { method: 'POST', body, signal: AbortSignal.timeout(30000) });

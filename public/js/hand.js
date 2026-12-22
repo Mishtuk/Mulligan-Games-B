@@ -1,4 +1,4 @@
-// The hand: places, picking up, the mulligan. Sizes and angles come from site.css.
+// The hand: places, picking up, the mulligan. Sizes and angles come from site.css (--seat, --step, --shift, --dip).
 import { fit } from './cards.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(pointer: coarse)'), wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -7,7 +7,7 @@ const SLOP = [[-1.1, .012], [.9, -.016], [-.5, .02], [1.3, .004], [-1.4, -.01], 
 const hands = [...document.querySelectorAll('.hand-wrap')], tabs = [...document.querySelectorAll('.hands-row button')], mull = document.querySelector('.mull');
 let now = 0, busy = false, want = null;
 
-const FLAT = { '--rx': '0deg', '--ry': '0deg' }; // Safari on phones cuts leaning cards into each other
+const FLAT = { '--rx': '0deg', '--ry': '0deg' }; // Safari on phones draws leaning cards through each other
 const cardsOf = (i) => [...hands[i].querySelectorAll('.card')];
 const put = (c, x, y, r, s, more = {}) => { const v = { '--x': x + 'px', '--y': y + 'px', '--r': r + 'deg', '--s': s, '--rx': '0deg', '--ry': '0deg', '--wait': '0s', ...more, ...(touch.matches && FLAT) }; for (const k in v) c.style.setProperty(k, v[k]); };
 const size = (i) => { const c = cardsOf(i)[0], css = getComputedStyle(hands[i]), v = (k) => parseFloat(css.getPropertyValue(k)); return { cw: c.offsetWidth, ch: c.offsetHeight, w: hands[i].clientWidth, seat: v('--seat'), step: v('--step'), shift: v('--shift'), dip: v('--dip') }; };
@@ -26,7 +26,7 @@ function pick(card, focus) {
   if (busy || !card || card.matches('.up, .off')) return;
   raise(now, card); fan(now); if (focus) card.querySelector('.pick').focus({ preventScroll: true });
 }
-function pile(i, spread = 0) { // squared up, or split for a riffle
+function pile(i, spread = 0) { // the deck, squared up, or split for a riffle
   const { cw, ch, seat } = size(i), s = Math.min(.7, seat + .1);
   cardsOf(i).forEach((c, k) => put(c, (k % 2 ? 1 : -1) * spread * cw + (k - 3) * 1.5, ch * .55 - k * 2, (k % 2 ? 1 : -1) * spread * 22 + slop(k)[0], s, { '--wait': spread ? '0s' : k * .025 + 's', '--rx': '10deg' }));
 }
@@ -35,7 +35,7 @@ function name() {
   mull.querySelector('small').textContent = 'Deals ' + hands[(now + 1) % hands.length].dataset.title;
 }
 async function deal(to) {
-  if (busy) { want = to; return; } // dealt next
+  if (busy) { want = to; return; } // a press during the deal is kept, and dealt next
   if (to === now) return;
   const from = now, show = () => { delete hands[from].dataset.now; hands[to].dataset.now = ''; now = to; name(); };
   if (calm.matches || !hands[from].offsetHeight || getComputedStyle(hands[from]).getPropertyValue('--seat') === '0') { raise(to, cardsOf(to)[0]); show(); fan(to); return; }

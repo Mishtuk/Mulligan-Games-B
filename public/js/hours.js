@@ -1,10 +1,12 @@
-// Hours and "today", for browser, build and tests. Always in the store's time zone, never the visitor's.
+// Pure hours and "today" helpers (no DOM). Shared by the browser (public/js/*.js), Astro (src/lib/hours.js re-exports this file), the Worker and the tests.
+// Everything is computed in the store's time zone, never the visitor's or the machine's.
 export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-// No time announced: after the timed events, still to come until midnight.
+// No announced time (null) counts as the end of the day: listed after the timed events, still to come until midnight.
 export const mins = (t) => { if (!t) return 1440; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 
+// "14:00" -> "2pm", "22:30" -> "10:30pm", "24:00" -> "midnight", "12:00" -> "noon", null -> "time to be announced"
 export function fmtTime(t) {
   if (!t) return 'time to be announced';
   if (t === '24:00' || t === '00:00') return 'midnight';
@@ -21,6 +23,7 @@ export function zoned(tz, now = new Date()) {
   return { day: DAY_SHORT.indexOf(p.weekday), date: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute };
 }
 
+// store.json hours array -> {0..6: {open, close} | null}
 export function toWeek(hours) {
   const week = {};
   for (let d = 0; d < 7; d++) week[d] = null;
@@ -28,8 +31,10 @@ export function toWeek(hours) {
   return week;
 }
 
-// The doors on one day. h = usual hours or null. They open at the usual time or for the first timed event, whichever is earlier. A closed day opens for
-// an event, but nobody told us until when: close stays null. ends = closing time, or there four hours after the last start. holiday = not confirmed: no hours are said.
+// What the doors do on one day. h = that weekday's usual hours or null, events = that date's rows ({ time, title, cancelled }).
+// The store opens at its usual time or for its first timed event that is not cancelled, whichever is earlier. A closed day opens for
+// an event, but nobody told us until when, so close stays null; ends = the minute the day is over: closing time, or on such a day four hours
+// after the last timed start. holiday = nobody has confirmed this date, so no hours are said at all.
 export const HOLIDAY = 'Holiday hours: check first';
 // The whole day: Tonight from 5pm. One event goes by its own start (nights.js).
 export const dayWord = (min) => (min < 1020 ? 'Today' : 'Tonight');
@@ -49,7 +54,8 @@ export function doors(h, events = [], holiday = false) {
 export const inDates = ({ from, until }, date) => from <= date && date <= until;
 // Nobody confirmed the hours of this date. typed = the dates a manager gave their own.
 export const unsure = (date, holiday, typed = []) => !!holiday && inDates(holiday, date) && !typed.some((x) => x.date === date);
-// The doors on one date. days = typed dates ({ date, open, close }, no times = closed): they win, and their nights never stretch them.
+// The doors on one date. holiday = { from, until } or nothing. days = the dates a manager typed ({ date, open, close }, no times = closed): such a date
+// wins over both, and its nights never stretch it.
 // With min (now, for today) the day is over from closing time, but for what starts after it.
 export function doorsOn(week, { date, day }, rows, holiday, min = -1, days = []) {
   const typed = days.find((x) => x.date === date), events = typed ? [] : rows.filter((e) => e.date === date);
@@ -59,7 +65,7 @@ export function doorsOn(week, { date, day }, rows, holiday, min = -1, days = [])
   return late.open && min < late.ends ? { ...late, ends: d.ends } : { ...d, open: null, close: null, title: undefined, line: closedFor(min), over: true };
 }
 
-// Open now, and what we say. No hours run past midnight ("24:00").
+// Is the store open now, and what do we say. close "24:00" = midnight (no hours run past midnight). rows = events with a date, days = typed dates, if known.
 export function openState(week, tz, now = new Date(), rows = [], holiday = null, days = []) {
   const z = zoned(tz, now), say = (open, text) => ({ open, day: z.day, text });
   const on = (i, min) => doorsOn(week, addDays(z.date, i), rows, holiday, min, days), d = on(0, z.min);
@@ -80,6 +86,7 @@ export function hoursText(h) { return h ? `${fmtTime(h.open)} to ${fmtTime(h.clo
 const shown = (e) => e.date !== null && e.date !== undefined && !/^Unverified/i.test(e.certainty ?? '');
 export const byTime = (a, b) => mins(a.time) - mins(b.time);
 
+// Tonight's events: weekly rows for the store's weekday, plus dated one-offs for that date. Sorted by time.
 export function eventsToday(events, tz, now = new Date()) {
   const z = zoned(tz, now);
   const weekly = events.weekly.filter((e) => e.day === z.day).map((e) => ({ ...e, label: e.format }));

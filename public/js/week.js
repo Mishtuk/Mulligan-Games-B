@@ -4,8 +4,9 @@ import { fmtTime } from './hours.js';
 import { dayWord, joins, kindLine, money, saleLine, seatHref, seatText, seatWord, state, stateWord, whenText } from './nights.js';
 
 const $ = (id) => document.getElementById(id);
-// The large place is today's, or the next open day's, with the closed days before it above.
-export function drawWeek(week, min) {
+// The large place is today's. On a closed day the next day the doors open takes it, with the closed days before it on a line each above.
+// every = each kind of night gets its plain line where it first comes up (Events); without it only the large day has them, so New and next stays high on Home (D41.13).
+export function drawWeek(week, min, every = false) {
   const told = new Set(), big = week.find((d) => !d.shut) ?? week[0]; let rest = 0;
   const notes = document.querySelector('.notes'), closed = (d) => (rest++ ? 'Closed too' : d.i ? 'Closed' : 'Closed today') + (d.off.length ? '. ' + d.off.join(' ') : '');
   const line = (text, id = '') => { const p = el('p', 'rest', text); if (id) p.id = id; return p; };
@@ -19,11 +20,10 @@ export function drawWeek(week, min) {
     rest = 0;
     if (!d.events.length) { q('.rows').replaceWith(line(d.doors.open ? 'Nothing is booked. Come in anyway.' : large ? '' : d.doors.line)); return li; }
     q('.rows').replaceChildren(...d.events.map((e) => {
-      const r = $('row-t').content.firstElementChild.cloneNode(true), at = (s) => r.querySelector(s), s = state(e, today, min, d.doors), kind = kindLine(e), once = s !== 'off' && !told.has(kind + ''), seats = s === 'free' && e.seats ? ' ' + seatText(e).replaceAll(' ', '\xa0') + '.' : '';
+      const r = $('row-t').content.firstElementChild.cloneNode(true), at = (s) => r.querySelector(s), s = state(e, today, min, d.doors), kind = kindLine(e), once = (every || large) && s !== 'off' && !told.has(kind + ''), seats = s === 'free' && e.seats ? ' ' + seatText(e).replaceAll(' ', '\xa0') + '.' : '';
       r.className = 'row st-' + s; at('.time').textContent = e.time ? fmtTime(e.time) : 'Time to be announced'; at('.time').classList.toggle('none', !e.time);
       at('.name').textContent = e.title; at('.fee').textContent = s === 'off' ? '' : money(e.fee_cents);
-      const [first, words] = once ? kind : ['', '']; if (once) told.add(kind + ''); // each kind is explained once, where it first comes up
-      if (first + words + seats) at('.plain').append(el('b', '', first), (words + seats).trimStart()); else at('.plain').remove();
+      const [first, words] = once ? kind : ['', '']; if (once) told.add(kind + '');      if (first + words + seats) at('.plain').append(el('b', '', first), (words + seats).trimStart()); else at('.plain').remove();
       const a = at('.seat');
       if (joins(e) && (s === 'free' || s === 'full')) { a.href = seatHref(e); a.textContent = seatWord(e).replace('Join the', 'Full: join the'); a.append(el('span', 'vh', ', ' + e.title + ', ' + d.name)); }
       else a.replaceWith(el('span', 'word', stateWord(e, s, min) ?? seatWord(e)));

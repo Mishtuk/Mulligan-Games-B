@@ -1,5 +1,7 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import { SITE_URL, isPlaceholderOrigin, TURNSTILE_SITE_KEY, siteKeyProblem } from './src/lib/site.js';
+import { stripAll } from './tools/strip.mjs';
 
 // Deploy guard: `npm run build:deploy` (or DEPLOY=1) refuses to build while SITE_URL is still a placeholder, so a
 // build with canonical, sitemap, robots and og tags pointing at mulligangames.example never ships. It also refuses a
@@ -19,4 +21,5 @@ export default defineConfig({
   trailingSlash: 'always',
   compressHTML: true, // Astro 7 otherwise drops the spaces at line breaks
   build: { format: 'directory', inlineStylesheets: 'never' },
+  integrations: [{ name: 'strip-scripts', hooks: { 'astro:build:done': ({ dir }) => stripAll(fileURLToPath(new URL('js/', dir))) } }],
 });

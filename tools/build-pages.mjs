@@ -74,7 +74,8 @@ export function addDemo(out) {
   put(`demo/${gen}/sql.js`, `var module;\n${fs.readFileSync(path.join(sqlJs, 'dist/sql-wasm-browser.js'), 'utf8')}\nexport default initSqlJs;\n`);
   put(`demo/${gen}/sql-wasm.wasm`, fs.readFileSync(path.join(sqlJs, 'dist/sql-wasm-browser.wasm')));
   put(`demo/${gen}/sql.js-LICENSE`, fs.readFileSync(path.join(sqlJs, 'LICENSE')));
-  put('js/api.js', "// Preview only: the demo in place of public/js/api.js.\nexport { live, stock, send, admin, reset } from '../demo/src/demo/api-demo.js';\n");
+  // The demo in place of public/js/api.js.
+  put('js/api.js', "export { live, stock, send, admin, reset } from '../demo/src/demo/api-demo.js';\n");
 }
 
 if (import.meta.main) {
