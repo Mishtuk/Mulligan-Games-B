@@ -2,14 +2,14 @@
 import { fmtTime } from './hours.js';
 import { isOut } from './releases.js';
 import { draw, icon, inkFor, layers, suitOf, suitOfGame, suitsOf } from './art.js';
-import { backOn, champLine, dayParts, fold, joins, money, seatHref, seatText, seatWord, state, stateWord } from './nights.js';
+import { backOn, champLine, dayParts, dayWord, joins, money, seatHref, seatText, seatWord, state, stateWord, wayFoot } from './nights.js';
 
 const tpl = document.getElementById('card-t');
 export const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 export const link = (href, text, cls) => { const a = el('a', cls, text); a.href = href; return a; };
 export const pic = (p) => ({ width: p.width, height: p.height, src: p.webp[0][0], srcset: p.webp.map(([u, w]) => u + ' ' + w + 'w').join(', ') });
 
-function card({ cls, ink, top, big, suits = [], art, lead, note, rows = [], foot, pick, tag }) {
+export function card({ cls, ink, top, big, suits = [], art, lead, note, rows = [], foot, pick, tag }) {
   const c = tpl.content.firstElementChild.cloneNode(true), $ = (s) => c.querySelector(s);
   c.className = 'card ink-' + ink + (cls ? ' ' + cls : ''); c.dataset.ink = ink;
   if (art) draw($('.art'), art); else $('.art').remove();
@@ -25,7 +25,7 @@ function card({ cls, ink, top, big, suits = [], art, lead, note, rows = [], foot
 }
 
 function eventRow(e, d, min, linked = true) {
-  const s = state(e, !d.i, min, d.doors), li = el('li', 'st-' + s), word = stateWord(e, s), what = el('span'), facts = [money(e.fee_cents), s === 'full' ? 'Full' : s === 'free' ? seatText(e) : ''].filter(Boolean).join(', ');
+  const s = state(e, !d.i, min, d.doors), li = el('li', 'st-' + s), word = stateWord(e, s, min), what = el('span'), facts = [money(e.fee_cents), s === 'full' ? 'Full' : s === 'free' ? seatText(e) : ''].filter(Boolean).join(', ');
   if (e.time) li.append(el('b', '', fmtTime(e.time))); else li.classList.add('untimed'); li.append(what);
   what.append(el('span', 'name', e.title), ' ');
   const small = el('small');
@@ -47,29 +47,32 @@ export function dayCards(week, min) {
     if (!suits.length) ink = left === 'yellow' ? 'blue' : 'yellow';
     used[ink] = 1; left = ink;
     const show = d.events.length > 5 ? d.events.slice(0, 4) : d.events, open = show.filter((e) => joins(e) && /free|full/.test(state(e, today, min, d.doors))), [next] = open, rows = show.map((e) => eventRow(e, d, min, show.length < 4 || e === next)); // a full card has room for one 48px link; the list has them all
-    const more = d.events.length - show.length, jump = more > 0 ? '+' + more + (today ? ' more tonight' : ' more that day') : show.length > 3 && open.length > 1 ? 'Hold a seat for the others' : '', foot = jump ? link('#day-' + d.date, jump, 'more') : d.doors.line;
-    const c = card({ cls: 'night n' + Math.min(show.length, 5), ink, top: d.short, big: d.dom, suits, art: layers(d.events, +d.dom + 1), lead: today ? 'Tonight' : d.i === 1 ? 'Tomorrow' : d.name, rows, foot,
-      note: d.events.length || !d.doors.open ? '' : 'Nothing is booked. Free play, so come in and use a table.', pick: 'Pick up ' + when + ', ' + (d.events.map((e) => e.title).join(', ') || 'free play') });
+    const more = d.events.length - show.length, jump = more > 0 ? '+' + more + ' more ' + (today ? dayWord(min).toLowerCase() : 'that day') : show.length > 3 && open.length > 1 ? 'More seats in the list' : '', foot = jump ? link('#day-' + d.date, jump, 'more') : d.doors.line;
+    const c = card({ cls: 'night n' + Math.min(show.length, 5), ink, top: d.short, big: d.dom, suits, art: layers(d.events, +d.dom + 1), lead: today ? dayWord(min) : d.i === 1 ? 'Tomorrow' : d.name, rows, foot,
+      note: d.events.length || !d.doors.open ? '' : 'Nothing is booked. Come in anyway.', pick: 'Pick up ' + when + ', ' + (d.events.map((e) => e.title).join(', ') || 'nothing booked') });
     return c;
   });
 }
 
 const gameInk = { magic: ['blue', 'orange'], pokemon: ['yellow', 'jade'], 'one-piece': ['red', 'blue'], riftbound: ['lime', 'jade'], hololive: ['orange', 'blue'] };
 export const releaseInk = (r, left) => (gameInk[r.gameId] ?? ['jade', 'lime']).find((k) => k !== left);
-export const releaseArt = (r) => [[/sunken|deep|sea|ocean|tide/i.test(r.name) ? 's-deep' : 's-' + suitOfGame(r.gameId)]];
+const SCENE = { 'one-piece-op19': 's-ship-b', 'hololive-bouncer-bound': 's-mic-b' }; // a second scene where one game has two sets without a picture
+export const releaseArt = (r) => [[SCENE[r.id] ?? (/sunken|deep|sea|ocean|tide/i.test(r.name) ? 's-deep' : 's-' + suitOfGame(r.gameId))]];
+// The link that asks for a set, named after the set for whoever only hears it.
+export const holdLink = (r, a = el('a', 'seat')) => { a.href = '/shop/?hold=' + encodeURIComponent(r.id) + '#hold-' + encodeURIComponent(r.id); a.replaceChildren('Ask us to hold one', el('span', 'vh', ', ' + r.name)); return a; };
 export function releaseCard(r, today, ink, pick = true) {
   const { mon, dom } = dayParts(r.releaseDate), out = isOut(r.releaseDate, today), p = r.image ?? r.product;
-  const c = card({ cls: r.image ? 'photo' : r.product ? 'boxcard' : 'nopic', ink, top: mon, big: dom, suits: p ? [] : [suitOfGame(r.gameId)], art: r.image ? null : r.product ? [['g-rays']] : releaseArt(r), lead: r.headline, note: (out ? 'Out now. ' : 'In store ' + mon + ' ' + dom + '. ') + r.line,
-    foot: link('/shop/?hold=' + encodeURIComponent(r.id) + '#hold-' + encodeURIComponent(r.id), 'Hold one for me', 'seat'), pick: pick && 'Pick up ' + r.headline + ', ' + (out ? 'out now' : mon + ' ' + dom) });
+  const c = card({ cls: r.image ? 'photo' : r.product ? 'boxcard' : 'nopic', ink, top: mon, big: dom, suits: p ? [] : [suitOfGame(r.gameId)], art: r.image ? null : r.product ? [['g-rays']] : releaseArt(r), lead: r.headline, note: (out ? 'Out now. ' : 'Out ' + mon + ' ' + dom + '. ') + r.line,
+    foot: holdLink(r), pick: pick && 'Pick up ' + r.name + ', ' + (out ? 'out now' : mon + ' ' + dom) });
   if (p) { const i = el('img', 'pic'); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.sizes = '380px'; Object.assign(i, pic(p)); c.querySelector('.face').prepend(i); }
   return c;
 }
 // One card per championship; dates of the same one share it. rows come from champRows, soonest first.
-export function champCards(rows, hand = false) {
+export function champCards(rows, hand = false, check = () => false) {
   const groups = new Map(); for (const e of rows) groups.set(e.title, [...groups.get(e.title) ?? [], e]); let left = '';
   return [...groups.values()].map((g) => {
     const on = g.filter((x) => !x.cancelled), e = on[0] ?? g[0], { mon, dom } = dayParts(e.date), suit = suitOf({ game: 'magic', title: e.title }), ink = inkFor(suit, [left]); left = ink;
-    const list = (hand ? [e] : g).map((x) => { const p = dayParts(x.date), li = el('li', x.cancelled ? 'st-off' : ''), what = el('span'), { facts, word, href } = champLine(x);
+    const list = (hand ? [e] : g).map((x) => { const p = dayParts(x.date), li = el('li', x.cancelled ? 'st-off' : ''), what = el('span'), { facts, word, href } = champLine(x, check(x.date));
       li.append(el('b', '', p.mon + ' ' + p.dom), what); if (facts) what.append(el('span', 'name', facts), ' '); const a = href ? link(href, word, 'seat') : el(x.cancelled ? 'small' : 'span', '', word); a.append(el('span', 'vh', (x.cancelled ? ': ' : ' for ') + x.title + ', ' + p.mon + ' ' + p.dom)); what.append(a); return li; });
     return card({ cls: 'champ n' + Math.min(g.length, 5), ink, top: mon, big: dom, suits: [suit], art: layers([{ game: 'magic', title: e.title }]), lead: e.title, rows: list,
       foot: on.some((x) => !x.time) ? 'Start time to be announced' : '', pick: hand && 'Pick up ' + e.title + ', ' + mon + ' ' + dom });
@@ -77,11 +80,11 @@ export function champCards(rows, hand = false) {
 }
 const WAYS = [['crown', 'Commander', 'Four players, 100-card decks, one legendary creature in charge.'], ['pack', 'Draft', 'Open a pack, keep one card, pass the rest. Build a deck from what you kept.'], ['banner', 'Standard', 'Decks built from Magic’s newest sets.'],
   ['coin', 'Pauper', 'Every card in the deck is a common.'], ['glass', 'Premodern', 'Only cards from 1995 to 2003.'], ['die', 'Tabletop', 'Avalon Hill board games at an open table.'], ['book', 'Magic Academy', 'Never played Magic? Start here. Come as you are.']];
-export function wayCards(rows, openDays) {
+export function wayCards(rows, today, openDays, check) {
   let left = '';
   return WAYS.map(([suit, name, line], i) => {
-    const on = rows.filter((e) => !e.cancelled && suitOf(e) === suit), days = new Set(on.map((e) => new Date(e.date + 'T12:00:00Z').getUTCDay()));
+    const on = rows.filter((e) => !e.cancelled && suitOf(e) === suit);
     const ink = inkFor(suit, [left]); left = ink;
-    return card({ cls: 'way', ink, top: '', big: name, suits: [suit], art: [['s-' + suit]], lead: name, note: line, foot: !on.length ? 'Ask at the counter' : openDays.every((d) => days.has(d)) ? 'Every day we are open' : fold(on), pick: 'Pick up ' + name });
+    return card({ cls: 'way', ink, top: '', big: name, suits: [suit], art: [['s-' + suit]], lead: name, note: line, foot: wayFoot(on, today, openDays, check), pick: 'Pick up ' + name });
   });
 }

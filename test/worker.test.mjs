@@ -130,6 +130,9 @@ test('signup: 2-seat event, third sign-up goes to the waitlist', async () => {
     [{ email: 'a@example.com', waitlist: 0 }, { email: 'b@example.com', waitlist: 0 }, { email: 'c@example.com', waitlist: 1 }]);
 });
 
+// What /api/live tells the page about the nights that take sign-ups here.
+const seatsLeft = async (env) => Object.fromEntries((await (await worker.fetch(new Request(ORIGIN + '/api/live'), env)).json()).events.filter((e) => e.seats && !e.cancelled && !e.signup_url).map((e) => [e.id, e.seats_left]));
+
 test('signup: a party is seated only if all of it fits, else it waits together; 1 to 4 people, 1 when not sent', async () => {
   const env = newEnv(), go = async (event_id, email, people) => loc(await post(env, '/api/signup', { event_id, name: 'P', email: email + '@example.com', ...(people === undefined ? {} : { people }) }));
   const YES = '/events/?sent=signup#signup-ok', WAIT = '/events/?sent=waitlist#signup-wait', NO = '/events/?signup=error#signup-err';
@@ -140,7 +143,7 @@ test('signup: a party is seated only if all of it fits, else it waits together; 
   for (const people of ['0', '5', '1.5', 'two', '-1', XSS, SQLI]) assert.equal(await go('any', 'c', people), NO, people);
   assert.deepEqual(rows(env, 'SELECT event_id, sum(people) AS n, waitlist FROM registrations GROUP BY event_id, waitlist ORDER BY event_id, waitlist'),
     [{ event_id: 'any', n: 5, waitlist: 0 }, { event_id: 'three', n: 2, waitlist: 0 }, { event_id: 'three', n: 2, waitlist: 1 }, { event_id: 'two', n: 4, waitlist: 1 }]);
-  assert.deepEqual(await (await worker.fetch(new Request(ORIGIN + '/api/seats'), env)).json(), { three: 0, two: 0 }, 'somebody waits: none left for the next one');
+  assert.deepEqual(await seatsLeft(env), { three: 0, two: 0 }, 'somebody waits: none left for the next one');
 });
 
 test('signup: refused on a date typed as closed and outside typed hours; open again once the date is hidden', async () => {
@@ -148,7 +151,7 @@ test('signup: refused on a date typed as closed and outside typed hours; open ag
   let n = 0; const open = async () => { const out = []; n++; for (const id of ['early', 'in', 'late', 'none']) if (/sent=signup/.test(loc(await post(env, '/api/signup', { event_id: id, name: 'P', email: n + '@example.com' })))) out.push(id); return out; };
   env.DB.raw.prepare("INSERT INTO days (id, date, open, close) VALUES ('d', ?, '12:00', '17:00')").run(date); assert.deepEqual(await open(), ['in', 'none']);
   env.DB.raw.exec('UPDATE days SET open = NULL, close = NULL'); assert.deepEqual(await open(), []);
-  assert.deepEqual(await (await worker.fetch(new Request(ORIGIN + '/api/seats'), env)).json(), {});
+  assert.deepEqual(await seatsLeft(env), {});
   env.DB.raw.exec('UPDATE days SET hidden = 1'); assert.deepEqual(await open(), ['early', 'in', 'late', 'none']);
 });
 
@@ -177,7 +180,7 @@ test('signup: an event registered on TopDeck is refused and not in the seat coun
   assert.equal(rows(env, 'SELECT * FROM registrations').length, 0);
   assert.equal(await go('weekly'), '/events/?sent=signup#signup-ok');
   assert.deepEqual(rows(env, 'SELECT event_id FROM registrations'), [{ event_id: 'weekly' }]);
-  assert.deepEqual(await (await worker.fetch(new Request(ORIGIN + '/api/seats'), env)).json(), { weekly: 4 });
+  assert.deepEqual(await seatsLeft(env), { weekly: 4 });
 });
 
 test('signup: with somebody already waiting a new person waits too, even when a seat has come free', async () => {
@@ -198,7 +201,7 @@ for (const [season, now, date] of [['January', '2027-01-16T04:30:00Z', '2027-01-
     assert.match(await go('late'), /sent=signup/);
     assert.match(await go('no-time'), /sent=signup/);
     assert.match(await go('started'), /signup=error/);
-    assert.deepEqual(await (await worker.fetch(new Request(ORIGIN + '/api/seats'), env)).json(), { late: 4, 'no-time': 4 });
+    assert.deepEqual(await seatsLeft(env), { late: 4, 'no-time': 4, started: 5 });
   });
 }
 
@@ -211,19 +214,6 @@ test('signup: an event without seats never fills', async () => {
   const env = newEnv(); addEvent(env, '3', null);
   for (const e of ['a', 'b', 'c']) await post(env, '/api/signup', { event_id: '3', name: 'P', email: `${e}@example.com` });
   assert.deepEqual(rows(env, 'SELECT DISTINCT waitlist FROM registrations'), [{ waitlist: 0 }]);
-});
-
-test('GET /api/seats returns {event_id: seats_left} for events with seats only', async () => {
-  const env = newEnv(); addEvent(env, '7', 2); addEvent(env, '3', null);
-  await post(env, '/api/signup', { event_id: '7', name: 'P', email: 'a@example.com' });
-  let r = await worker.fetch(new Request(ORIGIN + '/api/seats'), env);
-  assert.equal(r.status, 200);
-  assert.match(r.headers.get('content-type'), /application\/json/);
-  assert.deepEqual(await r.json(), { 7: 1 });
-  await post(env, '/api/signup', { event_id: '7', name: 'P', email: 'b@example.com' });
-  await post(env, '/api/signup', { event_id: '7', name: 'P', email: 'c@example.com' }); // waitlist
-  r = await worker.fetch(new Request(ORIGIN + '/api/seats'), env);
-  assert.deepEqual(await r.json(), { 7: 0 });
 });
 
 test('unknown /api/* is a 404 JSON; other paths go to assets', async () => {

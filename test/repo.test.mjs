@@ -84,7 +84,7 @@ test('back-end code never imports the sample rows; SQL text only ever takes name
   assert.deepEqual(files.filter((f) => f.startsWith('src/demo/')), []);
   // Every ${...} inside a SQL string of the Worker, listed by hand: a new one fails here until somebody has looked at it.
   const KNOWN = new Set(['COLS(area)', 'ORDER.events', 'ORDER[area]', 'area', 'TAKEN', "cols.join(', ')", "', ?'.repeat(cols.length)", 'k', "changed.map((k) => `${k} = ?`).join(', ')",
-    'TABLE[form]', 'cols', 'table', 'DAYS_AHEAD - 1', 'd', 't', "OPEN('?6', '?7')", "OPEN('?1', '?2')", 'SHUT', 'SEATS_LEFT',
+    'TABLE[form]', 'cols', 'table', 'DAYS_AHEAD - 1', 'd', 't', "OPEN('?6', '?7')", 'SHUT', 'SEATS_LEFT',
     "k === 'seats' ? ` AND COALESCE((${TAKEN}events.id) <= ?, 1)` : ''", "event === null ? 'e.date >= ? ORDER BY r.id DESC LIMIT 200' : 'e.id = ? ORDER BY r.id DESC'"]);
   const inner = (sql) => { const out = []; for (let i = 0; (i = sql.indexOf('${', i)) >= 0;) { let depth = 1, j = i + 2; while (depth) { const c = sql[j++]; if (c === '{') depth++; if (c === '}') depth--; } out.push(sql.slice(i + 2, j - 1)); i = j; } return out; };
   let count = 0;

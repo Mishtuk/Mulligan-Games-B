@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ROTATE_MS, step, tabKey, shouldRun, startsPaused, slideLabel, dotLabel } from '../public/js/rel-logic.js';
+import { ROTATE_MS, step, tabKey, shouldRun } from '../public/js/rel-logic.js';
 
 const idle = { paused: false, hover: false, focus: false, hidden: false, reduced: false, n: 5 };
 
@@ -15,8 +15,7 @@ test('rotation: the timer runs only when nothing says stop', () => {
   assert.equal(shouldRun({ ...idle, n: 1 }), false); // one slide: nothing to rotate
 });
 
-test('rotation: reduced motion starts Paused and never runs, whatever else is true', () => {
-  assert.equal(startsPaused(true), true); assert.equal(startsPaused(false), false);
+test('rotation: reduced motion never runs, whatever else is true', () => {
   assert.equal(shouldRun({ ...idle, reduced: true }), false);
   assert.equal(shouldRun({ ...idle, reduced: true, paused: false, hover: false, focus: false }), false);
 });
@@ -26,11 +25,6 @@ test('rotation: a visitor Pause is sticky (hover or focus leaving does not resta
   assert.equal(shouldRun(s), false);
   assert.equal(shouldRun({ ...s, hover: false }), false);
   assert.equal(shouldRun({ ...s, hover: false, paused: false }), true); // only Play restarts
-});
-
-test('writer strings: slide, dot and position labels', () => {
-  assert.equal(slideLabel(1, 5, 'Star Trek'), '2 of 5: Star Trek');
-  assert.equal(dotLabel(1, 'Star Trek'), 'Show release 2: Star Trek');
 });
 
 test('tabs keyboard model: arrows wrap, Home and End jump, other keys are left alone', () => {

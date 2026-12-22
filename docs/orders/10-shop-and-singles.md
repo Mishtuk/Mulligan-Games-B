@@ -1,6 +1,6 @@
 # Order 10: Shop, product pages, singles
 
-Final. Goes out when 09 is accepted; 09's report names the shared parts to use.
+Final. 09 is accepted (db44d9c, D36), so this goes out now.
 
 **Goal:** Local players can see what is on this week, find a product or card, sell their cards and know when to come in, on a site that could only belong
 to Mulligan Games. Managers can change events, stock and sales themselves.
@@ -8,8 +8,17 @@ to Mulligan Games. Managers can change events, stock and sales themselves.
 **To:** coder. **Needs:** 09 accepted. **Task:** Shop, one page per release and the singles search, on live stock.
 **Design files:** commit b59d5d8. **Read:** order 09 "Moving a page" and "Sending" (both hold here), `.work/05d/report.md` ("What was wrong" 1, 2, 5, 7 and "For the coder"), `docs/copy/pages.md`, `src/lib/{product,shop,releases}.js`, `src/worker/public.js` (stock),
 `docs/research/releases.md`, DECISIONS D23, D24, D26, D31 to D34.
-**May touch:** `src/pages/shop/`, `src/{components,styles,lib}/`, `public/js/{shop,product,singles,items}.js`, `public/js/api.js` (`stock` only), the old scripts named below (to delete), `test/`. A changed shared script needs a line in the report.
+**May touch:** `src/pages/shop/`, what the four fixes below need (`public/js/{events,forms,shell,home}.js`), `src/{components,styles,lib}/`, `public/js/{shop,product,singles,items}.js`, `public/js/api.js` (`stock` only), the old scripts named below (to delete), `test/`. A changed shared script needs a line in the report.
 
+## First, four small fixes from 09 (D36)
+- **Page weight:** `test/budget.test.mjs` gets a second limit for pages with a form: Events as measured on 2026-12-22 (175,604 raw, 48,768 gzipped) plus 5%. Home and pages without a form keep theirs. Trim before asking for more.
+- **First card on a phone, closed today:** it lies face up and shows its own drawing, the sleeping cat, as on wide screens, with the word "Closed" where other cards have their signs, 16px or more, and the cat's face not cut off. A card back in the double place (also when a filter turns that card over) fills the card, cropped, without black sides, and its label is as wide as its words.
+  `slice` on the back and no turn for that first card did it in a trial. Pictures at 320 and 390: closed today, and today turned over by a filter.
+- **One Instagram line,** on Home and Events, scripts on or off: "Nights can change. Hours from Dec 24 to Jan 1 are not confirmed. Check our Instagram before you travel." Each of the first two sentences goes away by itself; when both are gone, so does the line.
+- **An old refusal** ("That did not go through") goes away when the visitor changes anything in the form. All four forms.
+
+## Shop
+- **Shared parts from 09, use them:** `startForm` in `forms.js`, `send` in `api.js`, `saleLine` in `nights.js`, `shared.css`, and `FormEnd`, `NoForm` and `Seat` in `src/components/`.
 - **Words:** the tables "Shared: holding", "Shop, singles and sets" and "Set pages" of `docs/copy/pages.md`, and the writer's new slots; they win over the drawn words. Not the "Second versions". Nowhere "In store", "Hold one for me" or "we write to you".
 - **One page per confirmed release,** in `src/pages/shop/[id].astro` (the sitemap looks for that name), from `productReleases()`. Titles and summaries from `copyFor(r)`, never `COPY[id]`. "Contents not announced yet" (`D4`) only for a set that is not out; for one that is out with unknown contents, say nothing. Contents
   lines are never split inside brackets: take the splitter from `.work/05d/src/product.mjs` and the test from `.work/05d/contents.mjs` (all 104 lines). A "(publisher: ...)" remark is cut. Every
@@ -28,6 +37,7 @@ to Mulligan Games. Managers can change events, stock and sales themselves.
   a One Piece starter deck is never called a pack.
 
 ## Done when
+- [ ] The four fixes, each with a test or a picture; `npm test` has no failure.
 - [ ] On `npm run serve`: a card added through `/admin/api` is found by name, and at quantity 0 or hidden it is gone; a sealed item at 0 says it is sold out. A card named `<img src=x onerror=alert(1)>` is plain text in the list, the search and the want list.
 - [ ] Every link from Home, Events and Shop to a release opens a page. The sitemap lists them all.
 - [ ] A hold and a want list arrive in `/admin/api`; each refusal keeps the typed text.

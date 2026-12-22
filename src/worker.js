@@ -4,7 +4,7 @@ import { admin } from './admin/index.js';
 import { check } from './lib/rules.js';
 import { isLocal, json, plain, readCapped } from './worker/http.js';
 import { live, stock } from './worker/public.js';
-import { SEATS_LEFT, SHUT, TAKEN, fill, storeNow } from './worker/store-day.js';
+import { SHUT, TAKEN, fill, storeNow } from './worker/store-day.js';
 
 const TEST_SECRET = '1x0000000000000000000000000000000AA'; // Cloudflare's public always-pass Turnstile test secret
 const MAX_BODY = 30000;
@@ -23,7 +23,7 @@ const FORMS = {
   '/api/request': { form: 'request', home: '/shop/', pages: ['/shop/', '/'], save: saveRequest },
   '/api/contact': { form: 'contact', home: '/visit/', save: saveContact },
 };
-const READS = { '/api/live': live, '/api/stock': stock, '/api/seats': seats };
+const READS = { '/api/live': live, '/api/stock': stock };
 
 async function saveSignup(env, v) {
   const { today, time } = storeNow();
@@ -43,14 +43,6 @@ async function saveRequest(env, v) {
 async function saveContact(env, v) {
   await env.DB.prepare('INSERT INTO contacts (name, email, message) VALUES (?, ?, ?)').bind(v.name, v.email, v.message).run();
   return { ok: true };
-}
-
-// Seats left per sign-up night. Kept until the Events page reads /api/live.
-async function seats(db) {
-  const { today, time } = storeNow();
-  const { results } = await db.prepare(`SELECT id, ${SEATS_LEFT} AS seats_left
-    FROM events WHERE seats IS NOT NULL AND ${OPEN('?1', '?2')}`).bind(today, time).all();
-  return json(Object.fromEntries(results.map((r) => [r.id, r.seats_left])));
 }
 
 async function human(req, token, ip, env) {

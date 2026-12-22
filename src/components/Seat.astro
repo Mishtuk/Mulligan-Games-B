@@ -1,0 +1,6 @@
+---
+// The word at the end of a night in the page as built. "Hold a seat" needs the script behind the form, so with scripts off it is not there.
+import { joins, outside, seatWord } from '../lib/nights.js';
+const { e, of = '' } = Astro.props, out = outside(e);
+---
+{joins(e) ? <a class:list={['seat', !out && 'needs-js']} href={out?.href ?? '/events/#seat'}>{seatWord(e)}{of && <span class="vh">{of}</span>}</a> : <span class="word">{seatWord(e)}</span>}

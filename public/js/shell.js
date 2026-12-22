@@ -1,14 +1,27 @@
-// On every page: the theme button, and what the doors do today. A page that loads live data calls paintHours again with its rows and typed days.
+// What every page starts with: the open line, the hours table, the holiday line, the theme button. The page's own script takes the clock, the
+// hours and the one answer of /api/live (fresh) from here, so header and page never disagree.
+import { live } from './api.js';
 import { addDays, doorsOn, openState, toWeek, zoned } from './hours.js';
+import { dayParts } from './nights.js';
 import './theme.js';
 
-const { tz, hours, dated, holiday } = JSON.parse(document.getElementById('hours-data').textContent), week = toWeek(hours);
-export function paintHours(rows = dated, at = new Date(), days = []) {
-  const now = openState(week, tz, at, rows, holiday, days), { date } = zoned(tz, at);
-  for (const n of document.querySelectorAll('.open-now')) { n.textContent = now.text; n.classList.toggle('is-open', now.open); }
-  for (const tr of document.querySelectorAll('.hours tr[data-day]')) { // the next seven days, each on its weekday
-    const i = (+tr.dataset.day - now.day + 7) % 7, day = doorsOn(week, addDays(date, i), rows, holiday, -1, days);
-    tr.querySelector('td').textContent = day.text; tr.classList.toggle('today', !i); tr.classList.toggle('off', day.text === 'Closed');
+export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+export const read = (id) => JSON.parse(document.getElementById(id).textContent);
+const data = read('hours-data');
+export const { tz, holiday } = data, week7 = toWeek(data.hours), at = new Date(), { date: today, min } = zoned(tz, at);
+
+function paint(rows = data.dated, days = []) {
+  const now = openState(week7, tz, at, rows, holiday, days);
+  const next = Array.from({ length: 7 }, (_, i) => { const d = addDays(today, i); return { ...d, doors: doorsOn(week7, d, rows, holiday, -1, days), own: days.some((x) => x.date === d.date) }; });
+  for (const n of $$('.open-now')) { n.textContent = now.text; n.classList.toggle('is-open', now.open); }
+  for (const { date, day, doors, own } of next) for (const tr of $$('.hours tr[data-day="' + day + '"]')) { // each of the next seven days on its weekday, with its date when it has its own hours
+    $('td', tr).textContent = doors.text; tr.classList.toggle('today', date === today); tr.classList.toggle('off', doors.text === 'Closed');
+    $('small', tr)?.remove(); if (own) { const s = document.createElement('small'), { mon, dom } = dayParts(date); s.textContent = mon + ' ' + dom; $('th', tr).append(' ', s); }
   }
+  $('#notice')?.toggleAttribute('hidden', !next.some((d) => d.doors.holiday));
 }
-paintHours();
+paint();
+export const fresh = live();
+fresh.then(({ ok, data: d }) => { if (ok) paint(d.events, d.days); });
+// Same page, new place: scroll there and say where you are.
+export function goTo(n) { n.scrollIntoView({ block: 'start' }); if (!n.matches('a, button, input, select, textarea')) n.tabIndex = -1; n.focus({ preventScroll: true }); }

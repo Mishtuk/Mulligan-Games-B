@@ -1,0 +1,8 @@
+---
+// Championship dates in the page as built.
+import { fmtTime } from '../lib/hours.js';
+import { champs, shortDay } from '../lib/listed.js';
+import { money } from '../lib/nights.js';
+import Seat from './Seat.astro';
+---
+{champs.map((e) => <li class="plain-date"><b>{shortDay(e.date)}</b><span>{e.title}. {e.time ? `Starts at ${fmtTime(e.time)}. ` : 'Start time to be announced. '}{e.fee_cents ? `${money(e.fee_cents)}. ` : ''}<Seat e={e} /></span></li>)}

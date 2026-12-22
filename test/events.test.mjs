@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fold, icsText, eventIcs, nextWeekday, upcomingOneoffs, gameId, signupLabel, dateParts, upcomingSignup } from '../src/lib/events.js';
+import store from '../src/data/store.json' with { type: 'json' };
+import { upcomingOneoffs, gameId } from '../src/lib/events.js';
+import { asRow, builtIn } from '../src/lib/nights.js';
+import { fold, ics, icsText } from '../public/js/calendar.js';
 
 import { seedEvents } from '../src/lib/seed-events.js';
 import { seedSql } from '../tools/seed-d1.mjs';
@@ -12,10 +15,10 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const events = JSON.parse(read('src/data/events.json'));
 const unfold = (s) => s.replace(/\r\n /g, '');
 // 2026-11-19 20:00 New York (Thursday, EST) = 2026-11-20 01:00 UTC. Fixed "now" so no test depends on the machine clock or zone.
-const NOW = Date.UTC(2026, 10, 20, 1, 0, 0);
+const NOW = new Date(Date.UTC(2026, 10, 20, 1, 0, 0));
 
-test('ics text escaping: backslash, semicolon, comma, newline; control characters dropped', () => {
-  assert.equal(icsText('a,b;c\\d\ne'), 'a\\,b\\;c\\\\d\\n' + 'e');
+test('ics text escaping: backslash, semicolon, comma; a line break is a space; other control characters dropped', () => {
+  assert.equal(icsText('a,b;c\\d\ne'), 'a\\,b\\;c\\\\d e'); assert.equal(icsText('a\r\nb\rc'), 'a b c');
   assert.equal(icsText('x\u0000y\u0007z'), 'xyz');
 });
 
@@ -28,19 +31,20 @@ test('ics folding: 75 octets, UTF-8 never split, unfold restores', () => {
   assert.equal(fold('SHORT:line'), 'SHORT:line');
 });
 
-test('weekly .ics: CRLF only, final CRLF, 75 octets, TZID + VTIMEZONE, RRULE weekly, balanced', () => {
-  const e = events.weekly.find((x) => x.id === 'fri-1900-draft-fnm');
-  const s = eventIcs(e, { now: NOW, place: '445 York Road, Warminster, PA 18974' });
+test('.ics of a weekly night: CRLF only, final CRLF, 75 octets, TZID + VTIMEZONE, that one date, balanced', () => {
+  const e = builtIn(events, store.timezone, NOW).find((x) => x.id === 'fri-1900-draft-fnm-2026-11-20');
+  const s = ics(e, NOW);
   assert.ok(s.endsWith('\r\n'));
   assert.doesNotMatch(s.replace(/\r\n/g, ''), /[\r\n]/);
   for (const l of s.split('\r\n')) assert.ok(new TextEncoder().encode(l).length <= 75);
   const u = unfold(s);
   assert.match(u, /^BEGIN:VCALENDAR\r\nVERSION:2\.0\r\n/);
-  assert.match(u, /BEGIN:VTIMEZONE\r\nTZID:America\/New_York\r\n/);
-  assert.match(u, /DTSTART;TZID=America\/New_York:20261120T190000\r\n/); // next Friday after Thu 19 Nov
-  assert.match(u, /RRULE:FREQ=WEEKLY\r\n/);
-  assert.ok(u.includes('LOCATION:445 York Road\\, Warminster\\, PA 18974\r\n'));
-  assert.match(u, /SUMMARY:Draft FNM \(Magic\)\r\n/);
+  assert.match(u, /BEGIN:VTIMEZONE\r\nTZID:America\/New_York\r\n/); assert.equal(store.timezone, 'America/New_York');
+  assert.match(u, /DTSTAMP:20261120T010000Z\r\n/);
+  assert.match(u, /DTSTART;TZID=America\/New_York:20261120T190000\r\n/);
+  assert.doesNotMatch(u.slice(u.indexOf('BEGIN:VEVENT')), /RRULE/); // every night is its own entry: one can be cancelled
+  const a = store.address; assert.ok(u.includes(`LOCATION:Mulligan Games\\, ${a.street}\\, ${a.city}\\, ${a.state} ${a.zip}\r\n`));
+  assert.match(u, /SUMMARY:Draft FNM\\, Mulligan Games\r\n/);
   assert.doesNotMatch(u, /DTEND/);
   const n = (re) => (u.match(re) ?? []).length;
   assert.equal(n(/^BEGIN:/gm), n(/^END:/gm));
@@ -48,33 +52,33 @@ test('weekly .ics: CRLF only, final CRLF, 75 octets, TZID + VTIMEZONE, RRULE wee
 
 test('one-off .ics: fixed date, no RRULE in the event', () => {
   const e = events.oneoffs.find((x) => x.date === '2027-02-20');
-  const u = unfold(eventIcs(e, { now: NOW }));
+  const u = unfold(ics(asRow(e, e.date), NOW));
   assert.match(u, /DTSTART;TZID=America\/New_York:20270220T120000/);
   const ev = u.slice(u.indexOf('BEGIN:VEVENT'));
   assert.doesNotMatch(ev, /RRULE/);
 });
 
-test('no announced time: the .ics is an all-day entry that says so, the label says so, next to a timed event', () => {
+test('no announced time: the .ics is an all-day entry that says so, next to a timed event', () => {
   const e = events.oneoffs.find((x) => x.date === '2027-01-03'), timed = { ...e, id: 'b', title: 'B', time: '19:00' };
-  const u = unfold(eventIcs(e, { now: NOW })), ev = u.slice(u.indexOf('BEGIN:VEVENT'));
+  const u = unfold(ics(asRow(e, e.date), NOW)), ev = u.slice(u.indexOf('BEGIN:VEVENT'));
   assert.match(ev, /\r\nDTSTART;VALUE=DATE:20270103\r\n/);
-  assert.match(ev, /\r\nDESCRIPTION:Start time not announced yet\.\r\n/);
+  assert.match(ev, /\r\nDESCRIPTION:Start time to be announced\. Check the site before you travel\.\r\n/);
   assert.doesNotMatch(u, /null|NaN|undefined/);
-  assert.match(unfold(eventIcs(timed, { now: NOW })), /DTSTART;TZID=America\/New_York:20270103T190000\r\n/);
-  assert.equal(signupLabel(e), 'Monthly cEDH Championship, Sun Jan 3, time to be announced');
-  assert.equal(signupLabel(timed), 'B, Sun Jan 3, 7pm');
+  assert.match(unfold(ics(asRow(timed, timed.date), NOW)), /DTSTART;TZID=America\/New_York:20270103T190000\r\n/);
   assert.deepEqual(upcomingOneoffs([e, timed], '2027-01-03').map((x) => x.time), ['19:00', null]);
 });
 
-test('hostile title cannot add properties', () => {
-  const u = unfold(eventIcs({ id: 'x', date: '2026-12-01', time: '19:00', title: 'A\r\nATTENDEE:mailto:x@y.z\r\nEND:VEVENT', game: 'Magic', fee: 5, certainty: 'Confirmed' }, { now: NOW }));
+test('hostile title and id cannot add properties; a note never gets in', () => {
+  const bad = 'A\r\nATTENDEE:mailto:x@y.z\r\nEND:VEVENT', u = unfold(ics({ id: bad, date: '2026-12-01', time: '19:00', title: bad, notes: 'NOTE', game: 'magic', fee_cents: 500 }, NOW));
   assert.doesNotMatch(u, /^ATTENDEE:/m);
   assert.equal((u.match(/^END:VEVENT/gm) ?? []).length, 1);
+  assert.match(u, /SUMMARY:A ATTENDEE:mailto:x@y\.z END:VEVENT\\, Mulligan Games\r\n/); assert.doesNotMatch(u, /NOTE/);
 });
 
-test('next weekday is computed in the store zone', () => {
-  assert.equal(nextWeekday(4, 'America/New_York', NOW), '2026-11-19'); // Thursday evening in NY is still Thursday, though UTC says Friday
-  assert.equal(nextWeekday(1, 'America/New_York', NOW), '2026-11-23');
+test('the built nights start on the store\'s own day', () => {
+  const rows = builtIn(events, store.timezone, NOW);
+  assert.equal(rows[0].date, '2026-11-19'); // Thursday evening in NY is still Thursday, though UTC says Friday
+  assert.ok(!rows.some((e) => e.date === '2026-11-23')); // Monday
 });
 
 test('every shown event has an .ics route id, ids are url-safe', () => {
@@ -89,10 +93,9 @@ test('special nights: past and undated dropped, Unverified hidden', () => {
   assert.equal(upcomingOneoffs(events.oneoffs, '2030-01-01').length, 0);
 });
 
-test('game ids match games.json; dateParts', () => {
+test('game ids match games.json', () => {
   const ids = JSON.parse(read('src/data/games.json')).map((g) => g.id);
   for (const e of [...events.weekly, ...events.oneoffs]) assert.ok(ids.includes(gameId(e.game)), e.game);
-  assert.deepEqual(dateParts('2026-11-21'), { dom: '21', mon: 'Nov', dow: 'Sat' });
 });
 
 test('four weeks of nights: every shown weekly night once per week, id = weekly id + date, the same night keeps its id on another day', () => {
@@ -104,23 +107,13 @@ test('four weeks of nights: every shown weekly night once per week, id = weekly 
   const reversed = seedEvents([...events.weekly].reverse(), '2026-11-26').map((r) => r.id);
   for (const r of fixed.filter((x) => x.date >= '2026-11-26')) assert.ok(reversed.includes(r.id), r.id); // list order and start day do not matter
   const e = fixed.find((r) => r.weekly_id === 'fri-1900-draft-fnm');
-  assert.equal(signupLabel(e), 'Draft FNM, Fri Nov 20, 7pm');
+  assert.equal([e.title, e.date, e.time].join(), 'Draft FNM,2026-11-20,19:00');
   assert.equal(e.fee_cents, 2000);
   assert.deepEqual(seedEvents([{ ...events.weekly[0], certainty: 'Unverified' }], '2026-11-19'), []);
 });
 
 test('the build writes no tracked files', () => {
   assert.equal(JSON.parse(read('package.json')).scripts.prebuild, undefined, 'build writes no tracked files');
-});
-
-test('sign-up never offers past nights: the night itself is the last one offered', () => {
-  const nights = seedEvents(events.weekly, '2026-11-19');
-  const first = nights[0].date, last = nights.at(-1).date;
-  assert.equal(upcomingSignup(nights, first).length, nights.length);
-  assert.equal(upcomingSignup(nights, '2026-11-21').every((e) => e.date >= '2026-11-21'), true);
-  assert.ok(upcomingSignup(nights, '2026-11-21').length < nights.length);
-  assert.deepEqual([...new Set(upcomingSignup(nights, last).map((e) => e.date))], [last]); // the night itself is still offered
-  assert.deepEqual(upcomingSignup(nights, '2099-01-01'), []); // every seeded night stale: nothing offered
 });
 
 test('seed generator is deterministic for a date', () => {
@@ -131,9 +124,9 @@ test('seed generator is deterministic for a date', () => {
 });
 
 test('.ics for an unknown fee has no fee line; a known fee keeps "Fee: $N."', () => {
-  const base = { id: 'x', date: '2026-12-01', time: '19:00', title: 'A', game: 'Magic', certainty: 'Confirmed' };
-  assert.doesNotMatch(unfold(eventIcs({ ...base, fee: null }, { now: NOW })), /Fee/);
-  assert.match(unfold(eventIcs({ ...base, fee: 5 }, { now: NOW })), /DESCRIPTION:Fee: \$5\./);
+  const base = { id: 'x', date: '2026-12-01', time: '19:00', title: 'A', game: 'magic' };
+  assert.doesNotMatch(unfold(ics({ ...base, fee_cents: null }, NOW)), /Fee/);
+  assert.match(unfold(ics({ ...base, fee_cents: 500 }, NOW)), /DESCRIPTION:Nights can change\. Fee: \$5\. Check/);
 });
 
 test('special nights link to a release by id that exists in releases.json (data-driven)', () => {

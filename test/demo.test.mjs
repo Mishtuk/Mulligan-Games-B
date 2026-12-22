@@ -131,6 +131,21 @@ test('demo: list, add, change, hide, cancel, move up, done, delete, log, refusal
   assert.ok(loaded.length > 0 && new Set(loaded).size === 1, 'only the wasm file was fetched');
 });
 
+test('demo: a form sent on the site runs the Worker\'s own code and is in the managers\' demo, also after a reload; a refusal saves nothing', async (t) => {
+  browser(t);
+  const api = await pageLoad(), form = (o) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.append(k, v); return f; };
+  const { row } = await ok(api, 'POST', 'events', { date: addDays(storeNow().today, 3), game: 'magic', title: 'Six seats', seats: 6 });
+  const bad = '<img src=x onerror=alert(1)>', go = (email, people, more) => api.send('signup', form({ event_id: row.id, name: bad, email, people, website: '', players_note: "'); DROP TABLE registrations;--", ...more }));
+  assert.deepEqual(await go('a@example.com', 4), { ok: true, status: 303, data: { waitlist: false } });
+  assert.equal((await api.live()).data.events.find((e) => e.id === row.id).seats_left, 2);
+  assert.deepEqual((await go('b@example.com', 3)).data, { waitlist: true });
+  for (const r of [await go('a@example.com', 1), await go('c@example.com', 9), await go('d@example.com', 1, { event_id: 'nope' })]) assert.equal(r.ok, false);
+  assert.equal((await api.send('contact', form({ name: 'Ann', email: 'a@example.com', message: 'Hi' }))).ok, true);
+  const again = await pageLoad(), rows = (await ok(again, 'GET', 'inbox/signups?event=' + row.id)).rows;
+  assert.deepEqual(rows.map((s) => [s.name, s.email, s.people, s.waitlist, s.players_note]).sort((a, b) => a[1].localeCompare(b[1])), [[bad, 'a@example.com', 4, 0, "'); DROP TABLE registrations;--"], [bad, 'b@example.com', 3, 1, "'); DROP TABLE registrations;--"]]);
+  assert.equal((await ok(again, 'GET', 'me')).counts.contacts, 2);
+});
+
 test('demo: a save from last week gets this week\'s nights on load and keeps its changes', async (t) => {
   browser(t);
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });

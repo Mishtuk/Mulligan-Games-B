@@ -1,53 +1,56 @@
-// Product detail pages (/shop/<release-id>/): joins releases.json with product-contents.json and the writer's strings
-// (docs/copy/visual-batch.md section 4). No MSRP is ever read: D13 says prices read "Ask at the counter".
+// The pages of the sets (/shop/<release-id>/) and what Shop knows about each: releases.json joined with product-contents.json and the writer's words
+// (docs/copy/pages.md, "Set pages"). No price is ever read: D13 says prices read "Ask at the counter".
 import releases from '../data/releases.json' with { type: 'json' };
 import contents from '../data/product-contents.json' with { type: 'json' };
-import { fmtDate, isOut } from './releases.js';
-import { DAY_SHORT, fmtTime } from './hours.js';
+import { fmtDate } from './releases.js';
 
 // One page per confirmed release. "singles" is reserved for the singles search (D13) and is never emitted.
 export const productReleases = () => releases.filter((r) => /^Confirmed/.test(r.certainty) && r.id !== 'singles');
 
-// Writer's table (section 4): title, meta description, h1, summary. Title is used whole (it already ends "| Mulligan Games").
-export const COPY = {
-  'mtg-star-trek': { title: 'Star Trek Magic set | Mulligan Games', description: 'Star Trek for Magic is out now at Mulligan Games in Warminster. See what is in each box and hold one.', h1: 'Star Trek', summary: 'Sixty years of crews, adversaries and starships come to Magic, with new cards and mechanics. Released Nov 13; prerelease ran Nov 6 to 12.' },
-  'pokemon-delta-reign': { title: 'Mega Evolution: Delta Reign | Mulligan Games', description: 'Mega Evolution: Delta Reign is out now. See what is in each box and hold one at Mulligan Games in Warminster.', h1: 'Mega Evolution: Delta Reign', summary: 'A Mega Evolution series set of over 135 cards, released Nov 6, built around Pokemon ex and Trainer cards.' },
-  'one-piece-st37-38': { title: 'One Piece starter decks ST-37, ST-38 | Mulligan Games', description: 'Two One Piece starter decks, out since Dec 18. See what is in each and hold one at Mulligan Games in Warminster.', h1: 'Starter decks ST-37 and ST-38', summary: 'ST-37 is a Red/Blue deck of fast, repeated attacks; ST-38 is a Blue/Black Baroque Works deck about cycling your hand. Cards are tournament legal 7 days after release.' },
-  'riftbound-legacy': { title: 'Riftbound Legacy | Mulligan Games', description: 'Riftbound Legacy arrives Jan 29. See what we know about the set and hold one at Mulligan Games in Warminster.', h1: 'Riftbound: Legacy', summary: "Riftbound's 2027 opener has 239 cards, 93 of them Showcase. Pre-Rift events run Jan 22 to 28." },
-  'hololive-volume-vortex': { title: 'Hololive Volume Vortex | Mulligan Games', description: 'Hololive Volume Vortex arrives Mar 19. See the set and hold a pack at Mulligan Games in Warminster.', h1: 'Volume Vortex', summary: 'Released Mar 19, with BIG3 (Oozora Subaru, Shirogane Noel, Yukihana Lamy) on the packaging, new color variations and cards for existing decks.' },
+// What a set is called on a page: "Legacy (Set 6)" is Legacy, "Booster Pack OP-19: Come In, World" is Come In, World (OP-19).
+export const shortSet = (r) => r.name.replace(/\s*\(.*?\)/g, '').replace(/^Booster Pack: /, '').replace(/^Booster Pack (.*?): (.*)$/, '$2 ($1)');
+
+// h1 only where it is not the short name.
+const COPY = {
+  'mtg-star-trek': { title: 'Star Trek Magic set | Mulligan Games', description: 'Star Trek for Magic, released Nov 13, 2026. See what is in each box, then ask us to hold one at Mulligan Games in Warminster.', summary: 'Sixty years of crews, adversaries and starships come to Magic, with new cards and mechanics.' },
+  'pokemon-delta-reign': { title: 'Mega Evolution: Delta Reign | Mulligan Games', description: 'Mega Evolution: Delta Reign for Pokemon, released Nov 6, 2026. See what is in each box, then ask us to hold one. Mulligan Games, Warminster.', summary: 'A Mega Evolution set of over 135 cards, with Pokemon ex and Trainer cards.' },
+  'one-piece-st37-38': { title: 'One Piece starter decks ST-37, ST-38 | Mulligan Games', description: 'Two One Piece starter decks, released Dec 18, 2026. See what is in each, then ask us to hold one at Mulligan Games in Warminster.', h1: 'Starter decks ST‑37 and ST‑38', summary: 'ST-37 is a Red/Blue deck of fast, repeated attacks. ST-38 is a Blue/Black Baroque Works deck that cycles your hand.' },
+  'riftbound-legacy': { title: 'Riftbound: Legacy | Mulligan Games', description: 'Riftbound: Legacy, release date Jan 29, 2027. See what we know so far, then ask us to hold one at Mulligan Games in Warminster.', h1: 'Riftbound: Legacy', summary: 'Riftbound’s first set of 2027 has 239 cards, 93 of them Showcase.' },
+  'hololive-volume-vortex': { title: 'Hololive: Volume Vortex | Mulligan Games', description: 'Hololive: Volume Vortex, release date Mar 19, 2027. See what we know so far, then ask us to hold one at Mulligan Games in Warminster.', summary: 'BIG3 on the pack: Oozora Subaru, Shirogane Noel and Yukihana Lamy. New color variations, and cards for decks you already have.' },
+  'mtg-nauctis': { title: 'Nauctis: The Sunken Realm | Mulligan Games', description: 'Nauctis: The Sunken Realm for Magic, release date Feb 5, 2027. See what is in each box, then ask us to hold one at Mulligan Games in Warminster.', summary: 'A Magic set with four Commander decks.' },
+  'hololive-bouncer-bound': { title: 'Hololive: Bouncer Bound | Mulligan Games', description: 'Hololive: Bouncer Bound, release date Jan 29, 2027. See what we know so far, then ask us to hold one at Mulligan Games in Warminster.', summary: 'A Hololive booster set with 24 holomem in it.' },
+  'hololive-diva-fever': { title: 'Hololive: Diva Fever | Mulligan Games', description: 'Hololive: Diva Fever, released Nov 20, 2026. Ask us to hold one at Mulligan Games in Warminster, and pay at the counter.', summary: 'A Hololive booster set.' },
+  'one-piece-eb06': { title: 'One Piece EB-06: East Blue | Mulligan Games', description: 'One Piece Extra Booster EB-06: East Blue, release date Jan 29, 2027. Ask us to hold one at Mulligan Games in Warminster.', summary: 'An extra booster set with 67+1 card types.' },
+  'one-piece-op19': { title: 'One Piece OP-19: Come In, World | Mulligan Games', description: 'One Piece booster set OP-19: Come In, World, release date Mar 5, 2027. Ask us to hold one at Mulligan Games in Warminster.', summary: 'A booster set with 126+1 card types.' },
 };
 
 // A set the writer has not covered yet gets plain facts, inside the search limits (title 60, description 155), so a new row never breaks the build.
 const clip = (s, n) => (s.length <= n ? s : s.slice(0, n - 1).trimEnd() + '…');
 export function copyFor(r) {
-  if (COPY[r.id]) return COPY[r.id];
   const name = shortSet(r), date = `Release date: ${fmtDate(r.releaseDate, '')}.`; // '' = always with the year
-  return { title: `${clip(name, 43)} | Mulligan Games`, description: clip(`${name}, ${r.game}. ${date} Mulligan Games, Warminster.`, 155), h1: name, summary: `${name}, ${r.game}. ${date}` };
+  return { title: `${clip(name, 43)} | Mulligan Games`, description: clip(`${name}, ${r.game}. ${date} Mulligan Games, Warminster.`, 155), h1: name, summary: `${name}, ${r.game}. ${date}`, ...COPY[r.id] };
 }
 
-// D4 (only for a set that is not out yet) and the writer's rewrites of the "not stated" lines (section 4). Everything else in contents[] is printed verbatim.
+// D4 is only for a set that is not out yet. The two "not stated" lines have the writer's words; a remark for ourselves is cut; the rest is printed as the publisher has it.
 export const D4 = 'Contents not announced yet';
-export const LINE_REWRITE = {
+const LINE_REWRITE = {
   'packs per box and cards per pack not stated on the page': 'Packs per box and cards per pack: not announced yet',
   'Pack and display counts not stated': 'Pack and display counts: not announced yet',
 };
-export const boxLine = (s) => LINE_REWRITE[s] ?? s;
-
-// Confirmed rows only. `hidden` counts the rows we leave out (Likely), which become one "More ... products" note.
-export function productsFor(id) {
-  const all = contents[id]?.products ?? [];
-  const shown = all.filter((p) => p.certainty === 'Confirmed').map((p) => ({ id: p.id, name: p.name, type: p.type, lines: (p.contents ?? []).map(boxLine) }));
-  return { shown, hidden: all.length - shown.length };
+export const boxLine = (s) => LINE_REWRITE[s] ?? s.replace(/ \(publisher: .*\)$/, '');
+// "9 Play Boosters" is a number and a thing. One bracket at the end, or "incl. ...", goes small under it; brackets anywhere else stay in the line. A line without a number is a note.
+export function splitLine(s) {
+  const m = s.match(/^(\d+) ([^()]*?) (?:\(([^()]*)\)|(?=incl\. )(.*))$/) ?? s.match(/^(\d+) (.*)$/);
+  return m ? { n: m[1], text: m[2], small: m[3] ?? m[4] } : { text: s };
 }
+export const boxName = (p) => p.name.replace(/\s*\(.*?\)/g, '').replace(/^Starter Deck -(.*?)- \[(.*?)\]$/, 'Starter Deck $2: $1');
 
-// D1 / D2 hero status (writer section 4); product-live.js refreshes it in the store's zone.
-export const productStatus = (r, today) => isOut(r.releaseDate, today)
-  ? `Out now. In store since ${fmtDate(r.releaseDate, today)}`
-  : `In store ${fmtDate(r.releaseDate, today)}${r.prereleaseDate ? `. Prerelease ${fmtDate(r.prereleaseDate, today)}` : ''}`;
+// The boxes of a set somebody can ask the store for: confirmed, and not handed out at an event, given away or sold only by the publisher.
+export const productsFor = (id) => (contents[id]?.products ?? []).filter((p) => p.certainty === 'Confirmed' && !/prerelease kit|Pokemon Center/i.test(p.type) && !/welcome deck/i.test(p.name))
+  .map((p) => ({ id: p.id, name: boxName(p), kinds: p.name.match(/\(([^()]*)\)$/)?.[1].replace(/^single pack$/, 'one pack'), alt: p.name, lines: p.contents.map(boxLine),
+    perPack: p.cardsPerPack && /box/.test(p.type) && !p.contents.join().includes('cards each') ? p.cardsPerPack : null }));
 
-// "Legacy (Set 6)" -> "Legacy": the name the Likely-row note uses.
-export const shortSet = (r) => r.name.replace(/\s*\(.*?\)\s*/g, '').replace(/^Booster Pack: /, '');
-// Deck sets say "deck", the rest say "one" (D6).
-export const holdCta = (r) => (r.unit === 'deck' ? 'Hold a deck for me' : 'Hold one for me');
-// D10: "Celebrating this set: Star Trek Commander Party, Sat Nov 21, 2pm."
-export const eventLine = (e, today) => `Celebrating this set: ${e.title}, ${DAY_SHORT[new Date(e.date + 'T12:00:00Z').getUTCDay()]} ${fmtDate(e.date, today)}, ${fmtTime(e.time)}.`;
+// The two data blocks the scripts read: what a card or a picture of a set needs, and the names a hold is written with.
+export const releasesData = productReleases().map(({ id, name, gameId, headline, line, releaseDate, prereleaseDate, image, product }) => ({ id, name, gameId, headline, line, releaseDate, prereleaseDate, image,
+  product: product && { webp: product.webp, width: product.width, height: product.height } }));
+export const setsData = Object.fromEntries(productReleases().map((r) => [r.id, { name: shortSet(r), boxes: Object.fromEntries(productsFor(r.id).map((p) => [p.id, p.name])) }]));

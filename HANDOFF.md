@@ -23,10 +23,10 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 07 | Pictures for the new sets | designer picks, coder prepares | owner's OK to download | Each new set has a large credited picture, or a designed look without one |
 | 08 | [x] Shell and Home (accepted 2026-12-22 with six fixes, D28, 1adcc57) | coder | 04, 05a | Home shows live data; its eight faults are fixed, one test each |
 | 08b | [x] Six fixes to Home, first build cleared out (accepted 2026-12-22, D30, f746994) | coder, beside 05b and 05c | 08 | `npm test` has no failures; Home passes the technical gate at 390, 768, 1280, 1600; carries the "Nights can change" line (D19) |
-| 09 | Events and sign-up, live, and the shared form code (with the coder since 2026-12-22) | coder | 08c, 05d | A cancelled night or closed date shows within about a minute; "Nights can change" stays unless live data loads (D19); scripts off says how to sign up (D25); `/api/seats` gone |
-| 10 | Shop, product pages, singles search (ready) | coder | 09 | A card added by staff is found by name; an empty search leads to the want list |
+| 09 | [x] Events and sign-up, live, and the shared form code (accepted 2026-12-22, D36, db44d9c) | coder | 08c, 05d | A cancelled night or closed date shows within about a minute; "Nights can change" stays unless live data loads (D19); scripts off says how to sign up (D25); `/api/seats` gone |
+| 10 | Shop, product pages, singles search, and four small fixes from 09 (goes out now) | coder | 09 | A card added by staff is found by name; an empty search leads to the want list |
 | 11 | Sell, Visit, Privacy, 404 (ready) | coder | 10 | Both forms send, and with scripts off say where to go (D25); Privacy says what is kept and how long |
-| 12 | Managers' screens, live: all six (with the advisor; takes in the old 13, D35) | second coder, own worktree, beside 09 to 11 | 03, 05e, 08c; its last part 09 | On a phone, cancelling tonight takes three taps and shows on the public page; ten singles added without touching the mouse; a want list marked done |
+| 12 | Managers' screens, live: all six (with the second coder since 2026-12-22; takes in the old 13, D35) | second coder, own worktree, beside 09 to 11 | 03, 05e, 08c; its last part 09 | On a phone, cancelling tonight takes three taps and shows on the public page; ten singles added without touching the mouse; a want list marked done |
 | 14 | Security check of the whole site | technical advisor, coder fixes | 09 to 12 | No open finding above low; each fix has a test |
 | 15 | Loops: jury, judge, fixes, technical gate (up to 6) | jury, judge, designer, coder | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
 | 16 | Hand-over: README, owner launch steps, restore drill, new preview | coder, boss | 15 | The owner can follow it alone; publishing and merging wait for the owner |
@@ -36,7 +36,7 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 **Carry into the orders when they are written (found while checking 02):**
 - 09 to 11: the Sunday flyer (`ig-series`) says cEDH starts at 2pm; do not show it until the owner answers the Sunday question below.
 - `design/site/` goes once 11 and 12 are accepted.
-- 12 runs in `V:/MulliganGamesB-managers` (branch `managers`). The coordinator merges `rebuild` into it when 09 is accepted and committed, and merges it back when 12 is, between two of the first coder's orders. After each merge: build, tests and the six pages again (D35).
+- 12 runs in `V:/MulliganGamesB-managers` (branch `managers`). 09 is accepted, so the coordinator merges `rebuild` into it now (the second coder pauses and their work is committed first), and merges it back when 12 is, between two of the first coder's orders. After each merge: build, tests and the six pages again (D35).
 - 09 to 11: a page with a form never reloads itself (D27); only Home does. Words from `docs/copy/` go in with each page; what comes later goes in before 15.
 - 15: weak spots of Home named in D26 point 3; a sliver of the next line shows under a title cut at two lines on phones; nobody has tried Safari, Firefox, a real phone or a screen reader.
 - 10: product pages take titles and summaries from `copyFor(r)`, never `COPY[id]`; `D4` ("Contents not announced yet") only for a set that is not out.
@@ -44,7 +44,7 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 - 14 and 16: real Cloudflare Access, real D1, the daily job and `wrangler.jsonc` are untested until the owner has a Cloudflare account; the first deploy proves each. Cloudflare can add its own visitor script by itself (Web Analytics, automatic setup): turn that off, or Privacy is wrong.
 
 ## Run
-`npm ci`, `npm run dev` (Home only so far). Screenshots: `node tools/shot.mjs` (usage at the top of the file).
+`npm ci`, `npm run dev` (Home and Events so far). Screenshots: `node tools/shot.mjs` (usage at the top of the file).
 `npm run serve`: the Worker with an in-memory database, real nights and "Sample:" rows at http://localhost:4321; `/admin/api/*` is open there, on this computer only.
 
 ## Waiting on the owner

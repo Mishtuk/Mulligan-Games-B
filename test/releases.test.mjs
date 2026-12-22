@@ -4,18 +4,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zoned } from '../src/lib/hours.js';
-import { releaseLabel, dateLine, isOut, isStale, shownReleases, fmtDate } from '../src/lib/releases.js';
+import { isOut, isStale, shownReleases, fmtDate } from '../src/lib/releases.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = JSON.parse(fs.readFileSync(path.join(root, 'src/data/releases.json'), 'utf8'));
 const TZ = 'America/New_York';
 
 test('status: out now on and after the release day, coming before', () => {
-  assert.equal(releaseLabel('2026-11-13', '2026-11-13'), 'Out now');
-  assert.equal(releaseLabel('2026-11-13', '2026-11-20'), 'Out now');
-  assert.equal(releaseLabel('2027-02-06', '2026-11-20'), 'Coming soon');
-  assert.equal(dateLine('2027-02-06', '2026-11-20'), 'In store Feb 6, 2027');
-  assert.equal(dateLine('2026-11-06', '2026-11-20'), 'Released Nov 6');
+  assert.ok(isOut('2026-11-13', '2026-11-13') && isOut('2026-11-13', '2026-11-20') && !isOut('2027-02-06', '2026-11-20'));
+  assert.equal(fmtDate('2027-02-06', '2026-11-20'), 'Feb 6, 2027');
   assert.equal(fmtDate('2026-11-06', '2026-11-20'), 'Nov 6');
 });
 
@@ -31,7 +28,6 @@ test('status: real data, fixed build days: Star Trek is shown through Feb 11 202
   assert.ok(ids('2027-02-11').includes('mtg-star-trek'));
   assert.ok(!ids('2027-02-12').includes('mtg-star-trek'));
   assert.ok(!ids('2027-02-20').includes('mtg-star-trek')); // a build on 2027-02-20 does not advertise Star Trek as new
-  assert.equal(releaseLabel('2026-11-13', '2027-02-20'), 'Out now');
   assert.deepEqual(ids('2027-02-20'), ['mtg-nauctis', 'riftbound-legacy', 'hololive-bouncer-bound', 'one-piece-eb06', 'one-piece-st37-38', 'one-piece-op19', 'hololive-volume-vortex']); // out first, then coming by date
   assert.equal(ids('2027-08-01').length, 0); // everything old: the section hides, no crash
 });
@@ -49,8 +45,7 @@ test('status: "today" is the New York day, not UTC', () => {
   const today = zoned(TZ, new Date('2026-11-14T03:00:00Z')).date;
   assert.equal(today, '2026-11-13');
   assert.equal(isOut('2026-11-14', today), false);
-  assert.equal(releaseLabel('2026-11-14', today), 'Coming soon');
-  assert.equal(releaseLabel('2026-11-14', zoned(TZ, new Date('2026-11-14T05:00:00Z')).date), 'Out now');
+  assert.equal(isOut('2026-11-14', zoned(TZ, new Date('2026-11-14T05:00:00Z')).date), true);
 });
 
 test('releases.json: only Confirmed rows (an ad states its date as fact, so a Likely date never ships); every picture is a real file of the stated size with a credit and source; no picture is fine', async () => {

@@ -47,7 +47,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .08e
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 [hidden] { display: none !important; }
-html:not(.js) :is(.needs-js, .stage) { display: none; } html:not(.js) .table { padding-bottom: 7rem; } html:not(.js) .spread { display: block; justify-items: stretch; }
+html:not(.js) :is(.needs-js, .stage) { display: none !important; } /* a page's own rule for the same link must not bring it back */ html:not(.js) .table { padding-bottom: 7rem; } html:not(.js) .spread { display: block; justify-items: stretch; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .skip { position: absolute; left: 1rem; top: -6rem; z-index: 99; padding: .8rem 1rem; background: var(--text); color: var(--table); }
 .skip:focus { top: 1rem; }
@@ -64,7 +64,7 @@ html:not(.js) :is(.needs-js, .stage) { display: none; } html:not(.js) .table { p
 
 /* Forms, always on .paper: label above, help or error below. Messages are a slab of ink with a word first, never colour alone */
 .field { display: grid; gap: .3rem; margin-top: 1.2rem; max-width: 30rem; } .field label { font-weight: 700; } .field small { font-size: 1rem; line-height: 1.35; color: var(--paper-dim); }
-.field :is(input, select, textarea) { width: 100%; min-height: 3.25rem; padding: .6rem .8rem; font: inherit; color: var(--on-paper); background: #fff; border: 2px solid var(--on-paper); border-radius: 0; } .field textarea { min-height: 8rem; }
+.field :is(input, select, textarea) { width: 100%; min-height: 3.25rem; padding: .6rem .8rem; font: inherit; color: var(--on-paper); background: #fff; border: 2px solid var(--on-paper); border-radius: 0; } .field textarea { min-height: 8rem; resize: vertical; }
 .field.bad :is(input, select, textarea) { border-color: #a8240f; box-shadow: inset 0 0 0 1px #a8240f; } .field.bad small { color: #a8240f; font-weight: 700; }
 .msg { margin-top: 1.2rem; max-width: 34rem; padding: 1.1rem 1.4rem 1rem; line-height: 1.4; color: var(--ink); background: var(--g); clip-path: polygon(0 5%, 99.4% 0, 100% 95%, .8% 100%); } .msg b { display: block; font: 400 1.5rem/1.15 var(--display); } /* .ink-lime ok, .ink-red error, .ink-yellow waiting */
 
@@ -172,6 +172,7 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 .week-top { display: grid; gap: .3rem 2rem; margin-bottom: .75rem; }
 .sale b { display: inline-block; font: 400 1.25rem/1.1 var(--display); padding: .35rem .7rem; background: #f5c33b; clip-path: polygon(0 6%, 98% 0, 100% 94%, 1% 100%); margin-right: .3rem; }
 .check, .notes { font-size: 1rem; line-height: 1.45; color: var(--paper-dim); }
+.check:not(:has(> span:not([hidden]))) { display: none; }
 .check a, .notes a { font-weight: 700; padding: .9rem 0; }
 .notes { margin-top: 1rem; } .notes .all { display: flex; width: fit-content; font-size: 1.125rem; }
 .day { border-top: 2px solid var(--on-paper); padding: .55rem 0 .35rem; scroll-margin-top: 1rem; } .day:focus { outline: none; }
@@ -228,7 +229,7 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 .champs { padding: 5.5rem var(--gut) 0; overflow-x: clip; }
 .champs .words p { max-width: 27rem; margin-top: 1rem; }
 .spread { display: grid; justify-items: center; padding: 2.2rem 0 1rem; }
-.plain-date { display: grid; grid-template-columns: 4.5rem 1fr; padding: .7rem 0; border-top: 1px solid var(--rule); } .plain-date b { font: 400 1.25rem/1.2 var(--display); }
+.plain-date { display: grid; grid-template-columns: 4.5rem 1fr; padding: .7rem 0; border-top: 1px solid var(--rule); } .plain-date b { font: 400 1.25rem/1.2 var(--display); } @container page (max-width: 17rem) { .plain-date { grid-template-columns: minmax(0, 1fr); } }
 .spread .card { --cw: min(19.5rem, 80cqi); height: auto; min-height: 47.5em; } .spread .back { display: none; }
 .spread .turn, .spread .face { position: relative; inset: auto; min-height: inherit; } .spread .face { display: flex; flex-direction: column; justify-content: flex-end; } .spread .txt { position: relative; margin-top: 23em; }
 .spread .card:nth-child(1) { rotate: -2deg; z-index: 3; } .spread .card:nth-child(2) { rotate: 2.4deg; margin-top: -.6em; translate: .9rem; } .spread .card:nth-child(3) { rotate: -2.4deg; margin-top: -.6em; translate: -.9rem; z-index: 4; }
@@ -251,7 +252,7 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 .note-card { position: relative; margin-top: 5.5rem; } .note-card .paper { padding: 2rem clamp(1rem, 5cqi, 2.6rem) 2rem; clip-path: polygon(0 1.1rem, 34% 0, 100% 1.5rem, 98.6% 100%, 1% calc(100% - .9rem)); }
 .cat { position: absolute; right: 7%; top: -7.1rem; width: 8.6rem; height: 8.6rem; z-index: 1; } [data-theme="dark"] .cat { --k: #f58b4c; --n: #ffb07d; --p: #16130f; --b: #16130f; }
 .hours { border-collapse: collapse; width: 100%; } .hours caption { text-align: left; font: 400 1.5rem/1 var(--display); padding: .3rem 0 .6rem; }
-.hours :is(th, td) { text-align: left; font-weight: 400; padding: .5rem 0; border-top: 1px solid var(--paper-rule); } .hours td { text-align: right; } .hours .off { color: var(--paper-dim); }
+.hours :is(th, td) { text-align: left; font-weight: 400; padding: .5rem 0; border-top: 1px solid var(--paper-rule); } .hours small { font: 600 1rem/1 var(--body); color: var(--paper-dim); white-space: nowrap; } .hours td { text-align: right; } .hours .off { color: var(--paper-dim); }
 .hours .today :is(th, td) { font: 400 1.6rem/1.1 var(--display); padding: .8rem 0; border-top: 2px solid var(--on-paper); color: var(--on-paper); }
 
 /* ---------- Footer, theme button ---------- */

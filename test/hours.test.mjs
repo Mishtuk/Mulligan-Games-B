@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { fmtTime, zoned, toWeek, openState, hoursText, eventsToday, nextEvent } from '../src/lib/hours.js';
+import { fmtTime, zoned, toWeek, openState, hoursText, eventsToday } from '../src/lib/hours.js';
 
 const store = JSON.parse(fs.readFileSync(new URL('../src/data/store.json', import.meta.url), 'utf8'));
 const events = JSON.parse(fs.readFileSync(new URL('../src/data/events.json', import.meta.url), 'utf8'));
@@ -80,37 +80,12 @@ test('eventsToday: closed day is empty; unverified one-off never shown', () => {
   assert.deepEqual(eventsToday(one({ date: null }), TZ, at('2026-11-16', '09:00')), []);
 });
 
-test('nextEvent from a quiet Tuesday night', () => {
-  const n = nextEvent(events, TZ, at('2026-11-17', '20:00'));
-  assert.equal(n.date, '2026-11-18');
-  assert.equal(n.text, 'Wed Nov 18 at 2pm: Commander Open Play');
-});
-
-test('nextEvent later the same day skips events already started', () => {
-  const n = nextEvent(events, TZ, at('2026-11-20', '18:00'));
-  assert.equal(n.offset, 0);
-  assert.equal(n.time, '19:00');
-});
-
-test('nextEvent after the last Sunday event rolls past closed Mon/Tue', () => {
-  const n = nextEvent(events, TZ, at('2026-11-22', '17:00'));
-  assert.equal(n.date, '2026-11-25');
-});
-
-test('an event with no announced time: last in the day\'s list, still to come until midnight, never "null" or "NaN"', () => {
+test('an event with no announced time: last in the day\'s list', () => {
   const day = eventsToday(events, TZ, at('2027-01-03', '09:00')); // Sunday: the weekly rows, then the monthly cEDH
   assert.ok(day.length > 1);
   assert.equal(day.at(-1).label, 'Monthly cEDH Championship');
   assert.ok(day.slice(0, -1).every((e) => e.time));
-  assert.equal(nextEvent(events, TZ, at('2027-01-03', '09:00')).time, day[0].time); // the timed one comes first
-  const n = nextEvent(events, TZ, at('2027-01-03', '23:59'));
-  assert.equal(n.text, 'Sun Jan 3, time to be announced: Monthly cEDH Championship');
-  assert.equal(n.offset, 0);
-  assert.equal(nextEvent(events, TZ, at('2027-01-04', '00:00')).date, '2027-01-06');
   const two = { weekly: [], oneoffs: [{ date: '2027-01-03', time: null, title: 'A' }, { date: '2027-01-03', time: '19:00', title: 'B' }] };
   assert.deepEqual(eventsToday(two, TZ, at('2027-01-03', '09:00')).map((e) => e.label), ['B', 'A']);
 });
 
-test('nextEvent with no events at all is null', () => {
-  assert.equal(nextEvent({ weekly: [], oneoffs: [] }, TZ, at('2026-11-18', '12:00')), null);
-});

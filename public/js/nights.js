@@ -1,7 +1,9 @@
 // Seven days from today as plain data, and tonight in words. No DOM. Hours, dates and times come from the store modules.
-import { DAYS, DAY_SHORT, HOLIDAY, addDays, byTime, doorsOn, eventsToday, fmtTime, mins, zoned } from './hours.js';
+import { DAYS, DAY_SHORT, addDays, byTime, closedFor, dayWord, doorsOn, eventsToday, fmtTime, hoursText, mins, unsure, zoned } from './hours.js';
+export { closedFor, dayWord, unsure }; // Today or Tonight: written once, in hours.js, because the header needs it too
 
 export const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const GAMES = { magic: 'Magic', pokemon: 'Pokemon', 'one-piece': 'One Piece', riftbound: 'Riftbound', hololive: 'Hololive', tabletop: 'Tabletop', dnd: 'D&D' }; // the short names; the ids are those of games.json
 export const dayParts = (date) => ({ mon: MON[+date.slice(5, 7) - 1], dom: String(+date.slice(8)) });
 export const money = (c) => (c === null || c === undefined ? '' : c === 0 ? 'Free' : '$' + (c % 100 ? (c / 100).toFixed(2) : c / 100));
 
@@ -21,22 +23,24 @@ export function champRows(oneoffs, today, live) {
   const end = addDays(today, 28).date, by = new Map(live?.map((e) => [e.id, e]));
   return oneoffs.map((e) => by.get(e.id) ?? (live && e.date < end ? null : asRow(e, e.date))).filter((e) => e && e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
 }
-// One date on a championship card: what it costs and when, then the word at the end, a link only when there is something to join.
-export const champLine = (e) => ({ facts: [e.time ? 'Starts at ' + fmtTime(e.time) : '', e.fee_cents ? money(e.fee_cents) : ''].filter(Boolean).join(', '),
-  word: e.cancelled ? 'Cancelled' : seatWord(e), href: !e.cancelled && joins(e) ? seatHref(e) : null });
+// One date on a championship card: what it costs and when, then the word at the end, a link only when there is something to join. check = nobody confirmed that date.
+export const champLine = (e, check = false) => ({ facts: [e.time ? 'Starts at ' + fmtTime(e.time) : '', e.fee_cents ? money(e.fee_cents) : ''].filter(Boolean).join(', '),
+  word: e.cancelled ? 'Cancelled' : check && !outside(e) ? 'Check first' : seatWord(e), href: !e.cancelled && joins(e) && (!check || outside(e)) ? seatHref(e) : null });
 
 // Seven days from day `from` (0, 7, 14 or 21; i = days from today). holiday = { from, until } or nothing; typed = the dates a manager gave their own hours, as in
-// /api/live. shut = nobody is there that day; rest = how that is said; back = the next day the doors open, also past the seven.
+// /api/live. own = this date is one of them. shut = nobody is there that day; rest = how that is said; back = the next day the doors open, also past the seven.
 export function sevenDays(rows, hours, tz, now, holiday, typed = [], from = 0) {
   const { date: today, min } = zoned(tz, now);
   const days = Array.from({ length: 14 }, (_, n) => { const i = from + n, { date, day } = addDays(today, i), events = rows.filter((e) => e.date === date).sort(inOrder), own = typed.find((x) => x.date === date), h = own ? own.open && own : hours[day];
-    return { date, day, i, name: DAYS[day], short: DAY_SHORT[day], ...dayParts(date), hours: h, doors: doorsOn(hours, { date, day }, rows, holiday, i ? -1 : min, typed), events,
+    return { date, day, i, name: DAYS[day], short: DAY_SHORT[day], ...dayParts(date), hours: h, own: !!own, doors: doorsOn(hours, { date, day }, rows, holiday, i ? -1 : min, typed), events,
       shut: !h && (!!own || events.every((e) => e.cancelled)), rest: !own ? DAYS[day] + 's we rest' : i ? 'Closed' : 'Closed today', off: events.filter((e) => e.cancelled).map((e) => e.title + ' is cancelled.') }; });
   return days.slice(0, 7).map((d, n) => ({ ...d, back: days.slice(n + 1).find((x) => x.doors.open || x.doors.holiday) }));
 }
+// The date in the week list, with its hours when they are its own: "Dec 24, noon to 5pm".
+export const whenText = (d) => d.mon + ' ' + d.dom + (d.own && d.hours ? ', ' + hoursText(d.hours) : '');
 // "Back on Thursday at 2pm. EDH Open Play at 5pm."
 export function backOn({ back }) {
-  if (!back) return ''; if (back.doors.holiday) return HOLIDAY + '.';
+  if (!back) return ''; if (back.doors.holiday) return back.name + '’s hours are not confirmed. Check first.';
   const e = back.events.find((x) => !x.cancelled), day = 'Back on ' + back.name + ' at ' + fmtTime(back.doors.open);
   return !e ? day + '.' : e.time === back.doors.open ? day + ' with ' + e.title + '.' : day + '. ' + e.title + (e.time ? ' at ' : ', ') + fmtTime(e.time) + '.';
 }
@@ -51,7 +55,7 @@ export function state(e, isToday, min, doors) {
   if (gone) return !over && min - mins(e.time) < 240 ? 'on' : 'past';
   return e.seats_left === 0 ? 'full' : 'free';
 }
-export const stateWord = (e, s) => ({ off: 'Cancelled', check: 'Check first', on: 'On now', past: e.time ? 'Started earlier' : 'Closed for tonight' })[s];
+export const stateWord = (e, s, min) => ({ off: 'Cancelled', check: 'Check first', on: 'On now', past: e.time ? 'Started earlier' : closedFor(min) })[s];
 export const seatText = (e) => (e.seats_left === 0 ? 'full' : e.seats_left !== null && e.seats_left !== undefined && e.seats_left < e.seats ? e.seats_left + (e.seats_left === 1 ? ' seat left' : ' seats left') : e.seats ? e.seats + ' seats' : '');
 // Only http(s) links, whatever was typed.
 export const outside = (e) => { try { const u = new URL(e.signup_url); return /^https?:$/.test(u.protocol) ? u : null; } catch { return null; } };
@@ -66,20 +70,36 @@ const clock = (t) => (mins(t) >= 1020 ? 'tonight at' + NB + fmtTime(t).replace('
 // { say, more, event, go } for the hero: the next thing you can still join, then what is already going. With no event left, go says the shop is open; after closing and on a closed day neither is there.
 export function tonight(week, min) {
   const [day] = week, { doors, off } = day, stage = (e) => state(e, true, min, { ...doors, holiday: false }), on = day.events.filter((e) => stage(e) === 'on'), next = day.events.find((e) => ['free', 'full'].includes(stage(e)));
-  if (doors.holiday) return { event: null, say: HOLIDAY, more: [next && next.title + ' ' + (next.time ? clock(next.time) : 'today') + '.', ...off].filter(Boolean).join(' ') };
+  if (doors.holiday) return { event: null, say: 'Check today’s hours first', more: ['They are not confirmed.', next && 'Planned: ' + next.title + ' ' + (next.time ? clock(next.time) : 'today') + '.', ...off].filter(Boolean).join(' ') };
   const going = on.length ? [on.map((e) => e.title).join(' and ') + (on.length > 1 ? ' are on now.' : ' is on now.')] : [];
   if (next?.time) { const seats = seatText(next), facts = [money(next.fee_cents), seats === 'full' ? '' : seats].filter(Boolean).join(', ');
     const when = clock(next.time); // a very long name goes after the time, so the time is never the part that is cut
     return { event: next, say: next.title.length > 34 ? when[0].toUpperCase() + when.slice(1) + ': ' + next.title : next.title + ' ' + when, more: [facts && facts + '.', !joins(next) && 'Just come in.', seats === 'full' && 'Full, with a waitlist.', ...going, ...off].filter(Boolean).join(' ') }; }
   if (next) return { event: next, say: next.title + ' today', more: ['Start time to be announced.', !joins(next) && 'Just come in.', ...going, ...off].filter(Boolean).join(' ') };
   if (on.length) return { event: null, go: true, say: on[0].title + ' is on now', more: ['Come in and join.', ...off].join(' ') };
-  if (doors.over) return { event: null, say: 'Closed for tonight', more: backOn(day) };
+  if (doors.over) return { event: null, say: closedFor(min), more: backOn(day) };
   if (day.shut) return { event: null, say: day.rest, more: [backOn(day), ...off].join(' ') };
-  return { event: null, go: true, say: mins(day.hours.close) > 1020 ? 'Free play tonight' : 'Free play today', more: [...off, 'Nothing is booked, so the tables are yours until ' + fmtTime(day.hours.close) + '.'].join(' ') };
+  return { event: null, go: true, say: 'Open ' + dayWord(min).toLowerCase(), more: [...off, (day.events.length ? 'Nothing else' : 'Nothing') + ' is booked. Come in anyway.'].join(' ') };
 }
-// Who teaches, and when: the next night with a beginner's title.
-export function teacher(rows, today) { const e = rows.find((x) => !x.cancelled && x.date >= today && x.time && /learn to play|beginner/i.test(x.title)); return e ? 'Magic Academy teaches Magic on ' + DAYS[new Date(e.date + 'T12:00:00Z').getUTCDay()] + 's at ' + fmtTime(e.time).replace(/pm$/, '') + '.' : 'Tell us at the counter and we will show you how.'; }
-// "Fri 7pm and Sat 6pm": when a kind of night happens, from the next four weeks.
-export const fold = (rows) => [...new Set(rows.map((e) => DAY_SHORT[new Date(e.date + 'T12:00:00Z').getUTCDay()] + (e.time ? ' ' + fmtTime(e.time) : '')))].slice(0, 3).join(' and ');
+// Who teaches, and when: the next night with a beginner's title that is still to come, on a date with known hours.
+export function teacher(rows, { date: today, min }, check = () => false) {
+  const e = rows.find((x) => !x.cancelled && x.time && (x.date > today || (x.date === today && mins(x.time) > min)) && /learn to play|beginner/i.test(x.title) && !check(x.date));
+  if (!e) return 'Say so at the counter. Everybody started somewhere.';
+  const { mon, dom } = dayParts(e.date);
+  return 'Learn ' + (GAMES[e.game] ?? 'to play') + ' ' + (e.date === today ? clock(e.time) : 'on ' + DAYS[addDays(e.date, 0).day] + ', ' + mon + ' ' + dom + ' at' + NB + fmtTime(e.time)) + '.';
+}
+// "Wed 7pm, Fri 7pm and Sat 6pm": when a kind of night happens, from the next four weeks.
+export const fold = (rows) => [...new Set(rows.map((e) => DAY_SHORT[addDays(e.date, 0).day] + (e.time ? ' ' + fmtTime(e.time) : '')))].slice(0, 3).join(', ').replace(/, ([^,]*)$/, ' and $1');
+// The foot of a card in Ways to play. on = its nights in the next four weeks; one on every usual open day is counted over the next seven days instead, sure dates only.
+export function wayFoot(on, today, openDays, check = () => false) {
+  if (!on.length) return 'Ask at the counter';
+  const days = new Set(on.map((e) => addDays(e.date, 0).day)), end = addDays(today, 7).date, n = new Set(on.filter((e) => e.date < end && !check(e.date)).map((e) => e.date)).size;
+  return n && openDays.every((d) => days.has(d)) ? n + ' of the next 7 days' : fold(on);
+}
+// What a sale says after its name. A full stop is added when the store typed none.
+export function saleLine({ details, ends_on }) {
+  const d = (details ?? '').trim().replace(/[\s,]+$/, ''), { mon, dom } = dayParts(ends_on);
+  return (d && d + (/[.!?]$/.test(d) ? ' ' : '. ')) + 'Until ' + mon + ' ' + dom + '.';
+}
 // Has the page been open so long that "tonight" may be wrong? A new store date, or an hour.
 export const isOld = (from, now, tz) => now - from >= 36e5 || zoned(tz, from).date !== zoned(tz, now).date;
