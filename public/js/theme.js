@@ -1,6 +1,6 @@
-// The sun and moon button. It leaves while you read down, comes back when you scroll up, and never rests on a control, a price or a time.
+// Sun and moon: away while you read down, never at rest on a control, a price or a time.
 const root = document.documentElement, btn = document.querySelector('.theme');
-const TAKEN = 'a, button, input, select, textarea, .time, .fee, .hours td';
+const TAKEN = 'a, button, input, select, textarea, .time, .fee, .cost, .hours td';
 const label = () => btn.setAttribute('aria-label', root.dataset.theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
 btn.addEventListener('click', () => {
   root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'; label();
@@ -9,8 +9,8 @@ btn.addEventListener('click', () => {
 });
 label();
 
-function onSomething() { // looks at the button's resting place, not at where it is mid-slide
-  const s = btn.offsetWidth, x = innerWidth - s - 8, y = innerHeight - s - 12;
+function onSomething() { // at its resting place, not mid-slide
+  const s = btn.offsetWidth, x = innerWidth - s - 8, y = innerHeight - s - parseFloat(getComputedStyle(btn).bottom);
   return [[0, 0], [s, 0], [0, s], [s, s], [s / 2, s / 2]].some(([dx, dy]) => document.elementsFromPoint(x + dx, y + dy).find((el) => !btn.contains(el))?.closest(TAKEN));
 }
 let last = scrollY, timer = 0;

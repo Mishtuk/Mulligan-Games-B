@@ -1,5 +1,5 @@
-// What every page starts with: the open line, the hours table, the holiday line, the theme button. The page's own script takes the clock, the
-// hours and the one answer of /api/live (fresh) from here, so header and page never disagree.
+// On every page: open line, hours table, holiday line, theme button. The page's own script takes the clock, the hours and the one live answer (fresh)
+// from here, so the two never disagree.
 import { live } from './api.js';
 import { addDays, doorsOn, openState, toWeek, zoned } from './hours.js';
 import { dayParts } from './nights.js';
@@ -14,7 +14,7 @@ function paint(rows = data.dated, days = []) {
   const now = openState(week7, tz, at, rows, holiday, days);
   const next = Array.from({ length: 7 }, (_, i) => { const d = addDays(today, i); return { ...d, doors: doorsOn(week7, d, rows, holiday, -1, days), own: days.some((x) => x.date === d.date) }; });
   for (const n of $$('.open-now')) { n.textContent = now.text; n.classList.toggle('is-open', now.open); }
-  for (const { date, day, doors, own } of next) for (const tr of $$('.hours tr[data-day="' + day + '"]')) { // each of the next seven days on its weekday, with its date when it has its own hours
+  for (const { date, day, doors, own } of next) for (const tr of $$('.hours tr[data-day="' + day + '"]')) { // a day with its own hours gets its date
     $('td', tr).textContent = doors.text; tr.classList.toggle('today', date === today); tr.classList.toggle('off', doors.text === 'Closed');
     $('small', tr)?.remove(); if (own) { const s = document.createElement('small'), { mon, dom } = dayParts(date); s.textContent = mon + ' ' + dom; $('th', tr).append(' ', s); }
   }
@@ -23,5 +23,5 @@ function paint(rows = data.dated, days = []) {
 paint();
 export const fresh = live();
 fresh.then(({ ok, data: d }) => { if (ok) paint(d.events, d.days); });
-// Same page, new place: scroll there and say where you are.
+// Scroll there and say where you are.
 export function goTo(n) { n.scrollIntoView({ block: 'start' }); if (!n.matches('a, button, input, select, textarea')) n.tabIndex = -1; n.focus({ preventScroll: true }); }

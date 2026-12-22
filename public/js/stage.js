@@ -1,4 +1,4 @@
-// The release stage: one set at a time. Turning rules come from the store's rel-logic.js.
+// The release stage: one set at a time.
 import { isOut, shownReleases } from './releases.js';
 import { ROTATE_MS, shouldRun, step, tabKey } from './rel-logic.js';
 import { el, holdLink, link, pic, releaseCard, releaseInk } from './cards.js';
@@ -6,7 +6,7 @@ import { draw } from './art.js';
 import { dayParts } from './nights.js';
 
 const day = (d) => Date.parse(d + 'T12:00:00Z') / 864e5;
-// Six at most: sets with a picture first, then the nearest date, a prerelease still to come counting as the date. Shown in the store's own order.
+// Six at most: with a picture first, then the nearest date (or prerelease). Shown in the store's order.
 export function pickStage(rows, today) {
   const near = (r) => Math.abs(day(r.prereleaseDate && r.prereleaseDate > today ? r.prereleaseDate : r.releaseDate) - day(today)), has = (r) => (r.image || r.product ? 0 : 1);
   const all = shownReleases(rows, today), six = new Set([...all].sort((a, b) => has(a) - has(b) || near(a) - near(b) || rows.indexOf(a) - rows.indexOf(b)).slice(0, 6));
@@ -28,7 +28,7 @@ export function startStage(rows, today) {
     const credit = [r.image && r.credit, r.product && r.product.credit !== r.credit && r.product.credit].filter(Boolean); if (credit.length) q('.credit').textContent = credit.sort((a, b) => b.length - a.length)[0]; else q('.credit').remove();
     if (r.image) q('.window svg').remove(); else { q('.window img').remove(); draw(q('.window svg'), [['g-rays']]); q('.window svg').setAttribute('viewBox', '0 0 340 340'); }
     if (r.product) { q('.stand img').alt = r.product.alt ?? ''; q('.stand img').style.setProperty('--ar', r.product.width / r.product.height); } else if (r.image) q('.stand').remove(); else q('.stand').replaceChildren(releaseCard(r, today, inks[i] === 'blue' ? 'orange' : 'blue', false));
-    for (const [k, sel] of [['image', '.window img'], ['product', '.stand img']]) if (r[k]) Object.assign(q(sel), { width: r[k].width, height: r[k].height }); // the file itself comes when its turn does
+    for (const [k, sel] of [['image', '.window img'], ['product', '.stand img']]) if (r[k]) Object.assign(q(sel), { width: r[k].width, height: r[k].height }); // the file comes with its turn
     return s;
   });
   const load = (i) => { const r = sets[i], s = slides[i]; if (s.dataset.in) return; s.dataset.in = 1; for (const [k, sel, sizes] of [['image', '.window img', '(min-width: 60rem) 72vw, 150vw'], ['product', '.stand img', '(min-width: 60rem) 48vw, 92vw']]) if (r[k]) { const i2 = s.querySelector(sel); i2.sizes = sizes; Object.assign(i2, pic(r[k])); } };

@@ -58,7 +58,7 @@ test('fault 2: championship cards follow live data for 28 days and the built lis
   const one = (id, date, more) => ({ id, date, time: '12:00', title: id, game: 'magic', fee: 15, cap: null, signup: 'https://topdeck.gg/x', ...more });
   const list = [one('near', '2027-02-20'), one('hidden', '2027-02-25'), one('far', '2027-06-01'), one('old', '2027-01-02')], today = '2027-02-03';
   const live = [{ ...asRow(list[0], '2027-02-20'), cancelled: 1 }];
-  assert.deepEqual(champRows(list, today, null).map((e) => e.id), ['near', 'hidden', 'far'], 'no live data: the built list');
+  for (const none of [null, undefined, false]) assert.deepEqual(champRows(list, today, none).map((e) => e.id), ['near', 'hidden', 'far'], 'no live data: the built list'); // false = it failed
   const rows = champRows(list, today, live); assert.deepEqual(rows.map((e) => e.id), ['near', 'far'], 'missing from live inside 28 days: hidden');
   assert.deepEqual(champLine(rows[0]), { facts: 'Starts at noon, $15', word: 'Cancelled', href: null });
   assert.equal(champLine(rows[1]).href, 'https://topdeck.gg/x');
@@ -112,7 +112,7 @@ test('a typed day wins over the weekly hours and the holiday dates: header, hero
   const shut = v('2026-12-25T17:00:00Z', [xmas, { date: '2026-12-26', open: '10:00', close: '24:00' }]), [d] = shut.days; // Friday, usually open
   assert.deepEqual([shut.header, shut.say, shut.go, d.shut, d.rest, d.doors.line, d.hours], [[false, 'Opens Sat 10am'], 'Closed today', undefined, true, 'Closed today', 'Closed', null]);
   assert.deepEqual(v('2026-12-25T17:00:00Z', [xmas]).header, [false, 'Closed today'], 'the next day is not confirmed');
-  assert.match(shut.more, /^Back on Saturday at 10am\. .* is cancelled\./); assert.ok(d.events.length && d.events.every((e) => state(e, true, shut.min, d.doors) === 'off'));
+  assert.match(shut.more, /^Back on Saturday at 10am\. .*Both nights are cancelled\.$/); assert.ok(d.events.length && d.events.every((e) => state(e, true, shut.min, d.doors) === 'off'));
   assert.equal(v('2026-12-24T01:00:00Z', [xmas]).days[2].rest, 'Closed', 'seen from two days before');
   const noon = (z) => v(z, [eve]); // Thursday, usually 2pm to 10pm
   assert.deepEqual([noon('2026-12-24T16:00:00Z').header, noon('2026-12-24T17:00:00Z').header, noon('2026-12-24T21:59:00Z').header], [[false, 'Opens today noon'], [true, 'Open now, until 5pm'], [true, 'Open now, until 5pm']]);

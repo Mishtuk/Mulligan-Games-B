@@ -1,5 +1,5 @@
-// Plain script, first in head: theme and the js class are set before anything is painted. A page marked data-wait needs its own script: if
-// that has not cleared the mark by the load event (a file failed), the js class goes and the scripts-off page shows. The bar colours match --table in site.css.
+// Plain script, first in head: theme and js class before the first paint. A page marked data-wait whose own script has not cleared the mark by the
+// load event (a file failed) loses the class and shows as with scripts off. The bar colours match --table in site.css.
 (() => {
   let t = 'dark';
   try { if (localStorage.getItem('theme') === 'light') t = 'light'; } catch { /* storage blocked: stay dark */ }

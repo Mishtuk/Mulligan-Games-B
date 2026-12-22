@@ -1,8 +1,8 @@
-// Every card is made here from data and the page's <template id="card-t">. Text goes in with textContent only.
+// Every card, from data and <template id="card-t">. Text goes in with textContent only.
 import { fmtTime } from './hours.js';
 import { isOut } from './releases.js';
-import { draw, icon, inkFor, layers, suitOf, suitOfGame, suitsOf } from './art.js';
-import { backOn, champLine, dayParts, dayWord, joins, money, seatHref, seatText, seatWord, state, stateWord, wayFoot } from './nights.js';
+import { draw, icon, inkFor, scene, suitOf, suitOfGame, suitsOf } from './art.js';
+import { backOn, champLine, dayParts, dayWord, joins, kindLine, money, seatHref, seatText, seatWord, state, stateWord, wayFoot } from './nights.js';
 
 const tpl = document.getElementById('card-t');
 export const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -34,8 +34,17 @@ function eventRow(e, d, min, linked = true) {
   what.append(small); return li;
 }
 
+// The more a card has to say, the smaller its drawing: the paper never cuts it. Under two thirds, the day you hold up shows one large object, and that is cut.
+export function fit() {
+  for (const c of document.querySelectorAll(':is(.night, .champ, .way):has(.art)')) { const t = c.querySelector('.txt'), a = c.querySelector('.art'), h = t.offsetTop / t.offsetWidth, k = t.offsetHeight ? (h + .06) * 1.08 : 1, s = c.s ??= a.lastChild.getAttribute('href'), one = k < .67 && c.matches('.hand .night.up'), z = one ? 1.36 / (h + .34) : 1;
+    c.style.setProperty('--art', one || k > .92 ? 1 : k); a.setAttribute('viewBox', [one ? 286 - 340 * z : 0, 0, 340 * z, 490 * z]); a.lastChild.setAttribute('href', one ? s.replace(/#s-(\w+).*/, '#o-$1').replace('open', 'lamp') : s); }
+}
+// The backs in the page until the week is known.
+export function dateBacks(box, week) {
+  [...box.children].forEach((c, i) => { const d = week[i], date = d.mon + ' ' + d.dom; c.querySelector('.tag').replaceChildren(el('b', '', d.short), ' ', el('span', '', date)); c.append(el('span', 'vh', d.name + ', ' + date + ', not turned over yet')); });
+}
 export function dayCards(week, min) {
-  let left = ''; const used = {};
+  let left = ''; const used = {}, seen = {};
   return week.map((d) => {
     const today = d.i === 0, when = d.name + ', ' + d.mon + ' ' + d.dom;
     if (d.shut) {
@@ -45,10 +54,10 @@ export function dayCards(week, min) {
     const suits = suitsOf(d.events), lead = suits[0] ?? 'fan'; let ink = inkFor(lead, [left]);
     if (used[ink]) { const other = inkFor(lead, [left, ink]); if (!used[other]) ink = other; }
     if (!suits.length) ink = left === 'yellow' ? 'blue' : 'yellow';
-    used[ink] = 1; left = ink;
-    const show = d.events.length > 5 ? d.events.slice(0, 4) : d.events, open = show.filter((e) => joins(e) && /free|full/.test(state(e, today, min, d.doors))), [next] = open, rows = show.map((e) => eventRow(e, d, min, show.length < 4 || e === next)); // a full card has room for one 48px link; the list has them all
+    used[ink] = 1; left = ink; seen[lead] = (seen[lead] ?? -1) + 1;
+    const show = d.events.length > 5 ? d.events.slice(0, 4) : d.events, open = show.filter((e) => joins(e) && /free|full/.test(state(e, today, min, d.doors))), [next] = open, rows = show.map((e) => eventRow(e, d, min, show.length < 4 || e === next)); // a full card has room for one link
     const more = d.events.length - show.length, jump = more > 0 ? '+' + more + ' more ' + (today ? dayWord(min).toLowerCase() : 'that day') : show.length > 3 && open.length > 1 ? 'More seats in the list' : '', foot = jump ? link('#day-' + d.date, jump, 'more') : d.doors.line;
-    const c = card({ cls: 'night n' + Math.min(show.length, 5), ink, top: d.short, big: d.dom, suits, art: layers(d.events, +d.dom + 1), lead: today ? dayWord(min) : d.i === 1 ? 'Tomorrow' : d.name, rows, foot,
+    const c = card({ cls: 'night n' + Math.min(show.length, 5), ink, top: d.short, big: d.dom, suits, art: scene(d.events, seen[lead]), lead: today ? dayWord(min) : d.i === 1 ? 'Tomorrow' : d.name, rows, foot,
       note: d.events.length || !d.doors.open ? '' : 'Nothing is booked. Come in anyway.', pick: 'Pick up ' + when + ', ' + (d.events.map((e) => e.title).join(', ') || 'nothing booked') });
     return c;
   });
@@ -56,9 +65,8 @@ export function dayCards(week, min) {
 
 const gameInk = { magic: ['blue', 'orange'], pokemon: ['yellow', 'jade'], 'one-piece': ['red', 'blue'], riftbound: ['lime', 'jade'], hololive: ['orange', 'blue'] };
 export const releaseInk = (r, left) => (gameInk[r.gameId] ?? ['jade', 'lime']).find((k) => k !== left);
-const SCENE = { 'one-piece-op19': 's-ship-b', 'hololive-bouncer-bound': 's-mic-b' }; // a second scene where one game has two sets without a picture
+const SCENE = { 'one-piece-op19': 's-ship-b', 'hololive-bouncer-bound': 's-mic-b' }; // one game, two sets without a picture
 export const releaseArt = (r) => [[SCENE[r.id] ?? (/sunken|deep|sea|ocean|tide/i.test(r.name) ? 's-deep' : 's-' + suitOfGame(r.gameId))]];
-// The link that asks for a set, named after the set for whoever only hears it.
 export const holdLink = (r, a = el('a', 'seat')) => { a.href = '/shop/?hold=' + encodeURIComponent(r.id) + '#hold-' + encodeURIComponent(r.id); a.replaceChildren('Ask us to hold one', el('span', 'vh', ', ' + r.name)); return a; };
 export function releaseCard(r, today, ink, pick = true) {
   const { mon, dom } = dayParts(r.releaseDate), out = isOut(r.releaseDate, today), p = r.image ?? r.product;
@@ -67,24 +75,24 @@ export function releaseCard(r, today, ink, pick = true) {
   if (p) { const i = el('img', 'pic'); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.sizes = '380px'; Object.assign(i, pic(p)); c.querySelector('.face').prepend(i); }
   return c;
 }
-// One card per championship; dates of the same one share it. rows come from champRows, soonest first.
+// One card per championship, with all its dates.
 export function champCards(rows, hand = false, check = () => false) {
   const groups = new Map(); for (const e of rows) groups.set(e.title, [...groups.get(e.title) ?? [], e]); let left = '';
   return [...groups.values()].map((g) => {
     const on = g.filter((x) => !x.cancelled), e = on[0] ?? g[0], { mon, dom } = dayParts(e.date), suit = suitOf({ game: 'magic', title: e.title }), ink = inkFor(suit, [left]); left = ink;
     const list = (hand ? [e] : g).map((x) => { const p = dayParts(x.date), li = el('li', x.cancelled ? 'st-off' : ''), what = el('span'), { facts, word, href } = champLine(x, check(x.date));
       li.append(el('b', '', p.mon + ' ' + p.dom), what); if (facts) what.append(el('span', 'name', facts), ' '); const a = href ? link(href, word, 'seat') : el(x.cancelled ? 'small' : 'span', '', word); a.append(el('span', 'vh', (x.cancelled ? ': ' : ' for ') + x.title + ', ' + p.mon + ' ' + p.dom)); what.append(a); return li; });
-    return card({ cls: 'champ n' + Math.min(g.length, 5), ink, top: mon, big: dom, suits: [suit], art: layers([{ game: 'magic', title: e.title }]), lead: e.title, rows: list,
+    return card({ cls: 'champ n' + Math.min(g.length, 5), ink, top: mon, big: dom, suits: [suit], art: scene([{ game: 'magic', title: e.title }]), lead: e.title, rows: list,
       foot: on.some((x) => !x.time) ? 'Start time to be announced' : '', pick: hand && 'Pick up ' + e.title + ', ' + mon + ' ' + dom });
   });
 }
-const WAYS = [['crown', 'Commander', 'Four players, 100-card decks, one legendary creature in charge.'], ['pack', 'Draft', 'Open a pack, keep one card, pass the rest. Build a deck from what you kept.'], ['banner', 'Standard', 'Decks built from Magic’s newest sets.'],
-  ['coin', 'Pauper', 'Every card in the deck is a common.'], ['glass', 'Premodern', 'Only cards from 1995 to 2003.'], ['die', 'Tabletop', 'Avalon Hill board games at an open table.'], ['book', 'Magic Academy', 'Never played Magic? Start here. Come as you are.']];
+const WAYS = [['crown', 'Commander'], ['pack', 'Draft'], ['banner', 'Standard'], ['coin', 'Pauper'], ['glass', 'Premodern'], ['die', 'Tabletop', kindLine({ game: 'tabletop', title: 'board game' })[1]],
+  ['book', 'Magic Academy', 'Learn Magic from the start, or how to choose cards for a deck of your own.']];
 export function wayCards(rows, today, openDays, check) {
   let left = '';
   return WAYS.map(([suit, name, line], i) => {
     const on = rows.filter((e) => !e.cancelled && suitOf(e) === suit);
     const ink = inkFor(suit, [left]); left = ink;
-    return card({ cls: 'way', ink, top: '', big: name, suits: [suit], art: [['s-' + suit]], lead: name, note: line, foot: wayFoot(on, today, openDays, check), pick: 'Pick up ' + name });
+    return card({ cls: 'way', ink, top: '', big: name, suits: [suit], art: [['s-' + suit]], lead: name, note: line ?? kindLine({ game: 'magic', title: name })[1], foot: wayFoot(on, today, openDays, check), pick: 'Pick up ' + name });
   });
 }

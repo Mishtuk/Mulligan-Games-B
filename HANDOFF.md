@@ -32,7 +32,7 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 15 | Loops: jury, judge, fixes, technical gate (up to 6; D38). **Loop 1: 4.05 of 4.5, not passed** (`docs/jury/loop-1-verdict.md`); fixes in order 15a, two lanes (D41) | jury, judge, writer, designer, coders | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
 | 16 | Hand-over: README, owner launch steps, restore drill, new preview | coder, boss | 15 | The owner can follow it alone; publishing and merging wait for the owner |
 
-Next: commit 14 with the words of 15a; make lane A's worktree from that commit; both lanes; merge B, then A; gate; the boss checks; then the small step of D41.10 (comments and spaces out of the built scripts, limits down); loop 2.
+Next: order 15a, both lanes are built. Lane B: seven points (D41.11), then commit it; merge it into lane A (`V:/MulliganGamesB-managers`, branch `loop1-a`), four points there (D41.12), the whole gate; the boss drives lane A; merge; then the small step of D41.10 (comments and spaces out of the built scripts, limits down); loop 2.
 
 **Carry into the orders when they are written (found while checking 02):**
 - The Sunday flyer (`ig-series`) says cEDH starts at 2pm; do not show it until the owner answers the Sunday question below.
