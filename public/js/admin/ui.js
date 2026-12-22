@@ -5,7 +5,7 @@ import { zoned } from '../hours.js';
 import { isOld } from '../nights.js';
 import { RULES, check } from '../rules.js';
 import * as late from './late.js';
-import { cents, dollars, md, n } from './words.js';
+import { cents, dollars, itemCents, md, n } from './words.js';
 
 export const now = () => new Date();
 export const TZ = 'America/New_York'; // store.json's own (tested equal)
@@ -121,7 +121,7 @@ export const MONEY_HELP = 'Type it as 3, 3.5 or $3.50';
 const raw = (form, area) => Object.fromEntries(Object.keys(RULES[area]).filter((k) => form.elements[k]).map((k) => { const el = form.elements[k]; return [k, el.type === 'checkbox' ? Number(el.checked) : el.value]; }));
 export function read(form, area, row = {}) {
   const body = raw(form, area), odd = {};
-  for (const k of MONEY) if (k in body) { const c = cents(body[k]); if (c === undefined) odd[k] = MONEY_HELP; else if (c > RULES[area][k].max) odd[k] = 'Up to ' + dollars(RULES[area][k].max); body[k] = odd[k] ? null : c; }
+  for (const k of MONEY) if (k in body) { const c = (k === 'price_cents' ? itemCents : cents)(body[k]); if (c === undefined) odd[k] = MONEY_HELP; else if (c > RULES[area][k].max) odd[k] = 'Up to ' + dollars(RULES[area][k].max); body[k] = odd[k] ? null : c; }
   const { errors, v } = check(area, { ...row, ...body }); return { errors: { ...errors, ...odd }, v, changed: Object.keys(body).filter((k) => v[k] !== (row[k] ?? (row.id ? null : undefined))) };
 }
 export function mark(form, k, text) { // text = what is wrong; '' = back to the help line

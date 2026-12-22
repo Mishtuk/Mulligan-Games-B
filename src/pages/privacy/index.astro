@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/shared.css';
 import '../../styles/privacy.css';
 
-// Every sentence is matched to what is stored (test/privacy.test.mjs reads migrations/). A new column or a new outside service changes this page first.
+// Every sentence is matched to what is stored (test/last-pages.test.mjs reads migrations/). A new column or a new outside service changes this page first.
+// "Cloudflare counts visits" comes from Cloudflare's own documents (D39), not from our code.
 // tools/build-pages.mjs puts "This is a demo" above the heading in the preview.
 ---
 <Base title="Privacy | Mulligan Games" description="What each form on the Mulligan Games website keeps, and why." skip={['#kept', 'Skip to the list']}>

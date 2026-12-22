@@ -1,10 +1,9 @@
 # Design: managers' screens
 
-Drawn as working pages in `design/site/admin/` on 2026-12-22 (orders 05c and 05e). This file says what is there; when the two differ, the pages win.
+Drawn on 2026-12-22 (orders 05c and 05e), on the real back end since order 12. This file says what is there; when it and the pages in `src/pages/admin/` differ, the pages win.
 Users: shop staff with a phone in one hand and a customer in front of them, sometimes the counter computer. Hard rules 1, 2, 3 and 13 of CONTEXT.md apply.
 
 ## Files
-On the real back end since order 12. The drawing stays in `design/site/admin/`; its `fixtures.js` (made-up rows) is not in the site.
 
 | File | What |
 |---|---|
@@ -114,9 +113,6 @@ Half-typed text is kept in the tab (`sessionStorage`) until it is saved or throw
 
 ## Demo
 The yellow bar reads "Demo: changes stay in this browser. Nothing here reaches the store or its website." with Start over. The log names the person "you (demo)". The live build has no bar.
-
-## For review
-`?case=` `empty`, `closed`, `hostile` (rows); `loading`, `failed`, `cut`, `out` (lists); `saving`, `refused`, `offline`, `signedout` (saves). `?text=200` doubles the text. Scripts: `.work/05e/`.
 
 ## Left out on purpose
 Sign-in page, roles, staff list, photos, bulk paste, a releases screen, charts, duplicating an event, end times (the back end has none), replying from the inbox, repeating closed days, changing a sign-up, prices from a sale, a second Undo for old prices.

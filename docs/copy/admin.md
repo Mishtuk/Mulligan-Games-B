@@ -1,5 +1,7 @@
 # Words for the managers’ screens
 
+File names here are from the old drawings, which order 13 deleted. They are in the git history.
+
 Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 
 - ‹ › marks a value the page fills in. "Words now" is the piece of the old text to search for, not always the whole line.
@@ -19,11 +21,11 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 
 | Slot | File | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
-| Hide, on a night, a weekly night, an item, a sale | `design/site/admin/js/night.js, events.js, shop.js, sales.js` | 'Hide' | Take off the website | 41 in 1 line. Longest: 20 | D31. Says where it goes from |
-| Show, the same four | `design/site/admin/js/night.js, events.js, shop.js, sales.js` | 'Show' / Put it back on the website | Put back on the website | 24 in 1 line at 320, beside Change. Longest: 23 | Same. Without "it", so it fits at 320 and reads like the one above |
-| State word of a hidden row | `design/site/admin/js/words.js` | 'Hidden' | Off the website | 51 in 1 line. Longest: 15 | One name for one thing. Also the choice in the Show list on Shop items |
-| Wear | `design/site/admin/js/words.js` | Lightly played | Near mint, Light play, Medium play, Heavy play, Damaged | 42 in 1 line. Longest: 11 | The public pages say Light play. Same card, same words. Also the hidden names in admin/shop/index.html |
-| Money typed in a way we cannot read | `design/site/admin/js/ui.js` | Money as 3, 3.5 or $3.50 | Type it as 3, 3.5 or $3.50 | 107 in 2 lines. Longest: 26 | Says what to do. Also in shop.js |
+| Hide, on a night, a weekly night, an item, a sale | `admin/js/night.js, events.js, shop.js, sales.js` | 'Hide' | Take off the website | 41 in 1 line. Longest: 20 | D31. Says where it goes from |
+| Show, the same four | `admin/js/night.js, events.js, shop.js, sales.js` | 'Show' / Put it back on the website | Put back on the website | 24 in 1 line at 320, beside Change. Longest: 23 | Same. Without "it", so it fits at 320 and reads like the one above |
+| State word of a hidden row | `admin/js/words.js` | 'Hidden' | Off the website | 51 in 1 line. Longest: 15 | One name for one thing. Also the choice in the Show list on Shop items |
+| Wear | `admin/js/words.js` | Lightly played | Near mint, Light play, Medium play, Heavy play, Damaged | 42 in 1 line. Longest: 11 | The public pages say Light play. Same card, same words. Also the hidden names in admin/shop/index.html |
+| Money typed in a way we cannot read | `admin/js/ui.js` | Money as 3, 3.5 or $3.50 | Type it as 3, 3.5 or $3.50 | 107 in 2 lines. Longest: 26 | Says what to do. Also in shop.js |
 | Empty field that must be filled | `public/js/rules.js` | Required | Fill this in | 134 in 2 lines. Longest: 12 | Says what to do |
 | Wrong date | `public/js/rules.js` | Date as YYYY-MM-DD | Pick a date | 102 in 2 lines. Longest: 11 | The field is a date picker |
 | Wrong time | `public/js/rules.js` | Time as HH:MM, 00:00 to 23:59 | Pick a time | 107 in 2 lines. Longest: 11 | Same |
@@ -35,60 +37,60 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 
 | Slot | File | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
-| Count of a week | `design/site/admin/js/events.js` | 'night') | ‹14› events, ‹1› cancelled | 102 in 2 lines. Longest: 22 | As on the public page |
-| No coming nights | `design/site/admin/js/events.js` | No nights are coming up. | Nothing is coming up. | 87 in 2 lines. Longest: 21 | Same |
-| Notes, tag | `design/site/admin/events/index.html` | Shown on the website | no change | 27 in 1 line. Longest: 20 | True once order 09 shows them (D32) |
-| Notes, help | `design/site/admin/events/index.html` | Up to 500 characters. | Players read this under the event on Events, so keep it short. Up to 500 characters. | 102 in 2 lines. Longest: 84 | D32. On the weekly form too |
-| Weekly form, top | `design/site/admin/js/events.js` | The day cannot change: hide this night and add a new one. | Changes reach every coming date, except dates somebody changed by hand. The day cannot change: take this night off the website and add a new one. | 232 in 5 lines. Longest: 145 | New name for hide |
+| Count of a week | `admin/js/events.js` | 'night') | ‹14› events, ‹1› cancelled | 102 in 2 lines. Longest: 22 | As on the public page |
+| No coming nights | `admin/js/events.js` | No nights are coming up. | Nothing is coming up. | 87 in 2 lines. Longest: 21 | Same |
+| Notes, tag | `admin/events/index.html` | Shown on the website | no change | 27 in 1 line. Longest: 20 | True once order 09 shows them (D32) |
+| Notes, help | `admin/events/index.html` | Up to 500 characters. | Players read this under the event on Events, so keep it short. Up to 500 characters. | 102 in 2 lines. Longest: 84 | D32. On the weekly form too |
+| Weekly form, top | `admin/js/events.js` | The day cannot change: hide this night and add a new one. | Changes reach every coming date, except dates somebody changed by hand. The day cannot change: take this night off the website and add a new one. | 232 in 5 lines. Longest: 145 | New name for hide |
 | The same, from the server | `src/admin/index.js` | The day cannot change. Hide this night and add a new one. | The day cannot change. Take this night off the website and add a new one. | 88 in 2 lines. Longest: 73 | Same |
-| Weekly night, take off: question | `design/site/admin/js/events.js` | 'Hide ' | Take ‹Pre-Modern Weekly› off the website? | 78 in 3 lines. Longest: 52 | Same |
-| ... its text | `design/site/admin/js/events.js` |  will leave the website | ‹4 coming dates› leave the website, with ‹4 people› signed up. They are not emailed. | 247 in 6 lines. Longest: 81 | Same facts. Names and Copy emails stay under it |
-| ... its second text | `design/site/admin/js/events.js` | Showing it again later also shows dates you hid one by one | Putting it back also brings back dates you took off one by one‹ (Jan 6)›. To call off a single night, open that night and cancel it instead. | 280 in 6 lines. Longest: 149 | Same |
-| ... its answers | `design/site/admin/js/events.js` | 'Hide every ' | Take every ‹Thursday› off / Leave it on | 29 in 1 line. Longest: 24 | Outcome words |
-| Weekly night, put back: question | `design/site/admin/js/events.js` |  again? | Put ‹Pre-Modern Weekly› back on the website? | 85 in 3 lines. Longest: 55 | Same |
-| ... its text | `design/site/admin/js/events.js` | All its coming dates go back on the website, also dates hidden one by one. | All its coming dates go back on the website, also dates taken off one by one. | 278 in 6 lines. Longest: 77 | Same. The sentence on cancelled dates stays |
-| ... its answers | `design/site/admin/js/events.js` | Show every date | Put every date back / Leave it off | 29 in 1 line. Longest: 19 | Same |
-| Line under a weekly night that is off | `design/site/admin/js/events.js` | Hidden: none of its dates are on the website. | Off the website, with all its dates. | 110 in 2 lines. Longest: 36 | Same |
-| Result, off / back | `design/site/admin/js/events.js` | Hidden, with its coming dates. | Off the website, with its coming dates. / Back on the website, every coming date. | 119 in 3 lines. Longest: 39 | Same |
+| Weekly night, take off: question | `admin/js/events.js` | 'Hide ' | Take ‹Pre-Modern Weekly› off the website? | 78 in 3 lines. Longest: 52 | Same |
+| ... its text | `admin/js/events.js` |  will leave the website | ‹4 coming dates› leave the website, with ‹4 people› signed up. They are not emailed. | 247 in 6 lines. Longest: 81 | Same facts. Names and Copy emails stay under it |
+| ... its second text | `admin/js/events.js` | Showing it again later also shows dates you hid one by one | Putting it back also brings back dates you took off one by one‹ (Jan 6)›. To call off a single night, open that night and cancel it instead. | 280 in 6 lines. Longest: 149 | Same |
+| ... its answers | `admin/js/events.js` | 'Hide every ' | Take every ‹Thursday› off / Leave it on | 29 in 1 line. Longest: 24 | Outcome words |
+| Weekly night, put back: question | `admin/js/events.js` |  again? | Put ‹Pre-Modern Weekly› back on the website? | 85 in 3 lines. Longest: 55 | Same |
+| ... its text | `admin/js/events.js` | All its coming dates go back on the website, also dates hidden one by one. | All its coming dates go back on the website, also dates taken off one by one. | 278 in 6 lines. Longest: 77 | Same. The sentence on cancelled dates stays |
+| ... its answers | `admin/js/events.js` | Show every date | Put every date back / Leave it off | 29 in 1 line. Longest: 19 | Same |
+| Line under a weekly night that is off | `admin/js/events.js` | Hidden: none of its dates are on the website. | Off the website, with all its dates. | 110 in 2 lines. Longest: 36 | Same |
+| Result, off / back | `admin/js/events.js` | Hidden, with its coming dates. | Off the website, with its coming dates. / Back on the website, every coming date. | 119 in 3 lines. Longest: 39 | Same |
 
 ## One night, open
 
 | Slot | File | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
-| Put back after cancelling, button | `design/site/admin/js/night.js` | Put it back on | Bring this night back | 32 in 1 line. Longest: 21 | "Put back on the website" is now the other button. Result "Back on" stays |
-| Take off: question | `design/site/admin/js/night.js` | 'Hide ' | Take ‹Draft› off the website? | 78 in 3 lines. Longest: 52 | D31 |
-| ... its text | `design/site/admin/js/night.js` |  A hidden night disappears from the website, so they will not see that it is off. To tell them, cancel it instead. | ‹9 people› signed up. The night disappears, so they will not see that it is off. To show them, cancel it instead. | 281 in 6 lines. Longest: 112 | "Tell" sounded like an email |
-| ... its answers | `design/site/admin/js/night.js` | Hide this night | Take it off / Leave it on | 35 in 1 line. Longest: 11 | Outcome words |
-| Result, off / back | `design/site/admin/js/night.js` | It is off the website.  | Off the website: Players do not see it any more. / Back on the website: Players see it again. | 23 in 1 line. Longest: 15 | Bold word first, then the sentence |
-| Line under a night that is off | `design/site/admin/js/night.js` | Hidden: players do not see this night at all. | Off the website: players do not see this night at all. | 109 in 2 lines. Longest: 54 | Same |
-| Move up: text, seats free | `design/site/admin/js/night.js` | They get a seat. It cannot be undone, and nobody is emailed. | ‹Cal› gets ‹a seat / 2 seats›. It cannot be undone, and nobody is emailed. | 263 in 6 lines. Longest: 68 | Parties of 2 to 4 now |
-| Remove: text | `design/site/admin/js/night.js` | Their name and email are deleted for good. It cannot be undone, and they are not emailed. | no change. Added here: Their name is deleted for good. It cannot be undone. | 264 in 6 lines. Longest: 52 | A walk-in has no email |
-| Removed, a seat is free | `design/site/admin/js/night.js` |  A seat is free: move somebody up from the waitlist below. |  A seat is free: move somebody up from Waiting. | 265 in 6 lines. Longest: 72 | Waiting stands above now, not below |
+| Put back after cancelling, button | `admin/js/night.js` | Put it back on | Bring this night back | 32 in 1 line. Longest: 21 | "Put back on the website" is now the other button. Result "Back on" stays |
+| Take off: question | `admin/js/night.js` | 'Hide ' | Take ‹Draft› off the website? | 78 in 3 lines. Longest: 52 | D31 |
+| ... its text | `admin/js/night.js` |  A hidden night disappears from the website, so they will not see that it is off. To tell them, cancel it instead. | ‹9 people› signed up. The night disappears, so they will not see that it is off. To show them, cancel it instead. | 281 in 6 lines. Longest: 112 | "Tell" sounded like an email |
+| ... its answers | `admin/js/night.js` | Hide this night | Take it off / Leave it on | 35 in 1 line. Longest: 11 | Outcome words |
+| Result, off / back | `admin/js/night.js` | It is off the website.  | Off the website: Players do not see it any more. / Back on the website: Players see it again. | 23 in 1 line. Longest: 15 | Bold word first, then the sentence |
+| Line under a night that is off | `admin/js/night.js` | Hidden: players do not see this night at all. | Off the website: players do not see this night at all. | 109 in 2 lines. Longest: 54 | Same |
+| Move up: text, seats free | `admin/js/night.js` | They get a seat. It cannot be undone, and nobody is emailed. | ‹Cal› gets ‹a seat / 2 seats›. It cannot be undone, and nobody is emailed. | 263 in 6 lines. Longest: 68 | Parties of 2 to 4 now |
+| Remove: text | `admin/js/night.js` | Their name and email are deleted for good. It cannot be undone, and they are not emailed. | no change. Added here: Their name is deleted for good. It cannot be undone. | 264 in 6 lines. Longest: 52 | A walk-in has no email |
+| Removed, a seat is free | `admin/js/night.js` |  A seat is free: move somebody up from the waitlist below. |  A seat is free: move somebody up from Waiting. | 265 in 6 lines. Longest: 72 | Waiting stands above now, not below |
 
 ## Inbox
 
 | Slot | File | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
-| Nothing new | `design/site/admin/js/inbox.js` | All answered. Nothing is waiting. | Nothing is waiting. | 90 in 2 lines. Longest: 19 | Done is not the same as answered |
+| Nothing new | `admin/js/inbox.js` | All answered. Nothing is waiting. | Nothing is waiting. | 90 in 2 lines. Longest: 19 | Done is not the same as answered |
 
 ## Shop items and Sales
 
 | Slot | File | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
-| Under Quantity, a single at 0 | `design/site/admin/js/shop.js` | At 0 a single is off the website. | At 0 a single leaves the website by itself. | 101 in 2 lines. Longest: 43 | Not the same as Take off the website |
-| Item off / back | `design/site/admin/js/shop.js` | Hidden. It is off the website. | Off the website. / Back on the website. | 125 in 3 lines. Longest: 20 | D31 |
-| Release page, help | `design/site/admin/shop/index.html` | Lists it on that release on the website. | Also lists it on that set’s own page. | 113 in 2 lines. Longest: 37 | Plainer |
-| Sales page, right column | `design/site/admin/sales/index.html` | It comes and goes by itself. | A running sale shows on the website from its first day to its last. It comes and goes by itself. | 274 in 5 lines. Longest: 96 | "Between" left out the first and last day |
-| Sale line, preview | `design/site/admin/js/sales.js` | until  | ‹details.› Until ‹Jan 2›. | not measured | As on the public pages |
-| Sale off / back | `design/site/admin/js/sales.js` | Hidden. It is off the website. | Off the website. / Back on the website, on its own dates. | 128 in 3 lines. Longest: 38 | Same |
+| Under Quantity, a single at 0 | `admin/js/shop.js` | At 0 a single is off the website. | At 0 a single leaves the website by itself. | 101 in 2 lines. Longest: 43 | Not the same as Take off the website |
+| Item off / back | `admin/js/shop.js` | Hidden. It is off the website. | Off the website. / Back on the website. | 125 in 3 lines. Longest: 20 | D31 |
+| Release page, help | `admin/shop/index.html` | Lists it on that release on the website. | Also lists it on that set’s own page. | 113 in 2 lines. Longest: 37 | Plainer |
+| Sales page, right column | `admin/sales/index.html` | It comes and goes by itself. | A running sale shows on the website from its first day to its last. It comes and goes by itself. | 274 in 5 lines. Longest: 96 | "Between" left out the first and last day |
+| Sale line, preview | `admin/js/sales.js` | until  | ‹details.› Until ‹Jan 2›. | not measured | As on the public pages |
+| Sale off / back | `admin/js/sales.js` | Hidden. It is off the website. | Off the website. / Back on the website, on its own dates. | 128 in 3 lines. Longest: 38 | Same |
 
 ## Log
 
 | Slot | File | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
-| Taken off / put back | `design/site/admin/js/words.js` | 'Hid ' | Took ‹Draft› off the website. / Put ‹Draft› back on the website. | not measured. Longest: 67 | D31 |
-| Back after cancelling | `design/site/admin/js/words.js` | 'Put ' | Brought ‹Draft on Sat, Dec 26› back after cancelling. | not measured. Longest: 76 | Else two different acts read the same |
-| What it keeps | `design/site/admin/log/index.html` | It keeps the last 500. Inbox lines give a number and no name, on purpose. | It shows the last 500, from the last 180 days. Inbox lines give a number and no name, on purpose. | 248 in 5 lines. Longest: 97 | src/worker.js deletes lines after 180 days |
+| Taken off / put back | `admin/js/words.js` | 'Hid ' | Took ‹Draft› off the website. / Put ‹Draft› back on the website. | not measured. Longest: 67 | D31 |
+| Back after cancelling | `admin/js/words.js` | 'Put ' | Brought ‹Draft on Sat, Dec 26› back after cancelling. | not measured. Longest: 76 | Else two different acts read the same |
+| What it keeps | `admin/log/index.html` | It keeps the last 500. Inbox lines give a number and no name, on purpose. | It shows the last 500, from the last 180 days. Inbox lines give a number and no name, on purpose. | 248 in 5 lines. Longest: 97 | src/worker.js deletes lines after 180 days |
 
 ## The new slots (order 05e, final)
 
@@ -98,63 +100,63 @@ Limits from `.work/05e/report.md`; some are the designer's estimates. A longer t
 
 | Slot | File | Words now | New words | Most letters at 320 / 390 | Why |
 |---|---|---|---|---|---|
-| Cancel a night: question | `design/site/admin/js/night.js` | Cancel ‹Draft›? | no change | wraps | Good |
-| ... its text | `design/site/admin/js/night.js` | ‹9 people signed up›. The website will show Cancelled. Nobody is emailed, so write to them yourself. | The website will show Cancelled, with ‹9 people signed up and 2 waiting›. Nobody is emailed, so write to them yourself. | 144 / 176 in 4 lines. Longest: 117 | Two sentences. Names and Copy emails stay under it |
-| ... its answers | `design/site/admin/js/night.js` | Cancel this night / Keep it | no change | not measured | Good |
-| Close or change a date: question | `design/site/admin/js/hours.js` | Close ‹Friday, Jan 1›? / Change ‹Friday, Jan 1›? | no change | wraps | Good |
-| ... its text | `design/site/admin/js/hours.js` | ‹11 people have› signed up. The website will show their night as Cancelled. Nobody is emailed, so write to them yourself. | The website will show ‹these nights› as Cancelled, with ‹11 people› signed up or waiting. Nobody is emailed, so write to them yourself. | 144 / 176 in 4 lines. Longest: 131 | Two sentences. "this night" for one. The number counts the waitlist too |
-| ... its answers | `design/site/admin/js/hours.js` | Close that day / Save these hours / Go back | no change | 16 / 22 in 1 line. Longest: 16 | Good |
+| Cancel a night: question | `admin/js/night.js` | Cancel ‹Draft›? | no change | wraps | Good |
+| ... its text | `admin/js/night.js` | ‹9 people signed up›. The website will show Cancelled. Nobody is emailed, so write to them yourself. | The website will show Cancelled, with ‹9 people signed up and 2 waiting›. Nobody is emailed, so write to them yourself. | 144 / 176 in 4 lines. Longest: 117 | Two sentences. Names and Copy emails stay under it |
+| ... its answers | `admin/js/night.js` | Cancel this night / Keep it | no change | not measured | Good |
+| Close or change a date: question | `admin/js/hours.js` | Close ‹Friday, Jan 1›? / Change ‹Friday, Jan 1›? | no change | wraps | Good |
+| ... its text | `admin/js/hours.js` | ‹11 people have› signed up. The website will show their night as Cancelled. Nobody is emailed, so write to them yourself. | The website will show ‹these nights› as Cancelled, with ‹11 people› signed up or waiting. Nobody is emailed, so write to them yourself. | 144 / 176 in 4 lines. Longest: 131 | Two sentences. "this night" for one. The number counts the waitlist too |
+| ... its answers | `admin/js/hours.js` | Close that day / Save these hours / Go back | no change | 16 / 22 in 1 line. Longest: 16 | Good |
 
 ### One night
 
 | Slot | File | Words now | New words | Most letters at 320 / 390 | Why |
 |---|---|---|---|---|---|
-| Second button, small form heading | `design/site/admin/js/night.js` | Add a person | no change | 12 beside the first button at 390; heading 34 / 41 | Good |
-| Small form, button and link | `design/site/admin/js/night.js` | Add / Never mind | no change | 10 / 16; 21 / 28 | Good |
-| Over the seats | `design/site/admin/js/night.js` | This makes 17 of 16. | This makes ‹17› of ‹16›. You can still add them. | 68 / 83 in 2 lines. Longest: 44 | Says that it is allowed |
-| Row without an email | `design/site/admin/js/night.js` | Added here | no change | 34 / 41 | Good |
-| Behind a name | `design/site/admin/js/night.js` | Email / Remove | no change | 21 / 28 each | Good |
-| Under Copy emails | `design/site/admin/js/ui.js` | Paste them into Bcc, so players do not see each other’s addresses. | no change | 121 / 148 in 3 lines. Longest: 66 | Good |
-| People without an email | `design/site/admin/js/night.js` | No email for ‹Ada and Cal›. | no change | free | Good |
-| Heading on a night that is off | `design/site/admin/js/night.js` | Tell them yourself | no change | 34 / 41. Longest: 18 | Good |
-| Link | `design/site/admin/js/ui.js` | Copy a message | no change | 16 / 23. Longest: 14 | Good |
-| The message | `design/site/admin/js/night.js` | ‹Draft on Saturday, Dec 26 at 6pm› is cancelled. Mulligan Games | ‹Draft› on ‹Saturday, Dec 26 at 6pm› is cancelled. Our other nights are on the website. Mulligan Games, Warminster | free. Longest: 110 | Says where to look next. No reason and no refund: the store adds that. Without a time: "on ‹Saturday, Dec 26› is cancelled" |
-| Move up, over the seats | `design/site/admin/js/night.js` | This makes 29 of 28 seats. They get a seat. It cannot be undone, and nobody is emailed. | This makes ‹30› of ‹28 seats›. ‹Cal› gets ‹2 seats›. It cannot be undone, and nobody is emailed. | 144 / 176 in 4 lines. Longest: 88 | Names the person |
-| Move up, third answer | `design/site/admin/js/night.js` | Remove someone first | Make room first | 18 / 26 in 1 line. Longest: 15 | It was too long at 320. It leads to the people with a seat; nobody is removed by it |
-| Chip, and what it means | `design/site/admin/js/night.js` | Outside hours / It is outside the hours of ‹Jan 1›, so players see it as Cancelled. With other hours it comes back by itself. | no change | 10 / 18, else below the date; 162 / 198 in 4 lines | Good |
-| Button when outside the hours | `design/site/admin/js/night.js` | Change the hours | no change | 24 / 30. Longest: 16 | Good |
+| Second button, small form heading | `admin/js/night.js` | Add a person | no change | 12 beside the first button at 390; heading 34 / 41 | Good |
+| Small form, button and link | `admin/js/night.js` | Add / Never mind | no change | 10 / 16; 21 / 28 | Good |
+| Over the seats | `admin/js/night.js` | This makes 17 of 16. | This makes ‹17› of ‹16›. You can still add them. | 68 / 83 in 2 lines. Longest: 44 | Says that it is allowed |
+| Row without an email | `admin/js/night.js` | Added here | no change | 34 / 41 | Good |
+| Behind a name | `admin/js/night.js` | Email / Remove | no change | 21 / 28 each | Good |
+| Under Copy emails | `admin/js/ui.js` | Paste them into Bcc, so players do not see each other’s addresses. | no change | 121 / 148 in 3 lines. Longest: 66 | Good |
+| People without an email | `admin/js/night.js` | No email for ‹Ada and Cal›. | no change | free | Good |
+| Heading on a night that is off | `admin/js/night.js` | Tell them yourself | no change | 34 / 41. Longest: 18 | Good |
+| Link | `admin/js/ui.js` | Copy a message | no change | 16 / 23. Longest: 14 | Good |
+| The message | `admin/js/night.js` | ‹Draft on Saturday, Dec 26 at 6pm› is cancelled. Mulligan Games | ‹Draft› on ‹Saturday, Dec 26 at 6pm› is cancelled. Our other nights are on the website. Mulligan Games, Warminster | free. Longest: 110 | Says where to look next. No reason and no refund: the store adds that. Without a time: "on ‹Saturday, Dec 26› is cancelled" |
+| Move up, over the seats | `admin/js/night.js` | This makes 29 of 28 seats. They get a seat. It cannot be undone, and nobody is emailed. | This makes ‹30› of ‹28 seats›. ‹Cal› gets ‹2 seats›. It cannot be undone, and nobody is emailed. | 144 / 176 in 4 lines. Longest: 88 | Names the person |
+| Move up, third answer | `admin/js/night.js` | Remove someone first | Make room first | 18 / 26 in 1 line. Longest: 15 | It was too long at 320. It leads to the people with a seat; nobody is removed by it |
+| Chip, and what it means | `admin/js/night.js` | Outside hours / It is outside the hours of ‹Jan 1›, so players see it as Cancelled. With other hours it comes back by itself. | no change | 10 / 18, else below the date; 162 / 198 in 4 lines | Good |
+| Button when outside the hours | `admin/js/night.js` | Change the hours | no change | 24 / 30. Longest: 16 | Good |
 
 ### Events and Hours
 
 | Slot | File | Words now | New words | Most letters at 320 / 390 | Why |
 |---|---|---|---|---|---|
-| Three tabs | `design/site/admin/events/index.html` | Coming nights / Weekly nights / Hours | Coming / Weekly / Hours | all three on one line at 320, says the designer | Hours fell to a second line. The headings of the lists stay |
-| Hours, link on top and form title | `design/site/admin/events/index.html` | Close or change a date | no change | 34 / 42 in 1 line; title 16 / 21 a line, 2 lines | Good |
-| Hours, nothing set | `design/site/admin/js/hours.js` | Every coming date has its usual hours. | no change | 72 / 89 in 2 lines. Longest: 38 | Good |
-| Choice on the form | `design/site/admin/events/index.html` | That day: Closed / Open at other times | no change | 28 / 36 together. Longest: 25 | Good |
-| Usual hours | `design/site/admin/js/hours.js` | ‹Friday, Jan 1›. Usually ‹2pm to midnight›. | no change | 81 / 99 in 2 lines. Longest: 41 | Good |
-| Nights that fall out | `design/site/admin/js/hours.js` | The website will show these nights as Cancelled. Nobody is emailed. | no change | 108 / 132 in 3 lines. Longest: 67 | Good |
-| A date in the past, here and in the inbox | `design/site/admin/js/hours.js` | This date is over | Pick today or later | not measured. Longest: 19 | Says what to do |
-| Saved date, nights that are off | `design/site/admin/js/hours.js` | The website shows as Cancelled: | Cancelled on the website: | 81 / 100 in 2 lines. Longest: 25 | Plainer |
-| Saved date, link | `design/site/admin/js/hours.js` | Use usual hours | no change | 23 / 31. Longest: 15 | Good |
-| Taken back | `design/site/admin/js/hours.js` | Usual hours again. Nights on this date go back to normal. | Usual hours again. Nights that were off because of the hours are back. | 108 / 134 in 3 lines. Longest: 70 | A night somebody cancelled by hand stays cancelled |
-| Today, first line | `design/site/admin/js/today.js` | ‹Closed› today. Usually ‹2pm to midnight›. | no change | 81 / 99 in 2 lines. Longest: 42 | Good |
-| Weekly seats, question | `design/site/admin/js/events.js` | One date keeps ‹16 seats› / Some dates keep ‹16 seats› | no change | 34 / 41. Longest: 24 | Good, better than my first one |
-| ... its text | `design/site/admin/js/events.js` | More than ‹10› have signed up there, so this date does not change: / Every other coming date gets ‹10 seats›. | no change | 144 / 176 in 4 lines. Longest: 69 | Good |
+| Three tabs | `admin/events/index.html` | Coming nights / Weekly nights / Hours | Coming / Weekly / Hours | all three on one line at 320, says the designer | Hours fell to a second line. The headings of the lists stay |
+| Hours, link on top and form title | `admin/events/index.html` | Close or change a date | no change | 34 / 42 in 1 line; title 16 / 21 a line, 2 lines | Good |
+| Hours, nothing set | `admin/js/hours.js` | Every coming date has its usual hours. | no change | 72 / 89 in 2 lines. Longest: 38 | Good |
+| Choice on the form | `admin/events/index.html` | That day: Closed / Open at other times | no change | 28 / 36 together. Longest: 25 | Good |
+| Usual hours | `admin/js/hours.js` | ‹Friday, Jan 1›. Usually ‹2pm to midnight›. | no change | 81 / 99 in 2 lines. Longest: 41 | Good |
+| Nights that fall out | `admin/js/hours.js` | The website will show these nights as Cancelled. Nobody is emailed. | no change | 108 / 132 in 3 lines. Longest: 67 | Good |
+| A date in the past, here and in the inbox | `admin/js/hours.js` | This date is over | Pick today or later | not measured. Longest: 19 | Says what to do |
+| Saved date, nights that are off | `admin/js/hours.js` | The website shows as Cancelled: | Cancelled on the website: | 81 / 100 in 2 lines. Longest: 25 | Plainer |
+| Saved date, link | `admin/js/hours.js` | Use usual hours | no change | 23 / 31. Longest: 15 | Good |
+| Taken back | `admin/js/hours.js` | Usual hours again. Nights on this date go back to normal. | Usual hours again. Nights that were off because of the hours are back. | 108 / 134 in 3 lines. Longest: 70 | A night somebody cancelled by hand stays cancelled |
+| Today, first line | `admin/js/today.js` | ‹Closed› today. Usually ‹2pm to midnight›. | no change | 81 / 99 in 2 lines. Longest: 42 | Good |
+| Weekly seats, question | `admin/js/events.js` | One date keeps ‹16 seats› / Some dates keep ‹16 seats› | no change | 34 / 41. Longest: 24 | Good, better than my first one |
+| ... its text | `admin/js/events.js` | More than ‹10› have signed up there, so this date does not change: / Every other coming date gets ‹10 seats›. | no change | 144 / 176 in 4 lines. Longest: 69 | Good |
 
 ### Inbox, Sales, Shop items and Log
 
 | Slot | File | Words now | New words | Most letters at 320 / 390 | Why |
 |---|---|---|---|---|---|
-| Want list, button | `design/site/admin/js/inbox.js` | Put aside until... | no change | 25 / 31. Longest: 18 | Good |
-| Date left empty | `design/site/admin/js/inbox.js` | Required | Pick a date | not measured. Longest: 11 | As in the first table |
-| Second list | `design/site/admin/js/inbox.js` | Put aside, ‹2 (1 past the date)› | no change | the count: 12 / 17, else it wraps. Longest: 20 | Good |
-| Chip | `design/site/admin/js/inbox.js` | Date passed | no change | 10 / 14, else below the date. Longest: 11 | Good |
-| After putting aside | `design/site/admin/js/inbox.js` | Put aside until ‹Tue, Dec 29›. Nobody is emailed. Copy the email to tell them. | no change | 108 / 134 in 3 lines. Longest: 76 | Good |
-| Sale form, first line | `design/site/admin/sales/index.html` | This does not change any price. ‹Shop items› | This does not change any price. Prices are under ‹Shop items›. | 81 / 99 in 2 lines. Longest: 60 | Says what the link is for |
-| Item form, link | `design/site/admin/shop/index.html` | Changes to this item | no change | 34 / 41. Longest: 20 | Good |
-| Log, search | `design/site/admin/log/index.html` | Find | no change | 34 / 41 | Good |
-| Log lines | `design/site/admin/js/words.js` | Added sign-up ‹64› by hand. / Set ‹Fri, Jan 1› to closed. / ‹Fri, Jan 1› has its usual hours again. / Put want list ‹2› aside. | no change | free | Good. Off and back: the table "Log" |
+| Want list, button | `admin/js/inbox.js` | Put aside until... | no change | 25 / 31. Longest: 18 | Good |
+| Date left empty | `admin/js/inbox.js` | Required | Pick a date | not measured. Longest: 11 | As in the first table |
+| Second list | `admin/js/inbox.js` | Put aside, ‹2 (1 past the date)› | no change | the count: 12 / 17, else it wraps. Longest: 20 | Good |
+| Chip | `admin/js/inbox.js` | Date passed | no change | 10 / 14, else below the date. Longest: 11 | Good |
+| After putting aside | `admin/js/inbox.js` | Put aside until ‹Tue, Dec 29›. Nobody is emailed. Copy the email to tell them. | no change | 108 / 134 in 3 lines. Longest: 76 | Good |
+| Sale form, first line | `admin/sales/index.html` | This does not change any price. ‹Shop items› | This does not change any price. Prices are under ‹Shop items›. | 81 / 99 in 2 lines. Longest: 60 | Says what the link is for |
+| Item form, link | `admin/shop/index.html` | Changes to this item | no change | 34 / 41. Longest: 20 | Good |
+| Log, search | `admin/log/index.html` | Find | no change | 34 / 41 | Good |
+| Log lines | `admin/js/words.js` | Added sign-up ‹64› by hand. / Set ‹Fri, Jan 1› to closed. / ‹Fri, Jan 1› has its usual hours again. / Put want list ‹2› aside. | no change | free | Good. Off and back: the table "Log" |
 
 ## Lines that go
 
@@ -166,10 +168,10 @@ Limits from `.work/05e/report.md`; some are the designer's estimates. A longer t
 |---|---|
 | Nobody is emailed; this page emails nobody | `src/worker.js` and `src/admin/index.js`: neither sends mail |
 | The log shows the last 500, from 180 days | `src/worker.js` deletes older lines; 500 is the screen's own text |
-| Inbox lines give a number and no name | `design/site/admin/js/words.js` |
+| Inbox lines give a number and no name | `admin/js/words.js` |
 | Up to 500 seats; up to 100 letters in a title | `public/js/rules.js` |
 | Players read notes under the event on Events | `DECISIONS.md` D32, built in order 09 |
-| Demo: changes stay in this browser | `design/site/admin/js/ui.js` |
+| Demo: changes stay in this browser | `admin/js/ui.js` |
 
 ## Waiting for the owner
 

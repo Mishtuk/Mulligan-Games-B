@@ -14,7 +14,7 @@ const paths = args.filter((a) => !a.startsWith('--')).map((a) => a.replace(/^[A-
 if (!paths.length) paths.push('/');
 const WIDTHS = [390, 768, 1024, 1280, 1600];
 const LIMIT = 160;
-// Drawn this way on pages already accepted, left out here by the coder in order 11, no ruling names them: the hand beside its words on Home, today beside the week, the pitch beside the want list, the night's card beside the seat form.
+// Drawn this way on pages already accepted, left out here in order 11 and kept by ruling D39: the hand beside its words on Home, today beside the week, the pitch beside the want list, the night's card beside the seat form.
 const ASIDE = '.table, .week, .want, .seat-sheet .paper';
 const ROOM = { '/shop/singles/': 260 }; // the paper keeps room for the list, so the page does not jump while it loads or is searched
 let base = baseArg?.slice(7), server = null;

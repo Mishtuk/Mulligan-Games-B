@@ -14,6 +14,8 @@ export function cents(s) {
   if (!text) return null;
   return m && (m[1] || m[2]) ? Number((m[1] ?? '0').replaceAll(',', '')) * 100 + Number((m[2] ?? '').padEnd(2, '0')) : undefined;
 }
+// An item at 0 is an item without a price: the website says "Ask at the counter" for both. A fee of 0 stays 0.
+export const itemCents = (s) => { const c = cents(s); return c === 0 ? null : c; };
 
 const noon = (date) => new Date(date + 'T12:00:00Z');
 export const dayOf = (date) => noon(date).getUTCDay();

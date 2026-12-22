@@ -5,9 +5,10 @@ import fs from 'node:fs';
 import worker from '../src/worker.js';
 import { makeD1 } from '../src/worker/d1-shim.js';
 import { storeNow } from '../src/worker/store-day.js';
-import { addDays } from '../src/lib/seed-events.js';
+import { addDays, seedEvents } from '../src/lib/seed-events.js';
 import { decide, settle } from '../public/js/admin/late.js';
-import { asLive, cents, chips, mailTo, sentence, siteWord, spans } from '../public/js/admin/words.js';
+import { asLive, cents, chips, itemCents, mailTo, sentence, siteWord, spans } from '../public/js/admin/words.js';
+import { sampleRows } from '../src/demo/sample-rows.js';
 
 const SCHEMA = fs.readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
 
@@ -26,6 +27,20 @@ test('Inbox counts a want list that is put aside again once its date has passed'
 test('money: read as typed, or asked again', () => {
   for (const [s, c] of [['', null], ['3', 300], ['3.5', 350], ['.5', 50], ['$3.50', 350], ['1,200', 120000], ['0', 0]]) assert.equal(cents(s), c, s);
   for (const s of ['3,50', 'five', '-3', '3.505', '1,20', '$', '.']) assert.equal(cents(s), undefined, s);
+  for (const [s, c] of [['0', null], ['$0.00', null], ['', null], ['.5', 50], ['3,50', undefined]]) assert.equal(itemCents(s), c, 'an item at ' + s);
+});
+
+test('sample rows: on whatever day it is, that night is full to the last seat and one person waits', () => {
+  const { weekly } = JSON.parse(fs.readFileSync(new URL('../src/data/events.json', import.meta.url), 'utf8'));
+  for (let i = 0; i < 7; i++) {
+    const today = addDays('2026-12-22', i), nights = seedEvents(weekly, today), rows = sampleRows(today, nights).registrations, sum = (w) => rows.filter((r) => r.waitlist === w).reduce((n, r) => n + r.people, 0);
+    assert.equal(sum(0), nights.find((n) => n.id === rows[0].event_id).seats, today); assert.equal(sum(1), 1); assert.ok(rows.every((r) => r.people >= 1 && r.people <= 4)); assert.equal(new Set(rows.map((r) => r.email)).size, rows.length);
+  }
+});
+
+test('a long word breaks on every managers\' page, and a tag without room goes under its name', () => {
+  const css = fs.readFileSync(new URL('../src/styles/admin.css', import.meta.url), 'utf8');
+  assert.match(css, /^\.admin, \.admin :is\(h1, h2, h3\) \{ overflow-wrap: anywhere; \}/m); assert.match(css, /\.item \{ display: flex; flex-wrap: wrap;/);
 });
 
 test('a night has the word the website shows', () => {

@@ -1,7 +1,7 @@
 # Mulligan Games design
 
 Cut paper on a dark table. Every night, set and championship is a printed card from one deck, and the visitor holds the hand.
-The finished examples are the pages in `design/site/`. Tokens and shared parts are in `site.css`, parts that several inner pages use are in `css/shared.css`, and what belongs to one page is in `css/<page>.css`. If this file and a page disagree, the page wins and this file gets fixed.
+The finished examples are the pages in `src/pages/`. Tokens and shared parts are in `src/styles/site.css`, parts that several inner pages use are in `src/styles/shared.css`, and what belongs to one page is in `src/styles/<page>.css`. Scripts named `js/...` here are in `public/js/`. If this file and a page disagree, the page wins and this file gets fixed.
 
 ## Four ideas to keep
 
@@ -109,7 +109,7 @@ Number of suits on a night decides the arrangement: none is the empty table (`s-
 
 ### Make a new suit
 
-1. Draw `i-name`, `o-name` and `s-name` at the very end of `tools/art.mjs` and run `node tools/art.mjs design/site/art.svg`. Earlier in the file it would redraw the rest. Use straight cuts, 5 to 9 points a shape, nothing on a perfect grid.
+1. Draw `i-name`, `o-name` and `s-name` at the very end of `tools/art.mjs` and run `node tools/art.mjs public/img/art.svg`. Earlier in the file it would redraw the rest. Use straight cuts, 5 to 9 points a shape, nothing on a perfect grid.
 2. Fill only with variables: `--k` black, `--n` lifted black, `--p` paper, `--q` paper in shade, `--g --d --l` ground, `--a --b` partners. Then it works in every ink.
 3. Light comes from the top left. Give each big shape one shaded side, not a gradient.
 4. Keep the top left 110 by 130 of a scene free: the date sits there. The bottom 90 may be covered by paper.
@@ -265,7 +265,7 @@ Anything that moves by itself has a visible Pause and stops on hover and focus. 
 
 Every page loads `js/shell.js` first: the open line, the hours table, the holiday line, the current page in the menu (`aria-current`, underlined) and the theme button. Header, footer and theme button are the same bytes on every page.
 
-| Page | One big thing | Ground | Parts, in `css/<page>.css` |
+| Page | One big thing | Ground | Parts, in `src/styles/<page>.css` |
 |---|---|---|---|
 | Events | seven open cards in a row | table, paper, red steps | `.deal` cards, `.suits` filter, the week list with `.cal`, `.week-after` three weeks in small print, `.climb .stairs` championships on steps, `.your-night` the card that turns when you pick a night |
 | Shop | boxes standing on five shelves | one ink a game | `.shelf`, `.good` with `.on-edge`, `.no-box` a card tucked behind the edge, `.counter` stock, `.pad` the want list |

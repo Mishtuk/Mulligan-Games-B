@@ -4,6 +4,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 
 const PORT = process.env.PORT || '4380', BASE = `http://localhost:${PORT}`;
+const MANAGERS = ['/admin/', '/admin/events/', '/admin/shop/', '/admin/sales/', '/admin/inbox/', '/admin/log/']; // check-site only, with one open night that has sign-ups (D39)
 const PATHS = ['/', '/events/', '/shop/', '/shop/singles/', '/shop/mtg-star-trek/', '/sell/', '/visit/', '/privacy/', '/nope'];
 const node = process.execPath;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -28,12 +29,14 @@ const step = async (name, args, ms) => { console.log(`running ${name} ...`); ret
 const results = [];
 results.push(await step('build', ['node_modules/astro/bin/astro.mjs', 'build'], 240000));
 results.push(await step('test', ['--test', 'test/*.test.mjs'], 240000));
-const SITE = `check-site (${PATHS.length} paths)`, GAPS = `gaps (${PATHS.length} paths)`;
+const SITE = `check-site (${PATHS.length + MANAGERS.length + 1} paths, 2 themes)`, GAPS = `gaps (${PATHS.length} paths)`;
 if (results[0].pass) {
   const server = spawn(node, ['tools/serve.mjs'], { env: { ...process.env, PORT }, stdio: 'ignore' });
   let up = false;
   for (let i = 0; i < 40 && !up; i++) { try { up = (await fetch(BASE + '/')).ok; } catch { await sleep(250); } }
-  results.push(up ? await step(SITE, ['tools/check-site.mjs', BASE, ...PATHS], 420000) : { name: SITE, pass: false, secs: 0, note: 'server did not start' });
+  const night = up && (await fetch(BASE + '/admin/api/events').then((r) => r.json()).catch(() => ({}))).rows?.find((e) => e.seated), both = [];
+  if (night) for (const theme of ['dark', 'light']) both.push(await step(`${SITE}, ${theme}`, ['tools/check-site.mjs', BASE, ...PATHS, ...MANAGERS, '/admin/events/?night=' + encodeURIComponent(night.id), '--theme', theme], 420000));
+  results.push({ name: SITE, pass: both.length === 2 && both.every((r) => r.pass), secs: both.reduce((n, r) => n + r.secs, 0), note: !up ? 'server did not start' : !night ? 'no night with sign-ups to open' : both.map((r) => r.note).join(', ') });
   kill(server);
   await sleep(500); // a11y and gaps start their own servers on other ports; keep ours stopped first
 } else for (const n of [SITE]) results.push({ name: n, pass: false, secs: 0, note: 'skipped: build failed' });

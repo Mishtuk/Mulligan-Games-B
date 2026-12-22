@@ -11,7 +11,7 @@ const seats = (rows) => rows.reduce((sum, p) => sum + p.people, 0); // people, n
 export const signedUp = (rows) => { const wait = seats(rows.filter((p) => p.waitlist)); return n(seats(rows) - wait, 'person', 'people') + ' signed up' + (wait ? ' and ' + wait + ' waiting' : ''); };
 export const names = (rows) => h('p', { class: 'names' }, rows.map((p) => p.name + (p.people > 1 ? ' (' + n(p.people, 'seat') + ')' : '')).join(', '));
 // Everything needed to tell these people something, and who cannot be reached that way.
-export const reach = (rows, message) => { const none = rows.filter((p) => !p.email); return [h('div', { class: 'acts' }, copyBtn(rows.map((p) => p.email), message)), none.length ? h('p', { class: 'sub' }, 'No email for ' + list(none.map((p) => p.name)) + '.') : null]; };
+export const reach = (rows, message) => { const none = rows.filter((p) => !p.email); return [h('div', { class: 'acts' }, copyBtn(rows.map((p) => p.email), message)), ...(none.length ? [h('p', { class: 'sub' }, 'No email for ' + list(none.map((p) => p.name)) + '.')] : [])]; };
 export const nightRow = (e, site, open, on, line) => h('li', {},
   h('button', { type: 'button', class: 'strip', id: 'night-' + e.id, onclick: () => open(e.id) },
     h('b', { class: e.time ? 'at' : 'at none' }, e.time ? fmtTime(e.time) : 'No time yet'), h('span', { class: 'info' }, h('span', { class: 'title' }, e.title), ' ', h('span', { class: 'sub' }, (on && !e.cancelled && !e.shut && !e.hidden ? 'On now. ' : '') + taken(e))), h('span', { class: 'chips' }, chips(e, site).map(chip))), line);

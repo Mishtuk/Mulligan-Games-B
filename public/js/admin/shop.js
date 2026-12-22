@@ -2,11 +2,11 @@
 import { RULES, check } from '../rules.js';
 import * as late from './late.js';
 import { $, BEFORE, MONEY_HELP, act, api, asked, chip, closePane, counts, draft, fill, h, isWide, keep, land, load, openPane, problem, quiet, revive, settled, tell, useForm } from './ui.js';
-import { COND, GAME, cents, dollars, n } from './words.js';
+import { COND, GAME, dollars, itemCents, n } from './words.js';
 
 let items = [], fresh = [], limit = 60, row = null, added = 0;
 const form = $('#form form'), f = form.elements, KINDS = { single: 'single', sealed: 'sealed product', other: 'other item' };
-const facts = (r) => [GAME[r.game], r.kind === 'sealed' && 'sealed', r.set_name, r.cond && COND[r.cond], r.foil && 'foil'].filter(Boolean).join(', '), price = (c) => (c === null ? 'ask at the counter' : dollars(c));
+const facts = (r) => [GAME[r.game], r.kind === 'sealed' && 'sealed', r.set_name, r.cond && COND[r.cond], r.foil && 'foil'].filter(Boolean).join(', '), price = (c) => (c ? dollars(c) : 'ask at the counter');
 // Changes made here that have no answer yet: { note, sent }. One waits for the next tap on - or +, or behind another save. Leaving the page sends those; the note (late.js) stays, for the next page to look at.
 const open = new Map(), max = { price_cents: RULES.items.price_cents.max, qty: RULES.items.qty.max };
 const send = (o) => { o.sent = true; return api('PATCH', 'items/' + o.note.id, { [o.note.field]: o.note.value }); };
@@ -22,10 +22,10 @@ function line(r) {
   const cost = h('input', { type: 'text', inputMode: 'decimal', class: 'price', placeholder: 'Ask', autocomplete: 'off' }), qty = h('input', { type: 'text', inputMode: 'numeric', class: 'count', autocomplete: 'off' });
   const less = h('button', { type: 'button', onclick: () => step(-1) }, '−'), more = h('button', { type: 'button', onclick: () => step(1) }, '+'), gone = quiet('Sold out', () => { qty.value = 0; save('qty', 0); });
   function paint() {
-    name.textContent = r.name; sub.textContent = facts(r) + (r.price_cents === null ? '. The website says: ask at the counter' : ''); tags.replaceChildren(...[!r.qty && chip(['Sold out', 'yellow']), r.hidden && chip(['Off the website', 'night'])].filter(Boolean)); gone.hidden = !r.qty;
+    name.textContent = r.name; sub.textContent = facts(r) + (r.price_cents ? '' : '. The website says: ask at the counter'); tags.replaceChildren(...[!r.qty && chip(['Sold out', 'yellow']), r.hidden && chip(['Off the website', 'night'])].filter(Boolean)); gone.hidden = !r.qty;
     for (const [el, text] of [[cost, 'Price of '], [qty, 'Quantity of '], [less, 'One less of '], [more, 'One more of '], [gone, 'Sold out: ']]) el.setAttribute('aria-label', text + r.name);
     const set = (el, k, text) => { const o = open.get(r.id + k), v = o ? o.note.value : r[k]; if (document.activeElement !== el) el.value = text(v); }; // a change on its way is not painted over
-    set(cost, 'price_cents', (v) => (v === null ? '' : dollars(v))); set(qty, 'qty', String);
+    set(cost, 'price_cents', (v) => (v ? dollars(v) : '')); set(qty, 'qty', String);
   }
   let timer, turn = Promise.resolve();
   const wait = (field, value) => { const note = { id: r.id, name: r.name, field, old: r[field], value, at: Date.now() }; open.set(r.id + field, { note, sent: false }); late.put(note); return note; };
@@ -59,7 +59,7 @@ function line(r) {
   }
   const count = () => { const { errors, v } = check('items', { ...r, qty: qty.value }); if (!errors.qty) return save('qty', v.qty); clearTimeout(timer); const o = open.get(r.id + 'qty'); if (o && !o.sent) answered(o.note); wrong(qty, errors.qty); };
   const step = (by) => { qty.value = Math.min(max.qty, Math.max(0, (/^\d+$/.test(qty.value) ? Number(qty.value) : r.qty) + by)); wait('qty', Number(qty.value)); clearTimeout(timer); timer = setTimeout(count, 600); };
-  qty.onchange = count; cost.onchange = () => { const c = cents(cost.value); if (c === undefined || c > max.price_cents) return wrong(cost, c ? 'Up to ' + dollars(max.price_cents) : MONEY_HELP); cost.value = c === null ? '' : dollars(c); save('price_cents', c); };
+  qty.onchange = count; cost.onchange = () => { const c = itemCents(cost.value); if (c === undefined || c > max.price_cents) return wrong(cost, c ? 'Up to ' + dollars(max.price_cents) : MONEY_HELP); cost.value = c === null ? '' : dollars(c); save('price_cents', c); };
   for (const el of [cost, qty]) { el.onfocus = () => el.select(); el.onkeydown = (e) => { if (e.key === 'Enter') { el.blur(); el.focus(); } }; } // Enter saves and stays
   const li = h('li', { class: 'item' }, h('div', { class: 'info' }, name, ' ', sub), tags, h('div', { class: 'quick' }, cost, h('span', { class: 'step' }, less, qty, more), gone), said);
   drawn.set(r.id, { li, paint }); paint(); return li;

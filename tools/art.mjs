@@ -1,4 +1,4 @@
-// node tools/art.mjs design/site/art.svg   Draws every shape on the shop's cards and writes that one file.
+// node tools/art.mjs public/img/art.svg   Draws every shape on the shop's cards and writes that one file.
 // New drawings go at the very end: all shapes share one number sequence, so one added earlier redraws the rest.
 // Hand-placed points; roles are CSS variables so one drawing takes any ink.
 // k black, n lifted black, p paper, q paper in shade, a and b the ground's two partner inks, g ground, d ground in shade, l ground in light.
