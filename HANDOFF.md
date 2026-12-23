@@ -19,9 +19,6 @@ Every order is in `docs/orders/`, every ruling with its reason in `DECISIONS.md`
 
 **The jury's mark was not met:** 4.05, 4.09 and 4.09 of 5, the mark was 4.5 (`docs/jury/loop-3-verdict.md`). The judge expects about 4.3 once the owner has answered; photos of the room and the answer about children count most.
 
-## In work
-- **The sun button on Home's first screen,** and the heading with "ST-38" on Shop (D43.8): with the first coder. Done when `npm run check:all` is green with its new check. Then this part goes.
-
 ## Waiting for the owner
 Everything is in `docs/questions.md`: 52 questions, most useful first, and at the end what needs a yes. The four to answer before going live stand at its top.
 - **Pictures for the new sets (order 07)** is the only order not started: it needs question 12. Smaller files of Riftbound, Volume Vortex and ST-37 for small cards need no yes (D37.4).
@@ -35,6 +32,7 @@ Everything is in `docs/questions.md`: 52 questions, most useful first, and at th
 5. **Photos of the room come:** no page has a place for them yet. The designer makes one (question 1).
 
 ## Good to know before changing something
+- On a phone a day card shows four nights. With a fifth night and several long names its paper can cover part of the date; "Today" and the list below still say it. A normal day with one more night fits.
 - Home has no byte left. The limits are in `test/budget.test.mjs` and rise only for more sets, four at most (D44).
 - A page with a form never reloads itself; only Home does (D27).
 - "Take one off" does not remember that a card was taken, and two managers in the same second count down from one number (D42.9). Both need a column and a check in the Worker. Build it if the store asks.

@@ -189,10 +189,12 @@ try {
     const t = await b.page({ w, h: w < 600 ? 844 : 900, reduce: true }); await themed(t, 'dark'); await t.go(base + p); await until(t, `!('wait' in document.documentElement.dataset) && !document.querySelector('.bones')`); await settle(t);
     const r = await t.ev(sunProbe); ok(r.n > 9 && !r.out.length, `sun on a fact ${w} ${p}: ${r.n} stops; ${r.out.join('; ')}`); await t.close();
   }
-  // 1j. and it is there on Home's first screen, also when the last card in the hand is a closed day: seen from a Wednesday, that is Tuesday
-  for (const [w, h] of [[390, 844], [1440, 900]]) {
+  // 1j. and it is there on Home's first screen, also when the last card in the hand is a closed day: seen from a Wednesday, that is Tuesday.
+  // Wednesday has four nights, so its paper is the tallest: the date stands clear above it, also at the height a browser leaves on a phone and a small laptop
+  for (const [w, h] of [[320, 568], [390, 664], [390, 844], [1366, 625], [1440, 900]]) {
     const t = await b.page({ w, h, reduce: true }); await themed(t, 'dark'); await t.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `{ const R = Date, by = (10 - new R().getUTCDay()) % 7 * 864e5; Date = class extends R { constructor(...a) { super(...(a.length ? a : [R.now() + by])); } static now() { return R.now() + by; } }; }` });
     await t.go(base + '/'); const closed = await until(t, `document.querySelector('[data-now] .card:last-child').matches('.shut')`, 10000); await settle(t);
+    const room = await t.ev(`(() => { const c = document.querySelector('[data-now] .card.up'), i = c.querySelector('.idx'), d = i.querySelector('h3'); return c.matches('.n4') ? c.querySelector('.txt').offsetTop - i.offsetTop - d.offsetTop - d.offsetHeight : 'not four nights'; })()`); ok(room > 9, `the date on a full day's card, ${w} x ${h}: ${room}px above the paper`);
     const r = await t.ev(sunProbe), there = await t.ev(`scrollY === 0 && !document.querySelector('.theme').matches('.away')`); ok(closed && there && !r.out.length, `sun on the first screen of Home, ${w} x ${h}, last card closed: ${closed}, there: ${there}; ${r.out.join('; ')}`); await t.close();
   }
   // 2b. Events filter in the accessibility tree: days and nights of another game are gone from it, not just painted away, and a game with none says so.

@@ -27,9 +27,9 @@ main { display: contents; } .side { order: 1; } .latest { order: 2; } .me { orde
 
 /* ---------- Rows: the same three columns everywhere, time or number, name, state ---------- */
 .lines > li + li { border-top: 1px solid var(--paper-rule); }
-.strip { display: grid; grid-template-columns: 3.9rem minmax(0, 1fr) auto; gap: 0 .7rem; align-items: center; width: 100%; min-height: 4rem; padding: .55rem 0; border: 0; background: none; color: inherit; text-align: left; text-decoration: none; line-height: 1.25; }
+.strip { display: grid; grid-template-columns: minmax(3.9rem, min-content) minmax(0, 1fr) auto; gap: 0 .7rem; align-items: center; width: 100%; min-height: 4rem; padding: .55rem 0; border: 0; background: none; color: inherit; text-align: left; text-decoration: none; line-height: 1.25; }
 .paper a.strip { color: inherit; }
-.at, .num { font: 400 1.25rem/1 var(--display); } .at.none { font: 600 1rem/1.15 var(--body); } .at small { display: block; font-size: 1rem; margin-top: .25rem; }
+.at, .num { font: 400 1.25rem/1 var(--display); } .at:not(.none) { white-space: nowrap; } /* 10:30am */ .at.none { font: 600 1rem/1.15 var(--body); } .at small { display: block; font-size: 1rem; margin-top: .25rem; }
 .admin .title { font-weight: 700; text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .2em; } .strip:hover .title { text-decoration-thickness: .16em; }
 .strip .sub { display: block; margin-top: .15rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .3rem; } .strip .chips { flex-direction: column; align-items: flex-end; }

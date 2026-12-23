@@ -30,6 +30,14 @@ test('no public style sheet hides something on the managers\' pages by a name bo
   each((s, name) => { for (const c of hides) assert.doesNotMatch(s, new RegExp('class="(?:[^"]* )?' + c + '[ "]'), name + ' uses .' + c); });
 });
 
+// Every night of the store starts on the hour, so nothing showed that 6:30pm broke in two here and 10:30am ran into the name on Events.
+test('a column with a time grows with it: 10:30am', () => {
+  const css = (f) => fs.readFileSync(path.join(root, 'src/styles', f + '.css'), 'utf8'), cols = (s, sel) => [...s.matchAll(new RegExp(sel + ' \\{[^}]*?grid-template-columns: ([^;}]+)', 'g'))].map((m) => m[1]);
+  const all = [...cols(css('events'), '#week [^{}]*\\.rows'), ...cols(css('admin'), '\\n\\.strip')]; assert.ok(all.length > 3, all.join(' | '));
+  for (const c of all) assert.match(c, /^minmax\((0|[\d.]+rem), (auto|min-content|1fr)\)/, 'a fixed width: ' + c);
+  assert.match(css('admin'), /\.at:not\(\.none\) \{ white-space: nowrap; \}/);
+});
+
 test('nothing from the database, no email address, no demo and no sample rows in the live build', { skip }, () => {
   const titles = [...events.weekly, ...events.oneoffs].map((e) => e.title);
   each((s, name) => {
