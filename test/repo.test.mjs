@@ -62,7 +62,8 @@ test('public/_headers: strict CSP and standard headers', () => {
 
 test('wrangler.jsonc has assets, D1 mulligan and the form rate limit', () => {
   const w = fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8');
-  for (const s of ['"ASSETS"', '"404-page"', '"/api/*"', '"database_name": "mulligan"', '"FORM_LIMIT"', '"src/worker.js"']) assert.ok(w.includes(s), s);
+  for (const s of ['"ASSETS"', '"404-page"', '"/api/*"', '"FORM_LIMIT"', '"src/worker.js"']) assert.ok(w.includes(s), s);
+  assert.match(w, /"binding": "DB", "database_name": "mulligan(-\d+)?"/); // -2 after a backup file was read back in (docs/launch.md, way C)
 });
 
 test('wrangler.jsonc: no local bypass, only the real domain answers, no kept log, /admin always reaches the Worker, a daily job', () => {

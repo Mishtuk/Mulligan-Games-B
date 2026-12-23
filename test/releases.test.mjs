@@ -1,8 +1,10 @@
+// The tests with sets by name and fixed days read sets-2026-12.json, the ten sets of December 2026. It is frozen: who adds a set to releases.json, or takes an old one out, changes no expected list here. Do not update it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ten from './sets-2026-12.json' with { type: 'json' };
 import { zoned } from '../src/lib/hours.js';
 import { isOut, isStale, preOf, shownReleases, fmtDate } from '../src/lib/releases.js';
 
@@ -17,7 +19,7 @@ test('status: out now on and after the release day, coming before', () => {
 });
 
 test('prerelease: said from the first news through the last day before release, also on the day itself; never once the set is out', () => {
-  const r = rel.find((x) => x.id === 'mtg-nauctis'), on = (t) => preOf(r, t);
+  const r = ten.find((x) => x.id === 'mtg-nauctis'), on = (t) => preOf(r, t);
   assert.deepEqual(['2027-01-28', '2027-01-29', '2027-02-04', '2027-02-05'].map(on), ['2027-01-29', '2027-01-29', '2027-01-29', null]);
   assert.equal(preOf({ releaseDate: '2027-02-05', prereleaseDate: null }, '2027-01-29'), null);
   for (const f of ['stage', 'product']) assert.doesNotMatch(fs.readFileSync(path.join(root, `public/js/${f}.js`), 'utf8'), /prereleaseDate/, f + '.js asks preOf');
@@ -30,7 +32,7 @@ test('status: too old after 90 days, kept at exactly 90', () => {
 });
 
 test('status: real data, fixed build days: Star Trek is shown through Feb 11 2027 (day 90) and gone from Feb 12', () => {
-  const ids = (t) => shownReleases(rel, t).map((r) => r.id);
+  const ids = (t) => shownReleases(ten, t).map((r) => r.id);
   assert.ok(ids('2026-11-20').includes('mtg-star-trek'));
   assert.ok(ids('2027-02-11').includes('mtg-star-trek'));
   assert.ok(!ids('2027-02-12').includes('mtg-star-trek'));
@@ -91,7 +93,7 @@ test('releases.json: TCG sets only, each with a theme (star-trek, or the game id
 });
 
 test('15c: one card for a set wherever it stands: no key art on it, and our drawing in sight unless the box hides it', async () => {
-  globalThis.document ??= { getElementById: () => null }; const { releaseArt, releaseKind } = await import('../public/js/releases.js'), of = (id) => rel.find((r) => r.id === id);
+  globalThis.document ??= { getElementById: () => null }; const { releaseArt, releaseKind } = await import('../public/js/releases.js'), of = (id) => ten.find((r) => r.id === id);
   assert.deepEqual(['mtg-star-trek', 'one-piece-st37-38', 'pokemon-delta-reign', 'riftbound-legacy', 'hololive-volume-vortex'].map((id) => [releaseKind(of(id)), releaseArt(of(id))].join(', ')),
     ['boxcard wide, s-hat', 'boxcard tall, s-ship', 'boxcard rays, g-rays', 'nopic, s-rift', 'nopic rays, o-mic']);
   const f = fs.readFileSync(path.join(root, 'src/components/SetCard.astro'), 'utf8'); assert.doesNotMatch(f, /\br\.image|photo/); assert.match(f, /releaseKind\(r\)/); assert.match(f, /releaseArt\(r\)/);

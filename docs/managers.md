@@ -46,7 +46,7 @@ Everything people send lands here, longest wait first. Look every day you are op
 
 - **Put aside until...** is for a card you hold. Pick the day, tap **Put aside**, then write to the person. *Undo:* tap **Change the date**, empty it and tap **Put aside**.
 - **Take one off** stands beside a card you put aside. It counts one down on the website, so nobody else asks for it. Tap it once. *Undo:* tap **Undo**, or later **+** under **Shop**.
-- **"The website may still list this. Find it in Shop items"** means we could not match the card. Tap it and count down there.
+- **"The website may still list this. Find it in Shop items"** means we could not match the card. Tap it and count down there with **−**. It says "Nothing matches"? Write only the card's name into **Find**.
 - **Mark done** when it is dealt with. *Undo:* open **Done** and tap **Mark not done**.
 - **Delete**, then **Delete for good**, removes the name and email too. *There is no undo.*
 

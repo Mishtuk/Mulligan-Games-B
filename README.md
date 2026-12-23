@@ -37,7 +37,7 @@ Nights, hours, cards and sales are typed in at `/admin`. New sets are not: they 
    `public/media/releases/`, with its real sizes and its credit. Never one from another set.
 3. `npm run build`, `npm test`, look at it, then "The next change to the site" in [docs/launch.md](docs/launch.md).
 
-A set leaves by itself 90 days after its release. Home has room for four more than the ten of today; after that a test fails and says to take the oldest out. Never write a price or a stock number there.
+90 days after its release a set is no longer shown as new; its row stays. Home has room for four more than the ten of today; after that a test fails and says to take the oldest out, with its pictures. Never write a price or a stock number there.
 
 ## Where things are
 | | |

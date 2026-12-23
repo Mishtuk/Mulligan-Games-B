@@ -15,7 +15,8 @@ import { needsBuild, walk } from './built.mjs';
 const root = path.resolve(import.meta.dirname, '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const ev = (title, more) => ({ id: title, date: '2027-01-13', time: '19:00', game: 'magic', title, fee_cents: null, seats: null, seats_left: null, signup_url: '', cancelled: 0, ...more });
 const tz = store.timezone, hours = toWeek(store.hours), now = new Date('2027-01-13T17:00:00Z'), built = Object.fromEntries(Object.entries({ weekly: eventsData.weekly, oneoffs: eventsData.oneoffs }).map(([k, v]) => [k, v.map((e) => ({ ...e, game: gameId(e.game) }))]));
-const shown = (file) => read(file).replace(/<(script|template)[\s\S]*?<\/\1>/g, '').replace(/<(\w+)[^>]*class="[^"]*no-js[^"]*"[\s\S]*?<\/\1>|<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+// What everybody reads: without the lines for scripts off and for a spam check that did not load.
+const shown = (file) => read(file).replace(/<(script|template)[\s\S]*?<\/\1>/g, '').replace(/<(\w+)[^>]*class="[^"]*(?:no-js|shut-out)[^"]*"[\s\S]*?<\/\1>|<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 
 test('one drawing a night: the rarest kind, plain Commander only alone, cEDH and championships first', () => {
   const edh = ev('EDH Open Play'), draft = ev('Draft', { fee_cents: 2000 }), learn = ev('Magic Academy: Learn to Play');
