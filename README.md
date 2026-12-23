@@ -3,7 +3,7 @@
 The website of a card and tabletop game shop: what is on tonight and this week, sign-up for a night, new sets, singles, a want
 list, selling cards to the store, and how to visit. Managers sign in at `/admin` and change nights, hours, cards and sales themselves.
 
-**It is not online yet.** The public preview still shows the first version (git tag `v1-first-build`).
+**It is not online yet.** A [public preview](https://mishtuk.github.io/Mulligan-Games-B/) shows it as a demo: what you type there stays in your browser. The first version is git tag `v1-first-build`.
 
 | You are | Read |
 |---|---|

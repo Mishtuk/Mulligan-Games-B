@@ -1,7 +1,7 @@
 # Handoff
 
 **State on 2026-12-23:** the website is built from scratch on branch `rebuild`, checked, and ready to go live. It is not online, and nothing goes online without the owner's yes.
-The public preview and `main` still hold the first build (tag `v1-first-build`). Start with `README.md`: how to run and check it, where things are, what nobody has tried.
+The public preview (https://mishtuk.github.io/Mulligan-Games-B/, managers at `/admin/`) shows the rebuild since 2026-12-23, by the owner's order; it is a demo and keeps everything in the visitor's own browser. `main` still holds the first build (tag `v1-first-build`). Start with `README.md`: how to run and check it, where things are, what nobody has tried.
 
 ## Done
 Every order is in `docs/orders/`, every ruling with its reason in `DECISIONS.md`.
@@ -27,7 +27,7 @@ Everything is in `docs/questions.md`: 52 questions, most useful first, and at th
 ## How to go on
 1. **An answer comes in:** its sentence is often ready in `docs/copy/`; facts go into `src/data/`. Then `npm run check:all`.
 2. **The owner says yes to the new site:** merge `rebuild` into `main`, then `docs/launch.md` from the top. Its fifteen checks are the first proof at Cloudflare itself: sign-in, database, spam check, limits, daily job.
-3. **The owner says yes to a new preview:** `npm run build:pages`, and `dist-pages/` goes to branch `gh-pages`.
+3. **The owner wants the preview renewed:** `npm run build:pages`, and `dist-pages/` with an empty `.nojekyll` goes as a normal commit on branch `gh-pages`.
 4. **A new set comes out:** README, "Add a set". The list ends in March 2027.
 5. **Photos of the room come:** no page has a place for them yet. The designer makes one (question 1).
 

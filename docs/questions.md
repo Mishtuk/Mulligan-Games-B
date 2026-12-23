@@ -151,7 +151,6 @@ Nothing here happens until you say so.
 
 - **Going live.** Until then customers cannot find the new site.
 - **Making the new site the main one.** In our files that is "merging into `main`". Until then the first version stays there.
-- **A new public preview,** a link you can open and pass around. Until then the old link shows the first version.
 - **A web address,** kept at Cloudflare, the company that would run the site. It costs money every year.
 - **Cloudflare's plan:** Free, or Paid at $5 a month. We suggest Paid before going live. Free stops for the rest of the day once its daily limit is used up.
 - **Downloading Cloudflare's own tool,** to test the managers' sign-in as it will really run.
