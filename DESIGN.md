@@ -101,7 +101,7 @@ Protest Strike has one weight. Never bold it, stretch it, track it out or set it
 | `s-` | 340 | full scene for a card with one suit |
 | `w-` | 362 by 497 | wear that lies over a card back: `w-nm w-lp w-mp w-hp w-dmg`; `--tear` is the colour behind a torn corner |
 
-Two more: `i-cal` (Add to calendar) and `o-longbox` (440 by 330, the tipped box on Sell). A game with more sets without a box has another drawing for each, named in `SCENE` in `js/releases.js`: `s-ship-b`, `s-mic-b`, or one large `o-` object on rays. That file is the one place for the scene of a set (its ink is in `js/art.js`), for the scripts and for the build.
+Two more: `i-cal` (Add to calendar) and `o-longbox` (440 by 330, the tipped box on Sell). A set gets a drawing of its own when its game's stands beside it or does not fit (no witch's hat on Star Trek), named in `SCENE` in `js/releases.js`: `s-planet`, `s-decks`, `s-isle`, `s-ship-b`, `s-mic-b`, or one large `o-` object on rays. That file is the one place for the scene of a set (its ink is in `js/art.js`), for the scripts and for the build.
 
 Each drawing is one file in `design/art/`, named by its id. `node tools/art.mjs` joins them into `public/img/art.svg`; `test/week.test.mjs` fails when that was forgotten, and on a drawing without a user.
 
@@ -109,7 +109,7 @@ Titles pick the suit for Magic nights: crown Commander and cEDH, pack Draft and 
 
 A card shows one full scene, that of the first suit in `suitsOf`: a championship or cEDH, then a night with a fee, then the others, plain Commander last. So the crown is large only on a night that has nothing else. No suit is the empty table (`s-open`). A championship puts the crown on the cup (`s-crown-champ`, `s-coin-champ`). The second crown or pack night of a week takes the second drawing (`-b`). The small signs under the date still name every suit.
 
-The paper never cuts the scene: `fit()` in `js/cards.js` measures the free height and sets `--art`, the scale from the top right corner. Cards in the fan show it at full size. When the scene would be under two thirds, the day you hold up shows one large `o-` object instead (the lamp when nothing is on), cut by the edge and the paper. The floor is drawn last, over the scene's foot, where every shape is cut a little differently.
+The paper never cuts the scene: `fit()` in `js/cards.js` measures the free height and sets `--art`, the scale from the top right corner. Cards in the fan show it at full size. When the scene would be under two thirds, the day you hold up shows one large `o-` object instead (the lamp when nothing is on), cut by the edge and the paper. Each scene ends in a flat strip of its floor colour from y 338 to 500, over its foot, where every shape is cut a little differently: the card is taller than the scene.
 
 ### Make or change a drawing
 
@@ -129,7 +129,7 @@ A new suit needs `i-name`, `o-name` and `s-name`. The owner likes the cut paper 
 3. Light comes from the top left. Give each big shape one shaded side, not a gradient.
 4. Keep the top left 110 by 130 of a scene free: the date sits there. The bottom 90 may be covered by paper.
 5. Fill the frame. The subject is at least 60% of the width and runs behind the paper, never floats in the middle.
-6. Add the word to `TITLES` or the game to `GAMES`, and two inks to `INKS`, in `js/art.js`. If the scene ends in a colour other than black, add it to `FLOOR`.
+6. Add the word to `TITLES` or the game to `GAMES`, and two inks to `INKS`, in `js/art.js`.
 7. Look at it at 90px in the fan and at 360px raised, in two inks.
 
 ## Cards

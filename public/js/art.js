@@ -5,8 +5,6 @@ const TITLES = [['book', /academy|learn|teach|workshop|beginner/i], ['crown', /\
 const GAMES = { magic: 'hat', pokemon: 'beast', 'one-piece': 'ship', riftbound: 'rift', hololive: 'mic', tabletop: 'die', dnd: 'd20', other: 'fan' };
 const INKS = { crown: ['blue', 'red'], pack: ['orange', 'blue'], banner: ['jade', 'yellow'], coin: ['lime', 'jade'], glass: ['red', 'yellow'], head: ['yellow', 'lime'], book: ['yellow', 'red'],
   hat: ['orange', 'blue'], beast: ['jade', 'yellow'], ship: ['red', 'yellow'], rift: ['lime', 'jade'], mic: ['blue', 'lime'], die: ['jade', 'lime'], d20: ['red', 'orange'], fan: ['lime', 'blue'] };
-// What the ground turns into under the drawing, where the paper panel starts.
-const FLOOR = { 's-crown-b': 'g', 's-pack': 'g', 's-pack-b': 'g', 's-coin': 'd', 's-coin-champ': 'g', 's-book': 'g', 's-hat': 'g', 's-die': 'l', 's-open': 'd', 's-closed': 'd', 'g-rays': 'g' };
 
 export const suitOf = (e) => (e.game && e.game !== 'magic' ? GAMES[e.game] ?? 'fan' : TITLES.find(([, re]) => re.test(e.title ?? ''))?.[0] ?? 'hat');
 export const suitOfGame = (g) => GAMES[g] ?? 'fan';
@@ -34,7 +32,6 @@ export function scene(events, n = 0) {
 }
 export function draw(svg, [[id]]) {
   const u = document.createElementNS(NS, 'use'); u.setAttribute('href', FILE + id); u.setAttribute('width', 340); u.setAttribute('height', 340);
-  svg.setAttribute('viewBox', '0 0 340 490'); svg.replaceChildren(u, rect(id)); // the floor last: it hides the drawing's foot, where every shape is cut a little differently
+  svg.setAttribute('viewBox', '0 0 340 490'); svg.replaceChildren(u);
 }
-function rect(id) { const r = document.createElementNS(NS, 'rect'); r.setAttribute('y', 338); r.setAttribute('width', 340); r.setAttribute('height', 160); r.setAttribute('class', 'floor-' + (FLOOR[id] ?? 'k')); return r; }
 export function icon(id) { const s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); s.setAttribute('viewBox', '0 0 120 120'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', FILE + 'i-' + id); s.append(u); return s; }

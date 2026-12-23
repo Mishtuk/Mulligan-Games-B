@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340" overflow="visible">
 <path fill="var(--l)" d="M212 14 262 22 304 50 330 92 332 144 312 196 270 232 214 244 160 230 118 196 98 146 100 98 124 54 166 24z"/>
 <path fill="var(--d)" d="M-260 262 -80 240 60 252 344 236V344H-260z"/>
 <g transform="translate(50 110) rotate(-8 85 85) scale(.82)">
@@ -29,4 +29,5 @@
 <path fill="var(--p)" d="M174 44 195 32 200 44 192 52 179 52z"/>
 <path fill="var(--k)" d="M184 42 190 40 190 48 184 49z"/>
 <path fill="var(--k)" d="M-260 326 344 328V344H-260z"/>
+<path fill="var(--k)" d="M-260 338H344V500H-260z"/>
 </svg>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340" overflow="visible">
 <g transform="translate(-16 0)">
 <path fill="var(--l)" d="M341.2 154.9L325.9 202.2L302.3 239.1L255.3 266.8L210.4 274.8L165.5 266L129.3 244.7L100.5 204.1L91 155.9L95.5 106.1L125.6 57.3L162.8 37.9L212.4 26.8L268.6 34.1L305.5 59.4L335.1 107.7z"/>
 <path fill="var(--p)" d="M144 98 148 108 159 112 148 116 144 127 140 116 129 112 140 108z"/>
@@ -31,4 +31,5 @@
 <path fill="var(--k)" d="M0 -14.9L4.2 -4.2L15 0L4.2 4.2L0 14.7L-4.2 4.2L-14.7 0L-4.2 -4.2z"/>
 </g>
 </g>
+<path fill="var(--g)" d="M-260 338H344V500H-260z"/>
 </svg>

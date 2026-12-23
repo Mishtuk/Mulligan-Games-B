@@ -95,6 +95,6 @@ test('releases.json: TCG sets only, each with a theme (star-trek, or the game id
 test('15c: one card for a set wherever it stands: no key art on it, and our drawing in sight unless the box hides it', async () => {
   globalThis.document ??= { getElementById: () => null }; const { releaseArt, releaseKind } = await import('../public/js/releases.js'), of = (id) => ten.find((r) => r.id === id);
   assert.deepEqual(['mtg-star-trek', 'one-piece-st37-38', 'pokemon-delta-reign', 'riftbound-legacy', 'hololive-volume-vortex'].map((id) => [releaseKind(of(id)), releaseArt(of(id))].join(', ')),
-    ['boxcard wide, s-hat', 'boxcard tall, s-ship', 'boxcard rays, g-rays', 'nopic, s-rift', 'nopic rays, o-mic']);
+    ['boxcard wide, s-planet', 'boxcard tall, s-decks', 'boxcard rays, g-rays', 'nopic, s-rift', 'nopic rays, o-mic']);
   const f = fs.readFileSync(path.join(root, 'src/components/SetCard.astro'), 'utf8'); assert.doesNotMatch(f, /\br\.image|photo/); assert.match(f, /releaseKind\(r\)/); assert.match(f, /releaseArt\(r\)/);
 });

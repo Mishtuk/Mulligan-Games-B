@@ -92,7 +92,7 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 .face, .back { overflow: hidden; border: 1.15em solid var(--stock); background: linear-gradient(var(--g), var(--g)) 50% / calc(100% - 2px) calc(100% - 2px) no-repeat padding-box, var(--stock); /* a pixel short of the frame, or it shines through where dark paint meets it */ box-shadow: 0 0 0 1px var(--rim), -1em 1.2em 3.4em -.6em var(--shade); }
 .back { --g: #f58b4c; } /* the drawing's orange under it: before art.svg is here it is a card's back all the same */
 .art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; scale: var(--art, 1); transform-origin: 100% 0; clip-path: polygon(calc((1 - var(--art, 1)) * 14%) 0, 100% 0, 100% 100%, 0 100%); transition: scale .45s; } .hand .card:not(.up) .art { scale: 1; clip-path: none; }
-.floor-k { fill: var(--k); } .floor-g { fill: var(--g); } .floor-d { fill: var(--d); } .floor-l { fill: var(--l); }
+
 .idx { position: absolute; left: 1.3em; top: 1.1em; width: 9em; isolation: isolate; }
 /* A plain corner of the card's own ink under the date, so no ray or shade of the drawing runs behind it */
 .idx::before { content: ""; position: absolute; z-index: -1; left: -1.3em; top: -1.1em; width: 10.4em; height: 13em; background: var(--g); clip-path: polygon(0 0, 100% 0, 88% 88%, 0 100%); }
