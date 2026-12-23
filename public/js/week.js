@@ -12,7 +12,7 @@ export function dayLine(d) {
   const say = () => [...kinds.map(({ s, off, t }) => SUITS[s] + ' ' + (off ? 'cancelled' : t[0] ? t.map(fmtTime).join(', ').replace(/, ([^,]*)$/, ' and $1') : '(no time yet)')), ...(more ? ['+' + more] : [])].join(', '), all = !on() && n > 1;
   for (const s of suitsOf(d.events).reverse()) for (let i; on() > 1 && say().length > 34 && (i = kinds.findLastIndex((x) => x.s === s && !x.off)) >= 0;) more += kinds.splice(i, 1)[0].t.length;
   day.append(el('span', 'vh', ': ')); a.append(day, el('span', 'nights', d.shut ? 'Closed' : !sure ? 'Hours not confirmed' : !n ? 'Nothing booked. Come in anyway.' : all ? (n > 2 ? 'All ' + n : 'Both') + ' nights are cancelled.' : say()),
-    el('span', 'vh', '. ' + d.name + ', ' + dateText(d) + ', ' + (n > 1 && sure ? 'all ' + n + ' nights ' : '') + 'on Events')); li.append(a); return li;
+    el('span', 'vh', '. ' + d.name + ', ' + dateText(d) + ', ' + (n > 1 && sure ? (n > 2 ? 'all ' + n : 'both') + ' nights ' : '') + 'on Events')); li.append(a); return li;
 }
 // The large place is today's. On a closed day the next day the doors open takes it, with the closed days before it on a line each above.
 // A later week has no today, so none of its days is large. every = every day in full (Events). Without it (Home) the other days are one line each: not one that is closed as usual, but one the store closed by hand (D42.3).

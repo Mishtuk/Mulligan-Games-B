@@ -109,7 +109,8 @@ async function flip(r, btn, back) {
 $('#add').onclick = () => edit(null); counts();
 // Changes the last page left are settled first, or the list would show the old number.
 load($('#list'), 'items', async () => { await settled; return api('GET', 'items'); }, async (data) => {
-  items = data.rows; const q = asked('add', 'item'), kept = draft(), one = items.find((r) => r.id === q.item), notes = late.all().filter((x) => x.id === q.item);
+  items = data.rows; const find = new URLSearchParams(location.hash.slice(1)).get('find'); if (find) $('#find').value = find.slice(0, 100); // from a line in Inbox: a customer typed it, so it comes after the # and no server sees it
+  const q = asked('add', 'item'), kept = draft(), one = items.find((r) => r.id === q.item), notes = late.all().filter((x) => x.id === q.item);
   if (one) fresh = [one]; draw(); if (one) land('item-' + one.id); if (notes.length && one) { after(one, notes.map((x) => 'One change may not have saved: ' + late.say(x) + '. ').join('')); for (const x of notes) late.drop(x); } // from "Check it.": said once more, then forgotten
   if (kept) { await edit(items.find((r) => r.id === kept.id) ?? null); revive(form, kept); } else if (q.add) edit(null, KINDS[q.add] ? q.add : 'single'); else if (isWide()) edit(null, 'single', '', true);
 });

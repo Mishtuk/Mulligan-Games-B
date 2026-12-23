@@ -17,7 +17,7 @@
 .counter .all { color: var(--paper-link); }
 
 /* ---------- Want list: a ruled pad ---------- */
-.want { padding: 3.5rem var(--gut) 3rem; scroll-margin-top: 1rem; } .pitch p { margin-top: 1rem; max-width: 27rem; } #want-h { scroll-margin-top: 1rem; } #want-h:focus { outline: none; } .js.asks[data-wait] main { visibility: hidden; } /* somebody who comes for the form does not see the shelves first: the class is set in asks.js, shop.js takes it off */
+.want { padding: 3.5rem var(--gut) 3rem; scroll-margin-top: 1rem; } .pitch p { margin-top: 1rem; max-width: 27rem; } #want-h { scroll-margin-top: 1rem; } #want-h:focus { outline: none; } .js.asks main > :not(.want) { display: none; } /* somebody who comes for the form finds it first; the shelves come below it when they are ready: asks.js, shop.js */ #which { display: none; } .which #which { display: grid; }
 .pad { margin-top: 2rem; filter: drop-shadow(0 1.2rem 1.6rem var(--shade)); } .pad .paper { padding: 1.6rem clamp(1rem, 5cqi, 2.8rem) 2.4rem; clip-path: polygon(0 .9rem, 42% 0, 100% 1.2rem, 99% 100%, .8% calc(100% - .8rem)); }
 .held { margin-top: 1.4rem; } .held:empty { display: none; } .held .card { --cw: min(11rem, 78cqi); rotate: -4deg; margin: 0 auto; }
 .pics { padding: 0 var(--gut) 1.4rem; max-width: 60rem; color: var(--dim); }

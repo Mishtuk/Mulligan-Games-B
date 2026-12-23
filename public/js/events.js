@@ -136,13 +136,16 @@ const ours = builtIn(events, tz, at), asked = url.get('night') ?? '';
 // A line on Home leads to a day, also in a later week: that week is dealt before anybody looks. Not on Back, which has a place of its own.
 const day = performance.getEntriesByType('navigation')[0]?.type === 'navigate' && location.hash.match(/^#day-(\d{4}-\d\d-\d\d)$/)?.[1], ahead = day ? Math.floor((Date.parse(day) - Date.parse(today)) / 6048e5) : 0; if (NAMES[ahead]) wk = ahead;
 if (day) history.replaceState(null, '', location.pathname + location.search); // until toDay: or the browser goes there in the very frame in which the list gets its length
-draw(ours); if (asked) { drawNights(asked); $('#not-that').hidden = !!select.value || !/-\d{4}-\d\d-\d\d$/.test(asked); } // a weekly night that is over or not open: the message has its place at once, unseen until the live list is in
+// The form you are at stays where it is while the list above it is drawn anew: no browser does that by itself.
+function still(change) { const n = document.activeElement?.closest('.field, #seat'), top = () => n?.getBoundingClientRect().top, was = top(); change(); if (n) scrollBy({ top: top() - was, behavior: 'instant' }); }
+still(() => draw(ours)); if (asked) { drawNights(asked); $('#not-that').hidden = !!select.value || !/-\d{4}-\d\d-\d\d$/.test(asked); } // a weekly night that is over or not open: the message has its place at once, unseen until the live list is in
+const found = () => document.documentElement.classList.remove('asks'); if (!asked || select.value) found(); // until then the field says that the night is on its way
 const toDay = () => { history.replaceState(null, '', '#day-' + day); const n = document.getElementById('day-' + day); if (n) { n.scrollIntoView({ behavior: 'instant' }); goTo(n); } }; if (day || location.hash.startsWith('#day-')) delete mine.dataset.card; if (day) requestAnimationFrame(() => setTimeout(toDay)); // once the list has its length on the screen, or the form below it counts as moved. Who came for a day brought no card for the form, so none goes back with them
 new ResizeObserver(fit).observe($('.deal')); // also when the letters have loaded
 fresh.then(({ ok, data }) => {
   const near = day && Math.abs(document.getElementById('day-' + day)?.getBoundingClientRect().top) < innerHeight / 2; // who came for one day and did not scroll on stays there; only now can it take the focus
-  ready = true; showWeek(ok, () => { if (ok) { ({ sales } = data); draw(data.events, data.days, true); } else draw(ours, [], false); }); checkTheme(); if (near) toDay();
-  if (!asked) return;
+  ready = true; still(() => showWeek(ok, () => { if (ok) { ({ sales } = data); draw(data.events, data.days, true); } else draw(ours, [], false); })); checkTheme(); if (near) toDay();
+  found(); if (!asked) return;
   if (!select.value) drawNights(asked); $('#not-that').hidden = !!select.value;
 });
-delete document.documentElement.dataset.wait; // last line: everything above worked, see theme-init.js
+delete document.documentElement.dataset.wait; document.documentElement.early?.click(); // last line: all of it worked, see theme-init.js

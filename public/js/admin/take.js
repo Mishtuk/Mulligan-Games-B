@@ -1,5 +1,6 @@
 // "Take one off" in Inbox: which item a line of a want list names, and one less or one more of it. No page code in here.
 import { HOLD, askLine } from '../items.js';
+import { GAMES } from '../nights.js';
 import { drop, put, settle } from './late.js';
 
 const twin = (a, b) => ['kind', 'game', 'name', 'set_name', 'cond', 'foil'].every((k) => (a[k] || '') === (b[k] || ''));
@@ -8,6 +9,11 @@ const twin = (a, b) => ['kind', 'game', 'name', 'set_name', 'cond', 'foil'].ever
 export function itemOf(line, items) {
   const fits = items.filter((i) => line === askLine(i) || (i.kind !== 'single' && line === HOLD + i.name)), [one, ...more] = fits.filter((i) => i.qty > 0 && !i.hidden);
   return one && !more.length && fits.every((i) => twin(i, one)) ? one : null;
+}
+// What to look for in Shop items when a line is not exactly one item: the words before the first comma, without a number in front or our own "Hold one: Magic,".
+export function nameIn(line) {
+  const [a, b] = (line.startsWith(HOLD) ? line.slice(HOLD.length) : line).split(',').map((x) => x.trim()), name = b && Object.values(GAMES).includes(a) ? b : a;
+  return name.replace(/^\d+\s*[x×]?\s+/i, '');
 }
 
 // by: -1 takes one off, 1 gives it back. seen: the item as the screen has it. It looks first, and gives { rows: the list as it is now } with row when it is saved.

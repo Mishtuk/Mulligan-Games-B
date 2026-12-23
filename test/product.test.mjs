@@ -9,6 +9,7 @@ import { boxLine, boxName, copyFor, D4, productReleases, productsFor, setsData, 
 import { zoned } from '../src/lib/hours.js';
 import { GAMES } from '../src/lib/nights.js';
 import { holdHref } from '../src/lib/shop.js';
+import { nightFor } from '../public/js/play.js';
 import { html, needsBuild, pages, ranOn } from './built.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -77,7 +78,7 @@ test('every set stands there as its card, scripts or not: its picture or drawing
     assert.match(thing, /class="card [^>]*data-card="own"/, r.id); assert.equal(h.includes('id="kin-t"'), kin > 0 && !(r.product && copyFor(r).h1.length > 24), r.id + ': the ledge, not beside a box with a long name'); assert.equal(h.includes('>Prerelease here? Ask at the counter.</p>'), !!r.prereleaseDate && r.releaseDate > day, r.id + ': there from the start, so nothing jumps'); const soon = releases.filter((x) => x.gameId === r.gameId && x.id !== r.id && x.releaseDate > day).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate))[0]; assert.ok(h.includes(soon ? `<p class="next">Next in ${GAMES[r.gameId]}, ` : '<p class="next" hidden></p>') && (!soon || h.match(/class="next">([^\n]*?)<\/p>/)[1].includes(`href="/shop/${soon.id}/"`)), r.id + ': the next set too'); assert.match(h, /class="linked" hidden/);
     cards++;
     assert.match(thing, new RegExp('>' + Number(r.releaseDate.slice(8)) + '</b>'), r.id);
-    const p = r.product ?? r.image; if (p) assert.ok(thing.includes(p.webp.at(-1)[0]), r.id); else assert.match(thing, /art\.svg#s-/, r.id);
+    const p = r.product; if (p) assert.ok(thing.includes(p.webp.at(-1)[0]), r.id); else assert.match(thing, /art\.svg#s-/, r.id);
   }
   assert.equal(cards, 10);
   const data = JSON.parse(read('shop/' + ids[0] + '/index.html').match(/id="releases-data"[^>]*>([\s\S]*?)<\/script>/)[1]); for (const x of data) assert.ok(x.short && x.short.length <= x.name.length, x.id);
@@ -93,4 +94,21 @@ test('no price on a product page: no "$", no msrp, and its data claims no offer'
     assert.doesNotMatch(main, /\$\d|\$\s?\d|msrp/i, id);
     assert.doesNotMatch(h, /"offers"|"price"|availability/i, `${id} JSON-LD must not claim an offer`);
   }
+});
+
+test('the night on the page of a set: its own, after release also the game\'s next, or that the game has none in these four weeks', () => {
+  const day = '2027-01-13', min = 1110, n = (title, date, game = 'magic', more = {}) => ({ title, date, game, time: '19:00', seats: 28, seats_left: 9, fee_cents: 500, ...more });
+  const draft = n('Draft', '2027-01-13'), pre = n('Nauctis Prerelease', '2027-01-30'), set = (short, gameId) => ({ short, gameId }), nauctis = set('Nauctis', 'magic'), trek = set('Star Trek', 'magic'), delta = set('Delta Reign', 'pokemon');
+  assert.equal(nightFor(nauctis, false, [draft], day, min), null, 'before release a night of another set says nothing');
+  assert.deepEqual(nightFor(nauctis, false, [draft, pre], day, min), { night: pre, own: true }); assert.deepEqual(nightFor(trek, true, [draft, pre], day, min), { night: draft, own: false });
+  const none = { none: true }; assert.deepEqual(nightFor(delta, true, [draft], day, min), none); assert.deepEqual(nightFor(delta, false, [], day, min), none);
+  assert.deepEqual(nightFor(delta, true, [n('League', '2027-01-20', 'pokemon', { cancelled: 1 })], day, min), none, 'only a cancelled one'); assert.deepEqual(nightFor(delta, true, [n('League', day, 'pokemon', { time: '10:00' })], day, min), none, 'only one that is over');
+  assert.deepEqual(nightFor(delta, true, [n('League', '2027-02-10', 'pokemon')], day, min), none, 'after the four weeks'); assert.equal(nightFor(delta, true, [n('League', day, 'pokemon', { time: '18:00' })], day, min), null, 'one that runs now');
+  assert.match(fs.readFileSync(path.join(root, 'public/js/product.js'), 'utf8'), /hit = ok && nightFor\(/, 'a refused list says neither');
+});
+
+test('asking for a set with more than one product asks which one: "not sure" first, nothing new is sent, and every line we write fits the box', { skip }, () => {
+  const h = html('shop/index.html'), which = h.match(/<select id="f-which"[^>]*>.*?<\/select>/s)[0]; assert.equal(which, '<select id="f-which"><option value="">Not sure yet</option></select>'); assert.ok(h.indexOf(which) < h.indexOf('id="f-cards"'));
+  for (const [id, s] of Object.entries(setsData)) { const game = GAMES[productReleases().find((r) => r.id === id).gameId]; for (const line of ['Hold one: ' + game + ', ' + s.name + ', not sure which one', ...Object.values(s.boxes).map((b) => 'Hold one: ' + b)]) assert.ok(line.length <= 100, line); }
+  assert.match(h, /Product pictures: Wizards of the Coast, The Pokemon Company International, Bandai \/ ONE PIECE CARD GAME\. Star Trek is/);
 });
