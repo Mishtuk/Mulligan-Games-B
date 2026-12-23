@@ -10,10 +10,11 @@ html:not(.js) .stage { display: none !important; }
 .hands-row button[aria-pressed="true"] { color: var(--text); text-decoration: underline; text-decoration-thickness: .2em; text-underline-offset: .35em; text-decoration-color: var(--second); }
 .redraw { position: relative; z-index: 21; background: var(--table); clip-path: polygon(0 .7rem, 40% 0, 100% .6rem, 100% 100%, 0 100%); padding: .4rem 0 calc(2.4cqi + .7rem); } .redraw p { padding: 1.1rem var(--gut) .9rem; color: var(--dim); max-width: 19rem; text-wrap: balance; }
 .hand-wrap:not([data-now]) { display: none; }
-.up:is(.n3, .n4, .n5) .pips { display: none; } /* a full evening: the paper needs the room, and the list below says it in words */ .n4 .lead, .n5 .lead { font-size: 2.7em; } .n4 .ev, .n5 .ev { font-size: max(1.75em, .875rem); } .n4 .txt, .n5 .txt { padding-top: 2.8em; } .n4 .ev li, .n5 .ev li { padding: .08em 0; }
-.n5 .ev small { font-size: .875rem; }
+.up:is(.n3, .n4) .pips { display: none; } /* a full evening: the paper needs the room, and the list below says it in words */ .n4 .lead { font-size: 2.7em; } .n4 .ev { font-size: max(1.75em, 1rem); column-gap: .45em; } .n4 .ev b { font-size: 1em; line-height: 1.15; } .n4 .txt { padding: 2.8em 1.6em 1em; } .n4 .ev li { padding: .08em 0; } .n4 .foot { margin: -.2rem 0 -.4rem; }
+@container page (max-width: 75rem) { .up.n4 .idx { width: auto; } .up.n4 .idx h3 * { display: inline; } } /* the date on one line, clear of the paper */
+.hand .night:first-child .foot:not(:has(a)) { display: none; } /* today's hours stand in the header */
 /* On a phone the one thing to press on today's card is the orange button (the word is a link in the row's small print, so it is laid at the row's end) */
-@container page (min-width: 22rem) and (max-width: 59.99rem) { .hand .up .ev li:has(.seat) { padding-right: 4.9rem; } .hand .up .ev .seat { position: absolute; right: 0; top: 50%; translate: 0 -50%; isolation: isolate; display: grid; align-content: center; min-height: 2.7rem; width: 4.6rem; padding: .3rem .3rem .2rem; text-wrap: balance; font: 400 1.0625rem/1 var(--display); text-align: center; white-space: normal; text-decoration: none; } .hand .up .ev .seat::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--main); clip-path: polygon(0 9%, 99% 0, 100% 92%, 1.5% 100%); } .hand .up .ev .seat::after { inset: -.4rem 0 -.4rem -12rem; } }
+@container page (min-width: 22rem) and (max-width: 59.99rem) { .hand .up .ev li:has(.seat) { padding-right: 4.3rem; } .hand .up .ev .seat { position: absolute; right: -.5rem; top: 50%; translate: 0 -50%; isolation: isolate; display: grid; align-content: center; min-height: 2.7rem; width: 4.6rem; padding: .3rem .3rem .2rem; text-wrap: balance; font: 400 1.0625rem/1 var(--display); text-align: center; white-space: normal; text-decoration: none; } .hand .up .ev .seat::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--main); clip-path: polygon(0 9%, 99% 0, 100% 92%, 1.5% 100%); } .hand .up .ev .seat::after { inset: -.4rem 0 -.4rem -12rem; } }
 
 /* ---------- The next open day in full, then one line for each other day; the whole line is the link ---------- */
 .day-line { border-top: 1px solid var(--paper-rule); } .day-line a { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr) .5rem; align-items: center; min-height: 3rem; padding: .3rem 0; font-size: 1rem; line-height: 1.25; text-decoration: none; } .week .day-line a { color: var(--on-paper); }
@@ -37,12 +38,12 @@ html:not(.js) .stage { display: none !important; }
 .set .words { grid-row: 2; position: relative; z-index: 2; padding: 1.2rem var(--gut) 2.4rem; opacity: 0; transition: opacity .15s; } .set.on .words { opacity: 1; transition: opacity .3s .3s; } /* one headline is gone before the next one comes */
 .set .words h3 { font-size: clamp(min(2.4rem, 12cqi), 6cqi, 6.5rem); margin: .3rem 0 .6rem; }
 .window { position: absolute; left: 0; right: 0; top: 0; height: 66cqi; clip-path: polygon(0 3%, 58% 0, 100% 5%, 100% 93%, 40% 100%, 0 95%); background: var(--d); } .window svg { --d: var(--g); }
-.window :is(img, svg) { width: 100%; height: 100%; object-fit: cover; object-position: 22% 40%; display: block; }
+.window :is(img, svg) { width: 100%; height: 100%; object-fit: cover; object-position: 22% 40%; display: block; } .window img { position: absolute; }
+[data-set="riftbound-legacy"] .window img { top: -37%; height: 162%; object-position: 84% 0; } /* the cat looks past the card */ [data-set="hololive-volume-vortex"] .window img { height: 165%; object-position: 42% 0; } /* above the lettering: a word is whole or not there */
 .floor { position: absolute; left: 0; right: 0; top: 60cqi; bottom: 0; background: var(--l); clip-path: polygon(0 1.4rem, 46% .2rem, 100% 1.8rem, 100% 100%, 0 100%); }
-/* The card stands a little to the left when a box steps out of it on the right. Key art fills the card of a set without a box, as on its own page */
-.stand { grid-row: 1; position: relative; z-index: 1; align-self: end; justify-self: center; margin-bottom: 1rem; } .stand .card { --cw: 47cqi; left: -3em; list-style: none; } .stand .wide { left: -1em; } .stand :is(.nopic, .photo) { left: 0; }
+/* The card stands a little to the left when a box steps out of it on the right. */
+.stand { grid-row: 1; position: relative; z-index: 1; align-self: end; justify-self: center; margin-bottom: 1rem; } .stand .card { --cw: 47cqi; left: -3em; list-style: none; } .stand .wide { left: -1em; } .stand .nopic { left: 0; }
 .stand .boxcard:not(.wide, .tall) .cut-out { width: 42em; height: 40em; right: -15.6em; }
-.photo .pic { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 44% 40%; } [data-set="hololive-volume-vortex"] .photo .pic { height: 160%; object-position: 50% 0; }
 /* It deals: the old set is swept off to the left, the next one slides in and its card lands on it. Without motion they change places at once */
 @media (prefers-reduced-motion: no-preference) {
   .was { z-index: 1; animation: stay .42s; } .was :is(.floor, .words) { display: none; } .was .window { animation: swept .4s cubic-bezier(.5,0,.8,.5) both; } .was .stand { animation: tossed .36s cubic-bezier(.5,0,.8,.5) both; }
@@ -78,7 +79,7 @@ html:not(.js) .stage { display: none !important; }
 
   .stage-top { flex-wrap: nowrap; gap: 2rem; padding-bottom: 1.2rem; } .tabs { order: 0; width: auto; margin-left: auto; } .tabs button { font-size: 1.25rem; padding: .2rem .9rem; }
   .set { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: auto; min-height: clamp(32rem, 47cqi, 52rem); }
-  .window { left: 36%; height: 74%; clip-path: polygon(4% 2%, 60% 0, 100% 3%, 100% 96%, 44% 100%, 0 94%); } .floor { top: auto; height: 34%; clip-path: polygon(0 16%, 46% 0, 100% 20%, 100% 100%, 0 100%); }
+  .window { left: 36%; height: 74%; clip-path: polygon(4% 2%, 60% 0, 100% 3%, 100% 96%, 44% 100%, 0 94%); } [data-set="riftbound-legacy"] .window img { object-position: 100% 0; } [data-set="hololive-volume-vortex"] .window img { object-position: 50% 0; } .floor { top: auto; height: 34%; clip-path: polygon(0 16%, 46% 0, 100% 20%, 100% 100%, 0 100%); }
   .stand { grid-column: 2; grid-row: 1; margin: 0 var(--gut) 5cqi 0; } .stand .card { --cw: min(26cqi, 25rem); }
   .set .words { grid-column: 1; grid-row: 1; align-self: center; padding: 1rem 3.6cqi 3rem var(--gut); } .view .date, .card-only .date { font-size: clamp(3rem, 6.4cqi, 7rem); } .set .words h3 { font-size: clamp(3rem, 5.9cqi, 7rem); } .view .words h3, .card-only .words h3 { font-size: clamp(2.4rem, 3.7cqi, 4.4rem); }
   .later { display: grid; grid-template-columns: auto 1fr auto; gap: 0 4cqi; align-items: center; } .later h2 { margin: 0; } .later ul { display: flex; flex-wrap: wrap; gap: 0 2.4rem; } .later li { display: flex; gap: .7rem; border: 0; }

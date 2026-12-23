@@ -18,7 +18,7 @@ export function card({ cls, ink, top, big, suits = [], art, lead, note, rows = [
   if (rows.length) $('.ev').append(...rows); else $('.ev').remove();
   if (foot) $('.foot').append(...[foot].flat().map((f) => (f.nodeType ? f : el('span', '', f)))); else $('.foot').remove();
   if (pick) $('.pick').textContent = pick; else $('.pick').remove();
-  if (tag) { $('.tag b').textContent = tag[0]; $('.tag span').textContent = tag[1]; } else $('.tag').remove();
+  if (tag) $('.tag').append(el('b', '', tag), ' ', el('span', '', 'Closed')); else $('.tag').remove();
   return c;
 }
 
@@ -34,12 +34,12 @@ function eventRow(e, d, min, linked = true) {
 
 // The more a card has to say, the smaller its drawing: the paper never cuts it. Under two thirds, the day you hold up shows one large object, and that is cut.
 export function fit() {
-  for (const c of document.querySelectorAll(':is(.night, .champ, .way):has(.art)')) { const t = c.querySelector('.txt'), a = c.querySelector('.art'), h = t.offsetTop / t.offsetWidth, k = t.offsetHeight ? (h + .06) * 1.08 : 1, s = c.s ??= a.lastChild.getAttribute('href'), one = k < .67 && c.matches('.hand .night.up'), z = one ? 1.36 / (h + .34) : 1;
-    c.style.setProperty('--art', one || k > .92 ? 1 : k); a.setAttribute('viewBox', [one ? 286 - 340 * z : 0, 0, 340 * z, 490 * z]); a.lastChild.setAttribute('href', one ? s.replace(/#s-(\w+).*/, '#o-$1').replace('open', 'lamp') : s); }
+  for (const c of document.querySelectorAll(':is(.night, .champ, .way):has(.art)')) { const t = c.querySelector('.txt'), a = c.querySelector('.art'), h = t.offsetTop / t.offsetWidth, k = t.offsetHeight ? (h + .06) * 1.08 : 1, s = c.s ??= a.firstChild.getAttribute('href'), one = k < .67 && c.matches('.hand .night.up'), z = one ? 1.36 / (h + .34) : 1;
+    c.style.setProperty('--art', one || k > .92 ? 1 : k); a.setAttribute('viewBox', [one ? 286 - 340 * z : 0, 0, 340 * z, 490 * z]); const u = one ? s.replace(/#s-(\w+).*/, '#o-$1').replace('open', 'lamp') : s; if (c.u !== u) a.firstChild.setAttribute('href', c.u = u); } // set once: the same address again loads the drawing again
 }
 // The backs in the page until the week is known.
 export function dateBacks(box, week) {
-  [...box.children].forEach((c, i) => { const d = week[i], date = dateText(d); c.querySelector(':scope > .vh')?.remove(); c.querySelector('.tag').replaceChildren(el('b', '', d.short), ' ', el('span', '', date)); c.append(el('span', 'vh', d.name + ', ' + date + ', not turned over yet')); });
+  [...box.children].forEach((c, i) => { const d = week[i], date = dateText(d); c.querySelector(':scope > .vh')?.remove(); c.querySelector('.tag').replaceChildren(el('b', '', d.short + ' ' + d.dom)); c.append(el('span', 'vh', d.name + ', ' + date + ', not turned over yet')); });
 }
 export function dayCards(week, min) {
   let left = ''; const used = {}, seen = {};
@@ -47,15 +47,15 @@ export function dayCards(week, min) {
     const today = d.i === 0, when = d.name + ', ' + dateText(d);
     if (d.shut) {
       left = 'night';
-      return card({ cls: 'shut', ink: 'night', top: d.short, big: d.dom, art: [['s-closed']], lead: d.rest, note: [backOn(d), ...d.off].join(' '), foot: 'Closed ' + d.name, pick: 'Pick up ' + when + ', closed', tag: [d.short + '\xa0' + d.dom, 'Closed'] });
+      return card({ cls: 'shut', ink: 'night', top: d.short, big: d.dom, art: [['s-closed']], lead: d.rest, note: [backOn(d), ...d.off].join(' '), foot: 'Closed ' + d.name, pick: 'Pick up ' + when + ', closed', tag: d.short + ' ' + d.dom });
     }
     const suits = suitsOf(d.events), lead = suits[0] ?? 'fan'; let ink = inkFor(lead, [left]);
     if (used[ink]) { const other = inkFor(lead, [left, ink]); if (!used[other]) ink = other; }
     if (!suits.length) ink = left === 'yellow' ? 'blue' : 'yellow';
     used[ink] = 1; left = ink; seen[lead] = (seen[lead] ?? -1) + 1;
-    const show = d.events.length > 5 ? d.events.slice(0, 4) : d.events, open = show.filter((e) => joins(e) && /free|full/.test(state(e, today, min, d.doors))), [next] = open, rows = show.map((e) => eventRow(e, d, min, show.length < 4 || e === next)); // a full card has room for one 48px link; the list has them all
+    const show = d.events.slice(0, 4), open = show.filter((e) => joins(e) && /free|full/.test(state(e, today, min, d.doors))), [next] = open, rows = show.map((e) => eventRow(e, d, min, show.length < 4 || e === next)); // a full card has room for one 48px link; the list has them all
     const more = d.events.length - show.length, jump = more > 0 ? '+' + more + ' more ' + (today ? dayWord(min).toLowerCase() : 'that day') : show.length > 3 && open.length > 1 ? 'More seats in the list' : '', foot = jump ? link('/events/#day-' + d.date, jump, 'more') : d.doors.line;
-    const c = card({ cls: 'night n' + Math.min(show.length, 5), ink, top: d.short, big: d.dom, suits, art: scene(d.events, seen[lead]), lead: today ? dayWord(min) : d.i === 1 ? 'Tomorrow' : d.name, rows, foot,
+    const c = card({ cls: 'night n' + show.length, ink, top: d.short, big: d.dom, suits, art: scene(d.events, seen[lead]), lead: today ? dayWord(min) : d.i === 1 ? 'Tomorrow' : d.name, rows, foot,
       note: d.events.length || !d.doors.open ? '' : 'Nothing is booked. Come in anyway.', pick: 'Pick up ' + when + ', ' + (d.events.map((e) => e.title).join(', ') || 'nothing booked') });
     if (c.querySelector('.seat')) c.dataset.card = ''; return c; // it can travel to the seat form (travel.js)
   });
@@ -66,6 +66,6 @@ export function champCard(g, { ink, next, check = () => false }) {
   const on = g.filter((x) => !x.cancelled), e = on[0] ?? g[0], { mon, dom } = dayParts(e.date), suit = suitOf({ game: 'magic', title: e.title });
   const list = (next ? [e] : g).map((x) => { const p = dayParts(x.date), li = el('li', x.cancelled ? 'st-off' : ''), what = el('span'), { facts, word, href } = champLine(x, check(x.date));
     li.append(el('b', '', dateText(p)), what); if (facts) what.append(el('span', 'name', facts), ' '); const a = href ? link(href, word, 'seat') : el(x.cancelled ? 'small' : 'span', '', word); a.append(el('span', 'vh', (x.cancelled ? ': ' : ' for ') + x.title + ', ' + dateText(p))); what.append(a); return li; });
-  return card({ cls: 'champ n' + Math.min(g.length, 5), ink: ink ?? inkFor(suit), top: mon, big: dom, suits: [suit], art: scene([{ game: 'magic', title: e.title }]), lead: e.title, rows: list,
+  return card({ cls: 'champ n' + Math.min(g.length, 4), ink: ink ?? inkFor(suit), top: mon, big: dom, suits: [suit], art: scene([{ game: 'magic', title: e.title }]), lead: e.title, rows: list,
     foot: on.some((x) => !x.time) ? 'Start time to be announced' : '', pick: next && 'Pick up ' + e.title + ', ' + mon + ' ' + dom });
 }

@@ -235,3 +235,15 @@ test('D36: one Instagram line on Home and Events, each of its first two sentence
   }
   assert.match(read('src/styles/site.css'), /\.check:not\(:has\(> span:not\(\[hidden\]\)\)\) \{ display: none; \}/);
 });
+
+test('15c: words on a day card are 16px or more; a back is orange without its drawing; a closed card has its number clear of the next one; today does not repeat the hours', () => {
+  const site = read('src/styles/site.css'), home = read('src/styles/home.css');
+  assert.match(site, /\.note, \.ev \{[^}]*font-size: max\([\d.]+em, 1rem\)/); assert.match(site, /\n?\.foot \{[^}]*font-size: max\([\d.]+em, 1rem\)/);
+  for (const css of [site, home]) assert.doesNotMatch(css, /\.(?:note|ev|foot)\b[^{}]*\{[^}]*font-size: max\([^)]*, *\.\d+rem\)/);
+  assert.match(site, /\.back \{ --g: #f58b4c; \}/); assert.match(site, /\.face, \.back \{[^}]*background: linear-gradient\(var\(--g\), var\(--g\)\)/);
+  assert.match(site, /\.tag b \{[^}]*width: min-content/); assert.match(home, /\.hand \.night:first-child \.foot:not\(:has\(a\)\) \{ display: none; \}/);
+});
+
+test('15c: the stage keeps rays under the key art, and the card that travels is no second link to a screen reader', () => {
+  const js = read('public/js/stage.js'); assert.match(js, /stand\.setAttribute\('aria-hidden', true\)/); assert.doesNotMatch(js, /window svg'\)\.remove/); assert.match(js, /draw\(q\('\.window svg'\), \[\['g-rays'\]\]\)/);
+});

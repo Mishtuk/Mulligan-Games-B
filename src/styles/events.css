@@ -15,7 +15,7 @@
 .deal .card.off .turn { transform: rotateY(180deg); }
 .deal .card:first-child { grid-column: span 2; } .deal .card:not(:first-child) .art, .deal .txt, .deal .back > img { display: none; } .deal .card:first-child .art { width: 118%; left: -6%; height: auto; }
 .deal .idx { left: .9em; top: .9em; } .deal .idx h3 { font-size: 3.6em; } .deal .pips { display: flex; margin-top: .7em; gap: .4em; } .deal .pips svg, .deal .pips svg:only-child { width: 2.7em; height: 2.7em; } .deal .pips svg:nth-child(n+4) { display: none; }
-.deal .tag { width: max-content; left: .5em; top: 1.2em; padding: .8em .5em .6em; } .deal .tag b { font-size: 2.5em; margin: 0; white-space: nowrap; } .deal .tag span { font-size: 2.3em; line-height: 1.2; } .deal .tag span:empty { display: none; }
+.deck .tag { width: max-content; } .deck .tag b { display: block; } .deal .tag { width: max-content; left: .5em; top: 1.2em; padding: .8em .5em .6em; } .deal .tag b { font-size: 2.5em; margin: 0; white-space: nowrap; } .deal .tag span { font-size: 2.3em; line-height: 1.2; } .deal .tag span:empty { display: none; }
 .jump { position: absolute; inset: 0; z-index: 2; border-radius: 1.75em; color: transparent; overflow: hidden; }
 .deal .shut:not(:first-child) .turn { transform: rotateY(180deg); } 
 .deal .card.shut:first-child .art { width: 78%; left: auto; right: -7%; } .deal .closed { font: 400 max(2.6em, 1rem)/1 var(--display); }
@@ -60,7 +60,7 @@
 #seat:focus, #week-h:focus { outline: none; } #seat { scroll-margin-top: 5rem; } /* the card that came with you is in view, beside the form */ .field label span { font-weight: 400; }
 
 @container page (max-width: 19rem) { .draw .dates { white-space: normal; } .suits.suits { grid: auto / repeat(auto-fit, minmax(min(100%, 5.3rem), 1fr)); } .deal { grid-template-columns: minmax(0, 1fr); } .deal .card, .deal .card:first-child { grid-column: 1; height: 5.2rem; } .your-night { --cw: min(9rem, 70cqi); } #week .rows { grid-template-columns: minmax(0, 1fr) auto; } #week .row.row > .what { grid-area: 2 / 1 / auto / 3; } #week .row.row > :is(.seat, .word) { grid-area: 3 / 1 !important; } #week .row.row > .cal { grid-area: 3 / 2; } #week .time.none { width: auto; } .your-night.your-night { display: none; } .seat-slip.seat-slip :is(h2, .lede) { padding-right: 0; } }
-@container page (max-width: 22rem) { .suits button { font-size: .875rem; } .deal .tag b { font-size: 2em; } .deal .tag span { font-size: max(1.9em, .875rem); } .deal .card:not(:first-child) .pips svg:nth-child(n+3) { display: none; } }
+@container page (max-width: 22rem) { .deck .tag { left: 2.2em; } .suits button { font-size: .875rem; } .deal .tag b { font-size: 2em; } .deal .tag span { font-size: max(1.9em, .875rem); } .deal .card:not(:first-child) .pips svg:nth-child(n+3) { display: none; } }
 
 @container page (min-width: 40rem) {
   #week .time.none { width: auto; }
@@ -110,4 +110,5 @@
   html:not(.js) .titles::before { display: none; } /* the plain dates have no ledge: no words on the dark ink */
   .titles::before { content: ""; position: absolute; left: 29cqi; right: 0; bottom: 0; height: 12cqi; background: var(--d); clip-path: polygon(0 1.2cqi, 46% 0, 100% 1.5cqi, 100% 100%, 1.4cqi 100%); } /* the ledge they stand on */
 }
-@container page (min-width: 86rem) { .deal .txt { padding-inline: 1.7em; } .deal :is(.ev, .note, .foot, .ev small) { font-size: 1rem; } } /* below this a card has no room for 16px and its date */
+@container page (max-width: 85.99rem) { .deal :is(.ev, .note) { font-size: max(1.95em, .9rem); } .deal .ev small { font-size: max(.86em, .875rem); } .deal .foot { font-size: max(1.5em, .875rem); } } /* so narrow, a card has no room for 16px and its date */
+@container page (min-width: 86rem) { .deal .txt { padding-inline: 1.7em; } .deal :is(.ev, .note, .foot, .ev small) { font-size: 1rem; } }

@@ -32,19 +32,18 @@ export function startStage(rows, today) {
     q('.line').textContent = r.line + (pre ? ' Prerelease ' + say(pre) + '.' : ''); if (r.aside) q('.aside').textContent = r.aside; else q('.aside').remove();
     holdLink(r, q('.btn'));
     q('.more').href = '/shop/' + encodeURIComponent(r.id) + '/'; q('.more').append(el('span', 'vh', ' about ' + r.name));
-    const credit = [r.image && r.credit, r.product && r.product.credit !== r.credit && r.product.credit].filter(Boolean); if (credit.length) q('.credit').textContent = credit.sort((a, b) => b.length - a.length)[0]; else q('.credit').remove();
-    const wh = ({ width, height }) => ({ width, height }); // each picture's place is known before its file is asked for
-    if (r.image && r.product) { q('.window svg').remove(); Object.assign(q('.window img'), wh(r.image)); } else { q('.window img').remove(); draw(q('.window svg'), [['g-rays']]); q('.window svg').setAttribute('viewBox', '0 0 340 340'); }
-    // The set's own card, as at the head of its page: the box stands in front of it, and without a box the key art is on it. The words are beside it. The link is what it travels by.
+    if (r.credit) q('.credit').textContent = r.credit; else q('.credit').remove();
+    if (r.image) Object.assign(q('.window img'), { width: r.image.width, height: r.image.height }); else q('.window img').remove();
+    draw(q('.window svg'), [['g-rays']]); q('.window svg').setAttribute('viewBox', '0 0 340 340'); // the rays stand there until the picture has come
+    // The set's own card, the same as at the head of its page (DESIGN.md). The link is what it travels by.
     const c = releaseCard(r, today, '', false), face = c.querySelector('.face'), cut = c.querySelector('.cut-out'), stand = q('.stand'); c.querySelector('.txt').remove(); c.querySelector('.back').remove();
-    if (cut) { const p = cut.firstChild; p.alt = r.product.alt ?? ''; p.loading = 'eager'; p.removeAttribute('src'); p.removeAttribute('srcset'); face.append(cut); } else stand.setAttribute('aria-hidden', true);
-    if (!cut && r.image) { const p = Object.assign(el('img', 'pic'), wh(r.image)); p.alt = ''; c.classList.remove('nopic', 'rays'); c.classList.add('photo'); c.querySelector('.art').remove(); face.prepend(p); }
-    stand.href = q('.more').href; stand.append(c);
+    if (cut) { const p = cut.firstChild; p.loading = 'eager'; p.removeAttribute('src'); p.removeAttribute('srcset'); face.append(cut); }
+    stand.setAttribute('aria-hidden', true); stand.href = q('.more').href; stand.append(c);
     return s;
   });
   const load = (i) => { // the files come with their turn
     const r = sets[i], s = slides[i], put = (sel, p, sizes) => { const n = s.querySelector(sel); if (n) Object.assign(n, { sizes: '(min-width: 60rem) ' + sizes, ...pic(p) }); }; if (s.dataset.in) return; s.dataset.in = 1;
-    put('.window img', r.image, '72vw, 150vw'); if (r.product) put('.stand .pic', r.product, '33vw, 70vw'); else put('.stand .pic', r.image, '66vw, 120vw');
+    put('.window img', r.image, r.product ? '72vw, 150vw' : '98vw, 190vw'); put('.stand .pic', r.product, '33vw, 70vw');
   };
   const tabs = sets.map((r, i) => { const b = el('button', '', r.tab); b.type = 'button'; b.id = 'tab-' + i; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'set-' + i); b.addEventListener('click', () => show(i)); return b; });
   function show(i) {

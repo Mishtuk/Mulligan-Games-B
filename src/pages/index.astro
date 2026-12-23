@@ -15,7 +15,7 @@ import { jsonBlock } from '../lib/site.js';
 // The lists below are what people see with scripts off; public/js/home.js draws over them from the data blocks at the end.
 const releases = productReleases(), sets = releases.filter((r) => !isStale(r.releaseDate, today)).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));
 const releasesData = releases.map(({ id, name, gameId, tab, headline, line, aside, releaseDate, prereleaseDate, image, product, credit }) => ({ id, name, gameId, tab, headline, line, aside, releaseDate, prereleaseDate: prereleaseDate ?? undefined, image: image ?? undefined,
-  product: product ? { webp: product.webp, width: product.width, height: product.height, alt: product.alt, credit: product.credit } : undefined, credit }));
+  product: product ? { webp: product.webp, width: product.width, height: product.height } : undefined, credit: [image && credit, product?.credit].filter(Boolean).sort((a, b) => b.length - a.length)[0] })); // one line for what the stage shows; the longer one says more about the same picture
 ---
 <Base wait title="Mulligan Games, card and game shop in Warminster, PA" description="Game nights Wednesday to Sunday, new sets, and a counter that buys cards. 445 York Road, Warminster." skip={['#week-h', 'Skip to this week']}>
 <script is:inline slot="head" type="module" src="/js/home.js"></script>
