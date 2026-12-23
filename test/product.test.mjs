@@ -78,7 +78,7 @@ test('every set stands there as its card, scripts or not: its picture or drawing
     assert.match(thing, /class="card [^>]*data-card="own"/, r.id); assert.equal(h.includes('id="kin-t"'), kin > 0 && !(r.product && copyFor(r).h1.length > 24), r.id + ': the ledge, not beside a box with a long name'); assert.equal(h.includes('>Prerelease here? Ask at the counter.</p>'), !!r.prereleaseDate && r.releaseDate > day, r.id + ': there from the start, so nothing jumps'); const soon = releases.filter((x) => x.gameId === r.gameId && x.id !== r.id && x.releaseDate > day).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate))[0]; assert.ok(h.includes(soon ? `<p class="next">Next in ${GAMES[r.gameId]}, ` : '<p class="next" hidden></p>') && (!soon || h.match(/class="next">([^\n]*?)<\/p>/)[1].includes(`href="/shop/${soon.id}/"`)), r.id + ': the next set too'); assert.match(h, /class="linked" hidden/);
     cards++;
     assert.match(thing, new RegExp('>' + Number(r.releaseDate.slice(8)) + '</b>'), r.id);
-    const p = r.product; if (p) assert.ok(thing.includes(p.webp.at(-1)[0]), r.id); else assert.match(thing, /art\.svg#s-/, r.id);
+    const p = r.product; if (p) assert.ok(thing.includes(p.webp.at(-1)[0]), r.id); else assert.match(thing, /art\.svg#[so]-/, r.id); // a scene, or an object on the rays
   }
   assert.equal(cards, 10);
   const data = JSON.parse(read('shop/' + ids[0] + '/index.html').match(/id="releases-data"[^>]*>([\s\S]*?)<\/script>/)[1]); for (const x of data) assert.ok(x.short && x.short.length <= x.name.length, x.id);
