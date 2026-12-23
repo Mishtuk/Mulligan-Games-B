@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import '../styles/home.css';
 import Backs from '../components/Backs.astro';
-import Dates from '../components/Dates.astro';
 import Templates from '../components/Templates.astro';
 import Week from '../components/Week.astro';
 import store from '../data/store.json';
@@ -14,8 +14,8 @@ import { jsonBlock } from '../lib/site.js';
 
 // The lists below are what people see with scripts off; public/js/home.js draws over them from the data blocks at the end.
 const releases = productReleases(), sets = releases.filter((r) => !isStale(r.releaseDate, today)).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));
-const releasesData = releases.map(({ id, name, gameId, tab, headline, line, aside, releaseDate, prereleaseDate, image, product, credit }) => ({ id, name, gameId, tab, headline, line, aside, releaseDate, prereleaseDate, image,
-  product: product && { webp: product.webp, width: product.width, height: product.height, alt: product.alt, credit: product.credit }, credit }));
+const releasesData = releases.map(({ id, name, gameId, tab, headline, line, aside, releaseDate, prereleaseDate, image, product, credit }) => ({ id, name, gameId, tab, headline, line, aside, releaseDate, prereleaseDate: prereleaseDate ?? undefined, image: image ?? undefined,
+  product: product ? { webp: product.webp, width: product.width, height: product.height, alt: product.alt, credit: product.credit } : undefined, credit }));
 ---
 <Base wait title="Mulligan Games, card and game shop in Warminster, PA" description="Game nights Wednesday to Sunday, new sets, and a counter that buys cards. 445 York Road, Warminster." skip={['#week-h', 'Skip to this week']}>
 <script is:inline slot="head" type="module" src="/js/home.js"></script>
@@ -32,7 +32,7 @@ const releasesData = releases.map(({ id, name, gameId, tab, headline, line, asid
       <section class="hand-wrap" data-title="New and next" aria-label="New and next"><ol class="hand"></ol></section>
       <section class="hand-wrap" data-title="Ways to play" aria-label="Ways to play"><ol class="hand"></ol></section>
     </div>
-    <div class="redraw needs-js"><button class="mull" type="button"><b>Mulligan</b> <small>Deals New and next</small></button><p>Don’t like your hand? Shuffle up and draw again. Mulligans are free here.</p></div>
+    <div class="redraw needs-js"><button class="mull" type="button"><b>Mulligan</b> <small>Deals New and next</small></button><p>Don’t like your hand? Mulligans are free here.</p><p class="vh" role="status"></p></div>
   </section>
 
   <section class="sheet week-sheet" aria-labelledby="week-h"><div class="paper">
@@ -46,10 +46,8 @@ const releasesData = releases.map(({ id, name, gameId, tab, headline, line, asid
   <div class="later" id="later"><h2>New sets</h2><ul>{sets.map((r) => <li><b>{shortDay(r.releaseDate)}</b><a href={productHref(r.id)}>{r.headline}</a></li>)}</ul><a class="all" href="/shop/">All new sets</a></div>
 
   <section class="champs" aria-labelledby="champs-h">
-    <div class="words"><h2 id="champs-h">Bring your good deck</h2><p>Play for the title at our own tables. Register ahead on TopDeck.</p><p><a class="all" href={store.links.topdeck}>See the store on TopDeck</a></p></div>
-    <ol class="spread">
-      <Dates />
-    </ol>
+    <div class="words"><h2 id="champs-h">Bring your good deck</h2><p>Play for the title at our own tables. Register ahead on TopDeck.</p><p><a class="all" href="/events/#titles-h">All championship dates</a></p></div>
+    <ol class="spread needs-js"></ol>
   </section>
 
   <section class="sell" id="sell" aria-labelledby="sell-h">
@@ -61,7 +59,7 @@ const releasesData = releases.map(({ id, name, gameId, tab, headline, line, asid
       <div class="loose ink-jade"><svg viewBox="0 0 340 475"><use href="/img/art.svg#s-beast" width="475" height="475" x="-68"/></svg></div>
       <div class="loose ink-blue"><svg viewBox="0 0 340 475"><use href="/img/art.svg#s-crown" width="475" height="475" x="-68"/></svg></div>
     </div>
-    <div class="words"><h2 id="sell-h">Sell us your cards</h2><p>Bring singles, a binder or the whole closet. We go through it with you at the counter.</p><p>Ask at the counter what we pay. A list saves time.</p><p><a class="btn dark" href="/sell/">Start my list</a></p></div>
+    <div class="words"><h2 id="sell-h">Sell us your cards</h2><p>Bring singles, a binder or the whole closet. A list saves time.</p><p>Ask at the counter what we pay.</p><p><a class="btn dark" href="/sell/">Start my list</a></p></div>
   </section>
 
   <section class="visit" id="visit" aria-labelledby="visit-h">
@@ -72,7 +70,7 @@ const releasesData = releases.map(({ id, name, gameId, tab, headline, line, asid
 
 <Fragment slot="end">
 <Templates />
-<template id="set-t"><article class="set" role="tabpanel"><div class="floor"></div><div class="window"><img alt="" decoding="async"><svg aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg></div><div class="stand"><img decoding="async"></div>
+<template id="set-t"><article class="set" role="tabpanel"><div class="floor"></div><div class="window"><img alt="" decoding="async"><svg aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg></div><a class="stand" tabindex="-1"></a>
   <div class="words"><p class="date"></p><h3></h3><p class="line"></p><p class="aside"></p><p class="acts"><a class="btn dark">Ask us to hold one</a> <a class="more">More</a></p><p class="credit"></p></div></article></template>
 <script type="application/json" id="releases-data" is:inline set:html={jsonBlock(releasesData)}></script>
 </Fragment>

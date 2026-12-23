@@ -5,7 +5,6 @@ import '../../styles/shop.css';
 import FormEnd from '../../components/FormEnd.astro';
 import NoForm from '../../components/NoForm.astro';
 import SetCard from '../../components/SetCard.astro';
-import Templates from '../../components/Templates.astro';
 import games from '../../data/games.json';
 import { shortDay, today } from '../../lib/listed.js';
 import { GAMES } from '../../lib/nights.js';
@@ -29,7 +28,7 @@ const wide = (r) => r.product && r.product.width / r.product.height > 1.5, sizes
   </section>
 
   <div class="shelves" id="shelves" tabindex="-1">
-  {Object.entries(INK).map(([g, ink]) => { const goods = sets.filter((r) => r.gameId === g); return <section class:list={['shelf', 'ink-' + ink]} id={g} data-game={g} aria-labelledby={'g-' + g} hidden={!goods.length}><h2 id={'g-' + g}>{GAMES[g]}</h2><ul class="goods">
+  {Object.entries(INK).map(([g, ink]) => { const goods = sets.filter((r) => r.gameId === g); return <section class:list={['shelf', 'ink-' + ink, g === 'magic' && goods.length < 3 && 'across']} id={g} data-game={g} aria-labelledby={'g-' + g} hidden={!goods.length}><h2 id={'g-' + g}>{GAMES[g]}</h2><ul class="goods">
       {goods.map((r) => <li class:list={['good', r.product && 'boxed', wide(r) && 'wide']} data-set={r.id}><a class="on-edge" href={productHref(r.id)} tabindex="-1" aria-hidden="true"><SetCard r={r} sizes={sizes(r)} first={r === big} /></a><div class="words"><h3><a href={productHref(r.id)}>{shortSet(r)}</a></h3><p class="date">{shortDay(r.releaseDate)}</p><a class="all needs-js" href={holdHref(r.id)}>Ask us to hold one<span class="vh">, {shortSet(r)}</span></a></div></li>)}
     </ul></section>; })}
   </div>
@@ -60,7 +59,6 @@ const wide = (r) => r.product && r.product.width / r.product.height > 1.5, sizes
   <p class="credit pics">Product pictures: Wizards of the Coast, The Pokemon Company International, Riot Games, COVER Corp. / Bushiroad, Bandai / ONE PIECE CARD GAME. Star Trek is a trademark of CBS Studios / Paramount.</p>
 
 <Fragment slot="end">
-<Templates card />
 <script type="application/json" id="releases-data" is:inline set:html={jsonBlock(releasesData)}></script>
 <script type="application/json" id="sets-data" is:inline set:html={jsonBlock(setsData)}></script>
 </Fragment>

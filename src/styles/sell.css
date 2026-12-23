@@ -5,7 +5,7 @@
 .spill .loose:nth-child(n) { right: auto; } .spill .loose:nth-child(1) { left: 24%; top: 37%; rotate: -52deg; } .spill .loose:nth-child(2) { left: 46%; top: 50%; rotate: 21deg; } .spill .loose:nth-child(3) { left: 4%; top: 46%; rotate: -18deg; } .spill .loose:nth-child(4) { left: 68%; top: 58%; rotate: -9deg; } .spill .loose:nth-child(5) { left: 27%; top: 62%; rotate: 9deg; } .spill .loose:nth-child(6) { left: -9%; top: 72%; rotate: 31deg; } .spill .loose:nth-child(7) { left: 52%; top: 82%; rotate: -34deg; } .spill .loose:nth-child(8) { left: 12%; top: 88%; rotate: -8deg; } .spill .loose:nth-child(9) { left: 82%; top: 80%; rotate: 40deg; }
 
 .slip-sheet { margin-top: -5cqi; } .slip-sheet .paper { padding: calc(4cqi + 2rem) var(--gut) 3.5rem; clip-path: polygon(0 3.4cqi, 46% 0, 100% 4.4cqi, 100% 100%, 0 100%); }
-.how { display: grid; gap: .7rem; max-width: 34rem; } .how b { font: 400 1.5rem/1 var(--display); }
+.how { display: grid; gap: .7rem; max-width: 34rem; padding-right: calc(60px - var(--gut)); } /* the theme button's corner stays free */ .how b { font: 400 1.5rem/1 var(--display); }
 .slip-form { max-width: none; } .slip { padding-top: 2.6rem; } #list:focus { outline: none; } .slip h2 { margin-bottom: .8rem; }
 .payout { margin-top: 1.6rem; grid-template-columns: 1fr 1fr; max-width: 36rem; } .slip .field { margin-top: 0; } .payout p { grid-column: 1 / -1; } .payout legend { font: 400 1.75rem/1 var(--display); margin-bottom: .8rem; }
 /* one line under the box; it opens to five worn cards */

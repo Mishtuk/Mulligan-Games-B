@@ -38,11 +38,12 @@ const zoomProbe = `(() => { const out = [], de = document.documentElement;
 
 // .pick is the unseen button over a whole card: its words are for screen readers only.
 // Cards still held in the fan lean and overlap by design (D24), also the small fan of other sets; the one picked up is held to the rule.
+// The deck on Events leans too: a card back like those in the hand, hidden from AT. Its date is the first one in the button beside it ("Next week, Deals Dec 29 to Jan 4"); its weekday is the one every week shown there starts on.
 // Effective rotation of every text element <= 3deg; no text covered by an unrelated element; drawn shapes hidden from AT.
 const shapeProbe = `(() => { const out = [];
  const ang = (e) => { let a = 0; for (let n = e; n && n !== document.documentElement; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.transform !== 'none') { const m = new DOMMatrix(cs.transform), f = m.a < 0 && !m.is2D ? -1 : 1; a += Math.atan2(f * m.b, f * m.a) * 180 / Math.PI; } if (cs.rotate !== 'none') a += parseFloat(cs.rotate); } return a; };
  const hasText = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
- for (const e of document.querySelectorAll('body *')) { if (!hasText(e) || e.clientWidth === 1 || e.closest('.hand .card:not(.up),.hand .back,.small-fan,[inert],.pick,.shut .face,.off .face,.jump')) continue; const r = e.getClientRects()[0] ?? e.getBoundingClientRect(); if (!r.width || getComputedStyle(e).visibility === 'hidden' || e.closest('[hidden],.vh,.hp,thead') || e.closest('details:not([open]) > :not(summary)')) continue;
+ for (const e of document.querySelectorAll('body *')) { if (!hasText(e) || e.clientWidth === 1 || e.closest('.hand .card:not(.up),.hand .back,.deck,.small-fan,[inert],.pick,.shut .face,.off .face,.jump')) continue; const r = e.getClientRects()[0] ?? e.getBoundingClientRect(); if (!r.width || getComputedStyle(e).visibility === 'hidden' || e.closest('[hidden],.vh,.hp,thead') || e.closest('details:not([open]) > :not(summary)')) continue;
   const a = ang(e); if (Math.abs(a) > 3) out.push('text rotated ' + a.toFixed(1) + 'deg: ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 24));
   const cx = r.left + r.width / 2, cy = r.top + Math.min(r.height / 2, 12); if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) continue;
   const clipped = (() => { for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) { if (getComputedStyle(n).overflow !== 'visible') { const q = n.getBoundingClientRect(); if (cx < q.left || cx > q.right || cy < q.top || cy > q.bottom) return true; } } return false; })(); if (clipped) continue;
@@ -182,7 +183,7 @@ try {
       const dom = await t.ev(`(() => { const s = (e) => e.textContent.replace(/\\s+/g, ' ').trim(), away = (e) => !!e.closest('[hidden]'); return { days: [...document.querySelectorAll('#week .day')].map((d) => ({ name: s(d.querySelector('h3')), away: away(d) })), nights: [...document.querySelectorAll('#week .cal')].map((c) => ({ name: s(c), away: away(c) })), none: !document.getElementById('no-night').hidden && s(document.querySelector('#no-night b')), pressed: s(document.querySelector('.suits [aria-pressed=true]')) }; })()`);
       const heads = names('heading'), buttons = names('button');
       for (const [what, list, tree] of [['day', dom.days, heads], ['night', dom.nights, buttons]]) for (const x of list) { x.away ? gone++ : kept++; ok(x.away === !tree.includes(x.name), `events filter ${g.id}: ${what} "${x.name}" ${x.away ? 'hidden but in' : 'shown but not in'} the AX tree`); }
-      ok(dom.none ? /^No .+ this week\.$/.test(dom.none) && buttons.includes('Show every night') && dom.nights.every((x) => x.away) : dom.nights.some((x) => !x.away), `events filter ${g.id}: nights, or a line that there are none ${JSON.stringify(dom.none)}`);
+      ok(dom.none ? /^No .+ in these seven days\.$/.test(dom.none) && buttons.includes('Show every night') && dom.nights.every((x) => x.away) : dom.nights.some((x) => !x.away), `events filter ${g.id}: nights, or a line that there are none ${JSON.stringify(dom.none)}`);
       await t.close();
     }
     ok(gone > 0 && kept > 0, `events filter: ${gone} hidden and ${kept} shown things compared`);

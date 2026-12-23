@@ -12,7 +12,7 @@ const card = (mark, hrefs = [], { top = 100, img = { complete: true } } = {}) =>
 const page = (cards, { hash = '', activation, size = ['340px', '475px'], support = true } = {}) => {
   const on = {}, went = [], self = { CSSStyleSheet: class { replaceSync(s) { this.css = s; } }, document: { documentElement: {}, querySelectorAll: () => cards, getElementById: (id) => ({ scrollIntoView: () => went.push(id) }) }, location: { hash }, innerHeight: 900, setTimeout: () => 0, addEventListener: (n, f) => { on[n] = f; }, getComputedStyle: () => ({ width: size[0], height: size[1] }) };
   self.self = self; if (support) self.onpagereveal = null; if (activation) self.navigation = { activation }; vm.runInNewContext(read('public/js/travel.js'), self);
-  const fire = async (type, a) => { const t = { types: new Set(), waits: 0, ready: Promise.resolve(), skipTransition() { this.skipped = true; }, waitUntil() { this.waits++; } }; on[type]({ type, viewTransition: t, activation: a }); await t.ready; await null; return { named: cards.findIndex((c) => c.style.viewTransitionName === 'card'), skipped: !!t.skipped, types: [...t.types].join(), waits: t.waits }; };
+  const fire = async (type, a, ready = Promise.resolve()) => { const t = { types: new Set(), waits: 0, ready, skipTransition() { this.skipped = true; }, waitUntil() { this.waits++; } }; on[type]({ type, viewTransition: t, activation: a }); await new Promise(setImmediate); return { named: cards.findIndex((c) => c.style.viewTransitionName === 'card'), skipped: !!t.skipped, types: [...t.types].join(), waits: t.waits }; };
   return { fire, went, on, sheets: self.document.adoptedStyleSheets };
 };
 const push = (url) => ({ navigationType: 'push', entry: { url, index: 1 }, from: { url: O + '/', index: 0 } }), back = (from, to) => ({ navigationType: 'traverse', entry: { url: to, index: 0 }, from: { url: from, index: 1 } });
@@ -28,6 +28,10 @@ test('no card in sight, a text link, or a browser without it: a plain change of 
   for (const cards of [[], [card('', [O + '/shop/x/'])], [card('', [SET], { top: 900 })], [card('', [SET], { top: -475 })]]) { const r = await page(cards).fire('pageswap', push(SET)); assert.deepEqual([r.named, r.skipped], [-1, true]); }
   const old = page([card('')], { support: false }); assert.deepEqual([Object.keys(old.on), old.sheets], [[], undefined]);
   assert.match(page([]).sheets[0].css, /prefers-reduced-motion: no-preference.*navigation: auto/);
+});
+
+test('a move that is called off, here or by the browser, leaves no error in the console', async () => { // node:test fails on a rejection nobody took
+  for (const cards of [[], [card('', [SET])]]) for (const type of ['pageswap', 'pagereveal']) await page(cards).fire(type, push(SET), Promise.reject(new Error('called off')));
 });
 
 test('the seat form is in place before the card lands, but Back keeps its own place', async () => {

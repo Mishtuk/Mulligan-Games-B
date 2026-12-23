@@ -130,4 +130,6 @@ scene('s-mic-b', P('d', 'M0 0H340V344H0z') + P('l', 'M340 0V344H120L226 0z') + P
   + P('p', 'M112 148 84 128 92 164 60 158 78 190 46 196 78 214 58 240 92 236 86 268 114 246z') + P('b', 'M320 70 344 52V92zM322 112 344 118V146z') + P('k', 'M0 306 50 296 98 312 136 300V344H0z') + [[18, 280, -12, 'b'], [58, 262, 8, 'a'], [98, 284, -5, 'p']].map(([x, y, r, c]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')">' + poly(c, [[-6, -30], [6, -31], [5, 24], [-5, 24]]) + '</g>').join(''));
 // Drawn, so the others keep their shape, but not written: no page asks for them.
 const UNUSED = /<symbol id="(?:i-cup|g-(?:sun|hills|split|stage|table)|o-(?:cup|fish))".*\n/g;
-fs.writeFileSync(process.argv[2], out.replace(UNUSED, '').replace('</svg>\n', later.join('') + '</svg>\n').replace('<symbol id="o-crown"', '<symbol id="o-crown" overflow="visible"'));
+fs.writeFileSync(process.argv[2], out.replace(UNUSED, '').replace('</svg>\n', later.join('') + '</svg>\n').replace('<symbol id="o-crown"', '<symbol id="o-crown" overflow="visible"')
+  // the crown's band and the pack's body: black, and an ink of their own on a black page (visit.css)
+  .replace(/<symbol id="o-(?:crown|pack)".*/g, (s) => s.replace('var(--k)', 'var(--body,var(--k))').replace('var(--n)', 'var(--fold,var(--n))')));

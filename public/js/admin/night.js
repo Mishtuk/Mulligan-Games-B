@@ -8,7 +8,7 @@ import { andLater, chips, dollars, list, mailTo, md, n, sayDay, sayWhen, taken, 
 // Everybody on these nights, oldest first: { ok, data: [rows, rows...] }
 export async function everybody(...ids) { const res = await all(...ids.map((id) => 'inbox/signups?event=' + encodeURIComponent(id))); return res.ok ? { ok: true, data: res.data.map((d) => d.rows.toReversed()) } : res; }
 const seats = (rows) => rows.reduce((sum, p) => sum + p.people, 0); // people, not rows: one sign-up can hold up to four seats
-export const signedUp = (rows) => { const wait = seats(rows.filter((p) => p.waitlist)); return n(seats(rows) - wait, 'person', 'people') + ' signed up' + (wait ? ' and ' + wait + ' waiting' : ''); };
+export const signedUp = (rows) => { const wait = seats(rows.filter((p) => p.waitlist)); return n(seats(rows) - wait, 'seat') + ' taken' + (wait ? ' and ' + wait + ' waiting' : ''); };
 export const names = (rows) => h('p', { class: 'names' }, rows.map((p) => p.name + (p.people > 1 ? ' (' + n(p.people, 'seat') + ')' : '')).join(', '));
 // Everything needed to tell these people something, and who cannot be reached that way.
 export const reach = (rows, message) => { const none = rows.filter((p) => !p.email); return [h('div', { class: 'acts' }, copyBtn(rows.map((p) => p.email), message)), ...(none.length ? [h('p', { class: 'sub' }, 'No email for ' + list(none.map((p) => p.name)) + '.')] : [])]; };

@@ -28,7 +28,7 @@ main { display: contents; } .side { order: 1; } .latest { order: 2; } .me { orde
 /* ---------- Rows: the same three columns everywhere, time or number, name, state ---------- */
 .lines > li + li { border-top: 1px solid var(--paper-rule); }
 .strip { display: grid; grid-template-columns: 3.9rem minmax(0, 1fr) auto; gap: 0 .7rem; align-items: center; width: 100%; min-height: 4rem; padding: .55rem 0; border: 0; background: none; color: inherit; text-align: left; text-decoration: none; line-height: 1.25; }
-.strip:focus-visible { outline-offset: -3px; } .paper a.strip { color: inherit; }
+.paper a.strip { color: inherit; }
 .at, .num { font: 400 1.25rem/1 var(--display); } .at.none { font: 600 1rem/1.15 var(--body); } .at small { display: block; font-size: 1rem; margin-top: .25rem; }
 .admin .title { font-weight: 700; text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .2em; } .strip:hover .title { text-decoration-thickness: .16em; }
 .strip .sub { display: block; margin-top: .15rem; }
@@ -42,7 +42,6 @@ main { display: contents; } .side { order: 1; } .latest { order: 2; } .me { orde
 .big-three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); gap: .5rem; padding: 1.1rem var(--gut); }
 .big-three a { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 4.5rem; padding: .7rem .8rem; color: var(--ink); font: 400 1.375rem/1.05 var(--display); text-decoration: none; } .big-three b { font-weight: 400; }
 .big-three a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--g); clip-path: polygon(0 5%, 98% 0, 100% 95%, 2% 100%); transition: transform .18s; } .big-three a:hover::before { transform: scale(1.03, 1.06); }
-.big-three a:focus-visible { outline-color: var(--text); }
 .side > .idle > .lede { padding: 0 var(--gut) .9rem; } .side > .idle > h2, .latest > h2 { padding: .6rem var(--gut) .6rem; }
 .num { font-size: 1.9rem; color: var(--paper-dim); } .num.some { color: inherit; } .waits .strip { grid-template-columns: 2.2rem minmax(0, 1fr); min-height: 3.5rem; }
 
@@ -64,7 +63,6 @@ summary::before { content: ""; width: .8rem; height: .8rem; background: currentC
 .item .chips { align-self: start; }
 .item { display: flex; flex-wrap: wrap; gap: .5rem .8rem; padding: .7rem 0; } .item .info { flex: 1 1 9rem; min-width: 0; line-height: 1.3; } /* a tag without room beside the name goes under it */ .item button.title { border: 0; background: none; text-align: left; min-height: 3rem; margin: -.7rem 0 -.6rem; padding: 0; color: var(--on-paper); } .item .sub { display: block; margin-top: .2rem; }
 .quick, .item .did { flex-basis: 100%; min-width: 0; } .quick { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; } .quick .price { width: 6.4rem; } .quick .count { width: 3.4rem; text-align: center; border-inline: 0; padding-inline: 0; }
-.find :focus-visible { outline-color: var(--text); }
 .step { display: flex; max-width: 100%; } .step button { width: 3rem; height: 3rem; border: 2px solid var(--on-paper); background: none; font: 700 1.5rem/1 var(--body); } .step button:hover { background: #fff; } .quick [aria-invalid] { border-color: #a8240f; box-shadow: inset 0 0 0 1px #a8240f; }
 
 /* ---------- Panes and questions ---------- */
@@ -89,7 +87,7 @@ dialog { color: var(--on-paper); border: 0; padding: 0; margin: 0; max-width: no
 
 /* ---------- Inbox ---------- */
 .entry { padding: 1rem 0 .5rem; line-height: 1.4; } .entry .head { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; margin-bottom: .4rem; } .mail { display: inline-flex; align-items: center; min-height: 3rem; margin-block: -.5rem; } .entry .acts { margin-top: .6rem; } .entry h3:focus { outline: none; }
-:is(.weekly, .own-hours) .top { padding-block: 0; } .wants { margin-top: .2rem; } .wants li { font-weight: 600; } .until { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin-top: .5rem; } .dating { max-width: 22rem; } .dating .field { margin-top: .7rem; } .moved .acts { padding-bottom: .5rem; }
+:is(.weekly, .own-hours) .top { padding-block: 0; } .wants { margin-top: .2rem; } .wants li { font-weight: 600; } .take { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; font-weight: 400; } .take:empty { display: none; } .until { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin-top: .5rem; } .dating { max-width: 22rem; } .dating .field { margin-top: .7rem; } .moved .acts { padding-bottom: .5rem; }
 
 /* ---------- Sales ---------- */
 #new > h2 { padding-bottom: .5rem; border-bottom: 2px solid var(--on-paper); }

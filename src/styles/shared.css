@@ -1,4 +1,5 @@
 /* Parts that more than one page uses and Home does not. Loaded after site.css, before the page's own file. */
+@import './form.css';
 .skip { max-width: calc(100% - 2rem); }
 .js .no-js { display: none; }
 .bar nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--second); text-decoration-thickness: .2em; text-underline-offset: .3em; }
