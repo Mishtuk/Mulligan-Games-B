@@ -1,4 +1,5 @@
 // Home: the eight faults of order 08 and the six fixes of 08b, one test each (the theme key and the js class are in theme.test.mjs), and what hostile data may not do.
+// The stage's fixed lists read sets-2026-12.json, the ten sets of December 2026, frozen so that a set added to releases.json or taken out changes no list here. Do not update it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,6 +9,7 @@ import store from '../src/data/store.json' with { type: 'json' };
 import eventsData from '../src/data/events.json' with { type: 'json' };
 import games from '../src/data/games.json' with { type: 'json' };
 import releases from '../src/data/releases.json' with { type: 'json' };
+import ten from './sets-2026-12.json' with { type: 'json' };
 import { gameId } from '../src/lib/events.js';
 import { addDays, doors, inDates, openState, toWeek, zoned } from '../src/lib/hours.js';
 import { jsonBlock, LOGO } from '../src/lib/site.js';
@@ -148,7 +150,7 @@ test('weeks are counted in dates: four calls list 28 different days in a row acr
 
 test('stage: sets with a picture first, then the nearest date; six at most (D24)', async () => {
   globalThis.document ??= { getElementById: () => null }; const { pickStage } = await import('../public/js/stage.js');
-  const on = (today) => pickStage(releases, today).sets.map((r) => r.id);
+  const on = (today) => pickStage(ten, today).sets.map((r) => r.id);
   assert.deepEqual(on('2026-12-22'), ['one-piece-st37-38', 'hololive-diva-fever', 'mtg-star-trek', 'pokemon-delta-reign', 'riftbound-legacy', 'hololive-volume-vortex']);
   assert.deepEqual(on('2026-12-25'), ['one-piece-st37-38', 'mtg-star-trek', 'pokemon-delta-reign', 'riftbound-legacy', 'mtg-nauctis', 'hololive-volume-vortex']);
   for (const d of ['2027-01-28', '2027-01-29', '2027-02-01', '2027-02-04']) assert.ok(on(d).includes('mtg-nauctis'), d + ': on the stage from its prerelease until it is out');

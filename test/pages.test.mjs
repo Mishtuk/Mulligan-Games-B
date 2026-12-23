@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import store from '../src/data/store.json' with { type: 'json' };
 import events from '../src/data/events.json' with { type: 'json' };
-import { LOGO, SITE_URL } from '../src/lib/site.js';
+import { LOGO, SITE_URL, TURNSTILE_SITE_KEY } from '../src/lib/site.js';
 import { dist, html, needsBuild, pages, ranOn, urlOf } from './built.mjs';
 
 const each = (name, f) => test(name, needsBuild, (t) => { ranOn(t); for (const p of pages) f(html(p), p); });
@@ -35,8 +35,10 @@ each('no inline code: scripts are files or JSON data, no style blocks, style att
   assert.doesNotMatch(s, /<style\b|\sstyle=|<[a-z][^>]*\son[a-z]+=/i, p);
 });
 
+// With a site key the spam check's script is the one exception; turnstile.test.mjs says on which pages it may stand.
+const SPAM = TURNSTILE_SITE_KEY && '<script defer src="https://challenges.cloudflare.com/turnstile/v0/api.js">';
 each('nothing on a page loads from another host, Instagram included', (h, p) => {
-  for (const m of h.matchAll(/<(?:script|img|source|iframe|video|audio|embed|object)\b[^>]*>|<link\b(?![^>]*rel="canonical")[^>]*>/g)) assert.doesNotMatch(m[0], /=["']?(?:https?:)?\/\//, p);
+  for (const m of h.matchAll(/<(?:script|img|source|iframe|video|audio|embed|object)\b[^>]*>|<link\b(?![^>]*rel="canonical")[^>]*>/g)) if (m[0] !== SPAM) assert.doesNotMatch(m[0], /=["']?(?:https?:)?\/\//, p);
 });
 
 test('title and description: there, unique, within what a search result shows', needsBuild, (t) => {

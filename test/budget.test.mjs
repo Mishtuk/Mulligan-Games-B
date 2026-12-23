@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { SITE_URL } from '../src/lib/site.js';
 import { dist, html, needsBuild, pages, ranOn, read, root, walk } from './built.mjs';
 
 const bytes = (f) => fs.readFileSync(path.join(dist, f));
@@ -12,6 +13,15 @@ const PLAIN = { raw: 143015, gzip: 35499 }, FORM = { raw: 165146, gzip: 44261 };
 // Home alone: what it measures with the deal on the stage, a line for each day of the week and one style sheet (D42.10, once: 38,900 gzipped and 149,000 raw at most). Out went the built dates, the other days' full rows,
 // the second and third championship card, the stage's fades, two small modules and the form rules.
 const HOME = { raw: 146222, gzip: 37759 };
+// That was with 10 sets in Home's data. Each set more brings its own bytes (850 raw measured on 2026-12-22, with pictures), so whoever adds one stays green; after four more an old one has to go.
+const SETS = 10, MORE = 4, SET = { raw: 850, gzip: 250 };
+function homeLimit(h) {
+  const n = JSON.parse(h.match(/id="releases-data"[^>]*>([\s\S]*?)<\/script>/)[1]).length, more = Math.max(0, n - SETS);
+  assert.ok(more <= MORE, `Home carries ${n} sets, ${SETS + MORE} is the most: take the oldest one out of src/data/releases.json, and its pictures out of public/media/releases`);
+  return { raw: HOME.raw + more * SET.raw, gzip: HOME.gzip + more * SET.gzip };
+}
+// As if the address were still the placeholder, so that a longer real one costs nothing.
+const page = (p) => Buffer.from(html(p).replaceAll(SITE_URL, 'https://mulligangames.example'));
 
 // Every CSS and JS file the page loads: linked files plus the modules they import.
 function assets(h) {
@@ -27,7 +37,7 @@ const fonts = () => fs.readdirSync(path.join(dist, 'fonts')).filter((f) => f.end
 test('page weight: HTML, CSS, scripts and fonts stay within the limit for Home, with a form within the one for Events', needsBuild, (t) => {
   ranOn(t); const f = fonts().reduce((n, x) => n + bytes(x).length, 0);
   for (const p of pages) {
-    const most = /<form\b[^>]*method="post"/.test(html(p)) ? FORM : p === 'index.html' ? HOME : PLAIN, files = [bytes(p), ...assets(html(p)).map(bytes)], raw = files.reduce((n, x) => n + x.length, f), gzip = files.reduce((n, x) => n + zlib.gzipSync(x).length, 0);
+    const most = /<form\b[^>]*method="post"/.test(html(p)) ? FORM : p === 'index.html' ? homeLimit(html(p)) : PLAIN, files = [page(p), ...assets(html(p)).map(bytes)], raw = files.reduce((n, x) => n + x.length, f), gzip = files.reduce((n, x) => n + zlib.gzipSync(x).length, 0);
     t.diagnostic(`${p}: ${raw} raw, ${gzip} gzipped`);
     assert.ok(raw <= most.raw, `${p}: ${raw} raw`); assert.ok(gzip <= most.gzip, `${p}: ${gzip} gzipped`);
   }

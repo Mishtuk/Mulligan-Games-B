@@ -80,7 +80,7 @@ test('every set stands there as its card, scripts or not: its picture or drawing
     assert.match(thing, new RegExp('>' + Number(r.releaseDate.slice(8)) + '</b>'), r.id);
     const p = r.product; if (p) assert.ok(thing.includes(p.webp.at(-1)[0]), r.id); else assert.match(thing, /art\.svg#[so]-/, r.id); // a scene, or an object on the rays
   }
-  assert.equal(cards, 10);
+  assert.ok(cards > 0); assert.equal(cards, releases.filter((r) => /^Confirmed/.test(r.certainty)).length);
   const data = JSON.parse(read('shop/' + ids[0] + '/index.html').match(/id="releases-data"[^>]*>([\s\S]*?)<\/script>/)[1]); for (const x of data) assert.ok(x.short && x.short.length <= x.name.length, x.id);
 });
 
