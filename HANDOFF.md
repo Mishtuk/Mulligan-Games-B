@@ -29,15 +29,15 @@ Orders live in `docs/orders/`. An advisor reads each before it goes out; the bos
 | 12 | [x] Managers' screens, live: all six (accepted 2026-12-22, D39, cf55a73) | second coder, own worktree, beside 09 to 11 | 03, 05e, 08c; its last part 09 | On a phone, cancelling tonight takes three taps and shows on the public page; ten singles added without touching the mouse; a want list marked done |
 | 13 | [x] Last fixes before the checks (accepted 2026-12-22, D39, 347dae0) | coder | 11, 12 | No "null", nothing sideways at 320; `check:all` also opens the managers' pages, in both themes |
 | 14 | [x] Security check of the whole site (accepted 2026-12-22, D40; two checks and a recheck; reports in `.work/14/`, not in git) | technical advisor, coder fixes | 09 to 12; its fixes 13 | No open finding above low; each fix has a test |
-| 15 | Loops: jury, judge, fixes, technical gate (up to 6; D38). **Loop 1: 4.05 of 4.5, not passed** (`docs/jury/loop-1-verdict.md`); fixes accepted (15a, D41.13). **Loop 2: 4.09, not passed** (`docs/jury/loop-2-verdict.md`); fixes in order 15b (D42), then loop 3. Under 0.1 more there: the loops stop | jury, judge, writer, designer, coders | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
+| 15 | Loops: jury, judge, fixes, technical gate (up to 6; D38). **Loop 1: 4.05 of 4.5, not passed** (`docs/jury/loop-1-verdict.md`); fixes accepted (15a, D41.13). **Loop 2: 4.09, not passed** (`docs/jury/loop-2-verdict.md`); fixes accepted (15b, D42.14, f662dcd). **Loop 3: running since 2026-12-22.** Under 0.1 more there: the loops stop | jury, judge, writer, designer, coders | 14 | PLAN.md pass mark met, or the stop rule reached and the scores reported as given |
 | 16 | Hand-over: README, owner launch steps, restore drill, new preview | coder, boss | 15 | The owner can follow it alone; publishing and merging wait for the owner |
 
-Next: order 15b (`docs/orders/15b-loop-2.md`) runs in three folders: the shared step in `V:/MulliganGamesB` (`rebuild`), lane A in `V:/MulliganGamesB-sets` (`loop2-a`), lane B in `V:/MulliganGamesB-managers` (`loop2-b`). Then B goes in, then A; the boss drives both; loop 3. The judge's ceiling: about 4.3 without the owner's answers, 4.45 with them.
+Next: jury loop 3 on 3b8656f (five new jurors, a new judge; papers go to `docs/jury/loop-3-*.md`), then the stop rule in `docs/orders/15-jury-loops.md`, then order 16. For the next order: the seat link at 1440 under reduced motion shifts .13, and the raised card's name on Home should lead to its set (D42.14). The judge's ceiling: about 4.3 without the owner's answers, 4.45 with them.
 
 **Carry into the orders when they are written (found while checking 02):**
 - The Sunday flyer (`ig-series`) says cEDH starts at 2pm; do not show it until the owner answers the Sunday question below.
 - A page with a form never reloads itself (D27); only Home does.
-- The worktrees `V:/MulliganGamesB-sets` and `V:/MulliganGamesB-managers` can go after 15b; copy `.work/12/` (browser scripts for the managers' pages) out of the second one first.
+- The worktrees `V:/MulliganGamesB-sets` and `V:/MulliganGamesB-managers` are merged and can go; first copy `.work/12/` (browser scripts for the managers' pages) out of the second one.
 - 07: smaller files of Riftbound, Volume Vortex and ST-37 for small cards; no owner's yes needed (D37.4).
 - 16: takes the ten first-deploy checks from `.work/14/report.md` into the README.
 - 16: "Take one off" in the Inbox does not remember that a card was taken, and two managers in the same second count down from one number (D42.9). Both need a column and a check in the Worker; tell the owner, or build it.
