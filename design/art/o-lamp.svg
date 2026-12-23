@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<path fill="var(--l)" d="M55 75H145L186 142 14 142z"/>
+<path fill="var(--k)" d="M97 -200H103V24H97z"/>
+<path fill="var(--k)" d="M91 18 109 18 111 31 89 31z"/>
+<path fill="var(--p)" d="M84 72H116L111 87H89z"/>
+<path fill="var(--k)" d="M87 29 113 29 148 75 52 76z"/>
+<path fill="var(--n)" d="M103 29 113 29 148 75 119 75z"/>
+<path fill="var(--k)" d="M8 142 192 141 192 154H8z"/>
+<path fill="var(--n)" d="M8 142 192 141V146H8z"/>
+<path fill="var(--k)" d="M24 152H34V192H24zM166 152H176V192H166z"/>
+<path fill="var(--a)" d="M56 119H82V142H56z"/>
+<path fill="var(--p)" d="M54 110H84V120H54z"/>
+<path fill="var(--k)" d="M62 120H76L73 126H65z"/>
+<path fill="var(--p)" d="M108 120H145V142H108z"/>
+<path fill="var(--k)" d="M108 125H145V129H108zM108 133H145V137H108z"/>
+</svg>

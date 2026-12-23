@@ -3,8 +3,8 @@ const NS = 'http://www.w3.org/2000/svg', FILE = '/img/art.svg#';
 // Magic nights go by their title, first match wins. Every other game has one suit.
 const TITLES = [['book', /academy|learn|teach|workshop|beginner/i], ['crown', /\b(c?edh|commander)\b/i], ['glass', /pre-?modern/i], ['coin', /pauper/i], ['head', /legacy|old-heads|vintage/i], ['pack', /draft|sealed|pre-?release|fnm/i], ['banner', /standard|showdown|modern|pioneer/i]];
 const GAMES = { magic: 'hat', pokemon: 'beast', 'one-piece': 'ship', riftbound: 'rift', hololive: 'mic', tabletop: 'die', dnd: 'd20', other: 'fan' };
-const INKS = { crown: ['blue', 'red'], pack: ['orange', 'blue'], banner: ['jade', 'yellow'], coin: ['lime', 'jade'], glass: ['red', 'yellow'], head: ['yellow', 'orange'], book: ['yellow', 'red'],
-  hat: ['orange', 'blue'], beast: ['jade', 'yellow'], ship: ['red', 'blue'], rift: ['lime', 'jade'], mic: ['blue', 'orange'], die: ['jade', 'lime'], d20: ['red', 'orange'], fan: ['lime', 'red'] };
+const INKS = { crown: ['blue', 'red'], pack: ['orange', 'blue'], banner: ['jade', 'yellow'], coin: ['lime', 'jade'], glass: ['red', 'yellow'], head: ['yellow', 'lime'], book: ['yellow', 'red'],
+  hat: ['orange', 'blue'], beast: ['jade', 'yellow'], ship: ['red', 'yellow'], rift: ['lime', 'jade'], mic: ['blue', 'lime'], die: ['jade', 'lime'], d20: ['red', 'orange'], fan: ['lime', 'blue'] };
 // What the ground turns into under the drawing, where the paper panel starts.
 const FLOOR = { 's-crown-b': 'g', 's-pack': 'g', 's-pack-b': 'g', 's-coin': 'd', 's-coin-champ': 'g', 's-book': 'g', 's-hat': 'g', 's-die': 'l', 's-open': 'd', 's-closed': 'd', 'g-rays': 'g' };
 
@@ -19,7 +19,7 @@ export function suitIds(rows) {
 }
 // First ink nobody next to it is using; then its second; then any that is free.
 export const inkFor = (suit, taken = []) => [...INKS[suit], 'orange', 'blue', 'lime', 'yellow', 'red', 'jade'].find((k) => !taken.includes(k));
-const gameInk = { magic: ['blue', 'orange'], pokemon: ['yellow', 'jade'], 'one-piece': ['red', 'blue'], riftbound: ['lime', 'jade'], hololive: ['orange', 'blue'] };
+const gameInk = { magic: ['blue', 'orange'], pokemon: ['yellow', 'jade'], 'one-piece': ['red', 'yellow'], riftbound: ['lime', 'jade'], hololive: ['lime', 'blue'] };
 export const releaseInk = (r, left) => (gameInk[r.gameId] ?? ['jade', 'lime']).find((k) => k !== left);
 // The suits on a night, the rarest first: a championship or cEDH, a fee, the others, plain Commander.
 export function suitsOf(events) {

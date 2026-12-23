@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<path fill="var(--b)" d="M100 4 100 50 14 52z"/>
+<path fill="var(--a)" d="M100 4 184 54 100 50z"/>
+<path fill="var(--k)" d="M184 54 152 136 100 50z"/>
+<path fill="var(--n)" d="M184 54 182 148 152 136z"/>
+<path fill="var(--k)" d="M182 148 100 198 152 136z"/>
+<path fill="var(--b)" d="M152 136 100 198 50 138z"/>
+<path fill="var(--n)" d="M50 138 100 198 16 148z"/>
+<path fill="var(--k)" d="M14 52 50 138 16 148z"/>
+<path fill="var(--a)" d="M14 52 100 50 50 138z"/>
+<path fill="var(--p)" d="M100 50 152 136 50 138z"/>
+<path fill="var(--k)" d="M101 87.2L106.8 101L122.7 102L110.4 112.1L114.2 127.1L101 118.9L87.6 127.4L91.6 112.1L81.1 102.5L95.2 101z"/>
+</svg>

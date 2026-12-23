@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340">
+<path fill="var(--d)" d="M-260 -4H344V344H-260z"/>
+<path fill="var(--l)" d="M142 78H250L336 316 296 329 104 331 56 318z"/>
+<path fill="var(--k)" d="M193 -4H199V20H193z"/>
+<path fill="var(--p)" d="M174 76H218L212 90H180z"/>
+<path fill="var(--k)" d="M176 18H216L252 78 140 79z"/>
+<path fill="var(--n)" d="M198 18H216L252 78 216 78z"/>
+<path fill="var(--n)" d="M82 168 91 168 94 240 127 240 127 249 121 249 123 318 114 318 113 296 93 296 92 318 83 318 86 240zM95 249 94 288 112 288 112 249z"/>
+<path fill="var(--n)" d="M315 168 306 168 303 240 270 240 270 249 276 249 274 318 283 318 284 296 304 296 305 318 314 318 311 240zM302 249 303 288 285 288 285 249z"/>
+<g transform="rotate(-20 152 216)">
+<path fill="var(--k)" d="M138 158H159L166 162V204H138z"/>
+<path fill="var(--p)" d="M141 161H163V204H141z"/>
+</g>
+<g transform="rotate(0 152 216)">
+<path fill="var(--k)" d="M138 158H159L166 162V204H138z"/>
+<path fill="var(--b)" d="M141 161H163V204H141z"/>
+</g>
+<g transform="rotate(20 152 216)">
+<path fill="var(--k)" d="M138 158H166V204H138z"/>
+<path fill="var(--p)" d="M141 161H163V204H141z"/>
+<path fill="var(--k)" d="M152 171 158 180 152 189 146 180z"/>
+</g>
+<path fill="var(--a)" d="M196 168H226V198H196z"/>
+<path fill="var(--p)" d="M194 158H228V169H194z"/>
+<path fill="var(--k)" d="M203 169H219L216 177H206z"/>
+<path fill="var(--p)" d="M237 174H270V197H237z"/>
+<path fill="var(--k)" d="M237 179H270V183H237zM237 187H270V191H237z"/>
+<path fill="var(--k)" d="M118 196H276V210H252V318H240V210H154V318H142V210H118z"/>
+<path fill="var(--n)" d="M118 196H276V201H118z"/>
+</svg>

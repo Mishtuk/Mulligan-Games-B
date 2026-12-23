@@ -103,7 +103,7 @@ Protest Strike has one weight. Never bold it, stretch it, track it out or set it
 
 Two more: `i-cal` (Add to calendar) and `o-longbox` (440 by 330, the tipped box on Sell). A game with more sets without a box has another drawing for each, named in `SCENE` in `js/releases.js`: `s-ship-b`, `s-mic-b`, or one large `o-` object on rays. That file is the one place for the scene of a set (its ink is in `js/art.js`), for the scripts and for the build.
 
-A drawing nobody asks for is drawn by `tools/art.mjs` but not written (`UNUSED`), so the others keep their shape. `test/week.test.mjs` fails on a drawing without a user.
+Each drawing is one file in `design/art/`, named by its id. `node tools/art.mjs` joins them into `public/img/art.svg`; `test/week.test.mjs` fails when that was forgotten, and on a drawing without a user.
 
 Titles pick the suit for Magic nights: crown Commander and cEDH, pack Draft and FNM, banner Standard, coin Pauper, glass Premodern, book Academy, head Legacy, hat any other Magic night. Games pick the rest: beast Pokemon, ship One Piece, rift Riftbound, mic Hololive, die tabletop, d20 D&D, fan other.
 
@@ -111,10 +111,21 @@ A card shows one full scene, that of the first suit in `suitsOf`: a championship
 
 The paper never cuts the scene: `fit()` in `js/cards.js` measures the free height and sets `--art`, the scale from the top right corner. Cards in the fan show it at full size. When the scene would be under two thirds, the day you hold up shows one large `o-` object instead (the lamp when nothing is on), cut by the edge and the paper. The floor is drawn last, over the scene's foot, where every shape is cut a little differently.
 
-### Make a new suit
+### Make or change a drawing
 
-1. Draw `i-name`, `o-name` and `s-name` at the very end of `tools/art.mjs` and run `node tools/art.mjs public/img/art.svg`. Earlier in the file it would redraw the rest. Use straight cuts, 5 to 9 points a shape, nothing on a perfect grid.
-2. Fill only with variables: `--k` black, `--n` lifted black, `--p` paper, `--q` paper in shade, `--g --d --l` ground, `--a --b` partners. Then it works in every ink. Black lies on black only at Visit: there the crown's band and the pack's body take `--body` and `--fold` (`visit.css`). Both are unset everywhere else, and then they are `--k` and `--n`.
+A new suit needs `i-name`, `o-name` and `s-name`. The owner likes the cut paper and dislikes odd proportions (D45), so proportions come first:
+
+- Cut the largest silhouette first and look at it all black. If it takes a second word to say what it is, change the outline, not the details.
+- **Heads** are their own closed shape, a little wider than high, widest at the cheeks. An animal's ears stand on the two outer corners of the skull. Lying down, the head is about 40% of the whole length. A person's shoulders are 1.7 to 2 heads wide.
+- **Eyes** are level, near the middle of the head, one eye apart. A closed eye is one shallow v with its point down; two bars sloping to the nose look angry. No whiskers.
+- **Hands** are one fist: a six-sided block, three cuts for the fingers, one wedge for the thumb, and a sleeve that runs out of the picture.
+- **Everything is carried** by something: ground, water, hand, box. Only stars, sparks, bubbles and thrown cards float.
+- Two things overlap by at least 12 units or stay 15 apart. No tip ends on another edge.
+- Nothing thinner than 6 units in `o-`, 7 in `s-` and `i-`. Leave out what you cannot name.
+- Grounds run from x -260 to 344, because a busy day scales the scene towards the top right.
+
+1. Write `design/art/<id>.svg` with straight cuts, 5 to 9 points a shape, nothing on a perfect grid. Run `node tools/art.mjs`.
+2. Fill only with variables: `--k` black, `--n` lifted black, `--p` paper, `--q` paper in shade, `--g --d --l` ground, `--a --b` partners. Then it works in every ink. Two things keep one colour in every ink: skin (`#f58b4c`) and the sea (`#7cc3ea`); do not give those suits that colour as an ink. Black lies on black only at Visit: there the crown's band, the pack's body and the book's cover take `--cover` and `--fold` (`visit.css`). Both are unset everywhere else, and then they are `--k` and `--n`.
 3. Light comes from the top left. Give each big shape one shaded side, not a gradient.
 4. Keep the top left 110 by 130 of a scene free: the date sits there. The bottom 90 may be covered by paper.
 5. Fill the frame. The subject is at least 60% of the width and runs behind the paper, never floats in the middle.

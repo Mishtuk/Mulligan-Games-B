@@ -10,6 +10,7 @@ import { SUITS, inkFor, scene, suitIds, suitsOf } from '../public/js/art.js';
 import * as N from '../public/js/nights.js';
 import { dayLine } from '../public/js/week.js';
 import { toWeek } from '../src/lib/hours.js';
+import { joined } from '../tools/art.mjs';
 import { needsBuild, walk } from './built.mjs';
 
 const root = path.resolve(import.meta.dirname, '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
@@ -34,6 +35,8 @@ test('every drawing a card can ask for is in art.svg, and no two nights in a row
   const open = ids.filter((id) => id !== 's-closed'); assert.equal(new Set(open).size, open.length, ids.join());
   for (const id of [...ids, 's-crown-b', 's-crown-champ', 's-coin-champ', 's-pack-b', 's-open']) assert.ok(svg.includes('id="' + id + '"'), id);
 });
+
+test('art.svg is what design/art holds', () => assert.equal(read('public/img/art.svg'), joined(), 'run node tools/art.mjs'));
 
 test('art.svg holds only drawings somebody asks for', () => {
   const files = ['public/js', 'src'].flatMap((d) => walk(path.join(root, d))).filter((f) => /\.(?:js|astro)$/.test(f)).map((f) => fs.readFileSync(f, 'utf8').replace(/(^|\s)\/\/ .*$/gm, '')).join('\n'), used = new Set([...files.matchAll(/(?<=#|')(?:back|[iosgw]-[a-z\d-]+)\b/g)].map((m) => m[0])), all = [...read('public/img/art.svg').matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);
