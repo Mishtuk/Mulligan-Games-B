@@ -88,7 +88,7 @@ const drawnProbe = `(() => { const out = [], hs = [...document.querySelectorAll(
  return out.slice(0, 8); })()`;
 
 // The sun and moon button at rest, reading upwards, a stop every 40px: no price, time, count or date under any part of it. Running text (D42.5) is not counted: a fact is a few words with a number.
-const sunProbe = `(async () => { const btn = document.querySelector('.theme'), out = [], FACT = /\\$\\d|\\d+ (here|seats?|left)\\b|(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\w* \\d|\\d(:\\d\\d)? ?[ap]m|^\\d+$/, late = setTimeout; let n = 0, there = 0;
+const sunProbe = `(async () => { const btn = document.querySelector('.theme'), out = [], FACT = /\\$\\d|\\d+ (here|seats?|left)\\b|(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\w* \\d|\\d(:\\d\\d)? ?[ap]m|^\\d+$|^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \\d|^Closed$/, late = setTimeout; let n = 0, there = 0;
  self.setTimeout = (f, ms, ...a) => late(f, ms === 180 ? 0 : ms, ...a); const css = new CSSStyleSheet(); css.replaceSync('.theme.theme { transition: none; } html { scroll-behavior: auto !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, css];
  const texts = []; for (const w = document.createTreeWalker(document.querySelector('.page'), 4); w.nextNode(); ) { const t = w.currentNode.data.trim(); if (t && (w.currentNode.parentElement.closest('.sale') || t.length <= 48 && FACT.test(t))) texts.push(w.currentNode); }
  const pause = () => new Promise((r) => requestAnimationFrame(() => late(() => late(r), 4)));
@@ -188,6 +188,12 @@ try {
   for (const w of [320, 390, 768, 1024, 1440]) for (const p of ['/', '/shop/', '/shop/singles/', '/shop/mtg-star-trek/']) {
     const t = await b.page({ w, h: w < 600 ? 844 : 900, reduce: true }); await themed(t, 'dark'); await t.go(base + p); await until(t, `!('wait' in document.documentElement.dataset) && !document.querySelector('.bones')`); await settle(t);
     const r = await t.ev(sunProbe); ok(r.n > 9 && !r.out.length, `sun on a fact ${w} ${p}: ${r.n} stops; ${r.out.join('; ')}`); await t.close();
+  }
+  // 1j. and it is there on Home's first screen, also when the last card in the hand is a closed day: seen from a Wednesday, that is Tuesday
+  for (const [w, h] of [[390, 844], [1440, 900]]) {
+    const t = await b.page({ w, h, reduce: true }); await themed(t, 'dark'); await t.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `{ const R = Date, by = (10 - new R().getUTCDay()) % 7 * 864e5; Date = class extends R { constructor(...a) { super(...(a.length ? a : [R.now() + by])); } static now() { return R.now() + by; } }; }` });
+    await t.go(base + '/'); const closed = await until(t, `document.querySelector('[data-now] .card:last-child').matches('.shut')`, 10000); await settle(t);
+    const r = await t.ev(sunProbe), there = await t.ev(`scrollY === 0 && !document.querySelector('.theme').matches('.away')`); ok(closed && there && !r.out.length, `sun on the first screen of Home, ${w} x ${h}, last card closed: ${closed}, there: ${there}; ${r.out.join('; ')}`); await t.close();
   }
   // 2b. Events filter in the accessibility tree: days and nights of another game are gone from it, not just painted away, and a game with none says so.
   {
@@ -291,7 +297,7 @@ try {
   // 6c. a set with more than one product: the question which one, "not sure" chosen, and an answer that changes only our own line
   {
     const t = await b.page({ w: 390, h: 844 }), S = `(() => { const q = document.getElementById('f-which'), on = q.getClientRects().length > 0; return { n: on ? q.options.length - 1 : 0, now: on ? q.selectedOptions[0].textContent : '', lines: document.getElementById('f-cards').value.split('\\n') }; })()`;
-    const pick = (i) => t.ev(`(() => { const q = document.getElementById('f-which'); q.selectedIndex = ${i}; q.dispatchEvent(new Event('change', { bubbles: true })); return q.selectedOptions[0].textContent; })()`), open = async (u) => { await t.go(base + u); await until(t, `!('wait' in document.documentElement.dataset)`); return t.ev(S); }, is = (what, s, n, ...lines) => ok(s.n === n && s.lines.join('|') === lines.join('|') && (!n || s.now), `which one, ${what}: ${JSON.stringify(s)}`);
+    const pick = (i) => t.ev(`(() => { const q = document.getElementById('f-which'); q.selectedIndex = ${i}; q.dispatchEvent(new Event('change', { bubbles: true })); return q.selectedOptions[0].textContent.replaceAll('‑', '-'); })()`), open = async (u) => { await t.go(base + u); await until(t, `!('wait' in document.documentElement.dataset)`); return t.ev(S); }, is = (what, s, n, ...lines) => ok(s.n === n && s.lines.join('|') === lines.join('|') && (!n || s.now), `which one, ${what}: ${JSON.stringify(s)}`);
     is('two decks', await open('/shop/?hold=one-piece-st37-38'), 2, 'Hold one: One Piece, Starter Decks ST-37 and ST-38, not sure which one');
     is('one product', await open('/shop/?hold=hololive-volume-vortex'), 0, 'Hold one: Hololive, Volume Vortex');
     const TREK = 'Hold one: Magic, Star Trek, not sure which one'; let s = await open('/shop/?hold=mtg-star-trek'); is('ten products', s, 10, TREK); ok(s.now === 'Not sure yet', 'which one: not sure is chosen');

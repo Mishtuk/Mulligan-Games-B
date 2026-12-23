@@ -67,7 +67,7 @@ test('contents lists: confirmed boxes only, as the publisher has them; no prerel
 });
 
 test('a One Piece starter deck is a deck on every page and in a hold, never a pack', { skip }, () => {
-  for (const [id, b] of Object.entries(setsData['one-piece-st37-38'].boxes)) { assert.match(b, /^Starter Deck ST-3[78]: /, id); assert.doesNotMatch(b, /pack|box/i); }
+  for (const [id, b] of Object.entries(setsData['one-piece-st37-38'].boxes)) { assert.match(b, /^Starter Deck ST‑3[78]: /, id); assert.doesNotMatch(b, /pack|box/i); }
   for (const p of pages) assert.doesNotMatch(html(p).replace(/<script\b[\s\S]*?<\/script>/g, ''), /starter (?:deck )?packs?\b|booster[^<]{0,20}ST.3[78]|ST.3[78][^<]{0,12}\bpacks?\b/i, p);
 });
 
@@ -109,6 +109,7 @@ test('the night on the page of a set: its own, after release also the game\'s ne
 
 test('asking for a set with more than one product asks which one: "not sure" first, nothing new is sent, and every line we write fits the box', { skip }, () => {
   const h = html('shop/index.html'), which = h.match(/<select id="f-which"[^>]*>.*?<\/select>/s)[0]; assert.equal(which, '<select id="f-which"><option value="">Not sure yet</option></select>'); assert.ok(h.indexOf(which) < h.indexOf('id="f-cards"'));
+  assert.equal(setsData['one-piece-st37-38'].boxes['st-38'], 'Starter Deck ST‑38: Baroque Works', 'the heading does not break inside ST-38'); assert.match(fs.readFileSync(path.join(root, 'public/js/shop.js'), 'utf8'), /sure = \(text\) => \(HOLD \+ text\)\.replaceAll\('‑', '-'\)/, 'the line the store reads has the plain one');
   for (const [id, s] of Object.entries(setsData)) { const game = GAMES[productReleases().find((r) => r.id === id).gameId]; for (const line of ['Hold one: ' + game + ', ' + s.name + ', not sure which one', ...Object.values(s.boxes).map((b) => 'Hold one: ' + b)]) assert.ok(line.length <= 100, line); }
   assert.match(h, /Product pictures: Wizards of the Coast, The Pokemon Company International, Bandai \/ ONE PIECE CARD GAME\. Star Trek is/);
 });

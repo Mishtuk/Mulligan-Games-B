@@ -53,4 +53,4 @@ export const productsFor = (id) => (contents[id]?.products ?? []).filter((p) => 
 // The two data blocks the scripts read: what a card or a picture of a set needs, and the names a hold is written with.
 export const releasesData = productReleases().map(({ id, name, gameId, headline, line, releaseDate, prereleaseDate, image, product }) => ({ id, name, gameId, headline, line, releaseDate, prereleaseDate, image,
   product: product && { webp: product.webp, width: product.width, height: product.height } }));
-export const setsData = Object.fromEntries(productReleases().map((r) => [r.id, { name: shortSet(r), boxes: Object.fromEntries(productsFor(r.id).map((p) => [p.id, p.name])) }]));
+export const setsData = Object.fromEntries(productReleases().map((r) => [r.id, { name: shortSet(r), boxes: Object.fromEntries(productsFor(r.id).map((p) => [p.id, p.name.replace(/-(?=\d)/g, '‑')])) }]));
