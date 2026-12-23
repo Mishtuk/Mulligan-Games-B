@@ -11,9 +11,10 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 // Run theme-init.js against a fake document and storage. load() plays the page's load event.
 function init(storage, dataset = {}) {
   const classes = new Set(), meta = { content: '', setAttribute(k, v) { this.content = v; } }, on = [];
-  const document = { documentElement: { dataset, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) } }, querySelector: () => meta };
-  vm.runInNewContext(read('public/js/theme-init.js'), { document, localStorage: storage, addEventListener: (type, f) => { if (type === 'load') on.push(f); } });
-  return { theme: dataset.theme, dataset, classes, meta, load: () => on.forEach((f) => f()) };
+  const root = { dataset, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) } }, press = [];
+  const document = { documentElement: root, querySelector: () => meta };
+  vm.runInNewContext(read('public/js/theme-init.js'), { document, localStorage: storage, addEventListener: (type, f) => { if (type === 'load') on.push(f); if (type === 'click') press.push(f); } });
+  return { theme: dataset.theme, dataset, classes, meta, load: () => on.forEach((f) => f()), root, press: (what) => press.forEach((f) => f({ target: { closest: (sel) => (what.match(sel) ? what : null) } })) };
 }
 const store = (v) => ({ getItem: (k) => (k === 'theme' ? v : null) });
 const throwing = { getItem() { throw new Error('blocked'); } };
@@ -31,6 +32,12 @@ test('theme-init: a page whose script has not finished by the load event drops t
   const failed = init(store(null), { wait: '' }); assert.ok(failed.classes.has('js')); failed.load(); assert.ok(!failed.classes.has('js'));
   const fine = init(store(null), { wait: '' }); delete fine.dataset.wait; fine.load(); assert.ok(fine.classes.has('js'));
   const plain = init(store(null)); plain.load(); assert.ok(plain.classes.has('js'), 'a page without the mark keeps it');
+});
+
+test('a press before the script is there is kept: the last one, only on a plain button, never on one that sends a form or on the theme button; Home and Events press it in their last line', () => {
+  const p = init(store(null), { wait: '' }), button = (name, sel) => ({ name, match: (s) => s === sel }), kept = 'button[type=button]:not(.theme)', a = button('next', kept), b = button('mulligan', kept);
+  p.press(a); p.press(b); assert.equal(p.root.early, b); p.press(button('send', 'button')); assert.equal(p.root.early, null);
+  for (const f of ['home.js', 'events.js']) assert.match(read('public/js/' + f).trimEnd().split('\n').at(-1), /^delete document\.documentElement\.dataset\.wait; document\.documentElement\.early\?\.click\(\);/, f + ': not when anything above it failed');
 });
 
 test('layout: dark in the static HTML, external theme-init first in head, one named button, not a switch', () => {

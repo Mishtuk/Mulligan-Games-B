@@ -2,7 +2,7 @@
 import { fmtTime } from '../hours.js';
 import { $, $$, act, all, api, ask, asked, chip, copyBtn, counts, did, h, isWide, load, now, problem, quiet, tell, today } from './ui.js';
 import { say } from './late.js';
-import { again, itemOf, step } from './take.js';
+import { again, itemOf, nameIn, step } from './take.js';
 import { AREA, GAME, ago, at, mailTo, n, plus, sayDay, shortDay } from './words.js';
 
 const KIND = { requests: ['Want list or hold', 'blue', 'want list'], buylists: ['Sell list', 'lime', 'sell list'], contacts: ['Message', 'orange', 'message'] }, T = today();
@@ -10,15 +10,15 @@ const KIND = { requests: ['Want list or hold', 'blue', 'want list'], buylists: [
 let rows = [], gaps = [], signups = [], show = 'all', last = null, dating = null;
 const key = (r) => r.kind + r.id, place = (r) => (r.done ? 'done' : r.until ? 'aside' : 'new');
 
-// ---- "Take one off": beside a line that is exactly one item on the website, once the want list is put aside ----
+// ---- once the want list is put aside, "Take one off" beside a line that is exactly one item on the website; beside any other, where to look for it. listed: we have the list of items ----
 // Made once for each line, so what is being saved there outlives a redraw. One change at a time, each from the number the last one left.
-let items = [], turn = Promise.resolve(); const spots = new Map();
+let items = [], listed = false, turn = Promise.resolve(); const spots = new Map();
 function spot(r, i, line) {
   const k = key(r) + ' ' + i; if (spots.has(k)) return spots.get(k).box;
   const box = h('div', { class: 'take' }), show = (...what) => box.replaceChildren(...what); let still = false, first = ''; // still: taken off, saving or not saved, so nobody else's change is painted over it
   function paint() {
-    if (still) return; const it = itemOf(line, items), text = first + (it ? 'The website says ' + it.qty + ' here.' : '');
-    show(...(text ? [h('span', {}, text)] : []), ...(it ? [quiet('Take one off', (e) => move(it, -1, e.currentTarget), { 'aria-label': 'Take one off: ' + it.name })] : []));
+    if (still) return; const it = itemOf(line, items), name = !it && listed && nameIn(line), text = first + (it ? 'The website says ' + it.qty + ' here.' : name ? 'The website may still list this. ' : '');
+    show(...(text ? [h('span', {}, text)] : []), ...(name ? [h('a', { class: 'more', href: '/admin/shop/#' + new URLSearchParams({ find: name }), 'aria-label': 'Find it in Shop items: ' + name }, 'Find it in Shop items')] : []), ...(it ? [quiet('Take one off', (e) => move(it, -1, e.currentTarget), { 'aria-label': 'Take one off: ' + it.name })] : []));
   }
   async function move(it, by, btn, note) {
     if (btn.getAttribute('aria-disabled')) return; still = true;
@@ -108,6 +108,6 @@ for (const b of $$('.filter button')) b.onclick = () => { show = b.dataset.show;
 const q = asked('show'); if (KIND[q.show] || q.show === 'signups') show = q.show;
 $('#done').open = isWide(); counts();
 // Without the list of items the inbox is whole, only nothing can be taken off here.
-load($('#new'), 'the inbox', async () => { const [res, stock] = await Promise.all([all('inbox/requests', 'inbox/buylists', 'inbox/contacts', 'inbox/signups'), api('GET', 'items')]); if (stock.ok) items = stock.data.rows; return res; }, ([a, b, c, s]) => {
+load($('#new'), 'the inbox', async () => { const [res, stock] = await Promise.all([all('inbox/requests', 'inbox/buylists', 'inbox/contacts', 'inbox/signups'), api('GET', 'items')]); if (stock.ok) { items = stock.data.rows; listed = true; } return res; }, ([a, b, c, s]) => {
   rows = Object.entries({ requests: a, buylists: b, contacts: c }).flatMap(([kind, d]) => d.rows.map((r) => ({ ...r, kind }))); gaps = Object.entries({ requests: a, buylists: b, contacts: c }).filter(([, d]) => d.left).map(([kind, d]) => ({ kind, left: d.left, id: d.rows[249].id })); signups = s.rows; $('.filter').hidden = false; draw();
 });

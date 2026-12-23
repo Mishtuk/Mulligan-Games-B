@@ -1,6 +1,6 @@
 // Puts Home together from the page's data blocks; live data corrects it.
 import { inkFor, suitOf } from './art.js';
-import { card, champCard, dateBacks, dayCards } from './cards.js';
+import { card, champCard, dateBacks, dayCards, link } from './cards.js';
 import { setHand, startHand } from './hand.js';
 import { builtIn, champRows, counted, isOld, joins, kindLine, seatHref, seatWord, sevenDays, teacher, tonight, unsure, wayFoot } from './nights.js';
 import { releaseCard } from './releases.js';
@@ -33,7 +33,7 @@ function draw(...now) {
   go.classList.toggle('map', !seat); go.href = seat ? seatHref(t.event) : $('.visit .btn').href; go.textContent = seat ? seatWord(t.event) : 'Get directions';
   const dates = champRows(events.oneoffs, today, isLive && rows).filter((x) => !x.cancelled), title = dates.filter((x) => x.title === dates[0].title); // the next championship; Events has them all
   setHand(2, wayCards(rows, today, Object.keys(week7).filter((d) => week7[d]).map(Number), check));
-  setHand(1, [...sets.map((r) => releaseCard(r, today)), ...(title[0] ? [champCard(title, { next: true, check })] : [])]);
+  setHand(1, [...sets.map((r) => { const c = releaseCard(r, today); c.querySelector('.lead').replaceChildren(link('/shop/' + r.id + '/', r.headline)); return c; }), ...(title[0] ? [champCard(title, { next: true, check })] : [])]);
   $('.champs').hidden = !title[0]; $('.champs .spread').replaceChildren(...(title[0] ? [champCard(title, { check })] : []));
   if (isLive === undefined) dateBacks($('.hand'), week); else setHand(0, dayCards(week, min));
   drawWeek(week, min);
@@ -50,4 +50,4 @@ document.addEventListener('visibilitychange', again); addEventListener('pageshow
 
 fresh.then(({ ok, data }) => { showWeek(ok, () => { if (ok) { draw(data.events, data.days, true); drawSale(data.sales, today); } else draw(ours, [], false); }); checkTheme(); });
 drawRest(rest, today);
-delete document.documentElement.dataset.wait; // last line: everything above worked, see theme-init.js
+delete document.documentElement.dataset.wait; document.documentElement.early?.click(); // last line: all of it worked, see theme-init.js

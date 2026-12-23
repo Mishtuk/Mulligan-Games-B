@@ -87,6 +87,16 @@ const drawnProbe = `(() => { const out = [], hs = [...document.querySelectorAll(
  for (const i of document.querySelectorAll('img')) if (!(i.getAttribute('width') > 0 && i.getAttribute('height') > 0)) out.push('picture without width and height: ' + (i.getAttribute('src') || i.outerHTML.slice(0, 80)));
  return out.slice(0, 8); })()`;
 
+// The sun and moon button at rest, reading upwards, a stop every 40px: no price, time, count or date under any part of it. Running text (D42.5) is not counted: a fact is a few words with a number.
+const sunProbe = `(async () => { const btn = document.querySelector('.theme'), out = [], FACT = /\\$\\d|\\d+ (here|seats?|left)\\b|(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\w* \\d|\\d(:\\d\\d)? ?[ap]m|^\\d+$/, late = setTimeout; let n = 0, there = 0;
+ self.setTimeout = (f, ms, ...a) => late(f, ms === 180 ? 0 : ms, ...a); const css = new CSSStyleSheet(); css.replaceSync('.theme.theme { transition: none; } html { scroll-behavior: auto !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, css];
+ const texts = []; for (const w = document.createTreeWalker(document.querySelector('.page'), 4); w.nextNode(); ) { const t = w.currentNode.data.trim(); if (t && (w.currentNode.parentElement.closest('.sale') || t.length <= 48 && FACT.test(t))) texts.push(w.currentNode); }
+ const pause = () => new Promise((r) => requestAnimationFrame(() => late(() => late(r), 4)));
+ scrollTo(0, 1e6); await pause(); for (let y = scrollY - 40; y > -40; y -= 40) { scrollTo(0, Math.max(0, y)); await pause(); n++; if (btn.classList.contains('away')) continue; there++; const b = btn.getBoundingClientRect();
+  for (const t of texts) { const r = document.createRange(); r.selectNodeContents(t); for (const q of r.getClientRects()) { const l = Math.max(q.left, b.left), e = Math.min(q.right, b.right), o = Math.max(q.top, b.top), u = Math.min(q.bottom, b.bottom); if (e - l < 1 || u - o < 1) continue;
+   const top = document.elementsFromPoint((l + e) / 2, (o + u) / 2).find((x) => !btn.contains(x)); if (top?.contains(t) || t.parentElement.contains(top)) out.push('"' + t.data.trim() + '" at ' + Math.round(y)); } } }
+ self.setTimeout = late; return { n, there, out: [...new Set(out)] }; })()`;
+
 const b = await launch();
 // The profile is shared, so every page states its theme first (dark is the site default).
 const themed = async (t, th) => t.cdp('Page.addScriptToEvaluateOnNewDocument', { source: th === 'light' ? "try{localStorage.setItem('theme','light')}catch{}" : "try{localStorage.removeItem('theme')}catch{}" });
@@ -173,6 +183,11 @@ try {
     ok(await g() === 'dark|Switch to light theme', 'theme: blocked storage stays dark ' + await g());
     await u.ev(`document.querySelector('.theme').click()`); ok(await g() === 'light|Switch to dark theme', 'theme: blocked storage, click still flips for this visit');
     await u.close();
+  }
+  // 1i. at rest it is on no fact, at any place on the page
+  for (const w of [320, 390, 768, 1024, 1440]) for (const p of ['/', '/shop/', '/shop/singles/', '/shop/mtg-star-trek/']) {
+    const t = await b.page({ w, h: w < 600 ? 844 : 900, reduce: true }); await themed(t, 'dark'); await t.go(base + p); await until(t, `!('wait' in document.documentElement.dataset) && !document.querySelector('.bones')`); await settle(t);
+    const r = await t.ev(sunProbe); ok(r.n > 9 && !r.out.length, `sun on a fact ${w} ${p}: ${r.n} stops; ${r.out.join('; ')}`); await t.close();
   }
   // 2b. Events filter in the accessibility tree: days and nights of another game are gone from it, not just painted away, and a game with none says so.
   {
@@ -272,6 +287,18 @@ try {
       ok(r.id === at && (known ? /^Hold one: \S/.test(r.val) && !r.said : r.val === '' && r.said) && r.bottom > 0 && r.top < r.vh && (!known || r.top >= 0 && r.bottom <= r.vh), `hold ${id} @${w} ${z || '100%'}: ${JSON.stringify(r)}`);
       await t.close();
     }
+  }
+  // 6c. a set with more than one product: the question which one, "not sure" chosen, and an answer that changes only our own line
+  {
+    const t = await b.page({ w: 390, h: 844 }), S = `(() => { const q = document.getElementById('f-which'), on = q.getClientRects().length > 0; return { n: on ? q.options.length - 1 : 0, now: on ? q.selectedOptions[0].textContent : '', lines: document.getElementById('f-cards').value.split('\\n') }; })()`;
+    const pick = (i) => t.ev(`(() => { const q = document.getElementById('f-which'); q.selectedIndex = ${i}; q.dispatchEvent(new Event('change', { bubbles: true })); return q.selectedOptions[0].textContent; })()`), open = async (u) => { await t.go(base + u); await until(t, `!('wait' in document.documentElement.dataset)`); return t.ev(S); }, is = (what, s, n, ...lines) => ok(s.n === n && s.lines.join('|') === lines.join('|') && (!n || s.now), `which one, ${what}: ${JSON.stringify(s)}`);
+    is('two decks', await open('/shop/?hold=one-piece-st37-38'), 2, 'Hold one: One Piece, Starter Decks ST-37 and ST-38, not sure which one');
+    is('one product', await open('/shop/?hold=hololive-volume-vortex'), 0, 'Hold one: Hololive, Volume Vortex');
+    const TREK = 'Hold one: Magic, Star Trek, not sure which one'; let s = await open('/shop/?hold=mtg-star-trek'); is('ten products', s, 10, TREK); ok(s.now === 'Not sure yet', 'which one: not sure is chosen');
+    const one = await pick(2); is('chosen', await t.ev(S), 10, 'Hold one: ' + one); await pick(0); is('not sure again', await t.ev(S), 10, TREK);
+    await t.ev(`document.getElementById('f-cards').value = '2x Sol Ring\\nmy own words'`); const two = await pick(3); is('our line is gone', await t.ev(S), 10, '2x Sol Ring', 'my own words', 'Hold one: ' + two);
+    await t.ev(`document.querySelector('[data-set="one-piece-st37-38"] a[href*="?hold="]').click()`); const deck = await pick(1); is('a second set', await t.ev(S), 2, '2x Sol Ring', 'my own words', 'Hold one: ' + two, 'Hold one: ' + deck);
+    await t.go(base + '/shop/mtg-star-trek/'); const box = await t.ev(`(() => { const a = document.querySelector('a[href*="box="]'); return a.pathname + a.search; })()`); s = await open(box); ok(!s.n && s.lines.length === 1 && /^Hold one: Star Trek /.test(s.lines[0]), 'which one, chosen on the page of the set: ' + JSON.stringify(s)); await t.close();
   }
   // 6b. pictures: the file the browser picked is at most twice what is drawn (a picture that fills a frame is drawn wider than the frame). Where the smallest file we have is still too large it is a note: that needs a new file, not a new page.
   const tooBig = new Set();

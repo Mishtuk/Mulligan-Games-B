@@ -3,7 +3,8 @@ import { stock } from './api.js';
 import { el, link } from './cards.js';
 import { DAY_SHORT, fmtTime } from './hours.js';
 import { itemRow } from './items.js';
-import { GAMES, dateText, dayParts, seatHref, state, takesSeats, unsure } from './nights.js';
+import { GAMES, dateText, dayParts, seatHref, takesSeats, unsure } from './nights.js';
+import { nightFor } from './play.js';
 import { isOut, preOf, releaseCard, shownReleases } from './releases.js';
 import { $, $$, fresh, holiday, min, read, today } from './shell.js';
 import { checkTheme } from './theme.js';
@@ -29,11 +30,11 @@ if (ledge && !here.length) { ledge.remove(); one.classList.add('alone'); }
 const near = (r) => Math.abs(Date.parse(r.releaseDate) - Date.parse(today));
 $('.small-fan').replaceChildren(...shown.filter((r) => r !== me && !here.includes(r)).sort((a, b) => near(a) - near(b)).slice(0, 6).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate)).map((r) => { const c = releaseCard(r, today, '', false), i = $('.pic', c); for (const x of $$('.foot, .back, .sheen, .note', c)) x.remove(); if (i) i.sizes = '(min-width: 60rem) 10vw, 20vw'; c.append(link(page(r), r.headline, 'jump')); return c; }));
 
-// One night: the set's own, when a night of its game has the set's short name in the title, else the game's next. Not one that is cancelled or has started.
-const short = me.short.replace(/ \(.*/, '').split(':')[0].toLowerCase();
-fresh.then(({ ok, data }) => { const nights = ok ? data.events.filter((x) => x.game === me.gameId && /free|full/.test(state(x, x.date === today, min))) : [], own = nights.find((x) => x.title.toLowerCase().includes(short)), e = own ?? nights[0]; if (!e) return;
-  const p = $('.linked'), check = unsure(e.date, holiday, data.days), when = DAY_SHORT[new Date(e.date + 'T12:00:00Z').getUTCDay()] + ', ' + say(e.date) + (e.time ? ' at ' + fmtTime(e.time) : '');
-  p.append(el('b', '', own ? 'Play it here. ' : 'Play ' + GAMES[me.gameId] + ' here. '), link(!check && takesSeats(e) ? seatHref(e) : '/events/', e.title + ', ' + when), check ? '. Check first.' : ''); p.hidden = false; if (own && /pre-?release/i.test(own.title)) for (const asks of $$('.asks')) asks.remove(); }).then(checkTheme); // the new line may lie where the button rests
+// One night, or that the game has none in these four weeks. Without the live list the page says neither.
+fresh.then(({ ok, data }) => { const hit = ok && nightFor(me, out, data.events, today, min), p = $('.linked'); if (!hit) return;
+  if (hit.none) { p.append(el('b', '', GAMES[me.gameId] + ' nights. '), 'None in these four weeks. Tell us at the counter that you want one.'); p.hidden = false; return; }
+  const { night: e, own } = hit, check = unsure(e.date, holiday, data.days), when = DAY_SHORT[new Date(e.date + 'T12:00:00Z').getUTCDay()] + ', ' + say(e.date) + (e.time ? ' at ' + fmtTime(e.time) : '');
+  p.append(el('b', '', own ? 'Play it here. ' : 'Play ' + GAMES[me.gameId] + ' here. '), link(!check && takesSeats(e) ? seatHref(e) : '/events/', e.title + ', ' + when), check ? '. Check first.' : ''); p.hidden = false; if (own && /pre-?release/i.test(e.title)) for (const asks of $$('.asks')) asks.remove(); }).then(checkTheme); // the new line may lie where the button rests
 // Nothing typed in, still loading or not reachable all read the same: ask at the counter.
 stock().then(({ ok, data }) => { const mine = ok ? data.items.filter((i) => i.release_id === me.id) : []; if (!mine.length) return;
   $('.here .lot').replaceChildren(...mine.sort((a, b) => (b.qty > 0) - (a.qty > 0)).map(itemRow)); $('.here').hidden = false; $('.shelf-line').replaceChildren('You pay at the counter. ', link('#here', 'See what is here now', 'all')); checkTheme(); });

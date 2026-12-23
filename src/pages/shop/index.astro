@@ -41,10 +41,13 @@ const wide = (r) => r.product && r.product.width / r.product.height > 1.5, sizes
 
   <section class="want" id="want" aria-labelledby="want-h">
     <div class="pitch"><h2 id="want-h" tabindex="-1">Tell us what you are after</h2><p>A set, a box or one card. Write it down and it is on the store’s own list. Nothing is paid online.</p><ol class="held needs-js" aria-hidden="true"></ol></div>
+    <script type="application/json" id="sets-data" is:inline set:html={jsonBlock(setsData)}></script>
+    <script is:inline src="/js/asks.js" data-form></script>
     <div class="pad"><div class="paper">
     <form class="form" id="request" method="post" action="/api/request" novalidate data-refused="Your list did not reach us. What you typed is still here, so send it once more or ask at the counter.">
       <div class="needs-js">
         <p class="msg ink-yellow" id="not-that" role="status" hidden><b>Write the set in the box</b>We could not tell which one you wanted held.</p>
+        <div class="field pick-one" id="which"><label for="f-which">Which one?</label><select id="f-which"><option value="">Not sure yet</option></select></div>{/* no name: the answer goes into our line below, nothing new is sent */}
         <div class="field ruled"><label for="f-cards">Cards or sets, one on each line</label><textarea id="f-cards" name="cards" aria-describedby="f-cards-help" rows="7" maxlength="5100" autocapitalize="words" data-empty="Write at least one card or set." data-bad="Up to 50 lines, with 100 letters on a line."></textarea><small id="f-cards-help">Add the set or the version if it matters.</small></div>
         <div class="field pick-one"><label for="f-game">Game</label><select id="f-game" name="game" aria-describedby="f-game-help" data-empty="Pick a game." data-bad="Pick a game."><option value="">Pick a game</option>{games.map((g) => <option value={g.id}>{g.name}</option>)}<option value="other">Something else</option></select><small id="f-game-help" hidden></small></div>
         <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" aria-describedby="f-name-help" type="text" maxlength="80" autocomplete="name" data-empty="Type your name." data-bad="Up to 80 letters."><small id="f-name-help" hidden></small></div>
@@ -56,10 +59,9 @@ const wide = (r) => r.product && r.product.width / r.product.height > 1.5, sizes
     <div class="sent msg" id="request-sent" role="status" tabindex="-1" hidden><b></b><div class="lines"></div><button class="all" type="button">Write another list</button></div>
     </div></div>
   </section>
-  <p class="credit pics">Product pictures: Wizards of the Coast, The Pokemon Company International, Riot Games, COVER Corp. / Bushiroad, Bandai / ONE PIECE CARD GAME. Star Trek is a trademark of CBS Studios / Paramount.</p>
+  <p class="credit pics">Product pictures: Wizards of the Coast, The Pokemon Company International, Bandai / ONE PIECE CARD GAME. Star Trek is a trademark of CBS Studios / Paramount.</p>
 
 <Fragment slot="end">
 <script type="application/json" id="releases-data" is:inline set:html={jsonBlock(releasesData)}></script>
-<script type="application/json" id="sets-data" is:inline set:html={jsonBlock(setsData)}></script>
 </Fragment>
 </Base>

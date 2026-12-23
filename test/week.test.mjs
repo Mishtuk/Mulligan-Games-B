@@ -113,7 +113,7 @@ test('a day in one line: each kind once in order of time, the fee nights last to
   const day = { date: '2027-01-14', short: 'Thu', name: 'Thursday', mon: 'Jan', dom: '14', shut: false, doors: {} };
   const line = (events, more) => { const a = dayLine({ ...day, events, ...more }).kids[0]; assert.equal(a.href, '/events/#day-2027-01-14'); return [a.kids[1].textContent, a.textContent.split('. ').at(-1)]; };
   const edh = ev('EDH Open Play', { time: '14:00' }), late = ev('Commander Night'), draft = ev('Draft FNM', { fee_cents: 2000 }), learn = ev('Magic Academy: Deck Building', { time: '17:00' }), off = { cancelled: 1 };
-  assert.deepEqual(line([edh, draft]), ['Commander 2pm, Draft 7pm', 'Thursday, Jan\xa014, all 2 nights on Events']); assert.deepEqual(line([edh]), ['Commander 2pm', 'Thursday, Jan\xa014, on Events']);
+  assert.deepEqual(line([edh, draft]), ['Commander 2pm, Draft 7pm', 'Thursday, Jan\xa014, both nights on Events']); assert.deepEqual(line([edh]), ['Commander 2pm', 'Thursday, Jan\xa014, on Events']);
   assert.equal(line([edh, late])[0], 'Commander 2pm and 7pm'); assert.equal(line([edh, learn, draft])[0], 'Academy 5pm, Draft 7pm, +1');
   assert.equal(line([{ ...edh, ...off }, draft])[0], 'Commander cancelled, Draft 7pm', 'the word takes the place of the time'); assert.equal(line([edh, learn, { ...draft, ...off }])[0], 'Academy 5pm, Draft cancelled, +1');
   assert.equal(line([{ ...edh, ...off }, { ...draft, ...off }])[0], 'Both nights are cancelled.'); assert.equal(line([edh, learn, draft].map((e) => ({ ...e, ...off })))[0], 'All 3 nights are cancelled.'); assert.equal(line([{ ...edh, ...off }])[0], 'Commander cancelled');

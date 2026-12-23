@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import worker from '../src/worker.js';
 import { makeD1 } from '../src/worker/d1-shim.js';
 import { askLine } from '../public/js/items.js';
-import { again, itemOf, step } from '../public/js/admin/take.js';
+import { again, itemOf, nameIn, step } from '../public/js/admin/take.js';
 import { sentence } from '../public/js/admin/words.js';
 
 const SCHEMA = fs.readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8'), code = (f) => fs.readFileSync(new URL('../public/js/admin/' + f, import.meta.url), 'utf8');
@@ -66,4 +66,12 @@ test('an answer that never came: trying again looks first and does not take a se
 test('Inbox offers it only for a want list that is put aside, and writes text only', () => {
   const inbox = code('inbox.js'); assert.match(inbox, /lines\(r\.cards, r\.until && !r\.done && /); for (const f of ['inbox.js', 'take.js']) assert.doesNotMatch(code(f), /innerHTML|insertAdjacentHTML|outerHTML/, f);
   for (const f of ['inbox.js', 'words.js', 'night.js', 'events.js', 'hours.js']) assert.doesNotMatch(code(f), /'person', 'people'| signed up(?: and|, no| on coming|'\s*\+)/, f + ' counts seats, not people');
+});
+
+test('a line that is not exactly one item: the name to look for, also through the address, which no server sees', () => {
+  for (const [line, name] of [['2x Sol Ring, any', 'Sol Ring'], ['Sol Ring', 'Sol Ring'], ['4 Lightning Bolt', 'Lightning Bolt'], [LINE, 'Sol Ring'], ['Hold one: Star Trek Bundle', 'Star Trek Bundle'], ['Hold one: Magic, Star Trek, not sure which one', 'Star Trek'], ['100% Wool, foil', '100% Wool'], ['<img src=x onerror=alert(1)>', '<img src=x onerror=alert(1)>'], ['1 & 2 #3 + 4', '& 2 #3 + 4'], [', any', '']]) {
+    assert.equal(nameIn(line), name, line); assert.equal(new URLSearchParams(('#' + new URLSearchParams({ find: nameIn(line) })).slice(1)).get('find'), name);
+  }
+  assert.equal(new URLSearchParams('find=100%').get('find'), '100%', 'a broken % is no error');
+  assert.match(code('inbox.js'), /name = !it && listed && nameIn\(line\)/, 'no list of items: neither'); assert.match(code('inbox.js'), /'\/admin\/shop\/#' \+ new URLSearchParams/); assert.doesNotMatch(code('inbox.js'), /\?find=/);
 });
