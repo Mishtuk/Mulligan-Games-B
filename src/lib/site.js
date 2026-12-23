@@ -1,4 +1,4 @@
-// The one place the public origin lives. TO SET before launch (see HANDOFF "To set"): the real domain, no trailing slash.
+// The one place the public origin lives. TO SET before launch (docs/launch.md, step 7): the real domain, no trailing slash.
 // PAGES=1 (npm run build:pages, the noindex GitHub Pages preview) uses the Pages origin incl. sub-path; the normal build is unchanged.
 export const SITE_URL = process.env.PAGES ? 'https://mishtuk.github.io/Mulligan-Games-B' : 'https://mulligangames.example';
 export const LOGO = { path: '/img/logo/mulligan-games-640.png', width: 640, height: 187 };
@@ -9,7 +9,7 @@ export const isPlaceholderOrigin = (url) => {
   try { const u = new URL(url); return u.protocol !== 'https:' || /(^localhost$|\.(example|test|invalid|localhost)$|^example\.(com|org|net)$)/.test(u.hostname); } catch { return true; }
 };
 
-// Turnstile (spam check on the 5 forms). TO SET before launch: the PUBLIC site key from Cloudflare > Turnstile (the secret
+// Turnstile (spam check on the four forms). TO SET before launch: the PUBLIC site key from Cloudflare > Turnstile (the secret
 // goes in `wrangler secret put TURNSTILE_SECRET`, never here). Empty = no widget and no Cloudflare script (local builds; the
 // local server passes posts without a token). A TURNSTILE_SITE_KEY env var at build time wins over this line.
 const SITE_KEY = '';

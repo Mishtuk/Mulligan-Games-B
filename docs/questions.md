@@ -2,6 +2,8 @@
 
 Most useful first. One sentence is enough for each, and "no" is a fine answer. Skip what you do not know yet. Under each one stands what the website says until you answer.
 
+The website can go live without most of them. Answer these four before that, because a wrong answer sends people to a closed door or leaves them waiting: 13 (if it is still December), 14, 42 and 47.
+
 ## First, because they help the most
 
 **Photos**

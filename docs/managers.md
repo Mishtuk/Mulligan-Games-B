@@ -9,6 +9,14 @@ For everybody who works the counter. The steps are for a phone. A computer has t
 **Sign in:** open the website's address with `/admin` behind it. Type your email, then the code that is sent to you.  
 **Sign out:** tap **Sign out** at the foot of any page. Do that on a phone that is not yours.
 
+## Add a night
+1. Tap **Events**, then **Add an event**. Does it come every week? Then tap **Weekly** and **Add a weekly night**.
+2. Type the title, the day, the start and the game. With a fee or a number of seats, people can sign up. Without both they just come in.
+3. Tap **Save**.
+
+*Website:* it stands on Events, which shows the next four weeks. A later night appears when its week comes.
+*Undo:* open the night and tap **Take off the website**. For every week at once: open it under **Weekly**.
+
 ## Cancel a night
 1. Tap **Events**, then the night, then **Cancel this night**.
 2. If people signed up, it asks first. Tap **Cancel this night** again. Then tap **Copy ... emails** and paste them into Bcc. **Copy a message** has the words for you.

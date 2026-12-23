@@ -9,7 +9,7 @@ list, selling cards to the store, and how to visit. Managers sign in at `/admin`
 |---|---|
 | the owner, and want it online, or back to how it was | [docs/launch.md](docs/launch.md) |
 | at the counter | [docs/managers.md](docs/managers.md) |
-| the owner, with five minutes for our questions | [docs/questions.md](docs/questions.md) |
+| the owner, with five minutes for our questions | [docs/questions.md](docs/questions.md); the first twelve help most |
 | about to change the code | this page, then `CONTEXT.md`, `DESIGN.md` and `HANDOFF.md` |
 
 ## Run it and check it
@@ -21,7 +21,7 @@ npm run build           # the site into dist/
 npm run serve           # http://localhost:4321 with a database in memory and "Sample:" rows; /admin is open, on this computer only
 npm run dev             # the pages while you change them; forms, lists and /admin have no database here
 npm test                # the tests, half a minute
-npm run check:all       # * build, tests and every browser check, several minutes; before every deploy
+npm run check:all       # * build, tests and every browser check, several minutes; after every change to the code
 npm run a11y            # * only the big text, keyboard and forms check
 npm run gaps -- /shop/  # * only the holes in the layout, on the pages you name
 npm run build:deploy    # the build that goes online; refuses while the address or the spam check's key is missing
@@ -35,7 +35,7 @@ Nights, hours, cards and sales are typed in at `/admin`. New sets are not: they 
    `headline`, `line`, `types`, `releaseDate`, `prereleaseDate` (or `null`) and `sourceUrl`, the publisher's page. `certainty` stays "Confirmed": a date nobody confirmed is not shown.
 2. No picture? `"image": null, "product": null, "credit": ""`: it gets our own drawing. A picture comes from the publisher only, as WebP in
    `public/media/releases/`, with its real sizes and its credit. Never one from another set.
-3. `npm run build`, `npm test`, look at it, then "The next change to the site" in [docs/launch.md](docs/launch.md).
+3. `npm run build`, `npm test`, look at it, then "Next change to the site" in [docs/launch.md](docs/launch.md).
 
 90 days after its release a set is no longer shown as new; its row stays. Home has room for four more than the ten of today; after that a test fails and says to take the oldest out, with its pictures. Never write a price or a stock number there.
 

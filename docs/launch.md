@@ -15,7 +15,7 @@ For the owner. You do not need to know programming. Do one thing at a time, from
 
 | What | Price |
 |---|---|
-| Cloudflare's Workers plan | Free, or Paid from $5 a month ([prices](https://developers.cloudflare.com/workers/platform/pricing/)). **We suggest Paid.** Free stops at 100,000 requests a day: forms, lists and the managers' pages are then off until midnight UTC, which is 7 or 8 in the evening here ([limits](https://developers.cloudflare.com/workers/platform/limits/)) |
+| Cloudflare's Workers plan | Free, or Paid from $5 a month ([prices](https://developers.cloudflare.com/workers/platform/pricing/)). **We suggest Paid.** Free has a daily limit. Once it is used up, forms, lists and the managers' pages are off until midnight UTC, which is 7 or 8 in the evening here ([limits](https://developers.cloudflare.com/workers/platform/limits/)) |
 | The web address | Paid each year. Cloudflare shows the price before you buy |
 | Sign-in for managers, spam check | Free plans. The sign-in asks for a card all the same and does not charge it ([setup](https://developers.cloudflare.com/cloudflare-one/setup/)) |
 
@@ -26,6 +26,7 @@ For the owner. You do not need to know programming. Do one thing at a time, from
 - Your phone with an authenticator app on it, for example Google Authenticator (free), for the second lock in step 2.
 - The email address of every manager. A second address of your own, for check 6.
 - A password manager, or a sheet of paper that you lock away.
+- Your answers to questions 14, 42 and 47 in [questions.md](questions.md). If one of them changes the website, wait for that change.
 
 **Every value you will need.** You collect them on the way. Only the last one is secret.
 
@@ -38,7 +39,7 @@ For the owner. You do not need to know programming. Do one thing at a time, from
 | Site key | spam check, the half on the page | step 6 | `src/lib/site.js`, line 15 | public |
 | Secret key | spam check, the other half | step 6 | **into no file, no email, no chat.** Typed once, in step 10 | **secret** |
 
-## 1. The folder on your computer
+## 1. Folder on your computer
 
 1. Install Node.js, version 24 or newer, from nodejs.org: the installer for your computer, on Windows the file that ends in `.msi`. Keep every suggestion it makes.
 2. Tell the person who looks after the code: "Yes, make the new site the main one", and wait until it is done, or you get the first version. They also give you the address of the website's GitHub page. Open it, click **Code**, then **Download ZIP** ([GitHub](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives)). Right-click the file, **Extract All**, into a folder that stays. Windows often makes a folder inside a folder: yours is the one with the file `package.json` in it.
@@ -112,7 +113,7 @@ They make the empty tables, write your weekly nights and the known championships
 **You should see** `nights` with 52, and a date about four weeks away. Write that date down for check 9.
 **If not:** 0, or "no such table", means one of the lines did not run. Run all five again from the top; that does no harm. That the folder `downloads` exists already is no error.
 
-## 5. The managers' sign-in (not tried by us)
+## 5. Managers' sign-in (not tried by us)
 
 1. In the Cloudflare dashboard select **Zero Trust**. Choose a team name, for example the store's name, and the **Zero Trust Free plan** ([setup](https://developers.cloudflare.com/cloudflare-one/setup/)). Do not change the team name later: nobody could sign in any more.
 2. **Zero Trust**, **Integrations**, **Identity providers**, **Add new identity provider**, **One-time PIN** ([PIN](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/)). Managers then get a code by email and need no password.
@@ -138,7 +139,7 @@ Open **Turnstile**, **Add widget** ([widget](https://developers.cloudflare.com/t
 **You should see** two keys. The **sitekey** goes into your notes, the **secret key** into the password manager.
 **If not:** open the widget in the list. If the secret key is nowhere to be seen, make a new widget and use its two keys.
 
-## 7. The values in the files
+## 7. Values in the files
 
 Open each file with Notepad (Mac: TextEdit) and change only what stands here. Quote marks, commas and brackets stay.
 
@@ -179,7 +180,7 @@ npx wrangler deploy
 
 **Now do check 1, before anything else.** Until step 10 every form is refused. That is right.
 
-## 10. The secret (not tried by us)
+## 10. Secret key (not tried by us)
 
 ```
 npx wrangler secret put TURNSTILE_SECRET
@@ -202,18 +203,18 @@ A command that prints nothing, or a line that begins with `curl:`, has not reach
 
 Behind each check stands whether we got the same answer from the site's own program, running on our computer in place of Cloudflare.
 
-**1. The managers' door.** Private window. Open these four, each after `https://YOUR-DOMAIN`: `/admin`, `/admin/`, `/admin/inbox/`, `/admin/api/me`.
+**1. Managers' door.** Private window. Open these four, each after `https://YOUR-DOMAIN`: `/admin`, `/admin/`, `/admin/inbox/`, `/admin/api/me`.
 *Must come, all four times:* Cloudflare's sign-in page, or the words "Sign in to use this page."
 Only the words, and never Cloudflare's page: nobody gets in, but managers cannot sign in either. Look at step 5 again: both addresses, and the policy.
 **Anything else: take the site off (below) and call.** Above all when you see a person's name, an email address or the word `rows`, here or in check 2. *(We got "Sign in to use this page.". Cloudflare's page, which comes before it, is not tried by us.)*
 
-**2. The same with a false pass.**
+**2. Again, with a false pass.**
 ```
 curl -sS -i -H "Cf-Access-Jwt-Assertion: a.b.c" https://YOUR-DOMAIN/admin/api/me
 ```
 *Must come:* 302 or 403 in the first line. Anything else: take the site off and call. *(We got 403. Not tried by us at Cloudflare.)*
 
-**3. The same in odd spellings.** You do not have to understand them. Copy each line (on a Mac write `/dev/null` for `NUL`). Each prints one line for every address, with a number in front.
+**3. Again, in odd spellings.** You do not have to understand them. Copy each line (on a Mac write `/dev/null` for `NUL`). Each prints one line for every address, with a number in front.
 ```
 curl -sS -o NUL --path-as-is -w "%{http_code} %{url} %{redirect_url}\n" "https://YOUR-DOMAIN/{%61dmin/,admin%2F,/admin/,Admin/,x/../admin/}"
 ```
@@ -259,7 +260,7 @@ Then sign in at `/admin`. The first is on its night under **Events**, the other 
 - **"This form cannot send. The spam check did not load":** the site key is wrong, or your domain is not in the widget (step 6), or an ad blocker is on. What was typed stays. After a change in `src/lib/site.js` do steps 8 and 9 again. *(We got these words with the spam check blocked.)*
 - **"That was a lot of tries":** wait a minute.
 
-**9. The daily job.** The next day: **Workers & Pages**, `mulligan-games-b`, **Settings**, **Trigger Events**, **View events** ([page](https://developers.cloudflare.com/workers/configuration/cron-triggers/)).
+**9. Daily job.** The next day: **Workers & Pages**, `mulligan-games-b`, **Settings**, **Trigger Events**, **View events** ([page](https://developers.cloudflare.com/workers/configuration/cron-triggers/)).
 *Must come:* one run at 08:15 UTC, which is 3:15 or 4:15 at night here, without an error. *(Not tried by us.)*
 A week after step 4, run its last command again. *Must come:* a date exactly seven days later than the one you wrote down. *(We got this.)* If not, the calendar runs empty in three weeks: call.
 
@@ -278,10 +279,14 @@ Then open your site, press Ctrl+U (Mac: Cmd+Option+U) and search the text for `c
 **13. No log of visitors.** **Workers & Pages**, `mulligan-games-b`, **Observability** ([page](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)).
 *Must come:* nothing is recorded there; our file turns it off. It would keep visitors' internet addresses for up to 7 days, and Privacy says we do not. The price: a fault that is over leaves no trace. To look for one, run `npx wrangler tail` and watch while it happens. *(Not tried by us.)*
 
-**14. The free brake for the whole site.** In your domain open **Security rules**, **Create rule**, **Rate limiting rules** ([steps](https://developers.cloudflare.com/waf/rate-limiting-rules/create-zone-dashboard/), [what is free](https://developers.cloudflare.com/waf/rate-limiting-rules/)). Name: Lists and forms. Field **URI Path**, operator **wildcard**, value `/api/*`. Count by **IP**. When rate exceeds: 100 requests in 10 seconds *(our guess at a number no shop full of phones reaches)*. Action **Block**, duration 10 seconds. **Deploy**.
+**14. Free brake for the whole site.** In your domain open **Security rules**, **Create rule**, **Rate limiting rules** ([steps](https://developers.cloudflare.com/waf/rate-limiting-rules/create-zone-dashboard/), [what is free](https://developers.cloudflare.com/waf/rate-limiting-rules/)). Name: Lists and forms. Field **URI Path**, operator **wildcard**, value `/api/*`. Count by **IP**. When rate exceeds: 100 requests in 10 seconds *(our guess at a number no shop full of phones reaches)*. Action **Block**, duration 10 seconds. **Deploy**.
 *Must come:* the rule in the list, and the website works as before. *(Not tried by us.)*
 
 **15. Read a backup back in, once.** Do "Try it once" below before the first customer uses the site.
+
+# Noticing that it is down
+
+Nobody writes to you when the website is down. Let the shop's computer open it every morning, and open `/admin` with it. If neither comes up, look at [cloudflarestatus.com](https://www.cloudflarestatus.com): is it theirs, wait. Is everything green there, call.
 
 # Taking the site off
 
@@ -290,7 +295,7 @@ Then open your site, press Ctrl+U (Mac: Cmd+Option+U) and search the text for `c
 **To put it back:** take the slashes away again, then step 9 and check 1.
 **Never use `npx wrangler delete`:** it removes the database too ([page](https://developers.cloudflare.com/workers/wrangler/commands/workers/)).
 
-# The next change to the site
+# Next change to the site
 
 A change by somebody else comes as a new ZIP (step 1, point 2). Unpack it into a new folder, copy your values over from the old folder (step 7, the database id, and the name `mulligan-2` if you ever went way C below), and run `npm ci` and `mkdir downloads`. The lines may have moved: look for `routes`, `ACCESS_TEAM`, `database_id`, `SITE_URL` and `SITE_KEY`. Ask one thing: "Is there a change to the database in it?" If yes, make a backup (below) and run `npx wrangler d1 migrations apply mulligan --remote` first.
 
