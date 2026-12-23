@@ -1,11 +1,1 @@
-// Runs in <head> before first paint (external, blocking, no inline script): dark is the default; a saved choice wins.
-// Storage is in try/catch, so if it is blocked the page just stays dark. CSS reads data-theme for colours and color-scheme.
-(() => {
-  let t = 'dark';
-  try { const s = localStorage.getItem('mg-theme'); if (s === 'light' || s === 'dark') t = s; } catch { /* blocked storage: stay dark */ }
-  const d = document.documentElement;
-  d.setAttribute('data-theme', t);
-  d.style.colorScheme = t;
-  const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.setAttribute('content', t === 'light' ? '#FAF8FF' : '#120B1E');
-})();
+(()=>{let t=`dark`;try{if(localStorage.getItem(`theme`)===`light`)t=`light`}catch{}const d=document.documentElement;d.dataset.theme=t;d.classList.add(`js`);addEventListener(`load`,()=>{if(`wait`in d.dataset)d.classList.remove(`js`)});addEventListener(`click`,e=>{d.early=e.target.closest(`button[type=button]:not(.theme)`)},true);document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,t===`light`?`#cde3ee`:`#0c0b0a`)})();

@@ -1,0 +1,1 @@
+export const outcome=(form,address)=>{const sent=new URL(address).searchParams.get(`sent`);return{ok:sent===form||sent===`waitlist`,data:{waitlist:sent===`waitlist`}}};
