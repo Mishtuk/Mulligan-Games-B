@@ -202,6 +202,16 @@ These lines win over older rows for the same place.
 | Hours, a night on that date | `hours.js` | ‹Draft›, ‹11› signed up | ‹Draft›, ‹11 seats› | wraps | The sentence above it says taken or waiting |
 | Hours, the question | `hours.js` | ... as Cancelled, with ‹11 people› signed up or waiting. Nobody is emailed, so write to them yourself. | ... as Cancelled, with ‹11 seats› taken or waiting. Nobody is emailed, so write to them yourself. | 176 in 4 lines. Longest: 125 |  |
 
+## Last list (15c)
+
+These lines win over every older row for the same place.
+
+| Slot | Place | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| 7. A line without exactly one match, once put aside | `inbox.js`, beside the line, where "The website says ‹1› here." stands otherwise | (new) | The website may still list this. ‹Find it in Shop items› | 60. This: 54 | "This", not "this card": people also ask for boxes. "May": nobody has counted. The second sentence is the link |
+| The link, read aloud | the same | (new) | Find it in Shop items: ‹Sol Ring› | no limit | The name that goes into the search |
+| List of items did not load | the same | (new) | (no line, no link) |  | We know nothing then |
+
 ## Lines that go
 
 - `night.js`: "‹N› older sign-ups not in this list. It holds the newest 200." After order 08c the list holds everybody.

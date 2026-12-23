@@ -427,6 +427,24 @@ These lines win over every older row for the same place. "Room" and "New" as in 
 | Events, championships | ‹Six› dates at our own tables. cEDH is Commander, played to win. Register ahead on TopDeck. | ‹Six› dates at our own tables. cEDH is Commander, played to win. | 89 to 63 | Each date has "Register on TopDeck" |
 | Events, above the seat form | For nights with a fee or a seat count. Every other night, just come in. You pay at the counter. | For nights with a fee or a seat count. You pay at the counter. | 95 to 62 | Every other night says "Just come in" in the list, also with scripts off |
 
+## Last list (15c)
+
+These lines win over every older row for the same place. Letters are counted, not measured in Chrome.
+
+| Slot | Place | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| 1. A night was chosen and is not in the field yet | seat form, "Which night", in the field’s place | Pick a night | Getting your night | 30. This: 18 | Same form as "Getting the nights." True until the list is in, also when the night turns out not to be there |
+| The same, the list says it is not there, or the list failed and we do not know it | seat form | Pick a night below / That one is not taking seats here. ... | no change | as today | The field then says "Pick a night" again |
+| 6. A game with no night in the four live weeks | `product.js`, `.linked`, every set page of that game | (new) | **‹Pokemon› nights.** None in these four weeks. Tell us at the counter that you want one. | 94 in 2 lines. Longest: 85 | Bold and form as "Play Magic here." Events’ own words after it. List refused: no line |
+| 6. Before release, no night of that set | the same line | Play ‹Magic› here. ‹Draft, ...› | (no line) |  | The game has nights, but not for this set |
+| 6. Before release, a night of that set; after release | the same line | Play it here. ‹...› / Play ‹Magic› here. ‹...› | no change | 94 in 2 lines |  |
+| 8. The question | Shop’s form, above the lines | (new) | Which one? | 30. This: 10 | The head above it names the set |
+| 8. First answer, already chosen | the same select | (new) | Not sure yet | 30. This: 12 | Then the products by name, as on the set page |
+| 8. Our line, not sure | the lines box, read by the store | Hold one: ‹Magic›, ‹Star Trek› | Hold one: ‹Magic›, ‹Star Trek›, not sure which one | Up to 100 a line. The new part: 20 | The store sees that somebody has to ask. The game’s name as today |
+| 8. Our line, one chosen | the same | Hold one: ‹Star Trek Bundle› | no change | Up to 100 a line | As from a box on the set page. Head and answer name what was chosen, as they do there |
+| 8. Picture credits | foot of Shop | Product pictures: ... Riot Games, COVER Corp. / Bushiroad, ... | Product pictures: Wizards of the Coast, The Pokemon Company International, Bandai / ONE PIECE CARD GAME. Star Trek is a trademark of CBS Studios / Paramount. | wraps | Riot Games and COVER have no picture on Shop |
+| 10d. A day with two nights, read aloud | Home, the day’s one line, hidden end | . ‹Thursday, Jan 14›, all 2 nights on Events | . ‹Thursday, Jan 14›, both nights on Events | no limit | Three or more: all ‹3› nights on Events. Fewer than two: no change |
+
 ## Set pages: title, description, summary
 
 File: `src/lib/product.js` (`COPY`). The heading stays, and so does "Contents not announced yet". Titles hold 60 letters, descriptions 155; all fit. No line says we have a set, only when it came out, so none goes stale on release day. Facts: `src/data/product-contents.json` and `src/data/releases.json`; the four Nauctis decks: `docs/research/refresh-2026-12-21.md`.
