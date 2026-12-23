@@ -18,7 +18,8 @@
     if (!card) { t.skipTransition(); return; }
     card.style.viewTransitionName = 'card'; if (!come) return;
     const i = card.querySelector('img'), own = card;
-    if (!i?.complete) { t.types?.add('late'); if (i) t.waitUntil?.(new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 4000); })); } // its picture is on the way, and a drawing is not painted in the first frame: the card from the page before stands in for it
+    if (!i?.complete || i.className === 'pic') t.types?.add('late'); // its picture is on the way, and a drawing (a set's card has one behind its box too) is not painted in the first frame: the card from the page before stands in for it
+    if (i && !i.complete) t.waitUntil?.(new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 4000); }));
     t.ready.then(() => { const g = getComputedStyle(document.documentElement, '::view-transition-group(card)'); if (Math.abs(parseFloat(g.width) / parseFloat(g.height) * own.offsetHeight / own.offsetWidth - 1) > .05) t.types?.add('cut'); }, () => {}); // the other end has another shape
   };
   addEventListener('pageswap', (e) => name(e, e.activation));

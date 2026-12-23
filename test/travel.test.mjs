@@ -42,6 +42,7 @@ test('the seat form is in place before the card lands, but Back keeps its own pl
 test('late: the old card stands in for a picture on its way or a drawing; cut: only for an end of another shape', async () => {
   const come = async (img, size) => { const r = await page([card('own', [], { img })], { activation: push(SET), size }).fire('pagereveal'); return [r.types, r.waits]; };
   assert.deepEqual(await come({ complete: true }), ['', 0]); assert.deepEqual(await come({ complete: false }), ['late', 1]); assert.deepEqual(await come(null), ['late', 0]);
+  assert.deepEqual(await come({ complete: true, className: 'pic' }), ['late', 0], 'a box that is there already: the drawing behind it is not');
   assert.deepEqual(await come({ complete: true }, ['600px', '475px']), ['cut', 0]);
 });
 

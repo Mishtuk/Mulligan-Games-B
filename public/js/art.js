@@ -34,7 +34,7 @@ export function scene(events, n = 0) {
 }
 export function draw(svg, [[id]]) {
   const u = document.createElementNS(NS, 'use'); u.setAttribute('href', FILE + id); u.setAttribute('width', 340); u.setAttribute('height', 340);
-  svg.setAttribute('viewBox', '0 0 340 490'); svg.replaceChildren(rect(id), u);
+  svg.setAttribute('viewBox', '0 0 340 490'); svg.replaceChildren(u, rect(id)); // the floor last: it hides the drawing's foot, where every shape is cut a little differently
 }
 function rect(id) { const r = document.createElementNS(NS, 'rect'); r.setAttribute('y', 338); r.setAttribute('width', 340); r.setAttribute('height', 160); r.setAttribute('class', 'floor-' + (FLOOR[id] ?? 'k')); return r; }
 export function icon(id) { const s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); s.setAttribute('viewBox', '0 0 120 120'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', FILE + 'i-' + id); s.append(u); return s; }

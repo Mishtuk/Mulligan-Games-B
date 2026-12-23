@@ -101,7 +101,7 @@ Protest Strike has one weight. Never bold it, stretch it, track it out or set it
 | `s-` | 340 | full scene for a card with one suit |
 | `w-` | 362 by 497 | wear that lies over a card back: `w-nm w-lp w-mp w-hp w-dmg`; `--tear` is the colour behind a torn corner |
 
-Two more: `i-cal` (Add to calendar) and `o-longbox` (440 by 330, the tipped box on Sell). A game with more sets without a box has another drawing for each, named in `SCENE` in `js/cards.js`: `s-ship-b`, `s-mic-b`, or one large `o-` object on rays. That file is the one place for the ink and scene of a set, for the scripts and for the build.
+Two more: `i-cal` (Add to calendar) and `o-longbox` (440 by 330, the tipped box on Sell). A game with more sets without a box has another drawing for each, named in `SCENE` in `js/releases.js`: `s-ship-b`, `s-mic-b`, or one large `o-` object on rays. That file is the one place for the scene of a set (its ink is in `js/art.js`), for the scripts and for the build.
 
 A drawing nobody asks for is drawn by `tools/art.mjs` but not written (`UNUSED`), so the others keep their shape. `test/week.test.mjs` fails on a drawing without a user.
 
@@ -109,7 +109,7 @@ Titles pick the suit for Magic nights: crown Commander and cEDH, pack Draft and 
 
 A card shows one full scene, that of the first suit in `suitsOf`: a championship or cEDH, then a night with a fee, then the others, plain Commander last. So the crown is large only on a night that has nothing else. No suit is the empty table (`s-open`). A championship puts the crown on the cup (`s-crown-champ`, `s-coin-champ`). The second crown or pack night of a week takes the second drawing (`-b`). The small signs under the date still name every suit.
 
-The paper never cuts the scene: `fit()` in `js/cards.js` measures the free height and sets `--art`, the scale from the top right corner. Cards in the fan show it at full size. When the scene would be under two thirds, the day you hold up shows one large `o-` object instead (the lamp when nothing is on), cut by the edge and the paper.
+The paper never cuts the scene: `fit()` in `js/cards.js` measures the free height and sets `--art`, the scale from the top right corner. Cards in the fan show it at full size. When the scene would be under two thirds, the day you hold up shows one large `o-` object instead (the lamp when nothing is on), cut by the edge and the paper. The floor is drawn last, over the scene's foot, where every shape is cut a little differently.
 
 ### Make a new suit
 
@@ -129,43 +129,49 @@ The paper never cuts the scene: `fit()` in `js/cards.js` measures the free heigh
 |---|---|---|
 | tonight | `.night.up` | raised, paper up, title "Tonight" |
 | other day | `.night` | in the fan; date and suits show |
-| busy | `.n4`, `.n5` | the drawing gets smaller, text one step smaller, one link plus "+3 more tonight" to the day in the list |
+| busy | `.n3`, `.n4` | the drawing gets smaller and leaves at four, with day and date on one line. Four nights at most, then "+3 more tonight" to the day in the list. One link |
 | empty | `.n0` | lamp over a free table, "Free play" |
-| not known yet | `.off` | face down, built into the page (`Backs.astro`), day and date on a paper tag; read aloud "Monday, Dec 28, not turned over yet" |
-| closed | `.shut` | in the fan it is face down with a paper `.tag`; raised it is the sleeping cat on night ink |
+| not known yet | `.off` | face down, built into the page (`Backs.astro`), the day above its number on a paper tag; read aloud "Monday, Dec 28, not turned over yet" |
+| closed | `.shut` | in the fan it is face down with a paper `.tag`: day, number, "Closed" under each other, narrow enough that no neighbour covers the number; raised it is the sleeping cat on night ink |
 | no time | `.untimed` | comes last, "Time to be announced" |
 | cancelled | `.st-off` | name struck through, the word "Cancelled" stays |
 | full | `.st-full` | "Full" and "Join the waitlist" |
 | already on, or over | `.st-on`, `.st-past` | "On now" or "Started earlier", no link |
-| set with a box | `.boxcard.rays`, `.wide` or `.tall` by the box | the box in front of the deck's rays. See "The set's card" |
+| set with a box | `.boxcard.rays`, `.wide` or `.tall` by the box | the box in front of our drawing, or of rays when it is nearly square and would hide the drawing. See "The set's card" |
 | set without a box | `.nopic` | the scene of its game; with `.rays` one large object |
-| set without a box, on its own page | `.photo` | the publisher's picture fills the card, if there is one |
 | way to play | `.way` | name runs up the side on a plain strip |
 | championship | `.champ` | crown on cup, all dates on one card |
 
 `.night`, `.boxcard`, `.nopic`, `.champ` and the stage kinds are set by the scripts; those without a rule in the CSS are there as names to style from.
 
+**Words on a day card are 16px or more, in full ink.** The size is `max(em, 1rem)`, so a small card gets relatively larger words, not a larger card. Only the narrow full cards on Events (under 86rem) go down to 14px. Today's card on Home does not repeat the hours: they stand in the header and in tonight's line. "+2 more" stays.
+
+**A back is orange without its drawing.** `.back` and `.face` have `--g` as their own ground inside the black edge, so a card is a card while `art.svg` is on its way or does not come.
+
 The date never moves, whatever the night holds. Names take two lines at most on a card and full length in the list. Neighbouring cards never share an ink.
 
 ### The set's card
 
-One object wherever a set stands: a card in its game's ink with date and game mark, a hard paper shadow (`--cast`, right and down), and in front of it the box or on it our drawing. `js/cards.js` decides what is on it (`releaseKind`, `releaseArt`, `releaseInk`), `site.css` how it looks.
+One object wherever a set stands: a card in its game's ink with date and game mark, a hard paper shadow (`--cast`, right and down), and in front of it the box or on it our drawing. `js/releases.js` decides what is on it (`releaseKind`, `releaseArt`), `js/art.js` its ink (`releaseInk`), `site.css` how it looks.
 
 | Where | Made by | The box |
 |---|---|---|
 | Shop's shelf, the set's own page | `SetCard.astro` and `set-card.css`, built, no paper | stands on the card's lower edge and steps out of the frame to the right and below |
-| hand, Other sets, the stage's `.card-only` | `releaseCard`, with paper and words | stands on the paper, inside the frame |
+| the stage on Home | `releaseCard` without its paper, and `set-card.css` | the same |
+| hand, Other sets | `releaseCard`, with paper and words | stands on the paper, inside the frame |
 
+- **The same picture at both ends of a trip.** Shop, stage and own page show the same card with the same drawing and the same box. No card has a photo for a face: key art stands only in the stage's window. The own page names it in its credit.
+- **What is behind the box** follows the shape of its picture (`shape`): wide (over 1.5) or tall (under .8) leaves our drawing in sight, so the hat rises over Star Trek's bundle and the ship passes behind ST-37. A box that is nearly square has rays.
 - **Rays** in `--d` and `--l`, never `--g`: the page behind has that. Behind a tall box they start lower and reach the card's lower left corner. A plain corner of `--g` lies under date and mark, and neither the box nor a ray comes into it.
 - **The left edge of the card stays whole,** so the box never makes it another shape. Star Trek's box is as wide as the card allows: its shuttle looks past the left edge, low down.
-- **No box wider than in its publisher's file.** Star Trek 510px (`max-width` in `site.css`). A new picture: measure the box in the file, not the file.
+- **No box wider than in its publisher's file.** Star Trek 510px (`max-width` in `product.css` and `shop.css`; on the stage it never gets that wide). A new picture: measure the box in the file, not the file.
 - **No soft shadow, no blur, no floor.** A picture with ragged edges gets a `clip-path` by its `data-set`.
-- A scene without paper fills the whole card. Key art is on the own page and the stage only.
+- A scene without paper fills the whole card. It starts lower than under a paper, and the floor closes it.
 - It has to be the same thing at 90, 200 and 480px. Look at all three before you change a number.
 
 ### Held hand
 
-`.table` sets the fan: `--cw` card width, `--seat` size of held cards, `--step` degrees between them, `--shift` and `--dip`. `.hands-row` names the three hands as buttons, the current one with `aria-pressed`. `.mull` keeps its name and says what it deals next. Drag a thumb along the fan or use the arrow keys to look; tap or Enter to raise.
+`.table` sets the fan: `--cw` card width, `--seat` size of held cards, `--step` degrees between them, `--shift` and `--dip`. No day's number may lie under its neighbour, at 390, 768, 1024 and 1440: that is why `--seat` is .77 from 60rem and `--step` 2.6 from 40rem. Measure the corners before you change one. `.hands-row` names the three hands as buttons, the current one with `aria-pressed`. `.mull` keeps its name and says what it deals next. Drag a thumb along the fan or use the arrow keys to look; tap or Enter to raise.
 
 Until the live week is in, the fan of seven backs is placed by CSS alone (`.hand .off`), where `fan()` puts the cards later. A back cannot be picked up. The Mulligan works meanwhile.
 
@@ -197,10 +203,12 @@ One test decides the last column everywhere, `takesSeats` in `js/nights.js`: a s
 |---|---|---|
 | box in front of key art | `.both` | `image` and `product` |
 | box on ink | `.box` | `product` |
-| key art only | `.view` | `image` |
-| cut-paper card | `.card-only` | neither |
+| our card in front of key art | `.view` | `image` |
+| our card on ink | `.card-only` | neither |
 
-Naming an approved picture in the data is the whole change. Six sets at most: pictures first, then the nearest date. The rest go in `.later`, a dated list that leads to Shop. Every set has **Ask us to hold one**. Boxes stand on `.floor` with a contact shadow; they never float.
+Naming an approved picture in the data is the whole change. Six sets at most: pictures first, then the nearest date. The rest go in `.later`, a dated list that leads to Shop. Every set has **Ask us to hold one**. The set's own card stands in front of the window, and it is what travels to the set's page. That link is for the pointer: hidden from screen readers and off the Tab key, because "More" goes to the same page.
+
+`.window` is a cut in the sheet, never a card. The game's rays are always in it and the key art lies over them, so it is not empty while the picture is on its way. The crop is set by `data-set` in `home.css` where a face would be cut or stand behind the card: Legacy's cat looks past it.
 
 ## Buttons and links
 
@@ -216,7 +224,7 @@ Hover grows the slab a little, press shrinks it. Every target is 48px high; in l
 
 **Focus** is one ring in two lines, everywhere: 3px of `--bone` between two lines of `--ink`, 2px off the part, so one of them shows on any ground. One rule in `site.css` (`:root :focus-visible`) does it and outranks the pages; do not write another. A card you pick up has the ring round the card (`.pick`). What a script puts the focus on (`tabindex="-1"`) has none.
 
-Theme button `.theme`: bottom right, and on a phone the running text of a set's ledge and of Sell's three steps ends before its corner (`padding-right: calc(60px - var(--gut))`), away while scrolling down, back on scroll up, on keyboard focus and at the page end. It is never at rest on a control, a price (`.fee`, `.cost`) or a time, and reads its resting place from its own `bottom`. It looks when the page has loaded; a script that writes a line later calls `checkTheme()`.
+Theme button `.theme`: bottom right. Facts leave its corner free (`padding-right: calc(60px - var(--gut))`): a set's date, the sale line and `.check` beside "This week", and Sell's three steps. It goes away while scrolling down, back on scroll up, on keyboard focus and at the page end. It is never at rest on a control, a price, a time, a count, a date or the sale line: it tests its whole square, not five points of it, and goes away when one is under it. Running text may lie under it. It reads its resting place from its own `bottom`. It looks when the page has loaded; a script that writes a line later calls `checkTheme()`.
 
 ## Forms and messages
 
@@ -297,7 +305,7 @@ Anything that moves by itself has a visible Pause and stops on hover and focus. 
 
 - It goes straight from its old place and size to the new one, tips 5 degrees to the left and grows 6% on the way (`tip`, highest at 40%), and lands in .38s: quick off the hand, soft at the end (`cubic-bezier(.4,.1,.15,1)`). Its own tilt at both ends turns with it.
 - It is never stretched. Both ends are cards of 34 by 47.5, so as a rule nothing is cropped. An end of another shape crops it from the bottom up and lets go as it lands (type `cut`).
-- The new page's picture is on the way: the old card makes the trip (type `late`). It is never black or empty.
+- The new page's picture is on the way: the old card makes the trip (type `late`). It is never black or empty. A set's card always goes this way, also when its box is there already: the drawing behind it is painted a moment later than the page.
 - One name, `card`, given by `js/travel.js` and nothing else. The markup says only `data-card` on a card that leads somewhere, and `data-card="own"` on the one card a page is about.
 - On a phone `#seat` leaves room above it (`scroll-margin-top`), so the card that came along is in sight.
 
