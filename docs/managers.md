@@ -1,0 +1,57 @@
+# Running the website
+
+For everybody who works the counter. The steps are for a phone. A computer has the same words.
+
+- **Nobody gets an email from this website.** When people need to know something, write to them yourself.
+- **The website follows within about two minutes.** A page that was already open has to be loaded again.
+- **Most buttons leave an "Undo" behind,** until you leave the page. The ways back below work later too.
+
+**Sign in:** open the website's address with `/admin` behind it. Type your email, then the code that is sent to you.  
+**Sign out:** tap **Sign out** at the foot of any page. Do that on a phone that is not yours.
+
+## Cancel a night
+1. Tap **Events**, then the night, then **Cancel this night**.
+2. If people signed up, it asks first. Tap **Cancel this night** again. Then tap **Copy ... emails** and paste them into Bcc. **Copy a message** has the words for you.
+
+*Website:* the night stays, with the word Cancelled.
+*Undo:* open the night and tap **Bring this night back**.
+
+## Add a card
+1. Tap **Shop**, then **Add an item**.
+2. Pick **Single** and the game, and type the name. An empty price says "ask at the counter".
+3. Tap **Save and close**, or **Save and add another**.
+
+*Website:* the card is on the singles page.
+*Sold one?* Tap **−** beside it. At 0 a single leaves the website.
+*Undo:* tap the card's name, then **Take off the website**.
+
+## Close a day
+1. Tap **Events**, then **Hours**, then **Close or change a date**.
+2. Pick the date and tap **Closed**, or **Open at other times** for a short day. Tap **Save**.
+3. Did people sign up? Copy their emails, then tap **Close that day**.
+
+*Website:* the day says Closed, and that its nights are cancelled.
+*Undo:* under **Hours**, find the date and tap **Use usual hours**. Its nights come back too.
+*Holidays:* "Check first" means the hours of that day are not confirmed. Type them here and it goes.
+
+## Put up a sale
+1. Tap **Sales**, then **Add a sale**.
+2. Type the title and the details. Pick the first and the last day, then tap **Save**.
+
+*Website:* it comes on the first day and goes after the last. Home shows one sale at a time, the one that ends first. No price changes by itself.
+*Undo:* tap **Take off the website** under the sale.
+
+## Inbox
+Everything people send lands here, longest wait first. Look every day you are open: nothing rings.
+
+- **Put aside until...** is for a card you hold. Pick the day, tap **Put aside**, then write to the person. *Undo:* tap **Change the date**, empty it and tap **Put aside**.
+- **Take one off** stands beside a card you put aside. It counts one down on the website, so nobody else asks for it. Tap it once. *Undo:* tap **Undo**, or later **+** under **Shop**.
+- **"The website may still list this. Find it in Shop items"** means we could not match the card. Tap it and count down there.
+- **Mark done** when it is dealt with. *Undo:* open **Done** and tap **Mark not done**.
+- **Delete**, then **Delete for good**, removes the name and email too. *There is no undo.*
+
+## When something goes wrong
+- **Not saved:** the website has not changed, and what you typed is still there. Tap **Try again**. If in doubt, load the page again and look.
+- **May not have saved:** look at the list before you try again.
+- **Signed out:** tap **Reload** and sign in.
+- **Who did that?** Tap **Log**. It lists every change.

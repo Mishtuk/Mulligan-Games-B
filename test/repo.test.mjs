@@ -65,10 +65,10 @@ test('wrangler.jsonc has assets, D1 mulligan and the form rate limit', () => {
   for (const s of ['"ASSETS"', '"404-page"', '"/api/*"', '"database_name": "mulligan"', '"FORM_LIMIT"', '"src/worker.js"']) assert.ok(w.includes(s), s);
 });
 
-test('wrangler.jsonc: no local bypass, only the real domain answers, /admin always reaches the Worker, a daily job', () => {
+test('wrangler.jsonc: no local bypass, only the real domain answers, no kept log, /admin always reaches the Worker, a daily job', () => {
   const w = fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8');
   assert.doesNotMatch(w, /\bLOCAL\b/);
-  for (const s of ['"workers_dev": false', '"preview_urls": false', '"/admin", "/admin/*"', '"crons": [']) assert.ok(w.includes(s), s);
+  for (const s of ['"workers_dev": false', '"preview_urls": false', '"/admin", "/admin/*"', '"crons": [', '"observability": { "enabled": false }']) assert.ok(w.includes(s), s); // the last one: change Privacy first, it says the internet address is not saved
 });
 
 // The Worker, the seed and everything they import: no made-up rows, no HTML writing, and no value pasted into SQL.
