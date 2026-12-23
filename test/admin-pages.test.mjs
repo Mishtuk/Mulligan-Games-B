@@ -23,6 +23,13 @@ test('six pages, each with its own title and heading, none for search engines', 
   assert.doesNotMatch(fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8'), /admin/);
 });
 
+// 15c: ".coming { display: none }", written for the seat form, hid the managers' whole list of nights on a phone.
+test('no public style sheet hides something on the managers\' pages by a name both use', { skip }, () => {
+  const hides = ['site', 'shared', 'form'].flatMap((f) => [...fs.readFileSync(path.join(root, 'src/styles', f + '.css'), 'utf8').matchAll(/(?:^|[{}/])\s*\.([\w-]+)\s*\{\s*display:\s*none/gm)].map((m) => m[1]));
+  assert.ok(hides.includes('getting'), 'found ' + hides);
+  each((s, name) => { for (const c of hides) assert.doesNotMatch(s, new RegExp('class="(?:[^"]* )?' + c + '[ "]'), name + ' uses .' + c); });
+});
+
 test('nothing from the database, no email address, no demo and no sample rows in the live build', { skip }, () => {
   const titles = [...events.weekly, ...events.oneoffs].map((e) => e.title);
   each((s, name) => {
