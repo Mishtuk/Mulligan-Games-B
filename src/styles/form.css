@@ -1,0 +1,7 @@
+/* What a form is made of, on the public pages (shared.css) and the managers' (Admin.astro). Home has none, so it is not in site.css. */
+/* Forms, always on .paper: label above, help or error below. Messages are a slab of ink with a word first, never colour alone */
+.btn[aria-disabled="true"] { cursor: progress; color: var(--ink); } .btn[aria-disabled="true"]::before { background: var(--q); transform: none; } /* while it is sent */
+.field { display: grid; gap: .3rem; margin-top: 1.2rem; max-width: 30rem; } .field label { font-weight: 700; } .field small { font-size: 1rem; line-height: 1.35; color: var(--paper-dim); }
+.field :is(input, select, textarea) { width: 100%; min-height: 3.25rem; padding: .6rem .8rem; font: inherit; color: var(--on-paper); background: #fff; border: 2px solid var(--on-paper); border-radius: 0; } .field textarea { min-height: 8rem; resize: vertical; }
+.field.bad :is(input, select, textarea) { border-color: #a8240f; box-shadow: inset 0 0 0 1px #a8240f; } .field.bad small { color: #a8240f; font-weight: 700; }
+.msg { margin-top: 1.2rem; max-width: 34rem; padding: 1.1rem 1.4rem 1rem; line-height: 1.4; color: var(--ink); background: var(--g); clip-path: polygon(0 5%, 99.4% 0, 100% 95%, .8% 100%); } .msg b { display: block; font: 400 1.5rem/1.15 var(--display); } /* .ink-lime ok, .ink-red error, .ink-yellow waiting */

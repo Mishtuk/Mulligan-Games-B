@@ -5,7 +5,7 @@ import '../../styles/product.css';
 import SetCard from '../../components/SetCard.astro';
 import Templates from '../../components/Templates.astro';
 import { today } from '../../lib/listed.js';
-import { GAMES } from '../../lib/nights.js';
+import { GAMES, dateText, dayParts } from '../../lib/nights.js';
 import { D4, copyFor, productReleases, productsFor, releasesData, shortSet, splitLine } from '../../lib/product.js';
 import { isOut } from '../../lib/releases.js';
 import { INK, holdHref } from '../../lib/shop.js';
@@ -20,6 +20,7 @@ const credit = [r.image && r.credit, p && p.credit].filter(Boolean).sort((a, b) 
 // The box in the picture stands open. The name of the set is above, so a box goes by the rest of its name.
 const open = Math.max(0, boxes.findIndex((b) => p?.alt.includes(b.alt))), own = (b) => [name + ' ', name.split(':')[0] + ' '].reduce((s, lead) => (s.startsWith(lead) ? s.slice(lead.length) : s), b.name).replace(/([A-Z]{2})-(?=\d)/g, '$1‑'); // ST-37 stays on one line
 const kin = p && long === 'long' ? 0 : releasesData.filter((x) => x.gameId === r.gameId && x.id !== r.id && !x.product).length; // a set with a box is under Other sets; a long name and a box leave no room for others
+const next = releasesData.filter((x) => x.gameId === r.gameId && x.id !== r.id && !isOut(x.releaseDate, today)).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate))[0]; // product.js says it again for the day it is read; here so nothing jumps
 // How wide the picture is drawn (product.css, --cw; site.css, .cut-out). Key art fills the card's height; Volume Vortex is cropped to its top 1/1.6.
 const pic = r.image, k = pic && pic.width / pic.height * (r.id === 'hololive-volume-vortex' ? 1.6 : 1), shape = p && p.width / p.height;
 const sizes = p ? (shape > 1.5 ? '(min-width: 82rem) 510px, (min-width: 60rem) 39vw, (min-width: 36rem) 486px, 84vw' : shape < .8 ? '(min-width: 60rem) 19vw, (min-width: 36rem) 237px, 41vw' : '(min-width: 60rem) 34vw, (min-width: 36rem) 418px, 74vw') : pic && `(min-width: 107rem) ${Math.round(724 * k)}px, (min-width: 60rem) ${Math.round(42 * k)}vw, (min-width: 36rem) ${Math.round(512 * k)}px, ${Math.round(88 * k)}vw`;
@@ -33,7 +34,7 @@ const lines = (b) => b.lines.map((s) => ({ ...splitLine(s), soon: /not announced
     <div class="thing" aria-hidden={p ? undefined : 'true'}><SetCard r={r} own sizes={sizes} first /></div>
     <div class="ledge" id="ledge" tabindex="-1">
       <p class="date">{day}</p>
-      <div class="tell"><p class="line">{summary}</p>{!out && r.prereleaseDate && <p class="asks" data-soon>Prerelease here? Ask at the counter.</p>}{!out && !boxes.length && <p data-soon>{D4}</p>}<p class="next" hidden></p></div>
+      <div class="tell"><p class="line">{summary}</p>{!out && r.prereleaseDate && <p class="asks" data-soon>Prerelease here? Ask at the counter.</p>}{!out && !boxes.length && <p data-soon>{D4}</p>}<p class="next" hidden={!next}>{next && <Fragment>Next in {game}, {dateText(dayParts(next.releaseDate))}: <a href={`/shop/${next.id}/`}>{shortSet(next)}</a>.</Fragment>}</p></div>
       <div class="act"><a class="btn dark needs-js" href={holdHref(r.id)}>Ask us to hold one<span class="vh">, {name}</span></a><p class="shelf-line">You pay at the counter. Ask there what is on the shelf.</p></div>
       <p class="linked" hidden></p>
       {credit && <p class="credit">{credit}</p>}

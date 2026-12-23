@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import releases from '../src/data/releases.json' with { type: 'json' };
 import contents from '../src/data/product-contents.json' with { type: 'json' };
 import { boxLine, boxName, copyFor, D4, productReleases, productsFor, setsData, splitLine } from '../src/lib/product.js';
+import { zoned } from '../src/lib/hours.js';
+import { GAMES } from '../src/lib/nights.js';
 import { holdHref } from '../src/lib/shop.js';
 import { html, needsBuild, pages, ranOn } from './built.mjs';
 
@@ -69,10 +71,10 @@ test('a One Piece starter deck is a deck on every page and in a hold, never a pa
 });
 
 test('every set stands there as its card, scripts or not: its picture or drawing, its date, and the other sets of its game without a box', { skip }, () => {
-  let cards = 0;
+  let cards = 0; const day = zoned('America/New_York').date; // the day of the build, as listed.js has it
   for (const r of productReleases()) {
     const h = read(`shop/${r.id}/index.html`), thing = h.slice(h.indexOf('class="thing"'), h.indexOf('id="ledge"')), kin = releases.filter((x) => x.gameId === r.gameId && x.id !== r.id && !x.product).length;
-    assert.match(thing, /class="card [^>]*data-card="own"/, r.id); assert.equal(h.includes('id="kin-t"'), kin > 0 && !(r.product && copyFor(r).h1.length > 24), r.id + ': the ledge, not beside a box with a long name'); assert.equal(h.includes('>Prerelease here? Ask at the counter.</p>'), !!r.prereleaseDate && r.releaseDate > new Date().toISOString().slice(0, 10), r.id + ': there from the start, so nothing jumps'); assert.match(h, /class="next" hidden/); assert.match(h, /class="linked" hidden/);
+    assert.match(thing, /class="card [^>]*data-card="own"/, r.id); assert.equal(h.includes('id="kin-t"'), kin > 0 && !(r.product && copyFor(r).h1.length > 24), r.id + ': the ledge, not beside a box with a long name'); assert.equal(h.includes('>Prerelease here? Ask at the counter.</p>'), !!r.prereleaseDate && r.releaseDate > day, r.id + ': there from the start, so nothing jumps'); const soon = releases.filter((x) => x.gameId === r.gameId && x.id !== r.id && x.releaseDate > day).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate))[0]; assert.ok(h.includes(soon ? `<p class="next">Next in ${GAMES[r.gameId]}, ` : '<p class="next" hidden></p>') && (!soon || h.match(/class="next">([^\n]*?)<\/p>/)[1].includes(`href="/shop/${soon.id}/"`)), r.id + ': the next set too'); assert.match(h, /class="linked" hidden/);
     cards++;
     assert.match(thing, new RegExp('>' + Number(r.releaseDate.slice(8)) + '</b>'), r.id);
     const p = r.product ?? r.image; if (p) assert.ok(thing.includes(p.webp.at(-1)[0]), r.id); else assert.match(thing, /art\.svg#s-/, r.id);

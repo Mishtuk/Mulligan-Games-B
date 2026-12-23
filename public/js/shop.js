@@ -3,7 +3,7 @@ import { stock } from './api.js';
 import { el } from './cards.js';
 import { startForm } from './forms.js';
 import { HOLD, bones, go, itemRow, none, oneLine } from './items.js';
-import { dayParts } from './nights.js';
+import { dateText, dayParts } from './nights.js';
 import { isOut, shownReleases } from './releases.js';
 import { $, $$, fresh, read, today } from './shell.js';
 import { checkTheme } from './theme.js';
@@ -14,7 +14,7 @@ const GAMES = Object.fromEntries([...$('#f-game').options].slice(1).map((o) => [
 Object.assign($('.find'), { method: 'get', action: '/shop/singles/' }); // the preview takes both off every form
 
 /* ---------- shelves: what is out first, then what comes next. The cards are in the page as built ---------- */
-const say = (date) => { const d = dayParts(date); return d.mon + ' ' + d.dom; };
+const say = (date) => dateText(dayParts(date));
 for (const shelf of $$('.shelf')) {
   const list = shown.filter((r) => r.gameId === shelf.dataset.game && shelf.querySelector('[data-set="' + r.id + '"]')); shelf.hidden = !list.length;
   shelf.querySelector('.goods').replaceChildren(...list.map((r) => { const li = shelf.querySelector('[data-set="' + r.id + '"]');

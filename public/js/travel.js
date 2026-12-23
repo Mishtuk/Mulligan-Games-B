@@ -8,6 +8,7 @@
   const name = (e, a) => {
     if (card) card.style.viewTransitionName = ''; // here, not after the move: a page kept for Back sleeps before that would run
     card = null; const t = e.viewTransition; if (!t) return;
+    t.ready.catch(() => {}); // a move that is called off, here or by the browser, is no error
     const come = e.type === 'pagereveal', back = a?.navigationType === 'traverse' && a.entry.index < a.from?.index, url = (back ? a.from : a?.entry)?.url;
     if (come && !back && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }); // the browser goes there only after this render, and the card has to know its place now
     card = [...document.querySelectorAll('[data-card]')].find((n) => {

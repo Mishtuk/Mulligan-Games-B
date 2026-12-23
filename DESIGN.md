@@ -1,7 +1,7 @@
 # Mulligan Games design
 
 Cut paper on a dark table. Every night, set and championship is a printed card from one deck, and the visitor holds the hand.
-The finished examples are the pages in `src/pages/`. Tokens and shared parts are in `src/styles/site.css`, parts that several inner pages use are in `src/styles/shared.css`, and what belongs to one page is in `src/styles/<page>.css`. Scripts named `js/...` here are in `public/js/`. If this file and a page disagree, the page wins and this file gets fixed.
+The finished examples are the pages in `src/pages/`. Tokens and shared parts are in `src/styles/site.css`, parts that several inner pages use are in `src/styles/shared.css` (fields and messages in `form.css`, which the managers' pages load too), and what belongs to one page is in `src/styles/<page>.css`. Scripts named `js/...` here are in `public/js/`. If this file and a page disagree, the page wins and this file gets fixed.
 
 ## Four ideas to keep
 

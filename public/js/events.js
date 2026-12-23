@@ -135,8 +135,9 @@ function draw(...now) {
 const ours = builtIn(events, tz, at), asked = url.get('night') ?? '';
 // A line on Home leads to a day, also in a later week: that week is dealt before anybody looks. Not on Back, which has a place of its own.
 const day = performance.getEntriesByType('navigation')[0]?.type === 'navigate' && location.hash.match(/^#day-(\d{4}-\d\d-\d\d)$/)?.[1], ahead = day ? Math.floor((Date.parse(day) - Date.parse(today)) / 6048e5) : 0; if (NAMES[ahead]) wk = ahead;
+if (day) history.replaceState(null, '', location.pathname + location.search); // until toDay: or the browser goes there in the very frame in which the list gets its length
 draw(ours); if (asked) { drawNights(asked); $('#not-that').hidden = !!select.value || !/-\d{4}-\d\d-\d\d$/.test(asked); } // a weekly night that is over or not open: the message has its place at once, unseen until the live list is in
-const toDay = () => { const n = document.getElementById('day-' + day); if (n) { n.scrollIntoView({ behavior: 'instant' }); goTo(n); } }; if (location.hash.startsWith('#day-')) delete mine.dataset.card; if (day) requestAnimationFrame(() => setTimeout(toDay)); // once the list has its length on the screen, or the form below it counts as moved. Who came for a day brought no card for the form, so none goes back with them
+const toDay = () => { history.replaceState(null, '', '#day-' + day); const n = document.getElementById('day-' + day); if (n) { n.scrollIntoView({ behavior: 'instant' }); goTo(n); } }; if (day || location.hash.startsWith('#day-')) delete mine.dataset.card; if (day) requestAnimationFrame(() => setTimeout(toDay)); // once the list has its length on the screen, or the form below it counts as moved. Who came for a day brought no card for the form, so none goes back with them
 new ResizeObserver(fit).observe($('.deal')); // also when the letters have loaded
 fresh.then(({ ok, data }) => {
   const near = day && Math.abs(document.getElementById('day-' + day)?.getBoundingClientRect().top) < innerHeight / 2; // who came for one day and did not scroll on stays there; only now can it take the focus
