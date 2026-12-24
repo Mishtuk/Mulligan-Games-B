@@ -82,6 +82,8 @@ Protest Strike has one weight. Never bold it, stretch it, track it out or set it
 - Never put overflow clipping on `html`, `body` or `main`. Clip the part itself with `overflow-x: clip`.
 - Page order carries itself: the hand tucks behind the paper, the paper lies on the stage, and the stage is cut onto the table.
 
+- Home's first screen from 60rem is one column on one left edge: the slogan in two lines, tonight, the orange button after the last word under it (2rem), "Never played?", the three words, Mulligan. All its gaps follow the window's height, so Mulligan is whole from 1366 x 625 up (`tools/a11y-check.mjs`, 3e).
+
 ## Cut edges
 
 - Every edge is a `clip-path: polygon()` with one high point off centre and 2 to 3cqi of drop. No two neighbours share the same high point.
@@ -159,7 +161,7 @@ A new suit needs `i-name`, `o-name` and `s-name`. The owner likes the cut paper 
 
 **A back is paint, a face has its ink.** `.back` is CSS alone (D45): paper frame, seven orange rays on black, a paper middle under the blue logo. It is the one card without a black edge, so the pile and the closed days stand off the table; its focus ring is black between two light lines, the other way round than elsewhere. `.face` has `--g` as its own ground, so a card is a card while `art.svg` is on its way or does not come. The drawing `#back` is only for cards lying about (Home and Sell) and for the wear.
 
-**A tag is never the colour of what it lies on.** A date on a back is yellow; on the pile it is lime, like the slab that deals it. "Closed" is never green: green says "Open now".
+**A tag is never the colour of what it lies on.** A date on a back is yellow, with a straight left edge along the frame; on the pile it is lime, like the slab that deals it. "Closed" is never green: green says "Open now".
 
 The date never moves, whatever the night holds. Names take two lines at most on a card and full length in the list. Neighbouring cards never share an ink.
 
@@ -171,6 +173,7 @@ One object wherever a set stands: a card in its game's ink with date and game ma
 |---|---|---|
 | Shop's shelf, the set's own page | `SetCard.astro` and `set-card.css`, built, no paper | stands on the card's lower edge and steps out of the frame to the right and below |
 | the stage on Home | `releaseCard` without its paper, and `set-card.css` | the same |
+| beside Home's hand from 88rem (`.newest`): the newest set that is out and has a box. "Out now", its name, the whole card is the link. As wide as the room there and never as tall as the card in the hand, so it stays off the fan in a low window; gone while New and next is dealt, where the same card is the first | `releaseCard`, its paper cut to two lines | stands on the paper, a little larger than in the hand |
 | hand, Other sets | `releaseCard`, with paper and words | stands on the paper, inside the frame |
 
 - **The same picture at both ends of a trip.** Shop, stage and own page show the same card with the same drawing and the same box. No card has a photo for a face: key art stands only in the stage's window. The own page names it in its credit.
@@ -202,13 +205,13 @@ At very large text the hand becomes a plain column of cards, and one back stands
 
 One test decides the last column everywhere, `takesSeats` in `js/nights.js`: a seat count or a fee above $0. Such a night says "Hold a seat" (`.seat`), or "Join the waitlist" when full. A night with its own link says "Register on TopDeck" for topdeck.gg and "Register online" for any other host. Every other night says "Just come in" (`.word`), plain text and no link. A free table that is on leads the hero ("Commander Open Play is on now"), with the next start in the small line. A name over 34 letters goes last in that line ("On now: ..."), as a time does, because only the end is ever cut. Free means no fee, no sign-up and no lesson (`freeTable`). When a walk-in leads the hero the orange button is "Get directions". On any other night Home has it as a quiet link after tonight's second line.
 
-- Today is first and is the only large day (`.today`; `.tall` when it has four or more).
+- On Events today is first and is the only large day (`.today`; `.tall` when it has four or more). On Home it is a line like the other days (`.day-line`, "Today"), because the card in the hand has it in full, and New and next stands higher for it. On a usual closed day it has none, like them.
 - Closed days take one line. Two cancelled nights or more are one sentence there, on the card and in tonight's line: "All 3 nights are cancelled." ("Both nights are cancelled." for two). One night keeps its name.
 - No price in the data means no price on the page. The note under the list says to ask.
 - `.sale` is one line above the list and leaves no gap when there is none. On Shop it stands beside the heading from 60rem, where it moves nothing when it comes.
 - While the live week is on its way (4 seconds at most) the list keeps its height, unseen, and `#getting` says "Getting this week’s nights." Everything under it stays in sight. Tonight's line never waits. After that the live list shows, or the page's own list with `.check` ("Nights can change"). The holiday line is a second `.check` with `data-from` and `data-until`, beside "This week". It goes when every open day left in those dates has hours of its own.
 - **A date with its own hours** wins over the usual ones: header, hero, cards, list and table. Closed looks like any closed day; its title is "Closed" or "Closed today", because "Mondays we rest" is a habit. Other hours stand where the hours stand, and a night outside them says "Cancelled". In `.hours` such a row has its date in `small`; dates after the seven go in `.other-days` under it on Visit. `?case=days`.
-- Each kind of night has one plain line, `KINDS` in `js/nights.js`, shown at its first night of the week on Events and on Ways to play. On Home only the large day has them, so New and next stays high. A kind without a sure line has none. The store's own note stands above it, unchanged.
+- Each kind of night has one plain line, `KINDS` in `js/nights.js`, shown at its first night of the week on Events and on Ways to play. Home has none. A kind without a sure line has none. The store's own note stands above it, unchanged.
 - The calendar button is an icon at the right edge of every row. Its words are only read aloud.
 - In the three later weeks a date the store closed itself says "Closed" beside the date.
 - **A seat you just took** counts at once on card, list, form and Home. The tab keeps night, number and time for two minutes (`held` in sessionStorage), never a name or an email. The lower of that and the live number shows. A waitlist place changes nothing.
@@ -307,11 +310,14 @@ Credit line in `.credit` under every publisher picture. Real shop photos follow 
 |---|---|---|
 | card rises or sits down | .75s spring | instant |
 | paper slides up on a card | .45s | instant |
-| mulligan: gather, cut, deal | about 2.6s; a press during it is dealt next | new hand at once |
+| one of the three words above the hand: gather, deal | about .8s; the line under the word moves at once | new hand at once |
+| Mulligan: gather, one riffle, deal | about 1.8s | new hand at once |
+| a press during a deal: another hand, or a card of the new one | ends it; the last choice is dealt, without a riffle | |
 | Home and Events: backs turn when the week is in | .5s and .55s spring, once | instant |
 | stage changes set and ink | .5s and .9s fade; the old words are gone (.15s) before the new ones come (after .3s) | instant, by hand only |
 | stage turns by itself | every 8s while seen | never, and no Pause button |
 | button hover | .18s | none |
+| quiet link or small button (`site.css`, Quiet links; `.tick` and `.cal` in `shared.css`, the wear guide's line in `sell.css`): thicker line, tint or ring on hover and focus, 2px down on a press | .15s | line and colour only |
 | card comes up | .28s, `--spring` | a line round it |
 | Events: a filter turns the other days face down | .55s spring | instant |
 | Seat form: the picked night turns over | .7s spring | instant |

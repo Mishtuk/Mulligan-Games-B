@@ -6,7 +6,7 @@ import Templates from '../components/Templates.astro';
 import Week from '../components/Week.astro';
 import store from '../data/store.json';
 import { DAYS, hoursText } from '../lib/hours.js';
-import { shortDay, today, week } from '../lib/listed.js';
+import { eventsData, shortDay, today, week } from '../lib/listed.js';
 import { productReleases } from '../lib/product.js';
 import { isStale } from '../lib/releases.js';
 import { productHref } from '../lib/shop.js';
@@ -31,12 +31,13 @@ const releasesData = releases.map(({ id, name, gameId, tab, headline, line, asid
       <section class="hand-wrap" data-title="This week" data-now aria-label="This week"><ol class="hand"><Backs /></ol></section>
       <section class="hand-wrap" data-title="New and next" aria-label="New and next"><ol class="hand"></ol></section>
       <section class="hand-wrap" data-title="Ways to play" aria-label="Ways to play"><ol class="hand"></ol></section>
+      <ul class="newest"></ul>
     </div>
     <div class="redraw needs-js"><button class="mull" type="button"><b>Mulligan</b> <small>See New and next</small></button><p>Don’t like your hand? Mulligans are free here.</p><p class="vh" role="status"></p></div>
   </section>
 
   <section class="sheet week-sheet" aria-labelledby="week-h"><div class="paper">
-    <Week>No fee listed? Ask at the counter. EDH and Commander are the same game. <a class="all" href="/events/">All events</a></Week>
+    <Week>EDH and Commander are the same game. <a class="all" href="/events/">All events</a></Week>
   </div></section>
 
   <section class="stage" id="new" aria-labelledby="new-h">
@@ -69,9 +70,10 @@ const releasesData = releases.map(({ id, name, gameId, tab, headline, line, asid
   </section>
 
 <Fragment slot="end">
-<Templates />
+<Templates card />
 <template id="set-t"><article class="set" role="tabpanel"><div class="floor"></div><div class="window"><img alt="" decoding="async"><svg aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg></div><a class="stand" tabindex="-1"></a>
   <div class="words"><p class="date"></p><h3></h3><p class="line"></p><p class="aside"></p><p class="acts"><a class="btn dark">Ask us to hold one</a> <a class="more">More</a></p><p class="credit"></p></div></article></template>
+<script type="application/json" id="events-data" is:inline set:html={jsonBlock(eventsData)}></script>
 <script type="application/json" id="releases-data" is:inline set:html={jsonBlock(releasesData)}></script>
 </Fragment>
 </Base>
