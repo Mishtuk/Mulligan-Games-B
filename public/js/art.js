@@ -14,8 +14,10 @@ export const suitOfGame = (g) => GAMES[g] ?? 'fan';
 export const SUITS = { crown: 'Commander', pack: 'Draft', banner: 'Standard', coin: 'Pauper', glass: 'Premodern', book: 'Academy', head: 'Legacy', hat: 'Magic', beast: 'Pokemon', ship: 'One Piece', rift: 'Riftbound', mic: 'Hololive', die: 'Tabletop', d20: 'D&D', fan: 'Other' };
 // First ink nobody next to it is using; then its second; then any that is free.
 export const inkFor = (suit, taken = []) => [...INKS[suit], 'orange', 'blue', 'lime', 'yellow', 'red', 'jade'].find((k) => !taken.includes(k));
-const gameInk = { magic: ['blue', 'orange'], pokemon: ['yellow', 'jade'], 'one-piece': ['red', 'yellow'], riftbound: ['lime', 'jade'], hololive: ['lime', 'blue'] };
-export const releaseInk = (r, left) => (gameInk[r.gameId] ?? ['jade', 'lime']).find((k) => k !== left);
+// The ground a game's sets stand on; Shop's shelves in this order. A set's card has another ink, or it looks like an empty frame.
+export const INK = { magic: 'blue', pokemon: 'yellow', 'one-piece': 'red', riftbound: 'lime', hololive: 'orange' }, gameInk = (g) => INK[g] ?? 'jade';
+const CARDS = { magic: 'orange', pokemon: 'red', 'one-piece': 'yellow', riftbound: 'blue', 'mtg-star-trek': 'night', 'mtg-nauctis': 'jade' };
+export const releaseInk = (r) => CARDS[r.id] ?? CARDS[r.gameId] ?? 'lime';
 // The suits on a night, the rarest first: a championship or cEDH, a fee, the others, plain Commander.
 export function suitsOf(events) {
   const rank = (e) => (/championship|cedh/i.test(e.title) ? 0 : suitOf(e) === 'crown' ? 3 : e.fee_cents > 0 ? 1 : 2);

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340" overflow="visible">
-<path fill="var(--d)" d="M-260 -4H344V344H-260z"/>
+<path fill="var(--d)" d="M-700 -4H344V344H-700z"/>
 <path fill="var(--l)" d="M142 78H250L336 316 296 329 104 331 56 318z"/>
 <path fill="var(--k)" d="M193 -4H199V20H193z"/>
 <path fill="var(--p)" d="M174 76H218L212 90H180z"/>
@@ -27,5 +27,5 @@
 <path fill="var(--k)" d="M237 179H270V183H237zM237 187H270V191H237z"/>
 <path fill="var(--k)" d="M118 196H276V210H252V318H240V210H154V318H142V210H118z"/>
 <path fill="var(--n)" d="M118 196H276V201H118z"/>
-<path fill="var(--d)" d="M-260 338H344V500H-260z"/>
+<path fill="var(--d)" d="M-700 338H344V500H-700z"/>
 </svg>

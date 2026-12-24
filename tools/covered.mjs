@@ -7,6 +7,7 @@ const TIGHT = [320, 700, 768, 1024, 1200, 1280, 1440, 3440]; // Home and Events 
 // And what stands there only after a press or with larger text: the other two hands with their last card up (the first, longest name is then far out in the fan), another week, the slab beside the pile. [page, width, script, what to look at]
 const HAND = (n) => `document.querySelectorAll('.hands-row button')[${n}].click(); [...document.querySelectorAll('[data-now] .pick')].at(-1).click()`, TEXT = (n) => `document.documentElement.style.fontSize = '${n}%'`;
 const PRESSED = [...[390, 768, 1366].flatMap((w) => [1, 2].map((n) => ['/', w, HAND(n), '.hands'])), ...[390, 1024, 1920].map((w) => ['/events/', w, "document.querySelector('.draw .mull').click()", '.deal']), ...[150, 200].map((n) => ['/events/', 390, TEXT(n), '.draw'])];
+const DAYS = [1, 2, 3, 4, 5, 6].flatMap((day) => [1024, 1280].map((w) => ['/', w, 900, true, , , day])); // Home's fan on the other days of the week: where Monday, Tuesday and Wednesday lie decides whether a word fits
 
 // Runs in the page. A word is a text, or the logo on a card's back. Not counted: the sun button (it moves away by itself, 1i), what a hidden overflow cuts,
 // the side of a card that lies face down, and on a card held in the fan everything but its date and its tag: the next card lies on the rest by design.
@@ -31,13 +32,14 @@ function look() {
 }
 
 export async function covered(b, base) {
-  const jobs = [...SIZES.flatMap((s) => PAGES.map((p) => [p, ...s])), ...TIGHT.flatMap((w) => ['/', '/events/'].map((p) => [p, w, 900, true])), ...PRESSED.map(([p, w, js, at]) => [p, w, 900, true, js, at])], bad = [];
-  const one = async ([p, w, h, first, js, at]) => {
-    const t = await b.page({ w, h, reduce: true }), found = new Set(); let n = 0; await t.go(base + p);
+  const jobs = [...SIZES.flatMap((s) => PAGES.map((p) => [p, ...s])), ...TIGHT.flatMap((w) => ['/', '/events/'].map((p) => [p, w, 900, true])), ...PRESSED.map(([p, w, js, at]) => [p, w, 900, true, js, at]), ...DAYS], bad = [];
+  const one = async ([p, w, h, first, js, at, day]) => {
+    const t = await b.page({ w, h, reduce: true }), found = new Set(); let n = 0;
+    if (day) await t.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `{ const R = Date, by = ${day * 864e5}; Date = class extends R { constructor(...a) { super(...(a.length ? a : [R.now() + by])); } static now() { return R.now() + by; } }; }` }); await t.go(base + p);
     for (let i = 0; i < 100 && !await t.ev(`!('wait' in document.documentElement.dataset) && !document.querySelector('.bones') && document.fonts.status === 'loaded'`); i++) await sleep(50);
     await sleep(300); let from = 0; if (js) { await t.ev(js + '; 0'); await sleep(700); from = await t.ev(`document.querySelector('${at}').scrollIntoView({ block: 'center', behavior: 'instant' }); scrollY`); }
     for (let y = from, end; ; y += h * .66) { await t.ev(`scrollTo({ top: ${y}, behavior: 'instant' })`); await sleep(60); const r = await t.ev(`(${look})()`); n += r.n; r.out.forEach((x) => found.add(x)); end = await t.ev('document.documentElement.scrollHeight'); if (first || y + h >= end) break; }
-    if (n < 10) found.add('only ' + n + ' words seen'); if (found.size) bad.push(`${p} ${w} x ${h}${js ? ', after ' + js : ''}: ${[...found].join('; ')}`); await t.close();
+    if (n < 10) found.add('only ' + n + ' words seen'); if (found.size) bad.push(`${p} ${w} x ${h}${js ? ', after ' + js : ''}${day ? ', in ' + day + ' days' : ''}: ${[...found].join('; ')}`); await t.close();
   };
   await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift()); ) await one(j); }));
   return bad;

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340" overflow="visible">
 <path fill="var(--b)" d="M132 48 270 50 291 86 301 126 293 168 272 206 126 206 107 166 99 124 109 84z"/>
-<path fill="var(--l)" d="M-260 210 0 196 90 172 190 198 344 160V344H-260z"/>
-<path fill="var(--d)" d="M-260 262 0 252 110 212 230 236 344 216V344H-260z"/>
-<path fill="var(--k)" d="M-260 344V322L0 322 70 276 92 240H308L322 266 344 276V344z"/>
+<path fill="var(--l)" d="M-700 210 0 196 90 172 190 198 344 160V344H-700z"/>
+<path fill="var(--d)" d="M-700 262 0 252 110 212 230 236 344 216V344H-700z"/>
+<path fill="var(--k)" d="M-700 344V322L0 322 70 276 92 240H308L322 266 344 276V344z"/>
 <path fill="var(--n)" d="M100 226H302L315 254H84z"/>
 <g transform="translate(85 19) scale(1.150)">
 <path fill="var(--k)" d="M32 24 42 24 42 176 32 176zM158 24 168 24 168 176 158 176z"/>
@@ -13,5 +13,5 @@
 <path fill="var(--n)" d="M136 9 174 9 175 32 138 32z"/>
 <path fill="var(--a)" d="M100 12 108 20 100 28 92 20zM100 172 108 180 100 188 92 180z"/>
 </g>
-<path fill="var(--k)" d="M-260 338H344V500H-260z"/>
+<path fill="var(--k)" d="M-700 338H344V500H-700z"/>
 </svg>

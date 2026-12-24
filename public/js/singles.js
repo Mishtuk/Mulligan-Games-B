@@ -1,6 +1,6 @@
 // Singles: the whole list comes once and is searched here, in the page. The cards you pick stand in your hand and go to Shop's form together. The hand is stored nowhere.
 import { stock } from './api.js';
-import { icon, releaseInk, suitOfGame } from './art.js';
+import { gameInk, icon, suitOfGame } from './art.js';
 import { el, link } from './cards.js';
 import { WEAR, askHref, bones, go, left, none, oneLine, price } from './items.js';
 import { $, $$ } from './shell.js';
@@ -25,7 +25,7 @@ function want(name) { const f = el('form'), b = el('button', 'btn dark', name ? 
 
 /* ---------- the hand: the last card stands there whole, the row it came from lies open on a phone ---------- */
 const mine = $('#mine'), fan = $('.fan'), start = $('.start'), ask = $('.ask'), hand = []; let open = null;
-const copy = (id) => $(id).content.cloneNode(true), inkOf = (i) => releaseInk({ gameId: i.game }, '');
+const copy = (id) => $(id).content.cloneNode(true), inkOf = (i) => gameInk(i.game);
 function tell(n, text) { if (text) n.textContent = text; else n.remove(); }
 function cost(n, i) { n.textContent = price(i); n.classList.toggle('words', !i.price_cents); }
 function facts(i, inRow) {

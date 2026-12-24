@@ -16,14 +16,15 @@ html:not(.js) .stage { display: none !important; }
 .hand .card.up { z-index: 0; --over: 0; --rise: -1.4em; --lean: var(--r, 0deg); transform-style: flat; perspective: 1700px; } /* the hand is nearer to you than the card you put down. Flat: tipped in one space with its own frame, its lower half sank behind that and no link took a press */
 .hand .card.up .pick, .hand .art { pointer-events: none; }
 .hand .card:not(.up) .txt { transform: translateY(104%); } .hand .card:not(.up) .txt a { visibility: hidden; }
-.hand .card.thumb { --lift: -7em; } .hand .card:not(.up) .idx { left: .6em; } /* clear of the next card's edge */
+.hand .card.thumb { --lift: -7em; } .hand .card:not(.up) .idx { left: .6em; } /* clear of the next card's edge */ .hand .tag { left: 0; padding: .9em .3em .7em .5em; } .hand :is(.tag b, .night:not(.up) h3) { font-size: 3.7em; }
+.up.rays:not(.boxcard) .art > :last-child { transform: translateY(-70px); } /* the large object looks out over the paper with its whole head */
 .hand .shut:not(.up) .back > img { visibility: hidden; } /* in the fan the next card would cut the logo in two */
 .hand .card.live .turn { transition: transform .12s linear, var(--popping); } .hand .card.live .sheen { opacity: 1; }
 /* Ways to play: the name runs down the side, where a rank would be, before its sign: the sign may go under the table's edge, a name never */
 .way .idx::before { top: -1.6em; width: 6em; height: 34em; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); } .way .top { display: none; } .way .idx { top: .5em; display: flex; flex-direction: column; gap: 1em; width: auto; } .way .pips { margin: 0; display: block; }
 .way .idx h3 { writing-mode: vertical-rl; font-size: max(3em, 1rem / var(--seat, 1)); line-height: 1; white-space: nowrap; } .way.up .idx h3 { position: absolute; clip-path: inset(50%); } .way.up .idx::before { height: 9em; } /* raised, the paper says the name */
 @container page (max-width: 59.99rem) { .hand-wrap:has(.way) { --step: 1.5; --dip: -.02; } } /* flat, so the longest name stands clear of the slab */
-@container page (max-width: 24.5rem) { .hand .tag { padding-bottom: .2em; } .hand .tag span { writing-mode: vertical-rl; } } /* the strip is narrower than "Closed" */
+@container page (max-width: 24.5rem) or ((min-width: 60rem) and (max-width: 70rem)) { .hand .tag { padding-bottom: .2em; } .hand .tag span { writing-mode: vertical-rl; } } /* the strip is narrower than "Closed" */
 /* very large text: the hand becomes a list */
 @container page (max-width: 19rem) {
   .hand { height: auto; perspective: none; display: grid; gap: 1rem; padding: 0 var(--gut) 1rem; }

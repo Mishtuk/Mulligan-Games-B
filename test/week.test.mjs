@@ -37,7 +37,53 @@ test('every drawing a card can ask for is in art.svg, and no two nights in a row
   for (const id of [...ids, 's-crown-b', 's-crown-champ', 's-coin-champ', 's-pack-b', 's-open']) assert.ok(svg.includes('id="' + id + '"'), id);
 });
 
+test('a ground reaches the card\'s left edge when a full day on Events shows the scene at half its size', () => {
+  for (const f of fs.readdirSync(path.join(root, 'design/art')).filter((f) => f.startsWith('s-'))) for (const [d, x] of read('design/art/' + f).matchAll(/"M(-\d{3}) [^"]*\b344\b[^"]*"/g)) { assert.ok(+x <= -700, f + ' starts at ' + x); assert.doesNotMatch(d, /H-(?!700z)/, f + ' ends short'); }
+});
+
 test('art.svg is what design/art holds', () => assert.equal(read('public/img/art.svg'), joined(), 'run node tools/art.mjs'));
+
+test('a card that lies about is the card in CSS: paper frame and middle, no blue; nothing cuts a scene but its card', () => {
+  const css = read('src/styles/site.css'), back = read('design/art/back.svg'); assert.doesNotMatch(back, /7cc3ea/); assert.match(back, /fill="#f4eee0"/); assert.match(css, /\.loose:not\(\[class\*=ink\]\) \{ border-color: var\(--bone\); \}/);
+  for (const f of ['sell/index', 'shop/singles']) assert.match(read('src/pages/' + f + '.astro'), /<rect [^>]*fill="#f4eee0"[^>]*\/><use href="\/img\/art\.svg#back"/, f);
+  assert.match(css.match(/^\.art \{[^}]*\}/m)[0], /overflow: visible/); assert.doesNotMatch(css.match(/^\.art \{[^}]*\}/m)[0], /clip-path/);
+});
+
+test('fit: with little room a day shows its large object whole and right of its date, else the scene keeps clear of the date', async () => {
+  const { fit } = await import('../public/js/cards.js'), was = globalThis.document;
+  const run = (h, right, hand) => { const at = {}, set = {}, use = { getAttribute: () => '/img/art.svg#s-coin', setAttribute: (k, v) => { at.use = v; } }, art = { firstChild: use, setAttribute: (k, v) => { at.box = [v].flat().join().split(/[ ,]+/).map(Number); } }, parts = { '.txt': { offsetTop: h * 300, offsetWidth: 300, offsetHeight: 200 }, '.art': art, '.idx': { offsetLeft: 10, offsetWidth: right * 300 - 10 } };
+    globalThis.document = { querySelectorAll: () => [{ querySelector: (s) => parts[s], matches: (s) => (hand.call ? hand(s) : hand), style: { setProperty: (k, v) => { set[k] = v; } } }] }; try { fit(); } finally { globalThis.document = was; } return { ...at, k: +set['--art'] }; };
+  for (const [h, right] of [[.5, .5], [.4, .3], [.6, .55]]) { const { use, box: [x, y, w] } = run(h, right, true), z = w / 340; assert.equal(use, '/img/art.svg#o-coin'); assert.ok(x + w >= 340, 'whole on the right'); assert.ok(-x / w >= right, 'right of the date'); assert.ok((340 - y) / w <= h + .05, 'above the paper'); assert.ok((340 - y) / w >= h, 'it lies on the paper, not in the air'); }
+  // Events keeps the scenes, or two draft nights show the same pack; a raised set card in Home's hand is measured too
+  globalThis.document = { querySelectorAll: (s) => { globalThis.asked = s; return []; } }; try { fit(); } finally { globalThis.document = was; } assert.match(globalThis.asked, /\.up\.nopic:not\(\.rays\)/); delete globalThis.asked;
+  assert.equal(run(.42, .5, (s) => s.includes('.deal')).use, '/img/art.svg#s-coin', 'a small scene on Events');
+  const small = run(.8, .5, false); assert.equal(small.use, '/img/art.svg#s-coin'); assert.ok(1 - small.k >= .3, 'smaller beside a date on one line');
+  assert.equal(run(.95, .25, false).k, 1);
+});
+
+test('the date and its signs have a place of their own, and a moved scene still reaches the card\'s edge', () => {
+  const site = read('src/styles/site.css'), events = read('src/styles/events.css'), shop = read('src/styles/shop.css'), set = read('src/styles/set-card.css');
+  assert.match(site, /\.idx \.big \{[^}]*margin: 0/, 'the page\'s own .big has a margin that pushed the sign into the drawing');
+  assert.doesNotMatch(shop, /\.pitch p \{/, 'the held card stands in .pitch, and its date is a p'); assert.doesNotMatch(shop, /\.idx::before/, 'one corner for a set\'s card wherever it stands, or Shop and the set\'s page show two pictures');
+  for (const part of [/\.titles \.idx \{ display: flex/, /\.deal \.idx:has\(\.pips\) \{ display: flex/]) assert.match(events, part, 'signs beside the date, above the ground of a small scene');
+  for (const [css, re] of [[site, /\.tall \.art > \* \{ transform: translateX\((-?[\d.]+)px\) scale\(([\d.]+)\)/], [set, /transform: scale\(([\d.]+)\) translate\((-?[\d.]+)px/]]) { const [, a, b] = css.match(re).map(Number), [x, k] = b > 0 ? [344 * b + a, b] : [(344 + b) * a, a]; assert.ok(x >= 340 && k < 1.4, 'grounds end at 344, the card at 340: ' + x); }
+  assert.match(read('design/art/s-crown.svg'), /M-700 316H86V264H64V250H344V344H-700z/, 'the table runs out of the picture');
+});
+
+test('a championship with one date is a tall card: full drawing, sign under the date; its scene grows with the width of the card and runs down behind the paper', () => {
+  const events = read('src/styles/events.css'), wide = events.slice(events.indexOf('(min-width: 48rem)')); assert.match(wide, /\.titles \.n1 \.txt \{ margin-top: 23em; \}/); assert.match(wide, /\.titles \.n1 \.idx \{ display: block; \}/);
+  assert.match(read('src/styles/site.css'), /\.spread \.art \{ height: auto; /, 'a taller card must not cut the cup at the sides'); assert.doesNotMatch(read('design/art/s-head.svg'), /-700|34[04]z/, 'no floor cuts the man at the waist'); assert.match(read('public/js/cards.js'), /'champ n' \+ Math\.min\(list\.length, 4\)/, 'as many dates as the card shows'); assert.match(read('design/art/s-head.svg'), /"M66 500 .* 344 500z"/);
+});
+
+test('no star of s-planet looks out over the box in front of it', () => {
+  const [, d] = read('design/art/s-planet.svg').match(/fill="var\(--p\)" d="(M204 15[^"]*)"/); for (const [, x, y] of d.matchAll(/M(\d+) (\d+)/g)) assert.ok(+y < 60 || +x < 110, 'star at ' + x + ' ' + y);
+});
+
+test('a black ground meets the black frame without a line of ink, and a phone\'s first tile shows its drawing whole beside three signs', () => {
+  const set = read('src/styles/set-card.css'), events = read('src/styles/events.css'); assert.match(set, /\.nopic[^{]*\.face[^{]*\{ background: linear-gradient\(var\(--g\) 75%, var\(--stock\) 0\) padding-box; \}/); assert.match(set, /\.nopic[^{]*\.art \{[^}]*opacity: \.999/);
+  const [, w, right] = events.match(/\.deal \.card:first-child \.art \{ width: ([\d.]+)em; left: auto; right: -([\d.]+)em; height: auto; \}/).map(Number), tile = 6.6 / .4375 - 1.4; // in em: how high the tile is inside its frame
+  assert.ok(228 / 340 * w < tile, 'the foot of the hourglass is above the edge'); assert.ok(286 / 340 * w - right < w, 'and its right post inside it'); assert.match(events, /\.deal \.pips svg, [^{]*\{ width: min\(2\.7em, 4\.7cqi\)/, 'three signs fit a tile at 360');
+});
 
 test('art.svg holds only drawings somebody asks for', () => {
   const files = ['public/js', 'src'].flatMap((d) => walk(path.join(root, d))).filter((f) => /\.(?:js|astro)$/.test(f)).map((f) => fs.readFileSync(f, 'utf8').replace(/(^|\s)\/\/ .*$/gm, '')).join('\n'), used = new Set([...files.matchAll(/(?<=#|')(?:back|[iosgw]-[a-z\d-]+)\b/g)].map((m) => m[0])), all = [...read('public/img/art.svg').matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);

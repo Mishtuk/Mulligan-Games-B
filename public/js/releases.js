@@ -21,7 +21,7 @@ const SCENE = { 'mtg-star-trek': 's-planet', 'one-piece-st37-38': 's-decks', 'on
 export const RAYS = '43 59 272 392', OBJECT = { x: 58, y: 138, width: 290, height: 290 }, releaseArt = (r) => (r.product && !shape(r.product) ? 'g-rays' : SCENE[r.id] ?? (/sunken|deep|sea|ocean|tide/i.test(r.name) ? 's-deep' : 's-' + suitOfGame(r.gameId)));
 export const releaseKind = (r, p = r.product) => (p ? ('boxcard ' + shape(p)).trim() : 'nopic') + (releaseArt(r)[0] === 's' ? '' : ' rays');
 export const holdLink = (r, a = el('a', 'seat')) => { a.href = '/shop/?hold=' + encodeURIComponent(r.id) + '#hold-' + encodeURIComponent(r.id); a.replaceChildren('Ask us to hold one', el('span', 'vh', ', ' + r.name)); return a; };
-export function releaseCard(r, today, _, pick = true) { // always in its game's ink; the callers still send one
+export function releaseCard(r, today, _, pick = true) { // the callers still send an ink; releaseInk decides
   const { mon, dom } = dayParts(r.releaseDate), out = isOut(r.releaseDate, today), art = releaseArt(r), p = r.product;
   const c = card({ cls: releaseKind(r), ink: releaseInk(r), top: mon, big: dom, suits: [suitOfGame(r.gameId)], art: [[art[0] === 's' ? art : 'g-rays']], lead: r.headline, note: (out ? 'Out now. ' : 'Out ' + dateText(dayParts(r.releaseDate)) + '. ') + r.line,
     foot: holdLink(r), pick: pick && 'Pick up ' + r.name + ', ' + (out ? 'out now' : dateText(dayParts(r.releaseDate))) });
