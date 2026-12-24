@@ -36,6 +36,12 @@ function look(rows = [.35, .65], what = '*') { // what: only this counts as lyin
   return { n, out };
 }
 
+// Events: 16 pixels between the pile and the cards under it, its lower sheets included (1.54em), and on a phone between the card at the seat form and the words beside it.
+const APART = `(() => { const box = (e) => e.getBoundingClientRect(), pile = document.querySelector('.deck .back'), p = box(pile), out = [], far = (what, by) => { if (by < 16) out.push(what + ' only ' + Math.round(by) + 'px'); };
+  if (innerWidth > 1230) far('pile to cards', Math.min(...[...document.querySelectorAll('.deal .turn')].map(box).filter((c) => c.right > p.left).map((c) => c.top)) - p.bottom - 1.54 * parseFloat(getComputedStyle(pile).fontSize));
+  if (innerWidth < 960) { const c = box(document.querySelector('.your-night .turn')); for (const s of ['.seat-slip h2', '.lede']) { const r = document.createRange(); r.selectNodeContents(document.querySelector(s)); for (const q of r.getClientRects()) if (q.top < c.bottom + 16) far('card to ' + s, c.left - q.right); } }
+  return out; })()`;
+
 export async function covered(b, base) {
   const jobs = [...SIZES.flatMap((s) => PAGES.map((p) => [p, ...s])), ...TIGHT.flatMap((w) => ['/', '/events/'].map((p) => [p, w, 900, true])), ...PRESSED.map(([p, w, js, at]) => [p, w, 900, true, js, at]), ...DAYS, ...POINTED], bad = [];
   const one = async ([p, w, h, first, js, at, by, mouse]) => {
@@ -57,6 +63,7 @@ export async function covered(b, base) {
           const [x, y] = await t.ev(`(() => { const c = ${card}, r = c.querySelector(c.matches('.shut') ? '.tag b' : 'h3').getBoundingClientRect(); return [r.left + r.width / 2, Math.min(r.top + r.height / 2, innerHeight - 4)]; })()`); await t.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + k % 2, y }); await sleep(20);
           up = await t.ev(`(() => { const c = ${card}, s = getComputedStyle(c.querySelector('.turn')); s.scale; document.getAnimations().forEach((a) => a.finish()); return c.matches(':hover') && s.scale === '1.06'; })()`); }
         if (!up) found.add(says + ': it does not come up'); (await t.ev(`(${look})([.5, .8], '.card:not(.up):hover *')`)).out.forEach((o) => found.add(says + ': ' + o)); } }
+    if (p === '/events/' && !js) (await t.ev(APART)).forEach((x) => found.add(x));
     if (n < 10) found.add('only ' + n + ' words seen'); if (found.size) bad.push(`${p} ${w} x ${h}${js ? ', after ' + js : ''}${by ? ', in ' + Math.round(by) + ' days' : ''}: ${[...found].join('; ')}`); await t.close();
   };
   await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift()); ) await one(j); }));

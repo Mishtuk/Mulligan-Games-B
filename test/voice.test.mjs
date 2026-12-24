@@ -62,5 +62,5 @@ test('forms: one sentence under every email field; after sending: we have it, wh
     for (const s of [text(page(p)), js(p)]) assert.doesNotMatch(s, /\b(?:we|store|shop|somebody)(?: will|’ll)? (?:writes?|calls?|answers?|repl(?:y|ies)|emails?)\b|\bwithin (?:a|\d+|\w+) (?:hours?|days?)\b/i, p);
   }
   for (const f of walk(dist).filter((x) => /\.(?:html|js)$/.test(x))) { const raw = fs.readFileSync(f, 'utf8'); assert.doesNotMatch(raw, /So the store can reach you\./, f); if (f.endsWith('.html')) for (const [b] of raw.matchAll(/<button\b[\s\S]*?<\/button>/g)) assert.doesNotMatch(text(b), /\bdeals\b/i, f); }
-  assert.match(page('events'), /No fee listed\? Ask at the counter or <a href="\/visit\/#write">write to us<\/a>\./); assert.match(page('visit'), /id="write"/);
+  assert.match(page('events'), /No fee listed, another game, or bringing a child\? Ask at the counter or <a href="\/visit\/#write">write to us<\/a>\./); assert.match(page('visit'), /<h3>Never played\?<\/h3>.*?<p>Bringing a child\? <a href="#write">Write to us<\/a> first and tell us the age\.<\/p>.*?id="write"/s);
 });

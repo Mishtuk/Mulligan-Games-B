@@ -40,10 +40,15 @@ test('the day\'s card never reaches the name of the day, however many nights man
   assert.match(rule(large, '.row:nth-child(5) ~ .card'), /height: max\(47\.5em, 100% - 1\.5rem\)/, 'from five nights on it lies there whole, clear of the line'); assert.match(rule(wide(s), '#week .day h3 .when, #week .day.today .open'), /max-width: 18\.5rem/, 'long hours wrap before it');
 });
 
+test('Star Trek: its card stops growing where its picture does, so the boxes keep their share of it', () => {
+  const s = css('product.css'), px = +rule(wide(s), '.one[data-set="mtg-star-trek"]').match(/--cw: min\(30cqi, (\d+)px\)/)[1], most = +rule(s, '[data-set="mtg-star-trek"] .cut-out').match(/max-width: (\d+)px/)[1];
+  assert.equal(most, 510); assert.equal(px, 34 * 16, 'as large as at 1920'); assert.ok(most / px >= .85);
+});
+
 test('two closed days share a line, and a filter leaves no line above the first night it shows', () => {
   const s = css('events.css'), large = s.slice(s.indexOf('@container page (min-width: 115rem)'));
-  assert.match(rule(large, '#week'), /display: grid; grid-template-columns: calc\(31\.5cqi \+ 8\.8rem\) 1fr/); assert.match(rule(large, '#week > :is(.shut:not(.today), .notes)'), /grid-column: auto; border: 0/);
-  assert.match(rule(large, '#week .right'), /37\.5rem 1fr/, 'only the second of a line, or the third of three stands crooked'); assert.match(rule(large, '.again'), /display: block; font: 400 1\.75rem/); assert.match(rule(large, '#week .shut:has(.again)'), /calc\(31\.5cqi - 16rem\) 22\.8rem 1fr/, 'in the place of the second, and the line grows with a long name'); assert.match(rule(large, '#week [hidden] + .right'), /calc\(31\.5cqi - 16rem\) 1fr/, 'a filter hid its partner'); assert.match(rule(large, '#week > *, #week .day:has(.again)'), /grid-column: 1 \/ -1/, 'or a filter puts the notes under that sentence');
+  assert.match(rule(large, '#week'), /display: grid; grid-template-columns: auto 1fr; column-gap: 4rem/); assert.match(rule(large, '#week > :is(.shut:not(.today), .notes)'), /grid-column: auto; border: 0/);
+  assert.match(rule(large, '#week .day.shut'), /display: flex; justify-content: start; gap: 1rem/, 'Closed right behind its day, and when the doors open again right behind that'); assert.match(rule(large, '#week > :is(.right, :not(.shut)) + .notes'), /grid-column: 1 \/ -1/, 'the notes stand beside one closed day only'); assert.match(rule(large, '.again'), /display: block; font: 400 1\.75rem/); assert.match(rule(large, '#week > *, #week .day:has(.again)'), /grid-column: 1 \/ -1/, 'or a filter puts the notes under that sentence');
   assert.match(read('public/js/events.js'), /if \(rest % 2\) li\.classList\.add\('right'\); else if \(large \|\| !\(list\[n \+ 1\] \?\? d\)\.shut\) li\.append\(el\('p', 'again', backOn\(d\)\)\);/, 'one without a partner says when the doors open again');
   assert.match(css('site.css'), /\.row:not\(\[hidden\]\) ~ \.row \{ border-top/); assert.doesNotMatch(css('site.css'), /\.row:first-child/);
 });

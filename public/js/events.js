@@ -26,7 +26,7 @@ function drawCards() {
     const more = d.events.length - two.length; if (!d.shut) q('.foot')?.replaceChildren(more > 0 ? '+' + more + ' more' : d.doors.line);
     if (d.shut && !i) q('.idx').append(el('span', 'closed', 'Closed')); // on a phone in the place of the signs
     if (!q('.tag')) { const t = el('p', 'tag'); t.append(el('b', '', d.short + '\xa0' + d.dom), ' ', el('span', '', '')); q('.back').append(t); }
-    q('.pips')?.replaceChildren(...signsOf(d.events, fits).map(icon));
+    q('.pips')?.replaceChildren(...signsOf(d.events.filter(fits)).map(icon));
     const off = !!only && !d.events.some(fits); c.classList.toggle('off', off); q('.face').ariaHidden = off || null;
     if (!off) c.append(link('#day-' + d.date, d.name + ', ' + dateText(d), 'jump'));
     return c;
@@ -148,10 +148,13 @@ const seatForm = startForm($('#signup'), { reset: () => drawNights(''), done: ({
     : [n > 1 ? 'Your ' + n + ' seats are held' : 'Your seat is held', kept, ...(taken > n ? ['That makes ' + taken + ' seats for this night.'] : []), (e.fee_cents > 0 ? 'Not paid yet: ' + money(e.fee_cents) + (n > 1 ? ' each,' : '') + ' at the counter. ' : '') + 'Give your name when you come in.', 'Heard nothing? Still held. Check our Instagram before you travel.']; } });
 select.addEventListener('change', () => { $('#not-that').hidden = true; drawMine(); });
 function pickNight(id) { drawNights(id); $('#not-that').hidden = !!select.value; if (select.value) seatForm.mark(select, ''); $('#signup').hidden = false; $('#signup-sent').hidden = true; goTo($('#seat')); }
+// Each of these presses is a step in the browser's history. Back returns to the link that was pressed, also while the page still glides: there the browser alone would let it run on.
+const from = []; addEventListener('popstate', ({ state }) => state && requestAnimationFrame(() => { scrollTo({ top: state.y, behavior: 'instant' }); from.pop()?.focus({ preventScroll: true }); }));
 document.addEventListener('click', (ev) => {
   const a = ev.target.closest('a[href*="/events/?night="]'), day = ev.target.closest('a[href*="#day-"]');
-  if (a) { ev.preventDefault(); pickNight(new URLSearchParams(new URL(a.href).search).get('night')); }
-  if (!day) return; ev.preventDefault(); const id = day.hash.slice(1), go = () => goTo(document.getElementById(id) ?? $('#week-h'));
+  if (!a && !day) return; ev.preventDefault(); from.push(a ?? day); history.replaceState({ y: scrollY }, ''); history.pushState(null, '', a ?? day);
+  if (a) return pickNight(new URLSearchParams(a.search).get('night'));
+  const id = day.hash.slice(1), go = () => goTo(document.getElementById(id) ?? $('#week-h'));
   if (day.closest('.teach')) { const w = weekOf(id.slice(4)); choose(''); if (NAMES[w]) deal(w, w === wk ? null : go); } // the lesson may be in another week, or not of the game chosen
   go(); // a press while the cards move is dealt after them
 });
