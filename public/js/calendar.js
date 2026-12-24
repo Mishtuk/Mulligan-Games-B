@@ -1,5 +1,6 @@
 // One night as a calendar file, made in the page, because a night a manager adds is only in the live list. Times are the store's wall clock; no end
 // time, because the store has not given one.
+import { SUITS, suitOf } from './art.js';
 import { money } from './nights.js';
 
 const TZID = 'America/New_York';
@@ -22,4 +23,11 @@ export function ics(e, stamp = new Date()) {
 export function save(e) {
   const a = document.createElement('a'), url = URL.createObjectURL(new Blob([ics(e)], { type: 'text/calendar' }));
   a.href = url; a.download = 'mulligan-games-' + e.date + '.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+// Here and not in art.js, because only Events and its build need it and Home has no byte to spare.
+// The filter on Events: one button for each kind of night that is on, the most frequent first. The build writes the first ones (events.astro), so they stand from the first frame.
+export function suitIds(rows) {
+  const count = {}; for (const e of rows) if (!e.cancelled) count[suitOf(e)] = (count[suitOf(e)] ?? 0) + 1;
+  return Object.keys(SUITS).filter((s) => count[s]).sort((a, b) => count[b] - count[a]);
 }

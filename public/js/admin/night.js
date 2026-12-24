@@ -14,7 +14,7 @@ export const names = (rows) => h('p', { class: 'names' }, rows.map((p) => p.name
 export const reach = (rows, message) => { const none = rows.filter((p) => !p.email); return [h('div', { class: 'acts' }, copyBtn(rows.map((p) => p.email), message)), ...(none.length ? [h('p', { class: 'sub' }, 'No email for ' + list(none.map((p) => p.name)) + '.')] : [])]; };
 export const nightRow = (e, site, open, on, line) => h('li', {},
   h('button', { type: 'button', class: 'strip', id: 'night-' + e.id, onclick: () => open(e.id) },
-    h('b', { class: e.time ? 'at' : 'at none' }, e.time ? fmtTime(e.time) : 'No time yet'), h('span', { class: 'info' }, h('span', { class: 'title' }, e.title), ' ', h('span', { class: 'sub' }, (on && !e.cancelled && !e.shut && !e.hidden ? 'On now. ' : '') + taken(e))), h('span', { class: 'chips' }, chips(e, site).map(chip))), line);
+    h('b', { class: e.time ? 'at' : 'at none' }, e.time ? fmtTime(e.time) : 'No time yet'), h('span', { class: 'info' }, h('span', { class: 'title' }, e.title), ' ', h('span', { class: 'sub' }, (on && !e.cancelled && !e.shut && !e.hidden ? site + '. ' : '') + taken(e))), h('span', { class: 'chips' }, chips(e, site).map(chip))), line);
 
 // o: { night(id), word(e) (what the website says for it), refresh() (gives what did not load), edit: href or function, hours: href or function, weekly(id) }
 export function nightPane(pane, o) {

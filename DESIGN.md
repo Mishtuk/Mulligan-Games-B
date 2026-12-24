@@ -147,10 +147,10 @@ A new suit needs `i-name`, `o-name` and `s-name`. The owner likes the cut paper 
 | no time | `.untimed` | comes last, "Time to be announced" |
 | cancelled | `.st-off` | name struck through, the word "Cancelled" stays |
 | full | `.st-full` | "Full" and "Join the waitlist" |
-| already on, or over | `.st-on`, `.st-past` | "On now" or "Started earlier", no link |
+| already on, or over | `.st-on`, `.st-past` | "On now" for a free table in its first four hours, else "Started at 7pm"; no link. A free table stays in full ink until closing, any other night for four hours, then it is grey |
 | set with a box | `.boxcard.rays`, `.wide` or `.tall` by the box | the box in front of our drawing, or of rays when it is nearly square and would hide the drawing. See "The set's card" |
 | set without a box | `.nopic` | the scene of its game; with `.rays` one large object |
-| way to play | `.way` | name runs up the side on a plain strip |
+| way to play | `.way.n4` | name runs up the side on a plain strip, one word of nine letters at most. It has the low paper of a full evening (`.n4`) and no sign when it is up, so the paper never covers the name |
 | championship | `.champ` | crown on cup, all dates on one card |
 
 `.night`, `.boxcard`, `.nopic`, `.champ` and the stage kinds are set by the scripts; those without a rule in the CSS are there as names to style from.
@@ -192,7 +192,7 @@ At very large text the hand becomes a plain column of cards, and one back stands
 
 `.week-sheet .paper` holds `ol.week`. Each `.day` has `h3` and `.rows`; each `.row` has `.time`, `.what` (`.name`, `.plain`), `.fee` and `.seat` or `.word`. Columns are a subgrid, so times and prices line up down the whole day.
 
-One test decides the last column everywhere, `takesSeats` in `js/nights.js`: a seat count or a fee above $0. Such a night says "Hold a seat" (`.seat`), or "Join the waitlist" when full. A night with its own link says "Register on TopDeck" for topdeck.gg and "Register online" for any other host. Every other night says "Just come in" (`.word`), plain text and no link. When a walk-in leads the hero the orange button is "Get directions". On any other night Home has it as a quiet link after tonight's second line.
+One test decides the last column everywhere, `takesSeats` in `js/nights.js`: a seat count or a fee above $0. Such a night says "Hold a seat" (`.seat`), or "Join the waitlist" when full. A night with its own link says "Register on TopDeck" for topdeck.gg and "Register online" for any other host. Every other night says "Just come in" (`.word`), plain text and no link. A free table that is on leads the hero ("Commander Open Play is on now"), with the next start in the small line. A name over 34 letters goes last in that line ("On now: ..."), as a time does, because only the end is ever cut. Free means no fee, no sign-up and no lesson (`freeTable`). When a walk-in leads the hero the orange button is "Get directions". On any other night Home has it as a quiet link after tonight's second line.
 
 - Today is first and is the only large day (`.today`; `.tall` when it has four or more).
 - Closed days take one line. Two cancelled nights or more are one sentence there, on the card and in tonight's line: "All 3 nights are cancelled." ("Both nights are cancelled." for two). One night keeps its name.
@@ -342,7 +342,9 @@ Every page loads `js/shell.js` first: the open line, the hours table, the holida
 - **Shop on a laptop:** a ledge has room for a two-line name and a two-line date. A longer name in the data needs a look at 1024 and 1280. No shelf has a hole. Magic lies across the page (`.across`, for one or two sets): its word is as large as the sets and stands on the edge beside them, the g hanging over it. With three sets it is a shelf like the others. A game with one set shows it larger, so the rows under it go one and three, twice.
 - **Shop on a phone:** the edge runs between the date and "Ask us to hold one", never through either. A wide box has its name left and the link right, in one row.
 - **Names taken by `site.css`:** `.line .big .back .set .date .words .week .first .when`. A page that needs one of these words picks another.
-- **Events filter** by suit. `.suits` has two rows, and one from 88rem with up to nine buttons, so one more game never moves the cards. On a phone what does not fit is reached sideways; the button pressed or in focus comes wholly into sight. A link can ask for a whole game with `?game=magic`; that game then gets its own button.
+- **Events filter** by suit. `.suits` has two rows, and one from 88rem with up to nine buttons, so one more game never moves the cards. On a phone what does not fit is reached sideways; the button pressed or in focus comes wholly into sight. A link can ask for a whole game with `?game=magic`; that game then gets its own button. It can also ask for one kind of night by its suit: the foot of a card in Ways to play leads to `?game=crown`. A day card then names that kind first, among its two nights and among its signs.
+- **The day of the lesson** in "Never played?" is a link to that day on Events (`teach` in `js/cards.js`). On Events itself it deals that week and takes the filter off, so nothing hides the day.
+- **The card you hold up leans towards the mouse.** Leaning away, the spot under the mouse lies behind the card's own box and its links take no click.
 
 One page has one big thing. If a page does not need a card, do not deal one.
 

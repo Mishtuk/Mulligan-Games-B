@@ -20,7 +20,7 @@ Every order is in `docs/orders/`, every ruling with its reason in `DECISIONS.md`
 **The jury's mark was not met:** 4.05, 4.09 and 4.09 of 5, the mark was 4.5 (`docs/jury/loop-3-verdict.md`). The judge expects about 4.3 once the owner has answered; photos of the room and the answer about children count most.
 
 ## Waiting for the owner
-Everything is in `docs/questions.md`: 52 questions, most useful first, and at the end what needs a yes. The four to answer before going live stand at its top.
+Everything is in `docs/questions.md`: 53 questions, most useful first, and at the end what needs a yes. The four to answer before going live stand at its top.
 - **Pictures for the new sets (order 07)** is the only order not started: it needs question 12. Smaller files of Riftbound, Volume Vortex and ST-37 for small cards need no yes (D37.4).
 - **The Sunday flyer** (`ig-series`) says cEDH at 2pm. Do not show it before question 15 is answered.
 

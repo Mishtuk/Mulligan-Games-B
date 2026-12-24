@@ -1,7 +1,9 @@
 // Picks a drawing and an ink for a card. The drawings live in art.svg: s- full scenes, g- grounds, i- small suits.
+import { LESSON } from './nights.js';
+
 const NS = 'http://www.w3.org/2000/svg', FILE = '/img/art.svg#';
 // Magic nights go by their title, first match wins. Every other game has one suit.
-const TITLES = [['book', /academy|learn|teach|workshop|beginner/i], ['crown', /\b(c?edh|commander)\b/i], ['glass', /pre-?modern/i], ['coin', /pauper/i], ['head', /legacy|old-heads|vintage/i], ['pack', /draft|sealed|pre-?release|fnm/i], ['banner', /standard|showdown|modern|pioneer/i]];
+const TITLES = [['book', LESSON], ['crown', /\b(c?edh|commander)\b/i], ['glass', /pre-?modern/i], ['coin', /pauper/i], ['head', /legacy|old-heads|vintage/i], ['pack', /draft|sealed|pre-?release|fnm/i], ['banner', /standard|showdown|modern|pioneer/i]];
 const GAMES = { magic: 'hat', pokemon: 'beast', 'one-piece': 'ship', riftbound: 'rift', hololive: 'mic', tabletop: 'die', dnd: 'd20', other: 'fan' };
 const INKS = { crown: ['blue', 'red'], pack: ['orange', 'blue'], banner: ['jade', 'yellow'], coin: ['lime', 'jade'], glass: ['red', 'yellow'], head: ['yellow', 'lime'], book: ['yellow', 'red'],
   hat: ['orange', 'blue'], beast: ['jade', 'yellow'], ship: ['red', 'yellow'], rift: ['lime', 'jade'], mic: ['blue', 'lime'], die: ['jade', 'lime'], d20: ['red', 'orange'], fan: ['lime', 'blue'] };
@@ -10,11 +12,6 @@ export const suitOf = (e) => (e.game && e.game !== 'magic' ? GAMES[e.game] ?? 'f
 export const suitOfGame = (g) => GAMES[g] ?? 'fan';
 // What the filter on Events and a day's line on Home call them.
 export const SUITS = { crown: 'Commander', pack: 'Draft', banner: 'Standard', coin: 'Pauper', glass: 'Premodern', book: 'Academy', head: 'Legacy', hat: 'Magic', beast: 'Pokemon', ship: 'One Piece', rift: 'Riftbound', mic: 'Hololive', die: 'Tabletop', d20: 'D&D', fan: 'Other' };
-// The filter on Events: one button for each kind of night that is on, the most frequent first. The build writes the first ones (events.astro), so they stand from the first frame.
-export function suitIds(rows) {
-  const count = {}; for (const e of rows) if (!e.cancelled) count[suitOf(e)] = (count[suitOf(e)] ?? 0) + 1;
-  return Object.keys(SUITS).filter((s) => count[s]).sort((a, b) => count[b] - count[a]);
-}
 // First ink nobody next to it is using; then its second; then any that is free.
 export const inkFor = (suit, taken = []) => [...INKS[suit], 'orange', 'blue', 'lime', 'yellow', 'red', 'jade'].find((k) => !taken.includes(k));
 const gameInk = { magic: ['blue', 'orange'], pokemon: ['yellow', 'jade'], 'one-piece': ['red', 'yellow'], riftbound: ['lime', 'jade'], hololive: ['lime', 'blue'] };
