@@ -89,6 +89,7 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | Slot | File | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
 | Taken off / put back | `admin/js/words.js` | 'Hid ' | Took ‹Draft› off the website. / Put ‹Draft› back on the website. | not measured. Longest: 67 | D31 |
+| Hours of a date taken back / put back | `words.js` | ‹Thu, Dec 24› has its usual hours again. | ‹Thu, Dec 24› no longer has its own hours. / ‹Thu, Dec 24› has its own hours again. | not measured. Longest: 41 | A holiday goes back to not confirmed, not to its usual hours |
 | Back after cancelling | `admin/js/words.js` | 'Put ' | Brought ‹Draft on Sat, Dec 26› back after cancelling. | not measured. Longest: 76 | Else two different acts read the same |
 | What it keeps | `admin/log/index.html` | It keeps the last 500. Inbox lines give a number and no name, on purpose. | It shows the last 500, from the last 180 days. Inbox lines give a number and no name, on purpose. | 248 in 5 lines. Longest: 97 | src/worker.js deletes lines after 180 days |
 
@@ -211,6 +212,39 @@ These lines win over every older row for the same place.
 | 7. A line without exactly one match, once put aside | `inbox.js`, beside the line, where "The website says ‹1› here." stands otherwise | (new) | The website may still list this. ‹Find it in Shop items› | 60. This: 54 | "This", not "this card": people also ask for boxes. "May": nobody has counted. The second sentence is the link |
 | The link, read aloud | the same | (new) | Find it in Shop items: ‹Sol Ring› | no limit | The name that goes into the search |
 | List of items did not load | the same | (new) | (no line, no link) |  | We know nothing then |
+
+## Hours of a date (jury round 18, R8; the coder's words, for the writer to read)
+
+These lines win over every older row for the same place.
+
+| Slot | Place | Words now | New words | Why |
+|---|---|---|---|---|
+| Three choices, in the form and in each row | `events/index.astro`, `hours.js` | Closed / Open at other times | Usual hours ‹2pm to 10pm› / Other hours / Closed | Usual hours are not "other times" |
+| The form's button | `words.js`, `dayForm` | Save | Save, until something is chosen. Then Close / Change / Confirm ‹Thursday, Dec 24›, or Use usual hours | It says what it does |
+| Nothing chosen / a normal date with Usual hours | the same | (new) | Choose one / ‹Feb 20› has its usual hours already | |
+| A date that was confirmed as usual | `hours.js` | Open ‹2pm to 10pm›. Usually ‹2pm to 10pm›. | Open ‹2pm to 10pm›, confirmed. | Once is enough |
+| The link that takes the hours of a holiday back | `hours.js` | Use usual hours | Put back to not confirmed | That is what it does there. On any other date it is still Use usual hours |
+| Today, dates to confirm | `today.js` | (new) | ‹7› dates need hours / ‹1› date needs hours | A link to the first |
+| A night on such a date, link | `night.js` | Close or change a date | Set the hours | It leads to the row with the three choices |
+| Somebody else has answered the date meanwhile, in the row | `hours.js` | Not saved. Check the marked fields. | Not saved: somebody else has just changed this date. | Nothing was marked. The row above it already shows their hours |
+| The same, in the form | `hours.js` | Already listed, maybe hidden. Change that one. | Not saved. Somebody else has just changed this date. Now it is ‹closed›. Save again to change it. | It says what is there and what to do. Without hours: Now it has no hours of its own. |
+| Big button on a phone, by tab | `events.js` | Add an event | Add an event / Add a weekly night / Change a date | |
+
+## Shop items, Inbox and Sales (jury round 18, R9; the coder's words, for the writer to read)
+
+These lines win over every older row for the same place.
+
+| Slot | Place | Words now | New words | Why |
+|---|---|---|---|---|
+| Action in the row of an item | `shop.js` | Sold out | Mark sold out, at 0: Back in stock | "Sold out" is what an item is, not what the button does. Read aloud with the name behind it |
+| A single without a condition | `shop.js`, at the field | (new) | Choose one, or None | None is the way out |
+| Beside each card of a want list | `inbox.js` | (new) | In Shop items: ‹2› / Not in Shop items | Said before anything is promised. A link to the search there, read aloud with the name behind it |
+| A name we have, with words behind it that do not fit | `inbox.js` | (new) | Maybe in Shop items: ‹Sol Ring› | "Not in" would be untrue, and a number would promise the wrong version. The same for a part of a name with a version behind it, with a comma or without |
+| Last card added | `shop.js` | Last: ‹Sol Ring›, ‹$2.00›, quantity ‹4›. | Last: ‹4 ×› ‹Sol Ring›, ‹$2.00›. Without a price: ‹Sol Ring›, no price. | One line. A long name is cut with "…", never the number or the price. "Empty: ask at the counter" stands right below |
+| A single at 0, or anything off the website, without a price | `shop.js` | The website says: ask at the counter | (no line) | It is not on the website, and Sealed at 0 says Sold out there |
+| The same, once it is put aside | `inbox.js` | The website may still list this. ‹Find it in Shop items› | no change where the name is there. Else: Not in Shop items | It would send people to an empty search |
+| Heading of the sales that are off | `sales.js` | (in Running now, with a tag) | Off the website | It does not run |
+| Form of such a sale | `sales.js`, last line | Running now: the website shows it as soon as you save. | Off the website: nobody sees it until you put it back. | It said something untrue |
 
 ## Lines that go
 

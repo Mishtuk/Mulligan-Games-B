@@ -66,8 +66,15 @@ export async function load(box, what, get, draw) {
 export async function act(btn, word, job) {
   if (btn.getAttribute('aria-disabled')) return;
   const was = [...btn.childNodes]; btn.setAttribute('aria-disabled', 'true'); btn.textContent = word;
-  try { return await job(); } finally { btn.removeAttribute('aria-disabled'); btn.replaceChildren(...was); }
+  try { return await job(); } finally { btn.removeAttribute('aria-disabled'); btn.replaceChildren(...was); moved(); }
 }
+// The second tap of two in one place, when the button of the first is gone or covered since: it was not meant for what lies there now. t = the last tap, or the moment a save changed the page.
+let tap = null; const moved = () => { if (tap) tap.t = performance.now(); };
+addEventListener('click', (e) => {
+  const { clientX: x, clientY: y } = e; if (!e.detail) return; // from the keyboard: it has no place
+  if (tap && performance.now() - tap.t < 600 && Math.hypot(x - tap.x, y - tap.y) < 30 && !tap.on.contains(document.elementFromPoint(tap.x, tap.y))) { e.preventDefault(); e.stopPropagation(); return moved(); }
+  const on = e.target.closest('label') ?? e.target.closest('button, a, summary'); tap = on && { on, x, y, t: performance.now() };
+}, true);
 
 // ---- a question first. Focus starts on the answer that changes nothing. other = a third answer; then this gives 'other' ----
 export function ask({ title, body = [], yes, no = 'Keep it', other, ink = 'red' }) {
@@ -81,22 +88,29 @@ export function ask({ title, body = [], yes, no = 'Keep it', other, ink = 'red' 
 
 // ---- panes: beside the list when there is room (--wide in admin.css), over it on a phone ----
 const wide = () => getComputedStyle($('.desk')).getPropertyValue('--wide').trim() === '1';
-const place = (p) => (wide() ? p.show() : p.showModal());
+// On a phone it covers the page like a page of its own, so it is a step in the history too, and Back closes it.
+const step = () => !!history.state?.pane, place = (p) => { if (wide()) return p.show(); p.showModal(); if (!step()) history.pushState({ pane: 1 }, ''); };
 let opener = '';
 export const isWide = wide;
 export async function openPane(pane, from = '') {
-  if (!(await closePane())) return false;
+  if (!(await closePane(false, true))) return false;
   opener = from; place(pane); pane.scrollTop = 0; $('h2', pane).focus({ preventScroll: true }); return true;
 }
-// Asks first when something is half typed. sure = already saved, or already asked. What is on its way can no longer be thrown away, so the pane waits for it.
-export async function closePane(sure) {
+// Asks first when something is half typed. sure = already saved, or already asked. What is on its way can no longer be thrown away, so the pane waits for it. next = another pane follows and takes over the step.
+export async function closePane(sure, next) {
   const p = $('.pane[open]'), f = p && $('form', p); if (!p) return true; if (f?.busy && !sure) return false;
   if (f?.dirty && !sure && !(await ask({ title: 'Leave without saving?', body: [h('p', {}, 'What you typed is not saved yet.')], yes: 'Throw it away', no: 'Keep typing' }))) return false;
   if (f && !drop(f)) return false;
-  p.close(); document.getElementById(opener)?.focus({ preventScroll: true }); return true;
+  p.close(); if (step() && !next) await new Promise((done) => { addEventListener('popstate', done, { once: true }); history.back(); }); // waited for: Back also puts the scroll place back
+  (document.getElementById(opener) ?? $('#add'))?.focus({ preventScroll: true }); return true;
 }
 for (const p of $$('.pane')) { p.addEventListener('cancel', (e) => { e.preventDefault(); closePane(); }); $('.close', p).onclick = () => closePane(); }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('dialog:modal') && $('.pane[open]')) closePane(); });
+// Back on a phone. Where a question is due, or one is open, the step comes back first, so a second Back does not leave the page.
+addEventListener('popstate', () => {
+  const p = $('.pane[open]'), q = $('.ask[open]'), f = p && $('form', p); if (!p?.matches(':modal') || step()) return;
+  if (q || f?.dirty || f?.busy) history.pushState({ pane: 1 }, ''); if (q) q.close(); else closePane();
+});
 new ResizeObserver(() => { const p = $('.pane[open]'); if (p && p.matches(':modal') === wide()) { const on = document.activeElement; p.close(); place(p); on?.focus({ preventScroll: true }); } }).observe($('.desk'));
 
 // ---- forms: checked with the back end's own rules before anything is sent; half-typed text is kept in this tab ----
@@ -114,7 +128,7 @@ export function fill(form, row) {
     if (el.type === 'checkbox') { el.checked = !!v; continue; }
     const text = v === null || v === undefined ? '' : MONEY.includes(k) && typeof v === 'number' ? dollars(v) : String(v);
     if (el.tagName === 'SELECT' && ![...el.options].some((o) => o.value === text)) el.append(new Option(text, text)); // never drop a value this list does not know
-    el.value = text;
+    el.value = text; if (!text && el[0]?.type === 'radio') for (const r of el) r.checked = !r.value; // Chrome does nothing when a group is set to ''
   }
 }
 export const MONEY_HELP = 'Type it as 3, 3.5 or $3.50';
@@ -126,23 +140,22 @@ export function read(form, area, row = {}) {
 }
 export function mark(form, k, text) { // text = what is wrong; '' = back to the help line
   const box = $('[data-f="' + k + '"]', form); if (!box) return false;
-  const small = $('small', box); if (!small) return false; small.dataset.help ??= small.textContent; small.textContent = text || small.dataset.help; box.classList.toggle('bad', !!text);
+  const small = $('small', box); if (!small) return false; if (text) box.hidden = false; small.dataset.help ??= small.textContent; small.textContent = text || small.dataset.help; box.classList.toggle('bad', !!text);
   for (const el of $$('input, select, textarea', box)) text ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid'); return true;
 }
 // An add without an answer may have saved. sent = what went out, and the rows just like it that were there before: one more of them is ours.
 const alike = (sent, rows) => rows.filter((r) => Object.keys(sent.v).every((k) => (r[k] ?? null) === sent.v[k]));
 const ours = (sent, rows) => alike(sent, rows).find((r) => !sent.ids.includes(r.id));
 export const BEFORE = 'It had saved the first time, so it is there once.';
-// o: { area (its rules), path and list (when they are not the area), row (null = new; live() may change it), rows() (the loaded list), plus (what a new row has besides), live(), sure(v, changed),
+// o: { area (its rules), path and list (when they are not the area), row (null = new; live() may change it), rows() (the loaded list), plus (what a new row has besides), live(), more() (what to keep of a half-typed form besides its fields), wrong() (what is missing besides the rules, by field), sure(v, changed),
 // done(row, button, sent: true, false = nothing changed, 'before' = an earlier try had saved), found() (load the list again) }
 export function useForm(form, o) {
   const said = $('.said', form), area = o.area; said.replaceChildren(); $('.back-text', form).replaceChildren(); form.dirty = false; form.sent = null; for (const b of $$('[data-f]', form)) mark(form, b.dataset.f, '');
-  const note = () => { form.dirty = true; put(KEEP, JSON.stringify({ area, id: o.row?.id ?? null, values: raw(form, area), sent: form.sent })); };
+  const note = () => { form.dirty = true; put(KEEP, JSON.stringify({ area, id: o.row?.id ?? null, values: { ...raw(form, area), ...o.more?.() }, sent: form.sent })); };
   form.oninput = ({ target: el }) => {
-    note();
     const k = el.name, max = RULES[area][k]?.max, long = RULES[area][k]?.type !== 'int' && el.value.length > max * .8;
     if (k) { mark(form, k, ''); if (long) { $('[data-f="' + k + '"] small', form).textContent = el.value.length + ' of ' + max + ' characters'; } }
-    o.live?.();
+    o.live?.(); note(); // after live(), which can change other fields
   };
   const say = (...slabs) => { said.replaceChildren(...slabs); said.scrollIntoView({ block: 'end' }); };
   const show = (errors) => {
@@ -157,7 +170,7 @@ export function useForm(form, o) {
   };
   // Gives back what to do when the form is free again.
   async function save(by) {
-    said.replaceChildren(); const { errors, v, changed } = read(form, area, o.row ?? {});
+    said.replaceChildren(); const { errors, v, changed } = read(form, area, o.row ?? {}); Object.assign(errors, o.wrong?.());
     if (Object.keys(errors).length) return () => show(errors);
     if (o.row && !changed.length) return () => { clean(form); return o.done(o.row, by, false); };
     if (form.sent) {
@@ -198,10 +211,10 @@ export function copyBtn(emails, message) {
     message ? quiet('Copy a message', (e) => copy(e.currentTarget, message, 'Copied: ' + message)) : null, one ? null : h('span', { class: 'sub bcc' }, 'Paste them into Bcc, so players do not see each other’s addresses.')];
 }
 // Opened from a link such as /admin/shop/?add=single: read it once, then tidy the address so a reload does not open it again.
-export function asked(...keys) { const q = new URLSearchParams(location.search), got = Object.fromEntries(keys.map((k) => [k, q.get(k)])); for (const k of keys) q.delete(k); history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '')); return got; }
+export function asked(...keys) { const q = new URLSearchParams(location.search), got = Object.fromEntries(keys.map((k) => [k, q.get(k)])); for (const k of keys) q.delete(k); history.replaceState(history.state, '', location.pathname + (q.size ? '?' + q : '')); return got; }
 // The list that just changed: bring the row into view and leave a line in it saying what happened.
 export const did = (text, undo) => h('p', { class: 'did' }, h('span', {}, text), undo ? quiet('Undo', undo) : null);
-export function land(id) { const el = document.getElementById(id); el?.focus({ preventScroll: true }); el?.scrollIntoView({ block: 'nearest' }); }
+export function land(id) { const el = document.getElementById(id); el?.focus({ preventScroll: true }); el?.scrollIntoView({ block: 'nearest' }); moved(); }
 
 // ---- changes the page before this one left without an answer (late.js). settled = every one of them is looked at ----
 const list = h('div', { class: 'late' });
@@ -219,3 +232,5 @@ export const settled = (async () => { for (const note of late.all()) await chase
 // The clock is the real one: a page left open into the next hour or day loads again when somebody comes back to it.
 const start = now();
 addEventListener('visibilitychange', () => { if (!document.hidden && navigator.onLine && isOld(start, now(), TZ) && ![...document.forms].some((f) => f.dirty || f.busy)) reload(); });
+// Loaded again on the step of a pane that is not open any more: off it, or the next Back would seem to do nothing.
+addEventListener('load', () => setTimeout(() => { if (step() && !draft() && !$('.pane[open]')) history.back(); })); // after load: a step back while the page still loads can stop it

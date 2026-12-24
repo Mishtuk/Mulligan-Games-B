@@ -26,6 +26,18 @@ export const shortDay = (date) => DAY_SHORT[dayOf(date)] + ', ' + md(date);
 export const sayWhen = (e) => sayDay(e.date) + ', ' + fmtTime(e.time);
 // "Dec 28 to Jan 3", "Jan 11 to 17"
 export const span = (a, b) => (a === b ? md(a) : md(a) + ' to ' + (a.slice(0, 7) === b.slice(0, 7) ? +b.slice(8) : md(b)));
+// The dates from today on that nobody has confirmed. holiday = { from, until } or nothing, doors(date) = what the public pages know of it.
+export function unsureDates(today, holiday, doors) {
+  const out = []; if (holiday) for (let d = holiday.from < today ? today : holiday.from; d <= holiday.until; d = plus(d, 1)) if (doors(d).holiday) out.push(d);
+  return out;
+}
+// The form for one date. choice = 'usual', 'other', 'closed' or '' (nothing chosen yet); unsure = nobody has confirmed the date; own = it has hours of its own now.
+// Usual hours are typed in only where that confirms something. Any other date has them by itself, so there its own hours go (hidden) and an early championship keeps its start.
+export function dayForm(date, choice, unsure, own) {
+  const away = choice === 'usual' && !!date && !unsure, name = date && sayDay(date);
+  return { hidden: Number(away), button: !date || !choice ? 'Save' : away ? 'Use usual hours' : { usual: 'Confirm ', other: 'Change ', closed: 'Close ' }[choice] + name,
+    wrong: !choice ? 'Choose one' : away && !own ? md(date) + ' has its usual hours already' : '' };
+}
 // "Dec 24 to 27 and Dec 30 to Jan 1": dates in order, those next to each other taken together
 export const spans = (dates) => list(dates.reduce((runs, d) => { const run = runs.at(-1); if (run && plus(run[1], 1) === d) run[1] = d; else runs.push([d, d]); return runs; }, []).map(([a, b]) => span(a, b)));
 // The database writes UTC, with a space or with T and Z.
@@ -84,7 +96,7 @@ export function sentence(r) {
   if (r.area === 'days') { // a date's hours, in words
     const say = (x) => (x.open ? hoursText(x) : 'closed'), fresh = r.action === 'add' || 'hidden' in r.after;
     if (r.action === 'add' || ('open' in r.after && 'close' in r.after)) return 'Set ' + name + ' to ' + say(r.after) + (fresh ? '' : ', it was ' + say(r.before)) + '.';
-    if (only === 'hidden') return name + (r.after.hidden ? ' has its usual hours again.' : ' has its own hours again.');
+    if (only === 'hidden') return name + (r.after.hidden ? ' no longer has its own hours.' : ' has its own hours again.');
   }
   if (r.action === 'add') return 'Added ' + name + [r.after?.price_cents != null && ', ' + dollars(r.after.price_cents), r.after?.qty != null && ', quantity ' + r.after.qty, r.after?.date && ', ' + shortDay(r.after.date)].filter(Boolean).join('') + '.';
   if (only === 'hidden') return (r.after.hidden ? 'Took ' + name + ' off' : 'Put ' + name + ' back on') + ' the website.';

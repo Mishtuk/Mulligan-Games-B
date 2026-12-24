@@ -20,10 +20,11 @@ export const nightRow = (e, site, open, on, line) => h('li', {},
 export function nightPane(pane, o) {
   const box = $('.body', pane), title = $('h2', pane), form = $('#walkin'), f = form.elements; let people = [];
   async function send(btn, word, method, path, body, id, message) {
-    const res = await act(btn, word, () => api(method, path, body));
-    if (!res) return;
-    if (res.ok || (method === 'DELETE' && res.status === 404)) { if (path === 'events/' + id) Object.assign(o.night(id), res.data.row); return again(id, () => message(res.data)); } // 404: gone already, the last try had no answer
-    $('.said', box).replaceChildren(problem(res, (ev) => send(ev.currentTarget, word, method, path, body, id, message))); $('.said', box).scrollIntoView({ block: 'nearest' });
+    await act(btn, word, async () => { // busy until the night is drawn again: a second tap before that would turn it back
+      const res = await api(method, path, body);
+      if (res.ok || (method === 'DELETE' && res.status === 404)) { if (path === 'events/' + id) Object.assign(o.night(id), res.data.row); return again(id, () => message(res.data)); } // 404: gone already, the last try had no answer
+      $('.said', box).replaceChildren(problem(res, (ev) => send(ev.currentTarget, word, method, path, body, id, message))); $('.said', box).scrollIntoView({ block: 'nearest' });
+    });
   }
   // After a change: the night and its people as they are now, and what was done.
   async function again(id, message) {
@@ -38,7 +39,7 @@ export function nightPane(pane, o) {
     const e = o.night(id), all = people, same = twice(all), seated = all.filter((p) => !p.waitlist), waiting = all.filter((p) => p.waitlist), off = e.cancelled || e.shut;
     title.textContent = e.title;
     const typing = form.dirty && f.event_id.value === e.id; form.hidden = !typing; // a half-typed person outlives every other change
-    const word = o.word(e), says = () => (word === 'Check first' ? [NOT_SURE + ' ', link('Close or change a date', o.hours, e.date)] : later(e) ? shows(e) : 'The website says "' + word + '".');
+    const word = o.word(e), says = () => (word === 'Check first' ? [NOT_SURE + ' ', link('Set the hours', o.hours, e.date)] : later(e) ? shows(e) : 'The website says "' + word + '".');
     const cancel = async (ev) => {
       const btn = ev.currentTarget;
       if (all.length && !(await ask({ title: 'Cancel ' + e.title + '?', body: [h('p', {}, (e.hidden ? signedUp(all) : 'The website will show Cancelled, with ' + signedUp(all)) + '. Nobody is emailed, so write to them yourself.'), names(all), reach(all)], yes: 'Cancel this night' }))) return;
@@ -89,7 +90,7 @@ export function nightPane(pane, o) {
     $('.said', box).replaceChildren(); form.reset(); f.event_id.value = e.id; f.people.value = '1'; form.hidden = false; const button = $('#add-person'); if (button) button.hidden = true;
     useForm(form, { area: 'walkin', path: 'inbox/signups', list: 'inbox/signups?event=' + encodeURIComponent(e.id), row: null, rows: () => people, plus: { email: null }, found: () => again(e.id, () => ''),
       live() { const { seated, seats } = o.night(e.id) ?? e, makes = seated + (Number(f.people.value) || 1); $('#over').textContent = seats !== null && makes > seats ? 'This makes ' + makes + ' of ' + seats + '. You can still add them.' : ''; },
-      done: (p, by, sent) => again(e.id, () => slab('lime', 'Added', p.name + ' has ' + (p.people > 1 ? p.people + ' seats' : 'a seat') + '. ' + taken(o.night(e.id)) + '.' + (sent === 'before' ? ' ' + BEFORE : ''))) });
+      done: (p, by, sent) => { form.hidden = true; return again(e.id, () => slab('lime', 'Added', p.name + ' has ' + (p.people > 1 ? p.people + ' seats' : 'a seat') + '. ' + taken(o.night(e.id)) + '.' + (sent === 'before' ? ' ' + BEFORE : ''))); } }); // hidden at once: a second tap would add them twice
     if (kept) revive(form, kept); else f.name.focus();
   }
   $('#no-walkin').onclick = () => { if (form.busy || !drop(form)) return; form.hidden = true; $('#add-person').hidden = false; $('#add-person').focus(); };
