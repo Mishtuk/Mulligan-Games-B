@@ -58,6 +58,7 @@ test('public/_headers: strict CSP and standard headers', () => {
   assert.doesNotMatch(csp, /'unsafe-(inline|eval)'/); // scripts and styles both
   assert.doesNotMatch(csp, /\*(?!\.)/);
   for (const name of ['X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'Permissions-Policy:']) assert.ok(h.includes(name), name);
+  assert.match(h, /^\/img\/art\.svg\n  Cache-Control: public, max-age=600$/m, 'or every deal on Events loads the drawings again and the cards stand there without them');
 });
 
 test('wrangler.jsonc has assets, D1 mulligan and the form rate limit', () => {

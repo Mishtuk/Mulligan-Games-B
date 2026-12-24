@@ -6,3 +6,6 @@
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
+# Each card dealt on Events draws from this file anew: from the memory of the browser, not over the wire
+/img/art.svg
+  Cache-Control: public, max-age=600

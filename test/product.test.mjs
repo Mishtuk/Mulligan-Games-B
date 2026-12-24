@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import releases from '../src/data/releases.json' with { type: 'json' };
 import contents from '../src/data/product-contents.json' with { type: 'json' };
@@ -112,4 +113,82 @@ test('asking for a set with more than one product asks which one: "not sure" fir
   assert.equal(setsData['one-piece-st37-38'].boxes['st-38'], 'Starter Deck ST‑38: Baroque Works', 'the heading does not break inside ST-38'); assert.match(fs.readFileSync(path.join(root, 'public/js/shop.js'), 'utf8'), /sure = \(text\) => \(HOLD \+ text\)\.replaceAll\('‑', '-'\)/, 'the line the store reads has the plain one');
   for (const [id, s] of Object.entries(setsData)) { const game = GAMES[productReleases().find((r) => r.id === id).gameId]; for (const line of ['Hold one: ' + game + ', ' + s.name + ', not sure which one', ...Object.values(s.boxes).map((b) => 'Hold one: ' + b)]) assert.ok(line.length <= 100, line); }
   assert.match(h, /Product pictures: Wizards of the Coast, The Pokemon Company International, Bandai \/ ONE PIECE CARD GAME\. Star Trek is/);
+});
+
+test('the page of a set: date and button come first, on phones before the card, and a set beside it says whose it is, half as wide', { skip }, () => {
+  for (const id of ids) {
+    const h = read(`shop/${id}/index.html`), l = h.slice(h.indexOf('id="ledge"')), at = ['class="date"', 'class="tell"', '<p class="act"><a class="btn dark needs-js"', 'class="shelf-line"', 'class="next"', 'class="linked"'].map((s) => l.indexOf(s));
+    assert.ok(at[0] > 0 && at.every((n, i) => !i || n > at[i - 1]), id + ': ' + at); if (h.includes('id="kin-t"')) assert.match(h, /<a><span class="from"><\/span> <span class="stands"/, id);
+  }
+  const css = fs.readFileSync(path.join(root, 'src/styles/product.css'), 'utf8'), phone = css.match(/@container page \(max-width: 59\.99rem\) \{(.*)\}/)[1], row = (s) => Number(phone.match(new RegExp('\\' + s + ' \\{ grid-(?:row|area): (\\d)'))[1]); // the box of words begins in row 3 of the page, so its row 2 is the page's 4
+  assert.equal(row('.thing'), 5); assert.ok(row('.act') + 2 < row('.thing') && row('.tell') + 2 > row('.thing')); assert.match(css, /--half: calc\(var\(--cw\) \/ 2\)/); assert.deepEqual([...css.matchAll(/\.stands \.card \{[^}]*--cw: ([^;]+);/g)].map((m) => m[1]), ['var(--half)'], 'at every width');
+  assert.match(fs.readFileSync(path.join(root, 'public/js/product.js'), 'utf8'), /\$\('\.from', li\)\.textContent = \(r === next \? 'Next' : 'Also'\) \+ ' from ' \+ GAMES\[r\.gameId\]/);
+});
+
+test('ST-38 is not cut at its hyphen in the words of a set, and in a low window the button moves up', { skip }, () => {
+  for (const id of ids) { const line = read(`shop/${id}/index.html`).match(/<p class="line">([^<]*)</)[1]; assert.doesNotMatch(line, /[A-Z]{2}-\d/, id); }
+  assert.match(fs.readFileSync(path.join(root, 'src/styles/product.css'), 'utf8'), /@media \(max-height: 42rem\) \{ \.one \.title \{ padding: \.4rem 0; \}/);
+});
+
+test('the one box a photo shows is known, so another one is not asked for under it', () => {
+  assert.deepEqual(Object.fromEntries(productReleases().filter((r) => r.product).map((r) => [r.id, setsData[r.id].photo])), { 'mtg-star-trek': 'trk-bundle', 'pokemon-delta-reign': 'me06-etb', 'one-piece-st37-38': 'st-37' });
+  for (const r of productReleases()) assert.ok(r.product ? setsData[r.id].photo in setsData[r.id].boxes : !setsData[r.id].photo, r.id);
+});
+
+// hold.js on a page of nothing but what it touches.
+function held(search) {
+  const cls = new Set(), add = (c) => cls.add(c), photo = { remove() { card.photo = false; } }, card = { photo: true, className: 'card ink-blue boxcard wide', dataset: { card: 'x' }, cloneNode() { return card; }, querySelector: () => (card.photo ? photo : null) };
+  const h = { textContent: 'Tell us what you are after', dataset: {}, replaceChildren(...n) { h.now = n.map((x) => x.textContent ?? x); } }, li = { dataset: {}, append() {} };
+  const history = { scrollRestoration: 'auto' }, document = { documentElement: { classList: { add, toggle: (c, on) => (on ? add(c) : cls.delete(c)) } }, getElementById: (id) => (id === 'want-h' ? h : { textContent: JSON.stringify(setsData) }), createElement: (t) => (t === 'li' ? li : {}), querySelector: () => ({ cloneNode: () => card, append() {} }) };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'public/js/hold.js'), 'utf8'), { document, history, location: { search }, URLSearchParams, CSS: { escape: (s) => s } }); return { stay: history.scrollRestoration, head: h.now, was: h.dataset.was, cls: [...cls].sort().join(' '), photo: card.photo, card: card.className };
+}
+test('a set asked for: its name on a second line, only what we do not know is asked, and no photo of another box', () => {
+  const was = 'Tell us what you are after', whole = 'card ink-blue boxcard wide';
+  assert.deepEqual(held('?hold=mtg-star-trek'), { stay: 'manual', head: ['Ask us to hold ', 'Star Trek'], was, cls: 'short which', photo: true, card: whole });
+  assert.deepEqual(held('?hold=mtg-star-trek&box=trk-bundle'), { stay: 'manual', head: ['Ask us to hold ', 'Star Trek Bundle'], was, cls: 'short', photo: true, card: whole });
+  assert.deepEqual(held('?hold=mtg-star-trek&box=trk-collector-booster-box'), { stay: 'manual', head: ['Ask us to hold ', 'Star Trek Collector Booster Box'], was, cls: 'short', photo: false, card: 'card ink-blue nopic unboxed' });
+  for (const q of ['', '?hold=nothing', '?hold=constructor']) assert.deepEqual(held(q), { stay: 'auto', head: undefined, was: undefined, cls: '', photo: true, card: whole }, q);
+});
+
+test('the form for a set: hold.js right above it, one line opens the list and the game, and a hold on Shop is a step that Back undoes', { skip }, () => {
+  const h = html('shop/index.html'), js = fs.readFileSync(path.join(root, 'public/js/shop.js'), 'utf8'), css = fs.readFileSync(path.join(root, 'src/styles/shop.css'), 'utf8');
+  const at = ['id="want-h"', 'id="sets-data"', 'src="/js/hold.js"', 'id="request"', 'id="f-which"', '<p class="add"><button class="all" type="button">Add something else</button></p>', 'id="f-cards"', 'id="f-game"', 'id="f-name"'].map((s) => h.indexOf(s)); assert.ok(at.every((n, i) => n > (at[i - 1] ?? 0)), String(at));
+  assert.match(css, /#which, \.add \{ display: none; \}/); assert.match(css, /\.short :is\(\.ruled, \.ruled \+ \.field\) \{ display: none; \}/); assert.match(js, /classList\.toggle\('short', lines\.value\.trim\(\) === s\.line\)/, 'only while our line is the only one'); assert.match(js, /\$\('\.add button'\)\.addEventListener\('click', \(\) => \{ page\.classList\.remove\('short'\); lines\.focus\(\)/);
+  assert.match(js, /requestAnimationFrame\(\(\) => scrollTo\(\{ top: scrollY \+ a\.getBoundingClientRect\(\)\.top - state\.y, behavior: 'instant' \}\)\)/);
+  assert.match(css, /\.js\.asks \{ scrollbar-gutter: stable; \} \.js\.asks \.foot-bar \{ visibility: hidden; \}/, 'nothing jumps when the shelves come in');
+  assert.match(js, /WORDS = \[head\.dataset\.was \?\? head\.textContent/, '"Ask for another" brings the first heading back');
+});
+
+// The part of shop.js that asks for a set, run on a page of nothing but what it touches, with a history of its own. again: the page is read again where it stands.
+function shop(at = '/shop/', entries = [{ url: 'https://x' + at, state: null }], i = 0) {
+  const js = fs.readFileSync(path.join(root, 'public/js/shop.js'), 'utf8'), code = js.match(/function add\(text\).*/)[0] + '\n' + js.slice(js.indexOf("const form = $('#request')"), js.indexOf('drawStock(); fresh')) + "\nif (url.has('hold')) hold(url.get('hold'), url.get('box'));";
+  const node = () => ({ value: '', hidden: false, dataset: {}, options: [{}], on: {}, addEventListener(t, f) { (this.on[t] ??= []).push(f); }, dispatchEvent(e) { for (const f of this.on[e.type] ?? []) f(e); }, replaceChildren() {}, setSelectionRange() {}, focus() {}, setAttribute() {} });
+  const nodes = {}, $ = (s) => (s.startsWith('.shelves') ? null : (nodes[s] ??= node())), cls = new Set(), page = { classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c), toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)) } }, listen = {}, doc = {}, location = { get href() { return entries[i].url; }, get search() { return new URL(entries[i].url).search; } };
+  const history = { get state() { return entries[i].state; }, replaceState(s) { entries[i].state = s; }, pushState(s, _, u) { entries.splice(++i, 99, { url: u, state: s }); } }, link = (id) => ({ href: 'https://x' + holdHref(id), focus() {}, getBoundingClientRect: () => ({ top: 300 }) }), sent = {};
+  vm.runInNewContext(code, { $, $$: () => ids.map(link), page, inUse: () => false, land() {}, el: node, HOLD: 'Hold one: ', GAMES, rows: releases, sets: setsData, releaseArt() {}, startForm(f, o) { sent.reset = o.reset; }, url: new URLSearchParams(location.search), location, history, CSS: { escape: String }, URL, URLSearchParams, Event: class { constructor(type) { this.type = type; } }, document: { addEventListener(t, f) { doc[t] = f; } }, addEventListener(t, f) { listen[t] = f; }, requestAnimationFrame() {}, scrollY: 0, scrollTo() {}, aim: null });
+  const [lines, game, which] = ['#f-cards', '#f-game', '#f-which'].map($);
+  return { lines, game, press(id) { const a = link(id); doc.click({ target: { closest: () => a }, preventDefault() {} }); }, go(n) { i += n; listen.popstate({ state: entries[i].state }); }, pick(b) { which.value = b; which.dispatchEvent({ type: 'change' }); }, send() { $('#request').hidden = true; $('#request-sent').hidden = false; }, another() { $('#request').hidden = false; $('#request-sent').hidden = true; lines.value = game.value = ''; sent.reset(); },
+    again: () => shop(at, entries, i), get now() { return [lines.value.replaceAll('Hold one: ', ''), game.value, [...cls].sort().join(' '), which.value].join(' | '); } };
+}
+const TREK = 'Magic, Star Trek, not sure which one', BLUE = 'One Piece, Extra Booster EB-06: East Blue';
+test('Back after a second hold gives the first one back whole: its line, its question with the answer, its game, the short form', () => {
+  const s = shop(); s.press('mtg-star-trek'); const first = s.now; assert.equal(first, TREK + ' | magic | short which | ');
+  s.press('one-piece-eb06'); assert.equal(s.now, TREK + '\n' + BLUE + ' | other |  | '); s.go(-1); assert.equal(s.now, first); s.go(-1); assert.equal(s.now, ' |  |  | ');
+  s.press('mtg-star-trek'); s.pick('trk-bundle'); s.press('one-piece-eb06'); s.go(-1); assert.equal(s.now, 'Star Trek Bundle | magic | short which | trk-bundle');
+  const from = shop(holdHref('mtg-star-trek')); from.press('riftbound-legacy'); from.go(-1); assert.equal(from.now, first, 'who came from the page of the set');
+  const own = shop(); own.lines.value = 'Pikachu'; own.game.value = 'pokemon'; own.press('mtg-star-trek'); assert.match(own.now, /\| other \|/); own.go(-1); assert.equal(own.now, 'Pikachu | pokemon |  | ', 'the game the visitor picked');
+});
+test('Forward goes through every request, one by one or both at once, also when the page was read again', () => {
+  const s = shop(), both = TREK + '\n' + BLUE + ' | other |  | ', first = TREK + ' | magic | short which | '; s.press('mtg-star-trek'); s.press('one-piece-eb06');
+  s.go(-1); s.go(-1); s.go(1); assert.equal(s.now, first); s.go(1); assert.equal(s.now, both); s.go(-2); assert.equal(s.now, ' |  |  | '); s.go(2); assert.equal(s.now, both);
+  const r = s.again(); assert.equal(r.now, BLUE + ' | one-piece | short | '); r.go(-1); assert.equal(r.now, first); r.go(-1); assert.equal(r.now, ' |  |  | '); r.go(1); r.go(1); assert.equal(r.now, both);
+});
+test('a line the visitor changed stays on Back, and Forward does not ask for the set a second time; what was sent is not sent again', () => {
+  const s = shop(); s.press('mtg-star-trek'); s.lines.value += ' foil please'; s.go(-1); s.go(1); assert.equal(s.lines.value, 'Hold one: ' + TREK + ' foil please'); s.lines.value = ''; s.go(-1); s.go(1); assert.equal(s.lines.value, 'Hold one: ' + TREK, 'an empty list gets our line');
+  const t = shop(); t.press('mtg-star-trek'); t.send(); t.press('one-piece-eb06'); assert.equal(t.now, BLUE + ' | one-piece | short | '); t.send(); t.go(-1); assert.equal(t.lines.value, 'Hold one: ' + BLUE, 'Back leaves alone what was sent');
+  const u = shop(); u.press('mtg-star-trek'); u.press('one-piece-eb06'); u.another(); u.go(-1); assert.equal(u.lines.value, '');
+});
+
+test('the ledge has the height of the smaller cards before they come, or the set\'s own card jumps', () => {
+  assert.match(fs.readFileSync(path.join(root, 'src/styles/product.css'), 'utf8'), /@container page \(min-width: 60rem\) \{[^@]*\n  \.kin \{ grid-area: 2 \/ 2;[^}]*min-height: calc\(5\.2cqi \+ 10\.1rem \+ \.7 \* var\(--cw\)\);/);
 });

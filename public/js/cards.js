@@ -43,7 +43,7 @@ export function fit() {
 export function dateBacks(box, week) {
   [...box.children].forEach((c, i) => { const d = week[i], date = dateText(d); c.querySelector(':scope > .vh')?.remove(); c.querySelector('.tag').replaceChildren(el('b', '', d.short + ' ' + d.dom)); c.append(el('span', 'vh', d.name + ', ' + date + ', not turned over yet')); });
 }
-export function dayCards(week, min) {
+export function dayCards(week, min, most = 4) {
   let left = ''; const used = {}, seen = {};
   return week.map((d) => {
     const today = d.i === 0, when = d.name + ', ' + dateText(d);
@@ -55,7 +55,7 @@ export function dayCards(week, min) {
     if (used[ink]) { const other = inkFor(lead, [left, ink]); if (!used[other]) ink = other; }
     if (!suits.length) ink = left === 'yellow' ? 'blue' : 'yellow';
     used[ink] = 1; left = ink; seen[lead] = (seen[lead] ?? -1) + 1;
-    const show = d.events.slice(0, 4), open = show.filter((e) => joins(e) && /free|full/.test(state(e, today, min, d.doors))), [next] = open, rows = show.map((e) => eventRow(e, d, min, show.length < 4 || e === next)); // a full card has room for one 48px link; the list has them all
+    const show = d.events.slice(0, most), open = show.filter((e) => joins(e) && /free|full/.test(state(e, today, min, d.doors))), [next] = open, rows = show.map((e) => eventRow(e, d, min, show.length < 4 || e === next)); // a full card has room for one 48px link; the list has them all
     const more = d.events.length - show.length, jump = more > 0 ? '+' + more + ' more ' + (today ? dayWord(min).toLowerCase() : 'that day') : show.length > 3 && open.length > 1 ? 'More seats in the list' : '', foot = jump ? link('/events/#day-' + d.date, jump, 'more') : d.doors.line;
     const c = card({ cls: 'night n' + show.length, ink, top: d.short, big: d.dom, suits, art: scene(d.events, seen[lead]), lead: today ? dayWord(min) : d.i === 1 ? 'Tomorrow' : d.name, rows, foot,
       note: d.events.length || !d.doors.open ? '' : 'Nothing is booked. Come in anyway.', pick: 'Pick up ' + when + ', ' + (d.events.map((e) => e.title).join(', ') || 'nothing booked') });

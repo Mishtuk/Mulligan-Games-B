@@ -20,7 +20,7 @@ $('.next').hidden = !next; if (next) $('.next').replaceChildren('Next in ' + GAM
 // The game's other sets without a box on the ledge, soonest first; one with a box is under Other sets. One that has left the shelves is not here either.
 const ledge = $('.kin'), here = ledge ? kin.filter((r) => !r.product && shown.includes(r)) : [];
 for (const r of here) {
-  const li = $('#kin-t').content.firstElementChild.cloneNode(true), box = $('.stands', li); li.dataset.set = r.id; $('a', li).href = page(r); $('.name', li).textContent = r.short; $('.out', li).textContent = isOut(r.releaseDate, today) ? 'Out now' : 'Out ' + say(r.releaseDate);
+  const li = $('#kin-t').content.firstElementChild.cloneNode(true), box = $('.stands', li); li.dataset.set = r.id; $('a', li).href = page(r); $('.from', li).textContent = (r === next ? 'Next' : 'Also') + ' from ' + GAMES[r.gameId]; $('.name', li).textContent = r.short; $('.out', li).textContent = isOut(r.releaseDate, today) ? 'Out now' : 'Out ' + say(r.releaseDate);
   const c = releaseCard(r, today, '', false), s = el('span', c.className); for (const x of $$('.txt, .back, .sheen', c)) x.remove(); s.append(...c.childNodes); s.dataset.card = ''; box.append(s);
   ledge.append(li);
 }
