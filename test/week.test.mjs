@@ -44,7 +44,7 @@ test('a ground reaches the card\'s left edge when a full day on Events shows the
 test('art.svg is what design/art holds', () => assert.equal(read('public/img/art.svg'), joined(), 'run node tools/art.mjs'));
 
 test('a card that lies about is the card in CSS: paper frame and middle, no blue; nothing cuts a scene but its card', () => {
-  const css = read('src/styles/site.css'), back = read('design/art/back.svg'); assert.doesNotMatch(back, /7cc3ea/); assert.match(back, /fill="#f4eee0"/); assert.match(css, /\.loose:not\(\[class\*=ink\]\) \{ border-color: var\(--bone\); \}/);
+  const css = read('src/styles/site.css'), back = read('design/art/back.svg'); assert.doesNotMatch(back, /7cc3ea/); assert.match(back, /fill="#f4eee0"/); assert.match(read('src/styles/loose.css'), /\.loose:not\(\[class\*=ink\]\) \{ border-color: var\(--bone\); \}/);
   for (const f of ['sell/index', 'shop/singles']) assert.match(read('src/pages/' + f + '.astro'), /<rect [^>]*fill="#f4eee0"[^>]*\/><use href="\/img\/art\.svg#back"/, f);
   assert.match(css.match(/^\.art \{[^}]*\}/m)[0], /overflow: visible/); assert.doesNotMatch(css.match(/^\.art \{[^}]*\}/m)[0], /clip-path/);
 });

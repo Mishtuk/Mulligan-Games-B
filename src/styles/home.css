@@ -1,5 +1,6 @@
 /* Home only, loaded after site.css: the headline's lines, the three hands, the week in short, the stage, one championship, the pile, the paper with the hours. */
 @import './set-card.css';
+@import './loose.css';
 html:not(.js) .stage { display: none !important; }
 
 /* ---------- A held hand ---------- */
@@ -88,6 +89,8 @@ html:not(.js) .stage { display: none !important; }
 
 /* ---------- One championship, the pile on Sell, the paper with the hours ---------- */
 .champs { padding: 5.5rem var(--gut) 0; overflow-x: clip; } .champs .words p { max-width: 27rem; margin-top: 1rem; }
+.sell { position: relative; background: var(--main); color: var(--ink); overflow: clip; margin-top: 6cqi; clip-path: polygon(0 3.5cqi, 41% 0, 100% 5cqi, 100% calc(100% - 2cqi), 58% 100%, 0 calc(100% - 4.5cqi)); padding: 18cqi var(--gut) 98cqi; }
+.sell .words { position: relative; z-index: 1; } .sell h2 { font-size: clamp(min(3rem, 13cqi), 8.6cqi, 9.5rem); } .sell p { max-width: 29rem; margin-top: 1.1rem; } .sell .btn { margin-top: .5rem; }
 .pile { position: absolute; inset: auto 0 0; height: 100cqi; --cw: 48cqi; }
 .note-card { position: relative; margin-top: 5.5rem; } .note-card .paper { padding: 2rem clamp(1rem, 5cqi, 2.6rem) 2rem; clip-path: polygon(0 1.1rem, 34% 0, 100% 1.5rem, 98.6% 100%, 1% calc(100% - .9rem)); }
 
@@ -112,9 +115,9 @@ html:not(.js) .stage { display: none !important; }
   .day-line a { grid-template-columns: clamp(5rem, 6.6cqi, 6.4rem) minmax(0, 1fr) .6rem; min-height: 4rem; font-size: clamp(1.0625rem, 1.4cqi, 1.375rem); } .day-line b { font-size: clamp(1.375rem, 1.8cqi, 1.75rem); }
 
   .tabs { width: auto; margin-left: auto; }
-  .set { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: auto; min-height: clamp(32rem, 47cqi, 52rem); }
+  .set { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: auto; min-height: clamp(32rem, 47cqi, min(52rem, 930px)); }
   .window { left: 36%; height: 74%; clip-path: polygon(4% 2%, 60% 0, 100% 3%, 100% 96%, 44% 100%, 0 94%); }
-  [data-set$="legacy"] .window img { left: -20%; width: 120%; } [data-set$="legacy"] .stand { justify-self: end; } [data-set$="reign"] .window { left: max(38%, 100% - 72rem); } /* no picture larger than its file */ [data-set$="reign"] .stand { justify-self: start; } [data-set$="vortex"] .window { height: 70%; } [data-set$="vortex"] .stand { --cw: min(14.6cqi, 16rem); justify-self: start; margin: 0 0 1cqi 4cqi; }
+  [data-set$="legacy"] .window img { left: -20%; width: 120%; } [data-set$="legacy"] .stand { justify-self: end; } [data-set$="reign"] .window { left: max(38%, 100% - 1152px); } /* no picture larger than its file, so px, here and in the height of .set */ [data-set$="reign"] .stand { justify-self: start; } [data-set$="vortex"] .window { height: 70%; } [data-set$="vortex"] .stand { --cw: min(14.6cqi, 16rem, 286px); justify-self: start; margin: 0 0 1cqi 4cqi; }
   .floor { top: auto; height: 34%; clip-path: polygon(0 16%, 46% 0, 100% 20%, 100% 100%, 0 100%); }
   .stand { grid-column: 2; grid-row: 1; margin: 0 var(--gut) 5cqi 0; --cw: min(26cqi, 25rem); }
   .set .words { grid-column: 1; grid-row: 1; align-self: center; padding: 1rem 3.6cqi 3rem var(--gut); } .view .date, .card-only .date { font-size: clamp(3rem, 6.4cqi, 7rem); } .set .words h3 { font-size: clamp(3rem, 5.9cqi, 7rem); } .view .words h3, .card-only .words h3 { font-size: clamp(2.4rem, 3.7cqi, 4.4rem); }
@@ -122,11 +125,13 @@ html:not(.js) .stage { display: none !important; }
 
   /* the other way round than the sections above and below: the card first, then the words, large */
   .js .champs { display: grid; } .champs { grid-template-columns: 34cqi minmax(0, 1fr); align-items: center; gap: 0 3cqi; padding-top: 5cqi; } .champs .words { order: 1; } .champs h2 { font-size: 8.4cqi; } .champs .words p { font-size: 1.25rem; } .spread .card:nth-child(n) { --cw: 26cqi; --lean: -3deg; }
-  .pile { inset: 0; height: auto; --cw: 25cqi; } .note-card { margin-top: -3.4cqi; }
+  .sell { margin-top: 4cqi; padding: 13cqi var(--gut) 12cqi; } .sell .words { max-width: 50cqi; } .sell .words p { font-size: 1.25rem; }
+  .pile { inset: 0; height: auto; --cw: 25cqi; } .note-card { margin-top: -3.4cqi; } .hours .today :is(th, td) { font-size: min(2.1rem, 2.7cqi); padding-right: .8rem; } /* on one line in a narrow window too */
 }
 
 /* The newest set, beside the card in your hand: as wide as the room there, and never as tall as that card, or in a low window it lies on the fan's dates */
 @container page (min-width: 88rem) {
+  .hours th { width: 38%; }
   .hands { position: relative; } .newest { --room: min((.538 * (100cqi - var(--gut) - 2rem) - var(--cw)) / 2, var(--cw)); display: block; position: absolute; left: 0; top: 2.5rem; } .newest .card { --cw: min(18rem, var(--room) - 2.25rem); --lean: 2.5deg; }
   .newest .note { font: 400 max(2.8em, 1.125rem)/1.2 var(--display); color: var(--paper-link); } .newest .lead { font-size: max(3.4em, 1.125rem); line-height: 1.2; } .newest .tall .cut-out { width: 15em; height: 27em; } .newest .wide .cut-out { width: 30em; height: 17em; } /* no larger than the box: the date stays clear of the picture's empty part */
   .hand-wrap:nth-child(2)[data-now] ~ .newest { visibility: hidden; } /* there the same card is the first one */
