@@ -239,7 +239,7 @@ Theme button `.theme`: bottom right. Facts leave its corner free (`padding-right
 
 ## Forms and messages
 
-Always on `.paper`, one column (the postcard on Visit is the one with two), `.field` around each label and input. Label above, help under it in `small`. White input, 2px ink border, square corners, 3.25rem high.
+Always on `.paper`, one column on a phone. From 60rem the short fields stand in pairs on one outer width (Events, Sell, the postcard on Visit), `.field` around each label and input. Label above, help under it in `small`. White input, 2px ink border, square corners, 3.25rem high.
 
 - Wrong answer: `.field.bad`, `aria-invalid`, and `small` says how to fix it.
 - `.msg.ink-lime` ok, `.msg.ink-red` error, `.msg.ink-yellow` waiting. Each starts with a bold line, so colour is never the only sign.
@@ -330,7 +330,7 @@ Every page loads `js/shell.js` first: the open line, the hours table, the holida
 | Shop | boxes standing on five shelves | one ink a game | `.shelf`, `.good` with `.on-edge`, each set's card whole on the edge, `.boxed` and `.wide` with more room for a box, `.counter` stock, `.pad` the want list |
 | Singles | your own hand, beside one slot to type in | yellow, then paper | `.build` holds it all: `.look`, `.picks` games, `.found`, `table.singles`, `.mine` the hand. See "Build a hand" |
 | A set | the set's card, whole and upright, on a ledge | the game's ink, then paper | `.one`, `.title` (`.mid`, `.long` by length), `.thing`, `.ledge`, `.boxed` with a box, `.alone` without others on the ledge, `.kin` the game's other sets without a box, `.boxes` and `.count` what is inside, `.small-fan` other sets. See "A set's ledge" |
-| Sell | a long box tipped out | orange, then paper | `.dump`, `.spill .loose`, `.longbox`, `.slip` the list, `.payout`, `.guide` five worn cards: open beside the box from 60rem, one closed line under it on a phone |
+| Sell | a long box tipped out | orange, then paper | `.dump`, `.spill .loose`, `.longbox`, `.slip` the list, `.payout`, `.sign`, `.guide` five worn cards: open beside the form from 60rem, down to its button, one closed line under it on a phone. Cards with cream in them hang from the paper (`bottom` in cqi), so nothing cream meets its cut |
 | Visit | the number 445 | table, paper, blue | `.place`, `.today-card`, `.hours`, `.other-days`, `.new`, `.postcard` with `.stamp` |
 | Privacy | one narrow sheet | table | `.kept` with the cat on its edge |
 | Not found | one card face down | table | `.lost`, `.deal`, `.mull` |

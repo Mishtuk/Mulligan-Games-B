@@ -15,6 +15,20 @@ test('D32: Sell and the not-found page do not say how the store pays; the choice
   assert.equal(sell.match(/<(?:input|select|textarea)\b[^>]*name="([^"]+)"/g).length, 7, 'cards, two answers, note, name, email and the trap: nothing asks for a condition');
 });
 
+const sellCss = read('src/styles/sell.css'), sellWide = sellCss.slice(sellCss.indexOf('(min-width: 60rem)'));
+test('Sell: no tall letter stands under the g of the heading', needsBuild, () => {
+  assert.match(main('sell/index.html'), /<h1 id="sell-h">Bring <span>the whole<\/span> closet\.<\/h1>/);
+  assert.match(sellCss, /\.dump h1 span \{ display: inline-block; \}/);
+});
+test('Sell: the whole form has one outer width at every size, on a wide screen its short fields in pairs', () => {
+  assert.match(sellWide, /\.sign \{ display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/); // Anything else? | name over email
+  for (const part of ['guide', 'payout']) assert.doesNotMatch(sellCss, new RegExp('\\.' + part + ' \\{[^}]*max-width:'), part); // on a tablet the line "How worn is it?" stopped short of the fields
+});
+test('Sell: the crown, the cat and the rift hang from the paper that cuts them', () => {
+  // they have cream in them, like the paper: hung from it, so the height of the words cannot push cream onto the cut
+  for (const n of [5, 6, 8]) assert.match(sellWide, new RegExp('\\.loose:nth-child\\(' + n + '\\) \\{[^}]*top: auto; bottom: -[\\d.]+cqi;'), 'card ' + n);
+});
+
 test('Visit: true with scripts off, nothing the owner has not confirmed', needsBuild, () => {
   const h = main('visit/index.html');
   for (const { day, open } of store.hours) assert.match(h, new RegExp('<tr data-day="' + day + '"' + (open ? '>' : ' class="off">')));
