@@ -16,6 +16,7 @@ Every order is in `docs/orders/`, every ruling with its reason in `DECISIONS.md`
 | Security: two checks and a recheck, nothing open above low | 14 | D40 |
 | Three jury loops and the last list | 15, 15a, 15b, 15c | D41 to D43 |
 | Hand-over: README, launch guide, page for managers, questions, restore drill | 16 | D44 |
+| After the owner saw the preview: nothing covers text, box colours, cards that come up; the drawings cut anew; a jury that gives orders | 17 | D45 to D47 |
 
 **The jury's mark was not met:** 4.05, 4.09 and 4.09 of 5, the mark was 4.5 (`docs/jury/loop-3-verdict.md`). The judge expects about 4.3 once the owner has answered; photos of the room and the answer about children count most.
 
@@ -38,4 +39,4 @@ Everything is in `docs/questions.md`: 53 questions, most useful first, and at th
 - "Take one off" does not remember that a card was taken, and two managers in the same second count down from one number (D42.9). Both need a column and a check in the Worker. Build it if the store asks.
 - No fault is logged, because a log would keep visitors' internet addresses and Privacy says we do not (`observability` in `wrangler.jsonc`). Change Privacy first.
 - The security reports are in `.work/14`, `14b` and `14c` on this computer, not in git, because the repo is public. Keep them out.
-- The worktrees `V:/MulliganGamesB-sets` and `V:/MulliganGamesB-managers` are merged and can go. The managers' browser scripts are saved in `.work/12/`.
+- Worktrees `V:/MulliganGamesB-*` belong to the running orders of round 17; once merged they can go. The managers' browser scripts are saved in `.work/12/`.

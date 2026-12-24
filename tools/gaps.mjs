@@ -34,7 +34,7 @@ const probe = `(() => {
   for (let n; (n = w.nextNode());) { if (!n.textContent.trim() || skip(n.parentElement)) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) add(r); }
   for (const e of main.querySelectorAll('*')) {
     if (skip(e)) continue; const cs = getComputedStyle(e), r = e.getBoundingClientRect();
-    if (/^(IMG|SVG|VIDEO|CANVAS|INPUT|SELECT|TEXTAREA|BUTTON|IFRAME)$/i.test(e.tagName)) { add(r); continue; }
+    if (/^(IMG|SVG|VIDEO|CANVAS|INPUT|SELECT|TEXTAREA|BUTTON|IFRAME)$/i.test(e.tagName) || e.matches('.back')) { add(r); continue; } // a card's back is drawn in the style sheet
     const paint = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none' || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0;
     const leaf = !e.querySelector('*') || e.matches('i,.box-sil,.sleeve,[aria-hidden]');
     if (paint && leaf && !e.textContent.trim()) add(r);
