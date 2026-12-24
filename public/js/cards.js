@@ -34,7 +34,7 @@ function eventRow(e, d, min, linked = true) {
 
 // The more a card has to say, the smaller its drawing: the paper never cuts it. Under two thirds, the day you hold up shows one large object, and that is cut.
 export function fit() {
-  for (const c of document.querySelectorAll(':is(.night, .champ, .way):has(.art)')) { const t = c.querySelector('.txt'), a = c.querySelector('.art'), h = t.offsetTop / t.offsetWidth, k = t.offsetHeight ? (h + .06) * 1.08 : 1, s = c.s ??= a.firstChild.getAttribute('href'), one = k < .67 && c.matches('.hand .night.up'), z = one ? 1.36 / (h + .34) : 1;
+  for (const c of document.querySelectorAll(':is(.night, .champ, .way, .shut):has(.art)')) { const t = c.querySelector('.txt'), a = c.querySelector('.art'), h = t.offsetTop / t.offsetWidth, k = t.offsetHeight ? (h + .06) * 1.08 : 1, s = c.s ??= a.firstChild.getAttribute('href'), one = k < .67 && c.matches('.hand .night.up'), z = one ? 1.36 / (h + .34) : 1;
     c.style.setProperty('--art', one || k > .92 ? 1 : k); a.setAttribute('viewBox', [one ? 286 - 340 * z : 0, 0, 340 * z, 490 * z]); const u = one ? s.replace(/#s-(\w+).*/, '#o-$1').replace('open', 'lamp') : s; if (c.u !== u) a.firstChild.setAttribute('href', c.u = u); } // set once: the same address again loads the drawing again
 }
 // The backs in the page until the week is known.

@@ -5,6 +5,9 @@
 // forms: an empty submit marks the fields and focuses the first, a good one is sent for real and focuses the "sent" panel; with scripts OFF no form control and no link that needs a script is left, only who to ask.
 import { spawn } from 'node:child_process';
 import { launch, sleep } from './cdp.mjs';
+import { covered } from './covered.mjs';
+import { zoned } from '../src/lib/hours.js';
+import { TZ } from '../src/lib/seed-events.js';
 
 const PATHS = ['/', '/events/', '/shop/', '/shop/singles/', '/sell/', '/visit/', '/privacy/', '/nope', ...['mtg-star-trek','pokemon-delta-reign','riftbound-legacy','hololive-volume-vortex','one-piece-st37-38','mtg-nauctis','hololive-diva-fever'].map((id) => `/shop/${id}/`)];
 let base = process.argv[2], server = null;
@@ -38,7 +41,7 @@ const zoomProbe = `(() => { const out = [], de = document.documentElement;
 
 // .pick is the unseen button over a whole card: its words are for screen readers only.
 // Cards still held in the fan lean and overlap by design (D24), also the small fan of other sets; the one picked up is held to the rule.
-// The deck on Events leans too: a card back like those in the hand, hidden from AT. Its date is the first one in the button beside it ("Next week, Deals Dec 29 to Jan 4"); its weekday is the one every week shown there starts on.
+// The deck on Events leans too: a card back like those in the hand, hidden from AT. Its date is the first one in the button beside it ("Next week, See Dec 29 to Jan 4"); its weekday is the one every week shown there starts on.
 // Effective rotation of every text element <= 3deg; no text covered by an unrelated element; drawn shapes hidden from AT.
 const shapeProbe = `(() => { const out = [];
  const ang = (e) => { let a = 0; for (let n = e; n && n !== document.documentElement; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.transform !== 'none') { const m = new DOMMatrix(cs.transform), f = m.a < 0 && !m.is2D ? -1 : 1; a += Math.atan2(f * m.b, f * m.a) * 180 / Math.PI; } if (cs.rotate !== 'none') a += parseFloat(cs.rotate); } return a; };
@@ -88,9 +91,9 @@ const drawnProbe = `(() => { const out = [], hs = [...document.querySelectorAll(
  return out.slice(0, 8); })()`;
 
 // The sun and moon button at rest, reading upwards, a stop every 40px: no price, time, count or date under any part of it. Running text (D42.5) is not counted: a fact is a few words with a number.
-const sunProbe = `(async () => { const btn = document.querySelector('.theme'), out = [], FACT = /\\$\\d|\\d+ (here|seats?|left)\\b|(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\w* \\d|\\d(:\\d\\d)? ?[ap]m|^\\d+$|^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \\d|^Closed$/, late = setTimeout; let n = 0, there = 0;
+const sunProbe = `(async () => { const btn = document.querySelector('.theme'), out = [], FACT = /\\$\\d|\\d+ (here|seats?|left)\\b|(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\w*\\s\\d|\\d(:\\d\\d)? ?[ap]m|^\\d+$|^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \\d|^Closed$/, late = setTimeout; let n = 0, there = 0;
  self.setTimeout = (f, ms, ...a) => late(f, ms === 180 ? 0 : ms, ...a); const css = new CSSStyleSheet(); css.replaceSync('.theme.theme { transition: none; } html { scroll-behavior: auto !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, css];
- const texts = []; for (const w = document.createTreeWalker(document.querySelector('.page'), 4); w.nextNode(); ) { const t = w.currentNode.data.trim(); if (t && (w.currentNode.parentElement.closest('.sale') || t.length <= 48 && FACT.test(t))) texts.push(w.currentNode); }
+ const texts = []; for (const w = document.createTreeWalker(document.querySelector('.page'), 4); w.nextNode(); ) { const t = w.currentNode.data.trim(); if (t && !w.currentNode.parentElement.closest('.vh, .pick, .jump') && (w.currentNode.parentElement.closest('.sale') || t.length <= 48 && FACT.test(t))) texts.push(w.currentNode); }
  const pause = () => new Promise((r) => requestAnimationFrame(() => late(() => late(r), 4)));
  scrollTo(0, 1e6); await pause(); for (let y = scrollY - 40; y > -40; y -= 40) { scrollTo(0, Math.max(0, y)); await pause(); n++; if (btn.classList.contains('away')) continue; there++; const b = btn.getBoundingClientRect();
   for (const t of texts) { const r = document.createRange(); r.selectNodeContents(t); for (const q of r.getClientRects()) { const l = Math.max(q.left, b.left), e = Math.min(q.right, b.right), o = Math.max(q.top, b.top), u = Math.min(q.bottom, b.bottom); if (e - l < 1 || u - o < 1) continue;
@@ -185,28 +188,35 @@ try {
     await u.close();
   }
   // 1i. at rest it is on no fact, at any place on the page
-  for (const w of [320, 390, 768, 1024, 1440]) for (const p of ['/', '/shop/', '/shop/singles/', '/shop/mtg-star-trek/']) {
+  for (const w of [320, 390, 768, 1024, 1440]) for (const p of ['/', '/events/', '/shop/', '/shop/singles/', '/shop/mtg-star-trek/']) {
     const t = await b.page({ w, h: w < 600 ? 844 : 900, reduce: true }); await themed(t, 'dark'); await t.go(base + p); await until(t, `!('wait' in document.documentElement.dataset) && !document.querySelector('.bones')`); await settle(t);
     const r = await t.ev(sunProbe); ok(r.n > 9 && !r.out.length, `sun on a fact ${w} ${p}: ${r.n} stops; ${r.out.join('; ')}`); await t.close();
+  }
+  { // also after a deal, when the dates under it are others
+    const t = await b.page({ w: 412, h: 785, reduce: true }); await themed(t, 'dark'); await t.go(base + '/events/'); await until(t, `document.querySelector('#week.in')`, 9000);
+    for (let i = 1; i < 4; i++) { await t.ev(`document.querySelector('.draw .mull').click()`); await sleep(500); ok(await t.ev(`(() => { const s = document.querySelector('.theme'), a = s.getBoundingClientRect(), d = document.querySelector('#week-h small').getBoundingClientRect(); return s.matches('.away') || a.left >= d.right || a.top >= d.bottom || a.bottom <= d.top; })()`), 'sun on the date of week ' + (i + 1)); }
+    await t.close();
   }
   // 1j. and it is there on Home's first screen, also when the last card in the hand is a closed day: seen from a Wednesday, that is Tuesday.
   // Wednesday has four nights, so its paper is the tallest: the date stands clear above it, also at the height a browser leaves on a phone and a small laptop
   for (const [w, h] of [[320, 568], [390, 664], [390, 844], [1366, 625], [1440, 900]]) {
-    const t = await b.page({ w, h, reduce: true }); await themed(t, 'dark'); await t.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `{ const R = Date, by = (10 - new R().getUTCDay()) % 7 * 864e5; Date = class extends R { constructor(...a) { super(...(a.length ? a : [R.now() + by])); } static now() { return R.now() + by; } }; }` });
+    const t = await b.page({ w, h, reduce: true }); await themed(t, 'dark'); await t.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `{ const R = Date, by = ${(10 - new Date(zoned(TZ).date + 'T12:00Z').getUTCDay()) % 7 * 864e5}; Date = class extends R { constructor(...a) { super(...(a.length ? a : [R.now() + by])); } static now() { return R.now() + by; } }; }` });
     await t.go(base + '/'); const closed = await until(t, `document.querySelector('[data-now] .card:last-child').matches('.shut')`, 10000); await settle(t);
     const room = await t.ev(`(() => { const c = document.querySelector('[data-now] .card.up'), i = c.querySelector('.idx'), d = i.querySelector('h3'); return c.matches('.n4') ? c.querySelector('.txt').offsetTop - i.offsetTop - d.offsetTop - d.offsetHeight : 'not four nights'; })()`); ok(room > 9, `the date on a full day's card, ${w} x ${h}: ${room}px above the paper`);
     const r = await t.ev(sunProbe), there = await t.ev(`scrollY === 0 && !document.querySelector('.theme').matches('.away')`); ok(closed && there && !r.out.length, `sun on the first screen of Home, ${w} x ${h}, last card closed: ${closed}, there: ${there}; ${r.out.join('; ')}`); await t.close();
   }
+  // 1k. nothing lies on words: covered.mjs, from a small phone to a very wide screen
+  for (const m of await covered(b, base)) ok(false, 'covered: ' + m);
   // 2b. Events filter in the accessibility tree: days and nights of another game are gone from it, not just painted away, and a game with none says so.
   {
     const games = JSON.parse((await import('node:fs')).readFileSync('src/data/games.json', 'utf8')); let gone = 0, kept = 0;
     for (const g of games) {
       const t = await b.page({ w: 1280, h: 900 }); await t.go(base + '/events/?game=' + g.id); await until(t, `document.getElementById('check').hidden`, 10000);
       await t.cdp('Accessibility.enable'); const { nodes } = await t.cdp('Accessibility.getFullAXTree'), names = (role) => nodes.filter((n) => !n.ignored && n.role?.value === role).map((n) => (n.name?.value || '').replace(/\s+/g, ' ').replaceAll(' ,', ',').trim());
-      const dom = await t.ev(`(() => { const s = (e) => e.textContent.replace(/\\s+/g, ' ').trim(), away = (e) => !!e.closest('[hidden]'); return { days: [...document.querySelectorAll('#week .day')].map((d) => ({ name: s(d.querySelector('h3')), away: away(d) })), nights: [...document.querySelectorAll('#week .cal')].map((c) => ({ name: s(c), away: away(c) })), none: !document.getElementById('no-night').hidden && s(document.querySelector('#no-night b')), pressed: s(document.querySelector('.suits [aria-pressed=true]')) }; })()`);
+      const dom = await t.ev(`(() => { const s = (e) => e.textContent.replace(/\\s+/g, ' ').trim(), away = (e) => !!e.closest('[hidden]'); return { days: [...document.querySelectorAll('#week .day')].map((d) => ({ name: s(d.querySelector('h3')), away: away(d) })), nights: [...document.querySelectorAll('#week .cal')].map((c) => ({ name: s(c), away: away(c) })), none: !document.getElementById('no-night').hidden && s(document.querySelector('#no-night b')), rows: [...document.querySelectorAll('#week .row')].some((r) => !away(r)), pressed: s(document.querySelector('.suits [aria-pressed=true]')) }; })()`);
       const heads = names('heading'), buttons = names('button');
       for (const [what, list, tree] of [['day', dom.days, heads], ['night', dom.nights, buttons]]) for (const x of list) { x.away ? gone++ : kept++; ok(x.away === !tree.includes(x.name), `events filter ${g.id}: ${what} "${x.name}" ${x.away ? 'hidden but in' : 'shown but not in'} the AX tree`); }
-      ok(dom.none ? /^No .+ in these seven days\.$/.test(dom.none) && buttons.includes('Show every night') && dom.nights.every((x) => x.away) : dom.nights.some((x) => !x.away), `events filter ${g.id}: nights, or a line that there are none ${JSON.stringify(dom.none)}`);
+      ok(dom.none ? /^No .+ in these seven days\.$/.test(dom.none) && buttons.includes('Show every night') && dom.nights.every((x) => x.away) : dom.rows, `events filter ${g.id}: nights, or a line that there are none ${JSON.stringify(dom.none)}`);
       await t.close();
     }
     ok(gone > 0 && kept > 0, `events filter: ${gone} hidden and ${kept} shown things compared`);
@@ -247,6 +257,17 @@ try {
     await t.ev(`document.querySelector('[data-now] .up .pick').focus({ preventScroll: true })`); await t.key('ArrowRight', 'ArrowRight', 39);
     let r = await st(); ok(r.up === 1 && r.pressed === 1 && r.focus, 'hand: ArrowRight picks the next card and moves focus ' + JSON.stringify(r));
     await t.ev(`document.querySelector('.mull').click()`); await sleep(100); r = await st(); ok(r.hand === 'New and next' && r.up === 0, 'hand: Mulligan deals New and next ' + JSON.stringify(r));
+    await t.close();
+  }
+  // 3d. the hand with a real pointer, which el.click() cannot stand in for: the card you hold up tips under it and its links still take the press; sliding along the fan lifts the card whose date you point at
+  {
+    const t = await b.page({ w: 1440, h: 900 }), to = async ([x, y]) => { for (const d of [9, 4, 0]) { await t.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x - d, y }); await sleep(20); } await sleep(350); };
+    await t.go(base + '/'); await until(t, `document.querySelector('#week.in')`, 9000); await sleep(1500);
+    const dates = await t.ev(`[...document.querySelectorAll('[data-now] .card:not(.up)')].map((c) => { const r = c.querySelector(c.matches('.shut') ? '.tag b' : 'h3').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })`), seen = [];
+    for (const at of dates) { await to(at); seen.push(await t.ev(`[...document.querySelectorAll('[data-now] .card:not(.up)')].findIndex((c) => c.matches(':hover'))`)); }
+    ok(dates.length === 6 && seen.every((x, i) => x === i), 'pointer: along the fan, each card in its turn: ' + seen);
+    await t.ev(`document.querySelectorAll('.hands-row button')[1].click()`); await sleep(3500); const n = await t.ev(`document.querySelectorAll('[data-now] .up a').length`); ok(n === 2, 'pointer: two links on the first set, ' + n);
+    for (let i = 0; i < n; i++) for (const f of [.1, .5, .9]) { const at = `(() => { const a = document.querySelectorAll('[data-now] .up a')[${i}], r = a.getClientRects()[0]; return [r.left + r.width * ${f}, r.top + r.height / 2]; })()`; await to(await t.ev(at)); const [x, y] = await t.ev(at); ok(await t.ev(`document.elementFromPoint(${x}, ${y})?.closest('a') === document.querySelectorAll('[data-now] .up a')[${i}]`), `pointer: link ${i + 1} on the card in your hand takes a press at ${f}`); }
     await t.close();
   }
   // 4. forms: an empty submit marks every needed field, says why and focuses the first; a good one is sent for real, and the "sent" panel takes the focus and the form's place

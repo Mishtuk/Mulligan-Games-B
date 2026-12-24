@@ -328,10 +328,10 @@ These lines win over every older row for the same place. "Room" and "New" as in 
 
 | Week shown | Slab: big / small | Heading of the list, dates small beside it |
 |---|---|---|
-| 1 | **Next week** / Deals ‹Jan 20 to 26› | **This week** ‹Jan 13 to 19› |
-| 2 | **‹Jan 27 to Feb 2›** / Deals the week after | **Next week** ‹Jan 20 to 26› |
-| 3 | **‹Feb 3 to 9›** / Deals the week after | **In two weeks** ‹Jan 27 to Feb 2› |
-| 4 | **This week** / Deals ‹Jan 13 to 19› | **In three weeks** ‹Feb 3 to 9› |
+| 1 | **Next week** / See ‹Jan 20 to 26› | **This week** ‹Jan 13 to 19› |
+| 2 | **‹Jan 27 to Feb 2›** / See the week after | **Next week** ‹Jan 20 to 26› |
+| 3 | **‹Feb 3 to 9›** / See the week after | **In two weeks** ‹Jan 27 to Feb 2› |
+| 4 | **This week** / See ‹Jan 13 to 19› | **In three weeks** ‹Feb 3 to 9› |
 
 - Longest big line on the slab: 15 letters ("Jan 27 to Feb 2"). Longest small line: 21.
 - Scripts off: no slab; the heading is This week, no dates, over the weekdays, as now.

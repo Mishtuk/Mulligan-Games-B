@@ -1,5 +1,5 @@
 // Puts Home together from the page's data blocks; live data corrects it.
-import { inkFor, suitOf } from './art.js';
+import { SUITS, inkFor, suitOf } from './art.js';
 import { card, champCard, dateBacks, dayCards, link } from './cards.js';
 import { setHand, startHand } from './hand.js';
 import { builtIn, champRows, counted, isOld, joins, kindLine, seatHref, seatWord, sevenDays, teacher, tonight, unsure, wayFoot } from './nights.js';
@@ -17,7 +17,7 @@ function wayCards(rows, today, openDays, check) {
   return WAYS.map(([suit, name, line], i) => {
     const on = rows.filter((e) => !e.cancelled && suitOf(e) === suit);
     const ink = inkFor(suit, [left]); left = ink;
-    return card({ cls: 'way', ink, top: '', big: name, suits: [suit], art: [['s-' + suit]], lead: name, note: line ?? kindLine({ game: 'magic', title: name })[1], foot: wayFoot(on, today, openDays, check), pick: 'Pick up ' + name });
+    return card({ cls: 'way', ink, top: '', big: SUITS[suit], suits: [suit], art: [['s-' + suit]], lead: name, note: line ?? kindLine({ game: 'magic', title: name })[1], foot: wayFoot(on, today, openDays, check), pick: 'Pick up ' + name });
   });
 }
 

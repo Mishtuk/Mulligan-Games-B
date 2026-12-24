@@ -2,6 +2,37 @@
 @import './set-card.css';
 html:not(.js) .stage { display: none !important; }
 
+/* ---------- A held hand ---------- */
+.hand { position: relative; height: calc(var(--ch) + var(--under)); perspective: 1700px; perspective-origin: 50% 40%; touch-action: pan-y; }
+.hand .card { position: absolute; left: 50%; top: 0; margin-left: calc(var(--cw) / -2); transform-style: preserve-3d; z-index: var(--i); --over: var(--i); --rise: -2.6em; rotate: none; /* a card in the fan comes up in its own layer, or it would hide the dates of the next ones */
+  transform: translate3d(var(--x, 0), var(--y, 60vh), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotateZ(var(--r, 0deg)) scale(var(--s, .7)); transition: transform var(--t, .75s) var(--spring) var(--wait, 0s), z-index .28s; }
+.hand .turn { transform-style: preserve-3d; transform: translateY(var(--lift, 0)) rotateX(var(--tx, 0deg)) rotateY(calc(var(--flip, 0deg) + var(--ty, 0deg))); transition: transform .5s var(--spring) var(--wait, 0s), var(--popping); }
+.hand :is(.face, .back) { backface-visibility: hidden; } .hand .back { transform: rotateY(180deg); }
+.hand .shut:not(.up), .stack .card, .hand .off { --flip: 180deg; }
+/* The seven backs in the page, where fan() in hand.js will put the cards */
+.hand .off.up { --y: 0px; --r: -1.6deg; --s: 1; } .hand .off:not(.up) { --s: var(--seat); --r: calc(var(--k) * var(--step) * 1deg); --R: calc((var(--fan) - var(--cw) * var(--seat)) / var(--step) * 11.46); --x: calc(var(--R) * sin(var(--r)) + 100cqi * var(--shift)); --y: calc(var(--ch) * (.5 + var(--seat) / 2 + var(--dip)) + var(--R) * (1 - cos(var(--r)))); }
+.hand .off:nth-child(2) { --k: -2.5; } .hand .off:nth-child(3) { --k: -1.5; } .hand .off:nth-child(4) { --k: -.5; } .hand .off:nth-child(5) { --k: .5; } .hand .off:nth-child(6) { --k: 1.5; } .hand .off:nth-child(7) { --k: 2.5; }
+.hand .card:has(:focus-visible) { --over: 9; } /* by keyboard on top, or the next card cuts the ring */
+.hand .card.up { z-index: 0; --over: 0; --rise: -1.4em; --lean: var(--r, 0deg); transform-style: flat; perspective: 1700px; } /* the hand is nearer to you than the card you put down. Flat: tipped in one space with its own frame, its lower half sank behind that and no link took a press */
+.hand .card.up .pick, .hand .art { pointer-events: none; }
+.hand .card:not(.up) .txt { transform: translateY(104%); } .hand .card:not(.up) .txt a { visibility: hidden; }
+.hand .card.thumb { --lift: -7em; } .hand .card:not(.up) .idx { left: .6em; } /* clear of the next card's edge */
+.hand .shut:not(.up) .back > img { visibility: hidden; } /* in the fan the next card would cut the logo in two */
+.hand .card.live .turn { transition: transform .12s linear, var(--popping); } .hand .card.live .sheen { opacity: 1; }
+/* Ways to play: the name runs down the side, where a rank would be, before its sign: the sign may go under the table's edge, a name never */
+.way .idx::before { top: -1.6em; width: 6em; height: 34em; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); } .way .top { display: none; } .way .idx { top: .5em; display: flex; flex-direction: column; gap: 1em; width: auto; } .way .pips { margin: 0; display: block; }
+.way .idx h3 { writing-mode: vertical-rl; font-size: max(3em, 1rem / var(--seat, 1)); line-height: 1; white-space: nowrap; } .way.up .idx h3 { position: absolute; clip-path: inset(50%); } .way.up .idx::before { height: 9em; } /* raised, the paper says the name */
+@container page (max-width: 59.99rem) { .hand-wrap:has(.way) { --step: 1.5; --dip: -.02; } } /* flat, so the longest name stands clear of the slab */
+@container page (max-width: 24.5rem) { .hand .tag { padding-bottom: .2em; } .hand .tag span { writing-mode: vertical-rl; } } /* the strip is narrower than "Closed" */
+/* very large text: the hand becomes a list */
+@container page (max-width: 19rem) {
+  .hand { height: auto; perspective: none; display: grid; gap: 1rem; padding: 0 var(--gut) 1rem; }
+  .hand .card { position: relative; left: 0; width: 100%; height: auto; min-height: 0; margin: 0; font-size: .48rem; --lean: 0deg; translate: none; }
+  .hand .cut-out { width: calc(100% - 9em); } .hand .card { transform: none; } /* on its own: the build's minifier folds it into the one above and turns the cards back */
+  .hand :is(.turn, .face) { position: relative; inset: auto; transform: none; } .hand :is(.back, .pick), .hands .pips { display: none; } .hand .off .back { display: block; position: relative; transform: none; height: 60em; }
+  .hand .card .txt, .hand .card:not(.up) .txt { position: relative; transform: none; margin-top: 15em; } .hand .card:not(.up) .txt a { visibility: visible; } .way .txt { margin-top: 26em !important; }
+}
+
 /* ---------- Beside and under the hand ---------- */
 .say-now { font: 400 1.5rem/1.1 var(--display); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-wrap: balance; padding-bottom: .1em; margin-bottom: -.1em; }
 .say-more { line-height: 1.35; font-size: 1rem; margin-top: .1rem; } .say-more a { padding: .9rem 0; font-weight: 700; white-space: nowrap; }
@@ -14,7 +45,7 @@ html:not(.js) .stage { display: none !important; }
 .up.n4 .idx { width: auto; } .up.n4 .idx h3 * { display: inline; } /* the date on one line, clear of the paper */
 .hand .night:first-child .foot:not(:has(a)) { display: none; } /* today's hours stand in the header */
 /* On a phone the one thing to press on today's card is the orange button (the word is a link in the row's small print, so it is laid at the row's end) */
-@container page (min-width: 22rem) and (max-width: 59.99rem) { .hand .up .ev li:has(.seat) { padding-right: 4.3rem; } .hand .up .ev .seat { position: absolute; right: -.5rem; top: 50%; translate: 0 -50%; isolation: isolate; display: grid; align-content: center; min-height: 2.7rem; width: 4.6rem; padding: .3rem .3rem .2rem; text-wrap: balance; font: 400 1.0625rem/1 var(--display); text-align: center; white-space: normal; text-decoration: none; } .hand .up .ev .seat::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--main); clip-path: polygon(0 9%, 99% 0, 100% 92%, 1.5% 100%); } .hand .up .ev .seat::after { inset: -.4rem 0 -.4rem -12rem; } }
+@container page (min-width: 22rem) and (max-width: 59.99rem) { .hand .up .ev li:has(.seat) { padding-right: 4.3rem; } .hand .up .ev .seat { position: absolute; right: -.5rem; top: 50%; translate: 0 -50%; isolation: isolate; display: grid; align-content: center; min-height: 2.7rem; width: 4.6rem; padding: .3rem .3rem .2rem; text-wrap: balance; font: 400 1.0625rem/1 var(--display); text-align: center; white-space: normal; text-decoration: none; } .hand .up .ev .seat::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--main); clip-path: polygon(0 9%, 99% 0, 100% 92%, 1.5% 100%); } .hand .up .ev .seat::after { inset: -.4rem 0 -.4rem -12rem; } .hand .champ.up .ev .seat { width: 7rem; } .hand .champ.up .ev li:has(.seat) { padding-right: 6.6rem; } }
 
 /* ---------- The next open day in full, then one line for each other day; the whole line is the link ---------- */
 .day-line { border-top: 1px solid var(--paper-rule); } .day-line a { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr) .5rem; align-items: center; min-height: 3rem; padding: .3rem 0; font-size: 1rem; line-height: 1.25; text-decoration: none; } .week .day-line a { color: var(--on-paper); }
@@ -39,7 +70,7 @@ html:not(.js) .stage { display: none !important; }
 .set .words h3 { font-size: clamp(min(2.4rem, 12cqi), 6cqi, 6.5rem); margin: .3rem 0 .6rem; }
 .window { position: absolute; left: 0; right: 0; top: 0; height: 66cqi; clip-path: polygon(0 3%, 58% 0, 100% 5%, 100% 93%, 40% 100%, 0 95%); background: var(--d); } .window svg { --d: var(--g); }
 .window :is(img, svg) { width: 100%; height: 100%; object-fit: cover; object-position: 22% 40%; display: block; } .window img { position: absolute; }
-[data-set="riftbound-legacy"] .window img { top: -37%; height: 162%; object-position: 84% 0; } /* the cat looks past the card */ [data-set="hololive-volume-vortex"] .window img { height: 165%; object-position: 42% 0; } /* above the lettering: a word is whole or not there */
+:is([data-set="riftbound-legacy"], [data-set="pokemon-delta-reign"]) .window img { left: -68%; width: 168%; max-width: none; object-position: 0 55%; } /* the cat looks past the card; the two logos are out of the picture */ [data-set="hololive-volume-vortex"] .window img { height: 165%; object-position: 42% 0; } /* above the lettering: a word is whole or not there */
 .floor { position: absolute; left: 0; right: 0; top: 60cqi; bottom: 0; background: var(--l); clip-path: polygon(0 1.4rem, 46% .2rem, 100% 1.8rem, 100% 100%, 0 100%); }
 /* The card stands a little to the left when a box steps out of it on the right. */
 .stand { grid-row: 1; position: relative; z-index: 1; align-self: end; justify-self: center; margin-bottom: 1rem; } .stand .card { --cw: 47cqi; left: -3em; list-style: none; } .stand .wide { left: -1em; } .stand .nopic { left: 0; }
@@ -79,12 +110,12 @@ html:not(.js) .stage { display: none !important; }
 
   .stage-top { flex-wrap: nowrap; gap: 2rem; padding-bottom: 1.2rem; } .tabs { order: 0; width: auto; margin-left: auto; } .tabs button { font-size: 1.25rem; padding: .2rem .9rem; }
   .set { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: auto; min-height: clamp(32rem, 47cqi, 52rem); }
-  .window { left: 36%; height: 74%; clip-path: polygon(4% 2%, 60% 0, 100% 3%, 100% 96%, 44% 100%, 0 94%); } [data-set="riftbound-legacy"] .window img { object-position: 100% 0; } [data-set="hololive-volume-vortex"] .window img { object-position: 50% 0; } .floor { top: auto; height: 34%; clip-path: polygon(0 16%, 46% 0, 100% 20%, 100% 100%, 0 100%); }
+  .window { left: 36%; height: 74%; clip-path: polygon(4% 2%, 60% 0, 100% 3%, 100% 96%, 44% 100%, 0 94%); } [data-set="hololive-volume-vortex"] .window img { object-position: 50% 0; } .floor { top: auto; height: 34%; clip-path: polygon(0 16%, 46% 0, 100% 20%, 100% 100%, 0 100%); }
   .stand { grid-column: 2; grid-row: 1; margin: 0 var(--gut) 5cqi 0; } .stand .card { --cw: min(26cqi, 25rem); }
   .set .words { grid-column: 1; grid-row: 1; align-self: center; padding: 1rem 3.6cqi 3rem var(--gut); } .view .date, .card-only .date { font-size: clamp(3rem, 6.4cqi, 7rem); } .set .words h3 { font-size: clamp(3rem, 5.9cqi, 7rem); } .view .words h3, .card-only .words h3 { font-size: clamp(2.4rem, 3.7cqi, 4.4rem); }
   .later { display: grid; grid-template-columns: auto 1fr auto; gap: 0 4cqi; align-items: center; } .later h2 { margin: 0; } .later ul { display: flex; flex-wrap: wrap; gap: 0 2.4rem; } .later li { display: flex; gap: .7rem; border: 0; }
 
   /* the other way round than the sections above and below: the card first, then the words, large */
-  .js .champs { display: grid; } .champs { grid-template-columns: 34cqi minmax(0, 1fr); align-items: center; gap: 0 3cqi; padding-top: 5cqi; } .champs .words { order: 1; } .champs h2 { font-size: 8.4cqi; } .champs .words p { font-size: 1.25rem; } .spread .card:nth-child(n) { --cw: 26cqi; rotate: -3deg; }
+  .js .champs { display: grid; } .champs { grid-template-columns: 34cqi minmax(0, 1fr); align-items: center; gap: 0 3cqi; padding-top: 5cqi; } .champs .words { order: 1; } .champs h2 { font-size: 8.4cqi; } .champs .words p { font-size: 1.25rem; } .spread .card:nth-child(n) { --cw: 26cqi; --lean: -3deg; }
   .pile { inset: 0; height: auto; --cw: 25cqi; } .note-card { margin-top: -3.4cqi; }
 }

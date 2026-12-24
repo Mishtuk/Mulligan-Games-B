@@ -40,7 +40,7 @@ if (results[0].pass) {
   kill(server);
   await sleep(500); // a11y and gaps start their own servers on other ports; keep ours stopped first
 } else for (const n of [SITE]) results.push({ name: n, pass: false, secs: 0, note: 'skipped: build failed' });
-results.push(await step('a11y', ['tools/a11y-check.mjs'], 600000));
+results.push(await step('a11y', ['tools/a11y-check.mjs'], 900000)); // 11 minutes were measured on a busy disk
 results.push(await step(GAPS, ['tools/gaps.mjs', ...PATHS], 420000));
 
 console.log('\ncheck:all summary');

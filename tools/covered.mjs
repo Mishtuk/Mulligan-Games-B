@@ -1,0 +1,46 @@
+// Does anything lie on words? covered(b, base) walks four pages at five widths, two thirds of a window at a time, and asks at points along every line what is painted over it.
+// Used by a11y-check.mjs (1k). By itself, against a server that runs: node tools/covered.mjs http://localhost:4321
+import { launch, sleep } from './cdp.mjs';
+
+const PAGES = ['/', '/events/', '/shop/', '/shop/mtg-star-trek/'], SIZES = [[390, 664], [1366, 625], [1536, 730], [1920, 950], [2560, 1290]];
+const TIGHT = [320, 700, 768, 1024, 1200, 1280, 1440, 3440]; // Home and Events also where their layout changes, first screens only
+// And what stands there only after a press or with larger text: the other two hands with their last card up (the first, longest name is then far out in the fan), another week, the slab beside the pile. [page, width, script, what to look at]
+const HAND = (n) => `document.querySelectorAll('.hands-row button')[${n}].click(); [...document.querySelectorAll('[data-now] .pick')].at(-1).click()`, TEXT = (n) => `document.documentElement.style.fontSize = '${n}%'`;
+const PRESSED = [...[390, 768, 1366].flatMap((w) => [1, 2].map((n) => ['/', w, HAND(n), '.hands'])), ...[390, 1024, 1920].map((w) => ['/events/', w, "document.querySelector('.draw .mull').click()", '.deal']), ...[150, 200].map((n) => ['/events/', 390, TEXT(n), '.draw'])];
+
+// Runs in the page. A word is a text, or the logo on a card's back. Not counted: the sun button (it moves away by itself, 1i), what a hidden overflow cuts,
+// the side of a card that lies face down, and on a card held in the fan everything but its date and its tag: the next card lies on the rest by design.
+function look() {
+  if (!window.__all) { window.__all = new CSSStyleSheet(); window.__all.replaceSync('* { pointer-events: auto !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, window.__all]; } // or elementsFromPoint leaves out what the mouse goes through
+  const seen = (c) => c !== 'transparent' && !/^rgba.*, 0(\.0\d*)?\)$/.test(c), memo = new Map(), W = document.documentElement.clientWidth, out = []; let n = 0;
+  const ground = (s) => seen(s.backgroundColor) || s.backgroundImage !== 'none';
+  const paints = (e) => { if (!memo.has(e)) { const s = getComputedStyle(e); memo.set(e, e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && (e.matches('img, input, select, textarea') || (e instanceof SVGElement ? !/^(svg|g)$/.test(e.tagName) && s.fill !== 'none' : ground(s) || ['::before', '::after'].some((p) => { const q = getComputedStyle(e, p); return !/^(none|normal)$/.test(q.content) && ground(q); }) && 'inside'))); } return memo.get(e); };
+  const covers = (t, x, y) => { const p = paints(t), r = t.getBoundingClientRect(); // a link's pressing area may be larger than the slab behind its word
+    return p === 'inside' ? x > r.left && x < r.right && y > r.top && y < r.bottom : p || seen(getComputedStyle(t).color) && linesOf(t).some((q) => x > q.left && x < q.right && y > q.top + q.height * .2 && y < q.bottom - q.height * .2); };
+  const linesOf = (e) => [...e.childNodes].filter((t) => t.nodeType === 3 && t.data.trim()).flatMap((t) => { const r = document.createRange(); r.selectNodeContents(t); return [...r.getClientRects()]; });
+  for (const e of document.querySelectorAll('body *')) {
+    const logo = e.matches('.back > img'), lines = logo ? [e.getBoundingClientRect()] : linesOf(e);
+    if (!lines.length || e.closest('script, style, noscript, .theme, svg') || !seen(getComputedStyle(e).color) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || e.closest('.hand .card:not(.up)') && !e.closest('h3, .tag')) continue;
+    const side = e.closest('.face, .back');
+    for (const r of lines) { let all = 0, bad = 0, by = '';
+      for (let i = 0; i < 9; i++) for (const f of [.35, .65]) { const along = (i + .5) / 9, down = r.height > 2 * r.width, x = r.left + r.width * (down ? f : along), y = r.top + r.height * (down ? along : f); /* a name may run down the card */ if (x < 0 || y < 0 || x >= W || y >= innerHeight) continue;
+        const list = document.elementsFromPoint(x, y), over = list.slice(0, Math.max(0, list.indexOf(e))); if (!list.includes(e) || over.some((t) => { const s = t.closest('.face, .back'); return s && side && s !== side && s.parentElement === side.parentElement; })) continue;
+        all++; const t = over.find((t) => !t.closest('.theme') && !t.contains(e) && !e.contains(t) && covers(t, x, y)); if (t) { bad++; by = t.tagName + '.' + (t.className.baseVal ?? t.className); } }
+      if (all) n++; if (bad > 1) out.push((logo ? 'the logo' : '"' + e.textContent.trim().slice(0, 30) + '"') + ' under ' + by + ' (' + bad + ' of ' + all + ')'); } }
+  return { n, out };
+}
+
+export async function covered(b, base) {
+  const jobs = [...SIZES.flatMap((s) => PAGES.map((p) => [p, ...s])), ...TIGHT.flatMap((w) => ['/', '/events/'].map((p) => [p, w, 900, true])), ...PRESSED.map(([p, w, js, at]) => [p, w, 900, true, js, at])], bad = [];
+  const one = async ([p, w, h, first, js, at]) => {
+    const t = await b.page({ w, h, reduce: true }), found = new Set(); let n = 0; await t.go(base + p);
+    for (let i = 0; i < 100 && !await t.ev(`!('wait' in document.documentElement.dataset) && !document.querySelector('.bones') && document.fonts.status === 'loaded'`); i++) await sleep(50);
+    await sleep(300); let from = 0; if (js) { await t.ev(js + '; 0'); await sleep(700); from = await t.ev(`document.querySelector('${at}').scrollIntoView({ block: 'center', behavior: 'instant' }); scrollY`); }
+    for (let y = from, end; ; y += h * .66) { await t.ev(`scrollTo({ top: ${y}, behavior: 'instant' })`); await sleep(60); const r = await t.ev(`(${look})()`); n += r.n; r.out.forEach((x) => found.add(x)); end = await t.ev('document.documentElement.scrollHeight'); if (first || y + h >= end) break; }
+    if (n < 10) found.add('only ' + n + ' words seen'); if (found.size) bad.push(`${p} ${w} x ${h}${js ? ', after ' + js : ''}: ${[...found].join('; ')}`); await t.close();
+  };
+  await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift()); ) await one(j); }));
+  return bad;
+}
+
+if (process.argv[1]?.endsWith('covered.mjs')) { const b = await launch(), t0 = Date.now(), bad = await covered(b, process.argv[2]); await b.quit(); console.log(bad.join('\n') || 'no word is covered', '\n' + Math.round((Date.now() - t0) / 1000) + 's'); process.exit(bad.length ? 1 : 0); }

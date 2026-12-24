@@ -32,7 +32,7 @@ function pile(i, spread = 0) { // the deck, squared up, or split for a riffle
 }
 function name() {
   tabs.forEach((t, i) => t.setAttribute('aria-pressed', i === now));
-  mull.querySelector('small').textContent = 'Deals ' + hands[(now + 1) % hands.length].dataset.title;
+  mull.querySelector('small').textContent = 'See ' + hands[(now + 1) % hands.length].dataset.title;
 }
 async function deal(to) {
   if (busy) { want = to; return; } // a press during the deal is kept, and dealt next

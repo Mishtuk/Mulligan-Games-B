@@ -45,7 +45,7 @@ const span = ([a, , , , , , z]) => dateText(a) + ' to\xa0' + (a.mon === z.mon ? 
 let busy = false, want = null, stale = false; // stale: something changed while the cards were moving
 // The slab says what it deals, the heading what lies there. "Next week" only from this week: the same words never name two weeks (D42.11).
 function nameWeek() {
-  const next = weeks[(wk + 1) % 4], [{ short, mon, dom }] = next, say = [['Next week', 'Deals ' + span(next)], , , ['This week', 'Deals ' + span(next)]][wk] ?? [span(next), 'Deals the week after'];
+  const next = weeks[(wk + 1) % 4], [{ short, mon, dom }] = next, say = [['Next week', 'See ' + span(next)], , , ['This week', 'See ' + span(next)]][wk] ?? [span(next), 'See the week after'];
   slab.querySelector('b').textContent = say[0]; slab.querySelector('b').className = wk % 3 ? 'dates' : ''; slab.querySelector('small').textContent = say[1]; deck.querySelector('.tag').replaceChildren(el('b', '', short), ' ', el('span', '', mon + ' ' + dom));
   $('#week-h span').textContent = NAMES[wk]; $('#week-h small').textContent = span(weeks[wk]); box.setAttribute('aria-label', NAMES[wk] + ', one card a day'); drawSale(sales, today, weeks[wk][0].date);
 }
@@ -66,7 +66,7 @@ async function deal(to) {
   if (!still) { toDeck(); box.classList.add('away'); await wait(460); }
   stale = false; if (ready) drawCards(); else dateBacks(box, weeks[wk]); fit();
   if (!still) { box.classList.add('at-once', 'away'); toDeck(); box.offsetWidth; box.classList.remove('at-once', 'away'); box.classList.add('comes'); await wait(1000); box.classList.remove('comes'); }
-  busy = false; if (want !== null) { const next = want; want = null; deal(next); } else if (stale) flip();
+  busy = false; if (want !== null) { const next = want; want = null; deal(next); } else { if (stale) flip(); checkTheme(); }
 }
 slab.addEventListener('click', () => deal((wk + 1) % 4)); deck.addEventListener('click', () => slab.click());
 function drawSuits() {
@@ -137,7 +137,7 @@ const ours = builtIn(events, tz, at), asked = url.get('night') ?? '';
 const day = performance.getEntriesByType('navigation')[0]?.type === 'navigate' && location.hash.match(/^#day-(\d{4}-\d\d-\d\d)$/)?.[1], ahead = day ? Math.floor((Date.parse(day) - Date.parse(today)) / 6048e5) : 0; if (NAMES[ahead]) wk = ahead;
 if (day) history.replaceState(null, '', location.pathname + location.search); // until toDay: or the browser goes there in the very frame in which the list gets its length
 // The form you are at stays where it is while the list above it is drawn anew: no browser does that by itself.
-function still(change) { const n = document.activeElement?.closest('.field, #seat'), top = () => n?.getBoundingClientRect().top, was = top(); change(); if (n) scrollBy({ top: top() - was, behavior: 'instant' }); }
+function still(change) { const n = document.activeElement?.closest('.field, #seat'), top = () => n?.getBoundingClientRect().top, was = top(); change(); if (n?.id === 'seat' && was > innerHeight / 4) n.scrollIntoView(); /* still on the way there: any other scroll would end the trip */ else if (n) scrollBy({ top: top() - was, behavior: 'instant' }); }
 still(() => draw(ours)); if (asked) { drawNights(asked); $('#not-that').hidden = !!select.value || !/-\d{4}-\d\d-\d\d$/.test(asked); } // a weekly night that is over or not open: the message has its place at once, unseen until the live list is in
 const found = () => document.documentElement.classList.remove('asks'); if (!asked || select.value) found(); // until then the field says that the night is on its way
 const toDay = () => { history.replaceState(null, '', '#day-' + day); const n = document.getElementById('day-' + day); if (n) { n.scrollIntoView({ behavior: 'instant' }); goTo(n); } }; if (day || location.hash.startsWith('#day-')) delete mine.dataset.card; if (day) requestAnimationFrame(() => setTimeout(toDay)); // once the list has its length on the screen, or the form below it counts as moved. Who came for a day brought no card for the form, so none goes back with them

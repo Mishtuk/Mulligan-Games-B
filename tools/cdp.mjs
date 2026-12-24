@@ -8,8 +8,9 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function launch() {
   const exe = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && existsSync(p));
   if (!exe) throw new Error('Chrome not found: set CHROME to its path');
+  // incognito keeps the profile in memory: on a busy disk Chrome sat on its first pages for a minute
   const profile = mkdtempSync(join(tmpdir(), 'a11y-'));
-  const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--incognito', '--disable-background-networking', '--disable-component-update', '--disable-sync', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const wsUrl = await new Promise((res, rej) => { let log = ''; proc.stderr.on('data', (d) => { log += d; const m = log.match(/ws:\/\/\S+/); if (m) res(m[0]); }); setTimeout(() => rej(new Error('no ws')), 45000).unref(); });
   const ws = new WebSocket(wsUrl); await new Promise((r) => (ws.onopen = r));
   let id = 0; const pend = new Map(), hs = [];
@@ -27,12 +28,12 @@ export async function launch() {
       const ev = async (expression) => { const r = await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
       return {
         cdp, ev,
-        // Now and then Chrome never finishes a page (27 of 768 loads with four tabs): once more after 15 s, and the second time it is a failure.
+        // Now and then Chrome never finishes a page (27 of 768 loads with four tabs): again after 15 s, and the fourth time it is a failure. On a busy disk a fresh Chrome needs up to a minute.
         go: async (url) => {
           for (let n = 1; ; n++) {
             const p = new Promise((r) => (loaded = () => r(true))), { loaderId } = await cdp('Page.navigate', { url });
             if (!loaderId || await Promise.race([p, sleep(15000)])) break; // no loaderId: only the #part changed, so nothing loads
-            if (n === 2) throw new Error('not loaded after 2 x 15 s: ' + url);
+            if (n === 4) throw new Error('not loaded after 4 x 15 s: ' + url);
             console.log('not loaded after 15 s, once more: ' + url);
           }
           await sleep(400);

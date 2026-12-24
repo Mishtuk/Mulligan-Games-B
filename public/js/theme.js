@@ -11,7 +11,7 @@ label();
 
 function onSomething() { // at its resting place, not mid-slide
   const x = root.clientWidth - 56, y = innerHeight - 48 - parseFloat(getComputedStyle(btn).bottom), at = [0, 12, 24, 36, 47]; // its whole 48px square. Of a card only the words count
-  return at.some((dx) => at.some((dy) => { const el = document.elementsFromPoint(x + dx, y + dy).find((el) => !el.matches('.theme, .theme *, .card, .turn, .face, .back, .pick')); return el?.closest(TAKEN) || el?.textContent.length < 49 && /\$\d|\d (here|seat|left)|[A-Z][a-z]{2} \d|\d[ap]m|^(\d+$|Closed)/.test(el.textContent); }));
+  return at.some((dx) => at.some((dy) => { const el = document.elementsFromPoint(x + dx, y + dy).find((el) => !el.matches('.theme, .theme *, .card, .turn, .face, .pick')); return el?.closest(TAKEN) || !el?.matches('.back') && el?.textContent.length < 49 && /\$\d|\d (here|seat|left)|[A-Z][a-z]{2}\s\d|\d[ap]m|^(\d+$|Closed)/.test(el.textContent); }));
 }
 let last = scrollY, timer = 0;
 function moved() {

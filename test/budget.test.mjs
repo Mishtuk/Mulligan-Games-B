@@ -12,7 +12,8 @@ const bytes = (f) => fs.readFileSync(path.join(dist, f));
 const PLAIN = { raw: 143015, gzip: 35499 }, FORM = { raw: 165146, gzip: 44261 };
 // Home alone: what it measures with the deal on the stage, a line for each day of the week and one style sheet (D42.10, once: 38,900 gzipped and 149,000 raw at most). Out went the built dates, the other days' full rows,
 // the second and third championship card, the stage's fades, two small modules and the form rules.
-const HOME = { raw: 146222, gzip: 37759 };
+// D45: 550 more zipped and 699 raw (38,302 and 146,912 measured), for cards that come up under the pointer and whose links take a press, a pile that lies on no words and a card back painted in CSS. First the hand's rules left site.css, so the other pages weigh less than before.
+const HOME = { raw: 146920, gzip: 38310 };
 // That was with 10 sets in Home's data. Each set more brings its own bytes (850 raw measured on 2026-12-22, with pictures), so whoever adds one stays green; after four more an old one has to go.
 const SETS = 10, MORE = 4, SET = { raw: 850, gzip: 250 };
 function homeLimit(h) {

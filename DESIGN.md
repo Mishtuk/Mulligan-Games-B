@@ -5,7 +5,7 @@ The finished examples are the pages in `src/pages/`. Tokens and shared parts are
 
 ## Four ideas to keep
 
-1. **Hand and mulligan.** Seven days are seven cards. The blue Mulligan button deals another hand.
+1. **Hand and mulligan.** Seven days are seven cards. The lime Mulligan button deals another hand.
 2. **Own drawings.** Flat shapes with straight, slightly wrong cuts. No publisher's logo or symbol, ever.
 3. **Paper for facts.** Times, prices, hours and forms sit on bone paper in dark ink, in rows that line up.
 4. **Black is the ground.** Colour comes from cards and from at most three full-width ink areas a page. Shop is the one exception: five shelves, one ink a game.
@@ -23,7 +23,7 @@ Set on `:root`, changed by `[data-theme="light"]`. The theme key in localStorage
 | `--rule` | #3a362f | #9dbccb | hairline on the table |
 | `--stock` | #050504 | same | card border. Black in light too: it goes with the black words and stands off every ink |
 | `--main` / `--main-text` | #f58b4c / #16130f | same | the one main button |
-| `--second` | #7cc3ea | #16130f | Mulligan button, current hand line |
+| `--second` | #7cc3ea | #16130f | current page, current hand, current filter |
 | `--good` | #8bc53f | #2f7d1f | open dot only |
 
 Same in both themes: `--ink` #16130f, `--bone` #f4eee0, `--paper` #f4eee0, `--paper-dim` #5a5142, `--paper-rule` #cfc5ae, `--paper-link` #8a3305. Error text on paper is #a8240f.
@@ -36,7 +36,7 @@ Same in both themes: `--ink` #16130f, `--bone` #f4eee0, `--paper` #f4eee0, `--pa
 | dim on table / on lamp | 9.7 / 7.2 | 6.9 / 8.4 |
 | text on main button | 7.7 | 7.7 |
 | main button on table | 8.1 | 1.8, so it gets a 1.5px ink line |
-| Mulligan button on table | 10.2 | 14.0 |
+| Mulligan button on table | 9.5 | 1.6, so it throws a black shadow |
 | open dot on table | 9.5 | 3.9 |
 
 On paper: text 16.0, dim 6.8, link and counted numbers 7.1, card foot 7.2, error 6.2. On a white field: text 18.5, error edge 7.2.
@@ -139,14 +139,16 @@ The paper never cuts the scene: `fit()` in `js/cards.js` measures the free heigh
 | already on, or over | `.st-on`, `.st-past` | "On now" or "Started earlier", no link |
 | set with a box | `.boxcard.rays`, `.wide` or `.tall` by the box | the box in front of our drawing, or of rays when it is nearly square and would hide the drawing. See "The set's card" |
 | set without a box | `.nopic` | the scene of its game; with `.rays` one large object |
-| way to play | `.way` | name runs up the side on a plain strip |
+| way to play | `.way` | in the fan the name runs down the side on a plain strip; raised only its sign, because the paper says the name |
 | championship | `.champ` | crown on cup, all dates on one card |
 
 `.night`, `.boxcard`, `.nopic`, `.champ` and the stage kinds are set by the scripts; those without a rule in the CSS are there as names to style from.
 
 **Words on a day card are 16px or more, in full ink.** The size is `max(em, 1rem)`, so a small card gets relatively larger words, not a larger card. Only the narrow full cards on Events (under 86rem) go down to 14px. Today's card on Home does not repeat the hours: they stand in the header and in tonight's line. "+2 more" stays.
 
-**A back is orange without its drawing.** `.back` and `.face` have `--g` as their own ground inside the black edge, so a card is a card while `art.svg` is on its way or does not come.
+**A back is paint, a face has its ink.** `.back` is CSS alone (D45): paper frame, seven orange rays on black, a paper middle under the blue logo. It is the one card without a black edge, so the pile and the closed days stand off the table; its focus ring is black between two light lines, the other way round than elsewhere. `.face` has `--g` as its own ground, so a card is a card while `art.svg` is on its way or does not come. The drawing `#back` is only for cards lying about (Home and Sell) and for the wear.
+
+**A tag is never the colour of what it lies on.** A date on a back is yellow; on the pile it is lime, like the slab that deals it. "Closed" is never green: green says "Open now".
 
 The date never moves, whatever the night holds. Names take two lines at most on a card and full length in the list. Neighbouring cards never share an ink.
 
@@ -169,9 +171,15 @@ One object wherever a set stands: a card in its game's ink with date and game ma
 - A scene without paper fills the whole card. It starts lower than under a paper, and the floor closes it.
 - It has to be the same thing at 90, 200 and 480px. Look at all three before you change a number.
 
+### Cards come up
+
+A card you point at, or reach with Tab, rises, straightens, grows 6% and lies on top (`site.css`, Pop-up). One rule does it everywhere: `--pop: 1` on the card, or on whatever holds it (a shelf, a link, the slab beside the pile), moves `.turn`; the outer card stays and keeps the pointer, so nothing shakes at an edge. A card that lies crooked says so with `--lean`, never with `rotate`. `--rise` is how far it comes up, `--over` its layer meanwhile. In a hand a card keeps its layer and its lean, or it would hide the dates of the next ones. Loose cards (`.loose`) only grow. Only where there is a real pointer; under reduced motion it gets a line round it and stays.
+
+**Nothing lies on words.** The pile on Events lies over the end of the slab and under the row of cards, and both only where nothing is written; `--u` is one measure for all three. In the fan a closed card has no logo, because its neighbour would cut it. `tools/covered.mjs` (part of `npm run a11y`, 1k) asks along every line of text what is painted over it: Home, Events, Shop and a set's page from 390 to 2560, the first two also from 320 to 3440, Home's other hands, another week, and the slab with larger text.
+
 ### Held hand
 
-`.table` sets the fan: `--cw` card width, `--seat` size of held cards, `--step` degrees between them, `--shift` and `--dip`. No day's number may lie under its neighbour, at 390, 768, 1024 and 1440: that is why `--seat` is .77 from 60rem and `--step` 2.6 from 40rem. Measure the corners before you change one. `.hands-row` names the three hands as buttons, the current one with `aria-pressed`. `.mull` keeps its name and says what it deals next. Drag a thumb along the fan or use the arrow keys to look; tap or Enter to raise.
+`.table` sets the fan: `--cw` card width, `--seat` size of held cards, `--step` degrees between them, `--shift` and `--dip`. No day's number may lie under its neighbour, at 390, 768, 1024 and 1440: that is why `--seat` is .77 from 60rem and `--step` 2.6 from 40rem. Ways to play lies flatter under 60rem, so "Commander" stands clear of the slab. Measure the corners before you change one. `.hands-row` names the three hands as buttons, the current one with `aria-pressed`. `.mull` keeps its name and says what it deals next. Drag a thumb along the fan or use the arrow keys to look; tap or Enter to raise.
 
 Until the live week is in, the fan of seven backs is placed by CSS alone (`.hand .off`), where `fan()` puts the cards later. A back cannot be picked up. The Mulligan works meanwhile.
 
@@ -208,7 +216,7 @@ One test decides the last column everywhere, `takesSeats` in `js/nights.js`: a s
 
 Naming an approved picture in the data is the whole change. Six sets at most: pictures first, then the nearest date. The rest go in `.later`, a dated list that leads to Shop. Every set has **Ask us to hold one**. The set's own card stands in front of the window, and it is what travels to the set's page. That link is for the pointer: hidden from screen readers and off the Tab key, because "More" goes to the same page.
 
-`.window` is a cut in the sheet, never a card. The game's rays are always in it and the key art lies over them, so it is not empty while the picture is on its way. The crop is set by `data-set` in `home.css` where a face would be cut or stand behind the card: Legacy's cat looks past it.
+`.window` is a cut in the sheet, never a card. The game's rays are always in it and the key art lies over them, so it is not empty while the picture is on its way. The crop is set by `data-set` in `home.css` where a face would be cut or stand behind the card: Legacy's cat looks past it, Delta Reign's logos are left out.
 
 ## Buttons and links
 
@@ -216,7 +224,7 @@ Naming an approved picture in the data is the whole change. Six sets at most: pi
 |---|---|---|
 | main button | `.btn` | orange, one in view at a time |
 | button on an ink ground | `.btn.dark` | black slab, bone text |
-| Mulligan | `.mull` | blue in dark, black in light |
+| Mulligan | `.mull` | lime with a hard black shadow, in both themes. Its small line starts with "See", never "Deals": beside a sale that reads as a discount |
 | sending | `.btn[aria-disabled="true"]` | grey paper slab, the word "Sending" |
 | quiet link | `.all`, `.more`, `.seat` | bold, underlined |
 
@@ -293,6 +301,7 @@ Credit line in `.credit` under every publisher picture. Real shop photos follow 
 | stage changes set and ink | .5s and .9s fade; the old words are gone (.15s) before the new ones come (after .3s) | instant, by hand only |
 | stage turns by itself | every 8s while seen | never, and no Pause button |
 | button hover | .18s | none |
+| card comes up | .28s, `--spring` | a line round it |
 | Events: a filter turns the other days face down | .55s spring | instant |
 | Seat form: the picked night turns over | .7s spring | instant |
 | Singles: the first card turns up, later ones are drawn | .6s, .5s spring | instant |

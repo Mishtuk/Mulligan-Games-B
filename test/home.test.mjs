@@ -242,8 +242,18 @@ test('15c: words on a day card are 16px or more; a back is orange without its dr
   const site = read('src/styles/site.css'), home = read('src/styles/home.css');
   assert.match(site, /\.note, \.ev \{[^}]*font-size: max\([\d.]+em, 1rem\)/); assert.match(site, /\n?\.foot \{[^}]*font-size: max\([\d.]+em, 1rem\)/);
   for (const css of [site, home]) assert.doesNotMatch(css, /\.(?:note|ev|foot)\b[^{}]*\{[^}]*font-size: max\([^)]*, *\.\d+rem\)/);
-  assert.match(site, /\.back \{ --g: #f58b4c; \}/); assert.match(site, /\.face, \.back \{[^}]*background: linear-gradient\(var\(--g\), var\(--g\)\)/);
+  assert.match(site, /\n\.back \{[^}]*background: repeating-conic-gradient\(#f58b4c /); assert.match(site, /\.face, \.back \{[^}]*background: linear-gradient\(var\(--g\), var\(--g\)\)/);
   assert.match(site, /\.tag b \{[^}]*width: min-content/); assert.match(home, /\.hand \.night:first-child \.foot:not\(:has\(a\)\) \{ display: none; \}/);
+});
+
+test('D45: a card comes up only under a real pointer, and under reduced motion it stays where it is', () => {
+  for (const f of fs.readdirSync('src/styles')) { // taken out of every (hover: hover), nothing is left that lifts a card
+    let css = read('src/styles/' + f).replace(/\/\*[\s\S]*?\*\//g, ''), m; const lifts = /--pop: 1|:hover[^{}]*\{[^}]*(?:--lift|translate|rotate)/;
+    while ((m = /@media \(hover: hover\)[^{]*\{/.exec(css))) { let end = m.index + m[0].length, open = 1; for (; open; end++) open += { '{': 1, '}': -1 }[css[end]] ?? 0; css = css.slice(0, m.index) + css.slice(end); }
+    assert.doesNotMatch(css, lifts, f); if (f !== 'site.css') assert.doesNotMatch(css, /\.turn[^{},]*\{[^}]*\b(?:translate|rotate|scale):/, f + ': only site.css moves .turn, or the line under reduced motion does not reach it');
+  }
+  const site = read('src/styles/site.css'), up = site.indexOf('@media (hover: hover) { .card.card:is(:hover'), still = site.indexOf('@media (prefers-reduced-motion: reduce) { .turn { translate: none; rotate: none; scale: none; }');
+  assert.ok(up > 0 && still > up, 'the pop-up, and after it the line that stops it');
 });
 
 test('15c: the stage keeps rays under the key art, and the card that travels is no second link to a screen reader', () => {

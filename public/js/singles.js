@@ -36,7 +36,7 @@ function facts(i, inRow) {
 }
 function card(i, how) {
   const c = copy('#picked-t').firstElementChild, suit = suitOfGame(i.game), b = $('.pick', c); c.className = 'card ink-' + inkOf(i) + ' ' + how;
-  $('.suit use', c).setAttribute('href', ART + 'i-' + suit); $('.pips', c).append(icon(suit)); cost($('.price', c), i);
+  $('.suit use', c).setAttribute('href', ART + 'i-' + suit); $('.pips', c).append(icon(suit)); cost($('.price', c), i); if (!i.price_cents) $('.price', c).replaceChildren('Ask', el('span', '', ' at the counter')); // tucked, the strip has room for "Ask"
   $('.name', c).append(el('span', '', i.name.replace(/\.(?=\p{Lu})/gu, '.' + String.fromCharCode(8203)))); // "Monkey.D.Luffy" may break after a point
   if (!i.foil) $('.foil', c).remove(); $('.txt', c).append(facts(i)); b.textContent = 'Show ' + i.name + ', ' + price(i);
   b.addEventListener('click', () => { const was = open; hand.push(...hand.splice(hand.indexOf(i), 1)); open = i; c.classList.remove('drawn', 'turned'); fan.append(c); mark(was); mark(i); update(); $('.put-back', c).focus({ preventScroll: true }); });
