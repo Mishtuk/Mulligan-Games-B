@@ -47,8 +47,25 @@ test('a short name with the set or the version behind it is the card we have; an
   const she = 'Sheoldred, the Apocalypse', says = { 'Sheoldred': [1, she], 'Sheoldred foil': [1, she], 'Sheoldred, foil': [1, she], 'Sheoldred (Dominaria United)': [1, she], '2x Sheoldred Dominaria, near mint': [1, she], 'blue dragon foil': [1, 'Sample: blue dragon'], 'Sol Ring, any version': [4, 'Sol Ring'], 'Sol Ring x2': [4, 'Sol Ring'], 'Star Trek Bundle, sealed': [6, 'Star Trek Bundle'],
     'Sheoldred non-foil': [null, she], 'Sheoldred DMU': [null, she], 'Sheoldred, borderless': [null, she], 'Sheoldred (March of the Machine)': [null, she], 'Sol Ring foil': [null, 'Sol Ring'], 'Sol Ring, foil': [null, 'Sol Ring'], 'Hold one: Magic, Sol Ring, Commander Masters, light play': [null, 'Sol Ring'], 'jace, light play': [5, 'jace'], 'Jace foil': [null, 'Jace Beleren'] };
   for (const [line, [qty, name]] of Object.entries(says)) assert.deepEqual(stockOf(line, list), { qty, name }, line);
-  for (const line of ['Jace, the Mind Sculptor', 'Jace the Mind Sculptor', 'Blue Eyes White Dragon', 'BLUE EYES FOIL', 'Dominaria United foil', 'foil']) assert.equal(stockOf(line, list), null, line);
+  for (const line of ['Dominaria United foil', 'foil']) assert.equal(stockOf(line, list), null, line);
   assert.equal(nameIn('Sheoldred (March of the Machine)'), 'Sheoldred');
+});
+
+test('"Not in Shop items" only when it is true: a line whose first word is one of a name we have is "maybe", whatever stands behind it', () => {
+  const i = (name, more) => ({ id: name, ...card, name, set_name: '', qty: 1, ...more }), she = 'Sheoldred, the Apocalypse', zard = 'Charizard ex', jace = 'Jace Beleren', blue = 'Sample: blue dragon', ur = 'The Ur-Dragon', luffy = 'Monkey.D.Luffy', list = [i(ur), i(she, { set_name: 'Dominaria United' }), i(zard, { game: 'pokemon' }), i(jace), i('Sol Talisman'), i('Sol Ring'), i(blue), i(luffy, { game: 'one-piece' }), i('A Tale for the Ages'), i('Near-Death Experience')];
+  const says = { 'Sheoldred dmu': she, 'Sheoldred, dmu': she, 'Sheoldred Dmu': she, 'Sheoldred, NM or LP': she, 'Sheoldred, cheapest': she, 'Sheoldred cheapest': she, 'Sheoldred, English': she, 'Sheoldred, any condition ok': she, '2x sheoldred the best you have': she, 'charizard, sv3': zard, 'Charizard sv3': zard, 'Sol Ring, cheapest': 'Sol Ring',
+    'Jace, the Mind Sculptor': jace, 'Jace the Mind Sculptor': jace, 'blue dragon, cheapest': blue, 'Sample: blue dragon, cheapest': blue, 'Blue Eyes White Dragon': blue,
+    'Luffy op05': luffy, 'Luffy, English': luffy, 'op05 Luffy': luffy, 'one piece luffy op05': luffy, 'Ur-Dragon, cheapest': ur, 'apocalypse dmu': she, 'the sheoldred cheapest': she, 'x2 Sheoldred, cheapest': she, 'Foil Sheoldred cheapest': she, 'NM Sheoldred, English': she, '[DMU] Sheoldred cheapest': she, '(Sheoldred) dmu': she, 'Pokemon charizard sv3': zard,
+    'the one ring': null, 'The One Ring, cheapest': null, 'a black lotus': null, 'near mint Black Lotus': null, 'Umbreon ex': null, 'Sample: fire lizard': null, 'Black Lotus': null, 'Black Lotus, cheapest': null, 'Queen of the Dragons, English': null, 'Hold one: Magic, Black Lotus, near mint': null, 'any condition ok': null, ', dmu': null };
+  for (const [line, name] of Object.entries(says)) assert.deepEqual(stockOf(line, list), name && { qty: null, name }, line);
+  assert.deepEqual(stockOf('a sheoldred', list), { qty: 1, name: she });
+});
+
+test('a name without its apostrophe, as phones write it, is the card we have; two that fit are looked for by a word that Find finds', () => {
+  const i = (name) => ({ id: name, ...card, name, set_name: '', qty: 1 }), one = [i('Teferi\'s Protection'), i('Urza’s Saga')], two = [...one, i('Teferi\'s Ageless Insight')];
+  for (const line of ['Teferis Protection', 'Teferi\'s Protection', 'teferi’s protection', 'Teferi']) assert.deepEqual(stockOf(line, one), { qty: 1, name: 'Teferi\'s Protection' }, line);
+  assert.deepEqual(stockOf('Teferis Protection, cheapest', one), { qty: null, name: 'Teferi\'s Protection' }); assert.deepEqual(stockOf('urzas saga', one), { qty: 1, name: 'Urza’s Saga' });
+  assert.deepEqual(stockOf('2x Teferis', two), { qty: 2, name: 'Teferis' });
 });
 
 test('one less on the website, in the Log, and Undo gives it back; the last one leaves the website and comes back', async () => {
@@ -90,7 +107,7 @@ test('Inbox offers it only for a want list that is put aside, and writes text on
 });
 
 test('a line that is not exactly one item: the name to look for, also through the address, which no server sees', () => {
-  for (const [line, name] of [['2x Sol Ring, any', 'Sol Ring'], ['Sol Ring', 'Sol Ring'], ['4 Lightning Bolt', 'Lightning Bolt'], [LINE, 'Sol Ring'], ['Hold one: Star Trek Bundle', 'Star Trek Bundle'], ['Hold one: Magic, Star Trek, not sure which one', 'Star Trek'], ['100% Wool, foil', '100% Wool'], ['<img src=x onerror=alert(1)>', '<img src=x onerror=alert(1)>'], ['1 & 2 #3 + 4', '& 2 #3 + 4'], [', any', '']]) {
+  for (const [line, name] of [['2x Sol Ring, any', 'Sol Ring'], ['Sol Ring', 'Sol Ring'], ['4 Lightning Bolt', 'Lightning Bolt'], ['x2 Black Lotus', 'Black Lotus'], [LINE, 'Sol Ring'], ['Hold one: Star Trek Bundle', 'Star Trek Bundle'], ['Hold one: Magic, Star Trek, not sure which one', 'Star Trek'], ['100% Wool, foil', '100% Wool'], ['<img src=x onerror=alert(1)>', '<img src=x onerror=alert(1)>'], ['1 & 2 #3 + 4', '& 2 #3 + 4'], [', any', '']]) {
     assert.equal(nameIn(line), name, line); assert.equal(new URLSearchParams(('#' + new URLSearchParams({ find: nameIn(line) })).slice(1)).get('find'), name);
   }
   assert.equal(new URLSearchParams('find=100%').get('find'), '100%', 'a broken % is no error');

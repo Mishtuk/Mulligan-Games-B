@@ -83,8 +83,7 @@ test('the log says how many sign-ups went at once, and from which night', () => 
 });
 
 test('the log does not call the hours of a date usual when they were only taken back: nobody may have confirmed it', () => {
-  const line = (hidden) => sentence({ area: 'days', action: 'change', row_id: '1', label: '2026-12-24', before: { hidden: 1 - hidden }, after: { hidden } });
-  assert.deepEqual([line(1), line(0)], ['Thu, Dec 24 no longer has its own hours.', 'Thu, Dec 24 has its own hours again.']);
+  for (const hours of [{}, { open: '14:00', close: '22:00' }]) assert.equal(sentence({ area: 'days', action: 'change', row_id: '1', label: '2026-12-24', before: { hidden: 0 }, after: { hidden: 1, ...hours } }), 'Thu, Dec 24 no longer has its own hours.');
 });
 
 test('the log says what a player typed as it is', () => {

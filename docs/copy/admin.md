@@ -89,7 +89,7 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | Slot | File | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
 | Taken off / put back | `admin/js/words.js` | 'Hid ' | Took ‹Draft› off the website. / Put ‹Draft› back on the website. | not measured. Longest: 67 | D31 |
-| Hours of a date taken back / put back | `words.js` | ‹Thu, Dec 24› has its usual hours again. | ‹Thu, Dec 24› no longer has its own hours. / ‹Thu, Dec 24› has its own hours again. | not measured. Longest: 41 | A holiday goes back to not confirmed, not to its usual hours |
+| Hours of a date taken back / put back | `words.js` | ‹Thu, Dec 24› has its usual hours again. | ‹Thu, Dec 24› no longer has its own hours. / Set ‹Thu, Dec 24› to ‹closed›. | not measured. Longest: 41 | A holiday goes back to not confirmed, not to its usual hours. Set again, it says what the day is now, as the first time |
 | Back after cancelling | `admin/js/words.js` | 'Put ' | Brought ‹Draft on Sat, Dec 26› back after cancelling. | not measured. Longest: 76 | Else two different acts read the same |
 | What it keeps | `admin/log/index.html` | It keeps the last 500. Inbox lines give a number and no name, on purpose. | It shows the last 500, from the last 180 days. Inbox lines give a number and no name, on purpose. | 248 in 5 lines. Longest: 97 | src/worker.js deletes lines after 180 days |
 
@@ -239,10 +239,10 @@ These lines win over every older row for the same place.
 | Action in the row of an item | `shop.js` | Sold out | Mark sold out, at 0: Back in stock | "Sold out" is what an item is, not what the button does. Read aloud with the name behind it |
 | A single without a condition | `shop.js`, at the field | (new) | Choose one, or None | None is the way out |
 | Beside each card of a want list | `inbox.js` | (new) | In Shop items: ‹2› / Not in Shop items | Said before anything is promised. A link to the search there, read aloud with the name behind it |
-| A name we have, with words behind it that do not fit | `inbox.js` | (new) | Maybe in Shop items: ‹Sol Ring› | "Not in" would be untrue, and a number would promise the wrong version. The same for a part of a name with a version behind it, with a comma or without |
+| A name we have with the first word of the line in it, and words beside it that do not fit | `inbox.js` | (new) | Maybe in Shop items: ‹Sol Ring› | "Not in" would be untrue, and a number would promise the wrong version. The same for ‹Sheoldred, cheapest› and for another Jace: a person looks. ‹Luffy op05› is ‹Monkey.D.Luffy›. A count, a game, a set or a condition in front, and the, a and an, are not that first word |
 | Last card added | `shop.js` | Last: ‹Sol Ring›, ‹$2.00›, quantity ‹4›. | Last: ‹4 ×› ‹Sol Ring›, ‹$2.00›. Without a price: ‹Sol Ring›, no price. | One line. A long name is cut with "…", never the number or the price. "Empty: ask at the counter" stands right below |
 | A single at 0, or anything off the website, without a price | `shop.js` | The website says: ask at the counter | (no line) | It is not on the website, and Sealed at 0 says Sold out there |
-| The same, once it is put aside | `inbox.js` | The website may still list this. ‹Find it in Shop items› | no change where the name is there. Else: Not in Shop items | It would send people to an empty search |
+| The same, once it is put aside | `inbox.js` | The website may still list this. ‹Find it in Shop items› | no change where the line fits. Else as before: Not in Shop items, or Maybe in Shop items: ‹Sol Ring› | It would send people to an empty search, or have them count down another card |
 | Heading of the sales that are off | `sales.js` | (in Running now, with a tag) | Off the website | It does not run |
 | Form of such a sale | `sales.js`, last line | Running now: the website shows it as soon as you save. | Off the website: nobody sees it until you put it back. | It said something untrue |
 
