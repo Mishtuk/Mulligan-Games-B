@@ -17,6 +17,7 @@ Every order is in `docs/orders/`, every ruling with its reason in `DECISIONS.md`
 | Three jury loops and the last list | 15, 15a, 15b, 15c | D41 to D43 |
 | Hand-over: README, launch guide, page for managers, questions, restore drill | 16 | D44 |
 | After the owner saw the preview: nothing covers text, box colours, cards that come up; the drawings cut anew; a jury that gives orders | 17 | D45 to D49 |
+| Second jury: 51 points, eight orders (raised cards, card backs, list fields, words for tonight, filter and Back, four drawings, managers' warnings, distances) | 18 | D50 |
 
 **The jury's mark was not met:** 4.05, 4.09 and 4.09 of 5, the mark was 4.5 (`docs/jury/loop-3-verdict.md`). The judge expects about 4.3 once the owner has answered; photos of the room and the answer about children count most.
 
@@ -34,9 +35,9 @@ Everything is in `docs/questions.md`: 53 questions, most useful first, and at th
 
 ## Good to know before changing something
 - On a phone a day card shows four nights. With a fifth night and several long names its paper can cover part of the date; "Today" and the list below still say it. A normal day with one more night fits.
-- Home has 6 bytes left, Events 127. The limits are in `test/budget.test.mjs` and rise only for more sets, four at most (D44); D45 raised Home's once more, for what the owner asked after seeing the preview.
+- Home has 44 bytes left, Events 59. The limits are in `test/budget.test.mjs` and rise only for more sets, four at most (D44); D45 raised Home's once more, for what the owner asked after seeing the preview.
 - A page with a form never reloads itself; only Home does (D27).
 - "Take one off" does not remember that a card was taken, and two managers in the same second count down from one number (D42.9). Both need a column and a check in the Worker. Build it if the store asks.
 - No fault is logged, because a log would keep visitors' internet addresses and Privacy says we do not (`observability` in `wrangler.jsonc`). Change Privacy first.
 - The security reports are in `.work/14`, `14b` and `14c` on this computer, not in git, because the repo is public. Keep them out.
-- All twelve orders of the first docket are in (D49). A second jury looked at the renewed preview and its judge wrote eight orders, S1 to S8 (`docs/orders/18-docket.md`). They are being built on the branches `cards-2`, `events-2`, `forms-2` and `managers-3`, in worktrees `V:/MulliganGamesB-home`, `-events`, `-stage` and `-managers`; merge them, then `npm run check:all`. Worktrees `-nights` and `-sets` are merged and can go. The managers' browser scripts are saved in `.work/12/`.
+- Both dockets are in: twelve orders (D49) and eight (D50, `docs/orders/18-docket.md`), live on the preview since 2026-12-24. A third, smaller jury was asked to close the case; its orders, if any, become `docs/orders/19-docket.md`. All worktrees `V:/MulliganGamesB-*` are merged and can go once that round is over. The managers' browser scripts are saved in `.work/12/`.
