@@ -12,7 +12,7 @@ html:not(.js) .stage { display: none !important; }
 /* The seven backs in the page, where fan() in hand.js will put the cards */
 .hand .off.up { --y: 0px; --r: -1.6deg; --s: 1; } .hand .off:not(.up) { --s: var(--seat); --r: calc(var(--k) * var(--step) * 1deg); --R: calc((var(--fan) - var(--cw) * var(--seat)) / var(--step) * 11.46); --x: calc(var(--R) * sin(var(--r)) + 100cqi * var(--shift)); --y: calc(var(--ch) * (.5 + var(--seat) / 2 + var(--dip)) + var(--R) * (1 - cos(var(--r)))); }
 .hand .off:nth-child(2) { --k: -2.5; } .hand .off:nth-child(3) { --k: -1.5; } .hand .off:nth-child(4) { --k: -.5; } .hand .off:nth-child(5) { --k: .5; } .hand .off:nth-child(6) { --k: 1.5; } .hand .off:nth-child(7) { --k: 2.5; }
-.hand .card:has(:focus-visible) { --over: 9; } /* by keyboard on top, or the next card cuts the ring */
+.hand .card:has(:focus-visible) { --over: 9; } /* by keyboard on top, or the next card cuts the ring */ .hand .card.card:not(.up):has(.pick:focus-visible) :is(.face, .back) { --px: calc(1px / var(--seat, 1)); outline-width: calc(3 * var(--px)); outline-offset: calc(2 * var(--px)); box-shadow: 0 0 0 calc(7 * var(--px)) var(--line, var(--ink)); } .hand .back { --line: var(--bone); } /* the card is made smaller, its ring is not */
 .hand .card.up { z-index: 0; --over: 0; --rise: -1.4em; --lean: var(--r, 0deg); transform-style: flat; perspective: 1700px; } /* the hand is nearer to you than the card you put down. Flat: tipped in one space with its own frame, its lower half sank behind that and no link took a press */
 .hand .card.up .pick, .hand .art { pointer-events: none; }
 .hand .card:not(.up) .txt { transform: translateY(104%); } .hand .card:not(.up) .txt a { visibility: hidden; }
