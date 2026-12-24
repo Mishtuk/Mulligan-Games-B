@@ -105,7 +105,7 @@ test('Today counts the dates and leads to the first; on Events a day heading lea
 
 test('Shop items: "Sold out" is only said of an item at 0; every other row offers "Mark sold out", and "Back in stock" leads to the count', async () => {
   const card = (id, qty) => ({ id, kind: 'single', game: 'magic', name: 'Card ' + id, set_name: '', cond: 'NM', foil: 0, price_cents: 100, qty, release_id: '', hidden: 0 }), f = page.querySelector('#form form'), radio = (value) => ({ type: 'radio', value, checked: false });
-  lists = { items: [card('a', 3), card('b', 0), { ...card('c', 0), price_cents: null }, { ...card('d', 1), price_cents: null }] }; sent.length = 0; page.querySelector('#find').value = ''; page.querySelector('#only').value = 'all';
+  lists = { items: [card('a', 3), card('b', 0), { ...card('c', 0), price_cents: null }, { ...card('d', 1), price_cents: null, name: 'Teferi\'s Protection' }] }; sent.length = 0; page.querySelector('#find').value = ''; page.querySelector('#only').value = 'all';
   f.elements = Object.fromEntries(['kind', 'game', 'name', 'set_name', 'price_cents', 'qty', 'release_id', 'foil'].map((k) => [k, { value: '', focus() { focus = this; } }])); f.elements.foil.type = 'checkbox';
   f.elements.cond = Object.defineProperty([radio('NM'), radio('')], 'value', { get() { return this.find((r) => r.checked)?.value ?? ''; }, set(v) { for (const r of this) if (v) r.checked = r.value === v; } }); // as Chrome has it: '' changes nothing
   await import('../public/js/admin/shop.js'); await wait(); const row = (i) => page.querySelector('#list').all.filter((e) => e.attrs.class === 'item')[i];
@@ -113,6 +113,8 @@ test('Shop items: "Sold out" is only said of an item at 0; every other row offer
   row(1).button('Back in stock').onclick(); assert.equal(focus.attrs['aria-label'], 'Quantity of Card b'); assert.deepEqual(sent, []);
   assert.doesNotMatch(row(2).textContent, /website says/, 'a single at 0 is not on the website'); assert.match(row(3).textContent, /The website says: ask at the counter/);
   const { onclick } = row(0).button('Mark sold out'); onclick(); await Promise.resolve(); onclick(); await wait(); assert.deepEqual(sent, [['PATCH', 'items/a', { qty: 0 }]], 'pressed twice, saved once'); assert.match(row(0).textContent, /Sold out.*Back in stockSold out\. It is off the website\.Undo/);
+  const find = page.querySelector('#find'), found = (typed) => { find.value = typed; find.oninput(); return page.querySelector('#many').textContent; }; for (const typed of ['teferis', 'Teferi\'s', 'teferi’s protection']) assert.equal(found(typed), '1 of 4 items', typed);
+  assert.equal(found('teferix'), '0 of 4 items'); found('');
 });
 
 test('a single saved without a condition is asked for one, also after Sealed and back; None is an answer, and it stays for the next card', async () => {
@@ -128,7 +130,7 @@ test('a want list says at once what is in Shop items, before anything is put asi
   const want = (id, until) => ({ id, name: 'Ann', email: 'ann@example.com', game: 'magic', cards: '2x sol ring, any\nBlack Lotus\nSol Ring foil', until, done: 0, created: '2026-12-01 10:00:00' }), item = (name, qty) => ({ id: name, kind: 'single', game: 'magic', name, set_name: '', cond: 'NM', foil: 0, price_cents: null, qty, hidden: 0 }), until = page.querySelector('#until'), seen = [];
   lists = { items: [item('Sol Ring', 2)], requests: [want(1, null), want(2, day(3))] }; until.form = { scrollIntoView: (o) => seen.push(o.block) }; await import('../public/js/admin/inbox.js'); await wait();
   const fresh = page.querySelector('#new'), aside = page.querySelector('#aside .lines'); assert.match(fresh.textContent, /anyIn Shop items: 2Black LotusNot in Shop itemsSol Ring foilMaybe in Shop items: Sol RingPut aside until\.\.\./); assert.doesNotMatch(fresh.textContent, /Take one off|The website/);
-  assert.match(aside.textContent, /anyThe website may still list this\. Find it in Shop itemsBlack LotusNot in Shop itemsSol Ring foilThe website may still list this\. Find it in Shop itemsPut aside until /);
+  assert.match(aside.textContent, /anyThe website may still list this\. Find it in Shop itemsBlack LotusNot in Shop itemsSol Ring foilMaybe in Shop items: Sol RingPut aside until /, 'maybe another card: its name stays in sight');
   assert.deepEqual(fresh.all.filter((e) => e.tag === 'a' && /Shop/.test(e.textContent)).map((e) => e.attrs.href), ['/admin/shop/#find=Sol+Ring', '/admin/shop/#find=Black+Lotus', '/admin/shop/#find=Sol+Ring']);
   fresh.button('Put aside until').onclick(); assert.deepEqual(seen, ['nearest']); assert.equal(focus, until);
 });

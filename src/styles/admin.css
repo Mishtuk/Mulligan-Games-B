@@ -93,7 +93,7 @@ dialog { color: var(--on-paper); border: 0; padding: 0; margin: 0; max-width: no
 
 /* ---------- Inbox ---------- */
 .entry { padding: 1rem 0 .5rem; line-height: 1.4; } .entry .head { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; margin-bottom: .4rem; } .mail { display: inline-flex; align-items: center; min-height: 3rem; margin-block: -.5rem; } .entry .acts { margin-top: .6rem; } .entry h3:focus { outline: none; }
-:is(.weekly, .own-hours) .top { padding-block: 0; } .wants { margin-top: .2rem; } .wants li { font-weight: 600; } .wants li:has(.take) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; } .take { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; font-weight: 400; } .take:empty { display: none; } .until { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin-top: .5rem; } .dating { max-width: 22rem; scroll-margin: 6rem 0 5.5rem; } .dating .field { margin-top: .7rem; } .moved .acts { padding-bottom: .5rem; }
+:is(.weekly, .own-hours) .top { padding-block: 0; } .wants { margin-top: .2rem; } .wants li { font-weight: 600; } .wants li:has(.take) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; } .take { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; font-weight: 400; } .take:empty { display: none; } .take .more { padding-block: .6rem; } .until { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin-top: .5rem; } .dating { max-width: 22rem; scroll-margin: 6rem 0 5.5rem; } .dating .field { margin-top: .7rem; } .moved .acts { padding-bottom: .5rem; }
 
 /* ---------- Sales ---------- */
 .sale.quiet b { padding-inline: 0; background: none; color: var(--paper-dim); }

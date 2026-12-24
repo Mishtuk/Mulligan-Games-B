@@ -60,10 +60,10 @@ For everybody who works the counter. The steps are for a phone. A computer has t
 ## Inbox
 Everything people send lands here, longest wait first. Look every day you are open: nothing rings.
 
-- **Do we have it?** Each card on a want list says **In Shop items: 2** or **Not in Shop items**. Tap it to look there. **Maybe in Shop items: Sol Ring** means that we have that name, but not everything the person wrote fits: compare the version. A name spelled another way, or with a set we do not have behind only a part of it, is not found. So when in doubt write only a part of it into **Find**.
+- **Do we have it?** Each card on a want list says **In Shop items: 2** or **Not in Shop items**. Tap it to look there. **Maybe in Shop items: Sol Ring** means that a name we have has the first word of the line in it, but not everything the person wrote fits: compare the name and the version, it can be another card. A name spelled another way, or one with words such as "looking for" in front, is not found. So when in doubt write only a part of it into **Find**.
 - **Put aside until...** is for a card you hold. Pick the day, tap **Put aside**, then write to the person. *Undo:* tap **Change the date**, empty it and tap **Put aside**.
 - **Take one off** stands beside a card you put aside. It counts one down on the website, so nobody else asks for it. Tap it once. *Undo:* tap **Undo**, or later **+** under **Shop**.
-- **"The website may still list this. Find it in Shop items"** means we could not match the card. Tap it and count down there with **−**.
+- **"The website may still list this. Find it in Shop items"** means that the name is there, but not which one of ours the person meant. Tap it and count down there with **−**. Beside **Maybe** look first whether it is the right card.
 - **Mark done** when it is dealt with. *Undo:* open **Done** and tap **Mark not done**.
 - **Delete**, then **Delete for good**, removes the name and email too. *There is no undo.*
 
@@ -72,4 +72,4 @@ Everything people send lands here, longest wait first. Look every day you are op
 - **Somebody else has just changed this date:** the page now shows their hours. If yours are right, change the date once more.
 - **May not have saved:** look at the list before you try again.
 - **Signed out:** tap **Reload** and sign in.
-- **Who did that?** Tap **Log**. It lists every change.
+- **Who did that?** Tap **Log**. It lists every change. For a date it says what its hours are since then, such as **Set Thu, Dec 24 to closed**.

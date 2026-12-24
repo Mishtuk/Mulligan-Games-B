@@ -94,12 +94,12 @@ export function sentence(r) {
   if (ONE[r.area]) return { add: 'Added sign-up ' + r.row_id + ' by hand.', 'put aside': 'Put want list ' + r.row_id + ' aside.', 'not put aside': 'Want list ' + r.row_id + ' is no longer put aside.', done: 'Marked ' + ONE[r.area] + ' ' + r.row_id + ' done.', 'not done': 'Marked ' + ONE[r.area] + ' ' + r.row_id + ' not done.', delete: 'Deleted ' + ONE[r.area] + ' ' + r.row_id + ' for good.', 'move up': 'Moved sign-up ' + r.row_id + ' up from the waitlist.' }[r.action] ?? r.action;
   const name = which(r), keys = Object.keys(r.after ?? {}), only = keys.length === 1 && keys[0];
   if (r.area === 'days') { // a date's hours, in words
-    const say = (x) => (x.open ? hoursText(x) : 'closed'), fresh = r.action === 'add' || 'hidden' in r.after;
-    if (r.action === 'add' || ('open' in r.after && 'close' in r.after)) return 'Set ' + name + ' to ' + say(r.after) + (fresh ? '' : ', it was ' + say(r.before)) + '.';
-    if (only === 'hidden') return name + (r.after.hidden ? ' no longer has its own hours.' : ' has its own hours again.');
+    const say = (x) => (x.open ? hoursText(x) : 'closed');
+    if (r.after.hidden) return name + ' no longer has its own hours.';
+    if ('open' in r.after && 'close' in r.after) return 'Set ' + name + ' to ' + say(r.after) + ('hidden' in r.after ? '' : ', it was ' + say(r.before)) + '.';
   }
   if (r.action === 'add') return 'Added ' + name + [r.after?.price_cents != null && ', ' + dollars(r.after.price_cents), r.after?.qty != null && ', quantity ' + r.after.qty, r.after?.date && ', ' + shortDay(r.after.date)].filter(Boolean).join('') + '.';
   if (only === 'hidden') return (r.after.hidden ? 'Took ' + name + ' off' : 'Put ' + name + ' back on') + ' the website.';
   if (only === 'cancelled') return r.after.cancelled ? 'Cancelled ' + name + '.' : 'Brought ' + name + ' back after cancelling.';
-  return 'Changed ' + name + ': ' + list(keys.filter((k) => r.area !== 'days' || k !== 'hidden').map((k) => (FIELD[k] ?? k) + ' from ' + value(k, r.before?.[k]) + ' to ' + value(k, r.after[k]))) + '.';
+  return 'Changed ' + name + ': ' + list(keys.map((k) => (FIELD[k] ?? k) + ' from ' + value(k, r.before?.[k]) + ' to ' + value(k, r.after[k]))) + '.';
 }

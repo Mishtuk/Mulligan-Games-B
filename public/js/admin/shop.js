@@ -68,7 +68,7 @@ function line(r) {
 // ---- the list: what you just added stays on top until you leave ----
 const SHOW = { all: () => true, single: (r) => r.kind === 'single', sealed: (r) => r.kind === 'sealed', other: (r) => r.kind === 'other', gone: (r) => !r.qty, hidden: (r) => r.hidden };
 function draw() {
-  const typed = $('#find').value.trim(), words = typed.toLowerCase().split(/\s+/), hit = (r) => words.every((w) => (r.name + ' ' + facts(r) + ' ' + r.cond).toLowerCase().includes(w));
+  const typed = $('#find').value.trim(), flat = (s) => s.toLowerCase().replace(/['’]/g, ''), words = flat(typed).split(/\s+/), hit = (r) => words.every((w) => flat(r.name + ' ' + facts(r) + ' ' + r.cond).includes(w)); // phones leave the apostrophe out, or write another one
   const rows = [...fresh, ...items.filter((r) => !fresh.includes(r))].filter((r) => SHOW[$('#only').value](r) && hit(r));
   $('#many').textContent = (rows.length < items.length ? rows.length + ' of ' : '') + n(items.length, 'item');
   $('#list').replaceChildren(...(rows.length ? [h('ul', { class: 'lines' }, rows.slice(0, limit).map((r) => { const old = drawn.get(r.id); old?.paint(); return old?.li ?? line(r); })), rows.length > limit ? quiet('Show ' + Math.min(60, rows.length - limit) + ' more', () => { limit += 60; draw(); }) : '']

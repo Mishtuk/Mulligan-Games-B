@@ -135,7 +135,8 @@ async function change(db, area, id, b, who) {
   await oneRow(db, area, id, v, errors);
   refuseFields(errors);
   if (changed.length) {
-    const only = (from) => Object.fromEntries(changed.map((k) => [k, from[k]]));
+    // A date's line in the log has its hours even when only hidden changed: it says what the day is now.
+    const only = (from) => Object.fromEntries([...changed, ...(area === 'days' ? ['open', 'close'] : [])].map((k) => [k, from[k]]));
     await db.batch([
       db.prepare(`UPDATE ${area} SET ${changed.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).bind(...changed.map((k) => v[k]), id),
       // Coming dates follow the weekly night, except a field somebody already changed for that one date, and fewer seats than people signed up.

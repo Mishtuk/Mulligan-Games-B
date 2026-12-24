@@ -7,6 +7,7 @@ import { makeD1 } from '../src/worker/d1-shim.js';
 import { addDays, seedEvents } from '../src/lib/seed-events.js';
 import { GAMES, RULES, check } from '../src/lib/rules.js';
 import { seedSql } from '../tools/seed-d1.mjs';
+import { sentence } from '../public/js/admin/words.js';
 
 const read = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const SCHEMA = read('migrations/0001_init.sql'), EVENTS = JSON.parse(read('src/data/events.json'));
@@ -464,6 +465,17 @@ test('days: one row per date, the log says the date, a night outside the hours i
   assert.deepEqual((await api(env, 'GET', '/days')).rows.map((d) => d.date), ['2026-12-24', '2026-12-31']);
   const { rows: log } = await api(env, 'GET', '/log'); assert.ok(log.every((l) => l.area === 'days' && /^2026-12-(24|31)$/.test(l.label)));
   assert.deepEqual([log[1].before, log[1].after], [{ open: '12:00', close: '17:00' }, { open: null, close: null }]);
+});
+
+test('the log says what a day is now, also when it is closed, confirmed or changed a second time after it was taken back', async (t) => {
+  at(t, '2026-12-21T17:00:00Z'); const env = newEnv(), usual = { open: '14:00', close: '22:00' }, closed = { open: null, close: null }, said = async () => sentence((await api(env, 'GET', '/log')).rows[0]).replace(/\s/g, ' ');
+  const { row } = await api(env, 'POST', '/days', { date: '2026-12-24', ...closed }), set = async (v) => { await api(env, 'PATCH', '/days/' + row.id, v); return said(); }, off = 'Thu, Dec 24 no longer has its own hours.';
+  assert.equal(await said(), 'Set Thu, Dec 24 to closed.');
+  assert.equal(await set({ hidden: 1 }), off); assert.equal(await set({ ...closed, hidden: 0 }), 'Set Thu, Dec 24 to closed.');
+  assert.equal(await set({ ...usual, hidden: 0 }), 'Set Thu, Dec 24 to 2pm to 10pm, it was closed.');
+  assert.equal(await set({ hidden: 1 }), off); assert.equal(await set({ ...usual, hidden: 0 }), 'Set Thu, Dec 24 to 2pm to 10pm.', 'confirmed a second time');
+  assert.equal(await set({ open: '12:00' }), 'Set Thu, Dec 24 to noon to 10pm, it was 2pm to 10pm.');
+  assert.equal(await set({ ...usual, hidden: 1 }), off, 'back to the usual hours'); assert.equal(await set({ close: '20:00', hidden: 0 }), 'Set Thu, Dec 24 to 2pm to 8pm.', 'only one time is another');
 });
 
 test('requests: until alone, done alone, both, and clearing; only what was sent changes', async () => {
