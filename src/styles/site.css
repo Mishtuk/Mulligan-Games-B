@@ -94,9 +94,8 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 .card { font-size: calc(var(--cw) / 34); width: 34em; height: 47.5em; position: relative; color: var(--ink); rotate: var(--lean); transition: z-index .28s; }
 .turn, .face, .back { position: absolute; inset: 0; border-radius: 1.75em; }
 .face, .back { overflow: hidden; border: 1.15em solid var(--stock); background: var(--g) padding-box; box-shadow: 0 0 0 1px var(--rim), -1em 1.2em 3.4em -.6em var(--shade); }
-/* A back is paint alone, no drawing to wait for: a paper frame, seven rays (a third of a degree between the two colours, or the edge has steps) and a paper middle, so the blue logo lies on no blue */
+/* A back is paint alone, no drawing to wait for: a paper frame, seven rays (a third of a degree between the two colours, or the edge has steps). The paper middle is the logo's own ground: where the logo is hidden, there is none */
 .back { border-color: var(--bone); background: repeating-conic-gradient(#f58b4c 2deg 26deg, #16130f 26.3deg 53.1deg, #f58b4c 53.43deg) padding-box, var(--bone); }
-.back::before { content: ""; position: absolute; inset: 26% 2%; background: var(--bone); clip-path: polygon(50% 6%, 88% 16%, 100% 46%, 88% 82%, 50% 94%, 12% 82%, 0 46%, 12% 16%); }
 .art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; /* a small scene's ground runs on to the card's edge */ scale: var(--art, 1); transform-origin: 100% 0; transition: scale .45s; } .hand .card:not(.up) .art { scale: 1; }
 
 .idx { position: absolute; left: 1.3em; top: 1.1em; width: 9em; isolation: isolate; }
@@ -117,7 +116,7 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 .st-off .name { text-decoration: line-through; } .st-off, .st-past { color: #5a5142; } .st-off small { font-weight: 700; }
 .foot { display: flex; justify-content: space-between; margin-top: .5em; font-size: max(1.5em, 1rem); } .foot a { min-height: 3rem; }
 
-.back > img { position: absolute; left: 9%; top: 50%; width: 82%; translate: 0 -50%; }
+.back > img { position: absolute; left: 2%; top: 26%; width: 96%; height: 48%; padding: 0 7%; object-fit: contain; background: var(--bone); clip-path: polygon(50% 6%, 88% 16%, 100% 46%, 88% 82%, 50% 94%, 12% 82%, 0 46%, 12% 16%); }
 /* As narrow as its longest word: in the hand only a strip of the card shows, and the day, its number and "Closed" stand in it under each other */
 .tag { position: absolute; left: 0; top: .5em; width: min-content; padding: .9em .7em .7em .6em; background: #f5c33b; line-height: 1; clip-path: polygon(0 3%, 96% 0, 100% 95%, 0 100%); } /* straight on the left: along the frame a slant lets the dark back through, right beside the words */
 .tag b { display: block; width: min-content; font: 400 4em/.88 var(--display); margin-bottom: .1em; } .tag span { font: 400 max(2.1em, calc(1rem / var(--seat, 1)))/1 var(--display); }
