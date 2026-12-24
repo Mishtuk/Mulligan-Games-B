@@ -34,12 +34,21 @@ test('the two lists and the message on Visit are one white field: the edge of ev
   assert.match(shared, /\.ruled textarea, \.post textarea \{[^}]*background: [^}]*, #fff repeating-linear-gradient\([^}]* local content-box border-box; \}/);
   for (const css of [shared.replace('.ruled textarea, .post textarea', ''), sellCss, read('src/styles/shop.css'), read('src/styles/visit.css')]) assert.doesNotMatch(css, /\.(?:ruled|post)(?:\.bad)? textarea \{[^}]*(?:border|background)/, 'no edge or ground of its own');
 });
-test('Sell: the crown, the cat and the rift hang from the paper that cuts them, and it cuts no card back', needsBuild, () => {
+test('Sell: the crown, the cat and the rift hang from the paper that cuts them', () => {
   // they have cream in them, like the paper: hung from it, so the height of the words cannot push cream onto the cut
   for (const n of [5, 6, 8]) assert.match(sellWide, new RegExp('\\.loose:nth-child\\(' + n + '\\) \\{[^}]*top: auto; bottom: -[\\d.]+cqi;'), 'card ' + n);
-  const spill = [...main('sell/index.html').match(/<div class="spill"[\s\S]*?<svg class="longbox"/)[0].matchAll(/<div class="loose([^"]*)"/g)].map((m) => m[1]); // the paper cuts cards 5 to 9
-  assert.equal(spill.length, 9); for (const n of [5, 6, 7, 8, 9]) assert.match(spill[n - 1], /ink-/, `card ${n}: a back has a cream frame, and it would grow out of the paper`);
 });
+test('the piles on Home and Sell: no card back and no orange ground on the orange page, no drawing twice, the crown whole in its frame', needsBuild, () => {
+  for (const [page, count] of [['index.html', 6], ['sell/index.html', 9]]) {
+    const pile = [...main(page).matchAll(/<div class="loose(?: ink-(\w+))?"><svg[^>]*><use href="\/img\/art\.svg#([\w-]+)"(?: width="(\d+)" height="\d+" x="(-\d+)"(?: y="(\d+)")?)?/g)].map((m) => m.slice(1));
+    assert.equal(pile.length, count, page); for (const [ink, id] of pile) { assert.ok(ink && ink !== 'orange', page + ' ' + id + ' on ' + ink); assert.notEqual(id, 'back', page); }
+    assert.equal(new Set(pile.map((c) => c[1])).size, count, page + ': a drawing twice');
+    const [, , size, x, y] = pile.find((c) => c[1] === 's-crown'), k = size / 340, at = (n) => +x + n * k; // the cushion with its ends runs from 71 to 335, the table from 64 to 344
+    assert.ok(at(71) > 5 && at(335) < 335, page + ': the ends of the cushion'); assert.ok(at(64) <= 0 && at(344) >= 340, page + ': the table runs from edge to edge');
+    if (page === 'index.html') assert.ok(+y + 264 * k > 480, 'under the table a blue square would stand'); // on Sell the paper covers it
+  }
+});
+test('Singles: the card back has a dark line round its paper frame, because half of it lies on paper', () => assert.match(read('src/styles/singles.css'), /\.fan \.start \.back \{ --rim: rgb\(0 0 0 \/ \.\d+\);/));
 
 test('Visit: true with scripts off, nothing the owner has not confirmed', needsBuild, () => {
   const h = main('visit/index.html');

@@ -44,9 +44,9 @@ test('a ground reaches the card\'s left edge when a full day on Events shows the
 test('art.svg is what design/art holds', () => assert.equal(read('public/img/art.svg'), joined(), 'run node tools/art.mjs'));
 
 test('a back without the logo is rays in a paper frame: the paper middle is part of the logo, the drawing has none and fills its frame; nothing cuts a scene but its card', () => {
-  const css = read('src/styles/site.css'), back = read('design/art/back.svg'), loose = /\.loose:not\(\[class\*=ink\]\) \{ --g: var\(--stock\); border-color: var\(--bone\); \}/; assert.doesNotMatch(back, /7cc3ea|f4eee0/); assert.match(read('src/styles/loose.css'), loose, 'nothing below shows through');
+  const css = read('src/styles/site.css'), back = read('design/art/back.svg'); assert.doesNotMatch(back, /7cc3ea|f4eee0/);
   assert.doesNotMatch(css, /\.back::before/); assert.match(css, /\.back > img \{[^}]*background: var\(--bone\); clip-path: polygon/, 'hide the logo and its middle is gone too');
-  assert.match(back, /preserveAspectRatio="xMidYMid slice"/); assert.match(read('src/pages/index.astro'), /<svg><use href="\/img\/art\.svg#back"/, 'a box of the drawing\'s own shape would leave a slit along the short sides'); assert.match(read('src/pages/sell/index.astro'), /<svg viewBox=\{scene && '0 0 340 475'\}>/);
+  assert.match(back, /preserveAspectRatio="xMidYMid slice"/);
   for (const f of ['sell/index', 'shop/singles']) assert.match(read('src/pages/' + f + '.astro'), /<rect x="3" y="3" width="356" height="491" rx="16" fill="#050504"\/><use href="\/img\/art\.svg#back" x="21" y="21" width="320" height="454"\/>/, f + ': a black edge, or white wear cannot be seen');
   assert.match(css.match(/^\.art \{[^}]*\}/m)[0], /overflow: visible/); assert.doesNotMatch(css.match(/^\.art \{[^}]*\}/m)[0], /clip-path/);
 });

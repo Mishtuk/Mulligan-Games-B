@@ -1,6 +1,6 @@
 /* Cards that lie about: Home's pile and the box on Sell. */
 .loose { position: absolute; font-size: calc(var(--cw) / 34); width: 34em; height: 47.5em; border-radius: 1.75em; border: 1.15em solid var(--stock); background: var(--g) padding-box; box-shadow: 0 0 0 1px rgb(0 0 0 / .25), 0 1.4em 3em -.5em rgb(60 20 0 / .55); overflow: hidden; }
-.loose svg { width: 100%; height: 100%; display: block; } .loose:not([class*=ink]) { --g: var(--stock); border-color: var(--bone); }
+.loose svg { width: 100%; height: 100%; display: block; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .loose { transition: scale .28s var(--spring); } .loose:hover { scale: 1.08; } } /* it only grows, so its edge never leaves the pointer */
 .loose:nth-child(1) { right: 27%; top: 52%; rotate: -31deg; } .loose:nth-child(2) { right: -6%; top: -3%; rotate: 38deg; } .loose:nth-child(3) { right: 17%; top: 2%; rotate: -14deg; }
 .loose:nth-child(4) { right: -4%; top: 55%; rotate: 101deg; } .loose:nth-child(5) { right: 14%; top: 44%; rotate: 17deg; } .loose:nth-child(6) { right: 1%; top: 24%; rotate: -7deg; }
