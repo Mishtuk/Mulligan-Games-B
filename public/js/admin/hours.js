@@ -1,5 +1,5 @@
 // Hours on one date: the usual ones, others, or closed. A date typed here wins over the usual week, and a night outside its hours shows as Cancelled.
-import { doorsOn, fmtTime, hoursText, toWeek, zoned } from '../hours.js';
+import { DAYS, doors, doorsOn, fmtTime, hoursText, toWeek, zoned } from '../hours.js';
 import { $, BEFORE, TZ, act, api, ask, closePane, copyBtn, did, fill, h, keep, land, mark, now, openPane, problem, quiet, revive, slab, tell, today, useForm } from './ui.js';
 import { everybody } from './night.js';
 import { asLive, dayForm, dayOf, md, n, plus, sayDay, siteWord, spans, unsureDates } from './words.js';
@@ -10,6 +10,12 @@ export const typed = (d) => (d.open ? 'Open ' + hoursText(d) : 'Closed');
 export const asUsual = (d) => (d.open ? hoursText(d) : 'closed') === usual(d.date);
 // The Worker's own test (SHUT in src/worker/store-day.js).
 export const outside = (d, e) => e.date === d.date && (!d.open || (!!e.time && (e.time < d.open || e.time >= d.close)));
+// A start outside the usual hours of that weekday: a notice and no lock, because a championship at noon is real. rows = what else is on that day, holiday = nobody has confirmed it.
+export function oddTime(day, time, rows, holiday) {
+  const h = week[day], on = DAYS[day] + 's', ask = 'Is ' + fmtTime(time) + ' right?';
+  if (!h) return on + ' are closed. ' + (holiday ? ask : 'The website will say open ' + doors(null, [{ time, title: 'this night' }, ...rows]).text + '.');
+  return time < h.open ? 'The shop opens at ' + fmtTime(h.open) + ' on ' + on + '. ' + ask : time >= h.close ? 'The shop closes at ' + fmtTime(h.close) + ' on ' + on + '. ' + ask : '';
+}
 export const NOT_SURE = 'The hours of this date are not confirmed, so the website says Check first.';
 // The doors of one date as the public pages work them out. .holiday = nobody has confirmed them.
 export const doorsOf = (date, events, days) => doorsOn(week, { date, day: dayOf(date) }, events.filter((e) => !e.hidden).map(asLive), data.holiday, date === T ? zoned(TZ, now()).min : -1, days.filter((d) => !d.hidden));

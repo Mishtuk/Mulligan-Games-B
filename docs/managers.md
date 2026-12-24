@@ -12,7 +12,8 @@ For everybody who works the counter. The steps are for a phone. A computer has t
 ## Add a night
 1. Tap **Events**, then **Add an event**. Does it come every week? Then tap **Weekly** first: the orange button is now **Add a weekly night**.
 2. Type the title, the day, the start and the game. With a fee or a number of seats, people can sign up. Without both they just come in.
-3. Tap **Save**.
+3. Is the start outside the opening hours, such as 7am for 7pm? Then the form asks, right under the time. If it is meant so, go on.
+4. Tap **Save**.
 
 *Website:* it stands on Events, which shows the next four weeks. A later night appears when its week comes.
 *Undo:* open the night and tap **Take off the website**. For every week at once: open it under **Weekly**.
@@ -54,7 +55,7 @@ For everybody who works the counter. The steps are for a phone. A computer has t
 1. Tap **Sales**, then **Add a sale**.
 2. Type the title and the details. Pick the first and the last day, then tap **Save**.
 
-*Website:* it comes on the first day and goes after the last. Home shows one sale at a time, the one that ends first. No price changes by itself.
+*Website:* it comes on the first day and goes after the last. The whole website shows one sale at a time, the one that ends first. Another one stands under **Waiting** with the day its turn comes, or with the word that it will not be shown. The form says so before you save, and which sales a new one hides. No price changes by itself.
 *Undo:* tap **Take off the website** under the sale. It moves to a part of its own, **Off the website**, and has **Put back on the website** there.
 
 ## Inbox
@@ -63,7 +64,7 @@ Everything people send lands here, longest wait first. Look every day you are op
 - **Do we have it?** Each card on a want list says **In Shop items: 2** or **Not in Shop items**. Tap it to look there. **Maybe in Shop items: Sol Ring** means that a name we have has the first word of the line in it, but not everything the person wrote fits: compare the name and the version, it can be another card. A name spelled another way, or one with words such as "looking for" in front, is not found. So when in doubt write only a part of it into **Find**.
 - **Put aside until...** is for a card you hold. Pick the day, tap **Put aside**, then write to the person. *Undo:* tap **Change the date**, empty it and tap **Put aside**.
 - **Take one off** stands beside a card you put aside. It counts one down on the website, so nobody else asks for it. Tap it once. *Undo:* tap **Undo**, or later **+** under **Shop**.
-- **"The website may still list this. Find it in Shop items"** means that the name is there, but not which one of ours the person meant. Tap it and count down there with **−**. Beside **Maybe** look first whether it is the right card.
+- **"The website may still list this. Find it in Shop items"** means that the name is there, but not which one of ours the person meant. Tap it and count down there with **−**. Beside **Maybe** look first whether it is the right card. **Sold out on the website** means that none is left there, so there is nothing to take off.
 - **Mark done** when it is dealt with. *Undo:* open **Done** and tap **Mark not done**.
 - **Delete**, then **Delete for good**, removes the name and email too. *There is no undo.*
 
