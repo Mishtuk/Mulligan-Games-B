@@ -230,7 +230,7 @@ One test decides the last column everywhere, `takesSeats` in `js/nights.js`: a s
 
 Naming an approved picture in the data is the whole change. Six sets at most: pictures first, then the nearest date. The rest go in `.later`, a dated list that leads to Shop. Every set has **Ask us to hold one**. The set's own card stands in front of the window, and it is what travels to the set's page. That link is for the pointer: hidden from screen readers and off the Tab key, because "More" goes to the same page.
 
-`.window` is a cut in the sheet, never a card. The game's rays are always in it and the key art lies over them, so it is not empty while the picture is on its way. The crop is set by `data-set` in `home.css` where a face would be cut or stand behind the card: Legacy's cat looks past it, Delta Reign's logos are left out.
+`.window` is a cut in the sheet, never a card. The game's rays are always in it and the key art lies over them, so it is not empty while the picture is on its way. The crop is set by `data-set` in `home.css` where a face would be cut or stand behind the card, and so is the card's own place: Legacy's cat looks past it, Delta Reign's logos are left out and the card stands at the seam, Volume Vortex shows three whole faces above its lettering and a smaller card under a chin: Lamy's from 60rem, Noel's below that, with the words beside it. A picture stands before `.floor`, bare rays behind it. No picture is drawn larger than its file at 2560. The names in `.tabs` are the sets, never the games. Who chooses one stops the turning, and the button says Play. The pointer stops it anywhere on the stage but on that button, or Play would do nothing.
 
 ## Buttons and links
 

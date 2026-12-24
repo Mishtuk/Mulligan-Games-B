@@ -31,8 +31,8 @@ npm run build:pages     # the preview into dist-pages/; node tools/serve-pages.m
 
 ## Add a set
 Nights, hours, cards and sales are typed in at `/admin`. New sets are not: they are rows in `src/data/releases.json`, about once a month.
-1. Copy a row and change `id` (it becomes the page's address), `game`, `gameId` and `theme` (as in another set of that game), `short`, `name`, `tab`,
-   `headline`, `line`, `types`, `releaseDate`, `prereleaseDate` (or `null`) and `sourceUrl`, the publisher's page. `certainty` stays "Confirmed": a date nobody confirmed is not shown.
+1. Copy a row and change `id` (it becomes the page's address), `game`, `gameId` and `theme` (as in another set of that game), `short`, `name`,
+   `headline` ("Game: Set"; the button on Home says the part after the colon, or `tab` if there is one), `line`, `types`, `releaseDate`, `prereleaseDate` (or `null`) and `sourceUrl`, the publisher's page. `certainty` stays "Confirmed": a date nobody confirmed is not shown.
 2. No picture? `"image": null, "product": null, "credit": ""`: it gets our own drawing. A picture comes from the publisher only, as WebP in
    `public/media/releases/`, with its real sizes and its credit. Never one from another set.
 3. `npm run build`, `npm test`, look at it, then "Next change to the site" in [docs/launch.md](docs/launch.md).

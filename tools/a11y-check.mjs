@@ -96,7 +96,7 @@ const sunProbe = `(async () => { const btn = document.querySelector('.theme'), o
  const texts = []; for (const w = document.createTreeWalker(document.querySelector('.page'), 4); w.nextNode(); ) { const t = w.currentNode.data.trim(); if (t && !w.currentNode.parentElement.closest('.vh, .pick, .jump') && (w.currentNode.parentElement.closest('.sale') || t.length <= 48 && FACT.test(t))) texts.push(w.currentNode); }
  const pause = () => new Promise((r) => requestAnimationFrame(() => late(() => late(r), 4)));
  scrollTo(0, 1e6); await pause(); for (let y = scrollY - 40; y > -40; y -= 40) { scrollTo(0, Math.max(0, y)); await pause(); n++; if (btn.classList.contains('away')) continue; there++; const b = btn.getBoundingClientRect();
-  for (const t of texts) { const r = document.createRange(); r.selectNodeContents(t); for (const q of r.getClientRects()) { const l = Math.max(q.left, b.left), e = Math.min(q.right, b.right), o = Math.max(q.top, b.top), u = Math.min(q.bottom, b.bottom); if (e - l < 1 || u - o < 1) continue;
+  for (const t of texts) { const r = document.createRange(); r.selectNodeContents(t); for (const q of r.getClientRects()) { const l = Math.max(q.left, b.left), e = Math.min(q.right, b.right), o = Math.max(q.top, b.top), u = Math.min(q.bottom, b.bottom); if (e - l < 1 || u - o < 3) continue; // the outer 2px of a line hold no ink
    const top = document.elementsFromPoint((l + e) / 2, (o + u) / 2).find((x) => !btn.contains(x)); if (top?.contains(t) || t.parentElement.contains(top)) out.push('"' + t.data.trim() + '" at ' + Math.round(y)); } } }
  self.setTimeout = late; return { n, there, out: [...new Set(out)] }; })()`;
 
@@ -248,6 +248,28 @@ try {
     await t.ev(`document.querySelector('[role=tab][aria-selected=true]').focus({ preventScroll: true })`); at = await t.ev(cur); await sleep(9000);
     ok(await t.ev(cur) === at, 'sets: focus inside stops them');
     await t.close();
+  }
+  // 3b2. who chooses a set stops the turning, and Play starts it though the pointer is still on the button; on the slide the pointer stops it again. The stage keeps its height, and rays without a picture end behind the floor
+  {
+    const t = await b.page({ w: 1366, h: 768 }), on = `document.querySelector('[role=tab][aria-selected=true]').id`, says = `document.querySelector('.pause').textContent.trim()`; await t.go(base + '/'); await until(t, `document.querySelector('[role=tab]')`, 9000);
+    const press = async (sel) => { const [x, y] = await t.ev(`(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`); for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await t.cdp('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 }); await sleep(100); };
+    await t.ev(`document.querySelector('.stage').scrollIntoView({ behavior: 'instant' })`); await sleep(300);
+    await press('#tab-0'); await sleep(900); ok(await t.ev(`(() => { const s = document.querySelector('.set.on'), r = s.querySelector('.window').getBoundingClientRect(); return document.elementsFromPoint(r.left + 4, r.top + r.height * .925).find((e) => e.closest('.floor, .window')).className === 'floor'; })()`), 'sets: the rays lie on the floor'); await press('#tab-1'); await t.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 }); await t.ev('document.activeElement.blur()');
+    ok(await t.ev(says) === 'Play', 'sets: after a choice the button says Play'); await sleep(9000); ok(await t.ev(on) === 'tab-1', 'sets: a chosen set stays');
+    await press('.pause'); ok(await t.ev(says) === 'Pause' && await until(t, `${on} === 'tab-2'`, 9500), 'sets: Play turns them again');
+    await press('.set.on .date'); await sleep(9000); ok(await t.ev(on) === 'tab-2' && await t.ev(says) === 'Pause', 'sets: the pointer on the slide stops them after Play');
+    await t.cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false }); await sleep(500); const high = []; for (let i = 0; i < 6; i++) { await t.ev(`document.querySelector('#tab-${i}').click()`); await sleep(700); high.push(await t.ev(`document.querySelector('.stage').offsetHeight`)); } ok(new Set(high).size === 1, 'sets: the stage changes its height: ' + high); await t.close();
+  }
+  // 3b3. in the publishers' pictures: no face behind our card or cut by the window, no lettering in sight, nothing drawn larger than its file. Places are parts of the picture's width and height
+  const FACES = { 'hololive-volume-vortex': [[.215, .25, .344, .433], [.426, .278, .559, .539], [.66, .25, .8, .465]], 'riftbound-legacy': [[.425, .389, .52, .535]] }, WORDS = { 'hololive-volume-vortex': [[.04, .607, .41, .97], [.455, .78, .95, .88]], 'pokemon-delta-reign': [[.07, .17, .4, .8]] };
+  for (const [w, h] of [[360, 640], [390, 664], [820, 1100], [1024, 768], [1366, 625], [1440, 730], [1536, 730], [1707, 820], [1920, 950], [2560, 1290]]) {
+    const t = await b.page({ w, h, reduce: true }); await t.go(base + '/'); await until(t, `document.querySelector('.set')`, 9000); await settle(t);
+    const r = await t.ev(`(() => { const bad = [], box = (e) => e.getBoundingClientRect(), size = (s) => getComputedStyle(document.querySelector(s)).fontSize, FACES = ${JSON.stringify(FACES)}, WORDS = ${JSON.stringify(WORDS)};
+      for (const s of document.querySelectorAll('.set:has(.window img)')) { const i = s.querySelector('.window img'), r = box(i), win = box(i.parentNode), W = +i.getAttribute('width'), H = +i.getAttribute('height'), k = Math.max(r.width / W, r.height / H), [px, py] = getComputedStyle(i).objectPosition.split(' ').map((x) => parseFloat(x) / 100), id = s.dataset.set;
+        const at = ([a, b, c, d]) => ({ left: r.left + (r.width - W * k) * px + a * W * k, top: r.top + (r.height - H * k) * py + b * H * k, right: r.left + (r.width - W * k) * px + c * W * k, bottom: r.top + (r.height - H * k) * py + d * H * k }), meet = (p, q) => p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom;
+        if (k > 1.05) bad.push(id + ' drawn ' + k.toFixed(2) + ' times its file'); (FACES[id] ?? []).map(at).forEach((f, n) => { if ([...s.querySelectorAll('.stand .face, .stand .pic')].some((c) => meet(f, box(c)))) bad.push(id + ': face ' + n + ' behind the card'); if (f.left < win.left || f.right > win.right || f.top < win.top || f.bottom > win.bottom) bad.push(id + ': face ' + n + ' cut'); }); (WORDS[id] ?? []).map(at).forEach((f, n) => { if (meet(f, win)) bad.push(id + ': word ' + n + ' in sight'); }); }
+      if (size('#new-h') !== size('#week-h')) bad.push('New and next is ' + size('#new-h') + ', This week ' + size('#week-h')); for (const e of document.querySelectorAll('[role=tab]')) if (e.offsetHeight > 48 || e.scrollWidth > e.clientWidth || box(e).right > innerWidth) bad.push('tab ' + e.textContent); return bad; })()`);
+    ok(!r.length, `stage at ${w}: ${r.join('; ')}`); await t.close();
   }
   // 3c. the hand of cards by keyboard, and the mulligan
   {

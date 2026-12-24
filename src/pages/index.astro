@@ -41,7 +41,7 @@ const releasesData = releases.map(({ id, name, gameId, tab, headline, line, asid
   </div></section>
 
   <section class="stage" id="new" aria-labelledby="new-h">
-    <div class="stage-top"><h2 id="new-h">New and next</h2><div class="tabs needs-js" role="tablist" aria-label="Sets"></div><button class="pause needs-js" type="button"><i aria-hidden="true"></i><span>Pause</span></button></div>
+    <div class="stage-top"><h2 id="new-h">New and next</h2><button class="pause needs-js" type="button"><i aria-hidden="true"></i><span>Pause</span></button><div class="tabs needs-js" role="tablist" aria-label="Sets"></div></div>
     <div class="slides needs-js"></div>
   </section>
   <div class="later" id="later"><h2>New sets</h2><ul>{sets.map((r) => <li><b>{shortDay(r.releaseDate)}</b><a href={productHref(r.id)}>{r.headline}</a></li>)}</ul><a class="all" href="/shop/">All new sets</a></div>
