@@ -51,6 +51,11 @@ test('not found: not indexed, no canonical, four main links and Home that need n
   assert.match(h, /<meta name="robots" content="noindex">/); assert.doesNotMatch(h, /rel="canonical"/);
   assert.deepEqual([...h.match(/<nav id="ways"[\s\S]*?<\/nav>/)[0].matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), ['/events/', '/shop/', '/sell/', '/visit/', '/']);
 });
+test('not found: a dealt card grows with its words, so larger text never covers the date or folds the card up', () => {
+  const css = read('src/styles/404.css');
+  assert.match(css, /\.deal \.card \{ height: auto; min-height: 47\.5em; \} \.deal :is\(\.card, \.turn, \.face\) \{ display: grid; \} \.deal :is\(\.turn, \.face, \.txt\) \{ position: relative; \}/, 'all three in the flow: with .txt out of it the face was an empty bar 16px high');
+  assert.match(css, /\.deal \.txt \{ align-self: end; margin-top: 15em; \} \.deal :is\(\.boxcard, \.nopic\) \.txt \{ margin-top: 21em; \}/, 'room for the date, and on a set for its mark and box');
+});
 
 // Every column of the four form tables, and the words on Privacy that own up to it. A new column fails here until the page says so.
 const SAID = { event_id: 'the night', name: 'your name', email: 'your email', people: 'how many seats', players_note: 'anything you add', payout: 'what you would rather have for them', note: 'your note',
