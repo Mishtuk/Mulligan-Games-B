@@ -8,10 +8,12 @@ summary { cursor: pointer; }
 /* ---------- Forms ---------- */
 .form, .sent { max-width: 36rem; } .form .field { max-width: none; align-content: start; } .form .btn { margin-top: 1.6rem; }
 .field small[hidden] { display: none; }
-.field select { appearance: none; padding-right: 2.6rem; text-overflow: ellipsis; background: #fff linear-gradient(var(--on-paper), var(--on-paper)) no-repeat right 1rem center / 0 0; }
+.field select { appearance: none; padding-right: 2.6rem; text-overflow: ellipsis; }
 .pick-one > select { grid-area: 2 / 1; } .pick-one::after { content: ""; grid-area: 2 / 1; place-self: center end; margin-right: 1rem; width: .9rem; height: .55rem; background: var(--on-paper); clip-path: polygon(0 0, 100% 0, 50% 100%); pointer-events: none; }
-/* a ruled pad: one card or set on a line */
-.ruled textarea { field-sizing: content; max-height: 70svh; border-width: 0 0 2px; padding: 0 .4rem; min-height: 14rem; line-height: 2rem; background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--paper-rule) calc(2rem - 1px) 2rem) local; font-size: 1.25rem; font-weight: 600; } .ruled.bad textarea { border-width: 2px; }
+/* writing lines in a white field: the two lists, and the message on Visit. A white strip at the foot, or a line could stand just above the edge */
+.ruled textarea, .post textarea { padding: .25rem .8rem; line-height: 2rem; background: linear-gradient(#fff 0 0) 0 100% / 100% .6rem no-repeat, #fff repeating-linear-gradient(#fff 0 calc(2rem - 1px), var(--paper-rule) 0 2rem) repeat-x local content-box border-box; }
+/* a list: one card or set on a line */
+.ruled textarea { field-sizing: content; max-height: 70svh; min-height: 14rem; font-size: 1.25rem; font-weight: 600; }
 /* a row of answers, one is ticked */
 .tick { border: 0; padding: 0; margin-inline: 0; display: grid; gap: .8rem; min-width: 0; } .tick legend { padding: 0; } .tick small { grid-column: 1 / -1; } .tick label { position: relative; display: block; }
 .tick input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; margin: 0; cursor: pointer; } .tick label span { display: flex; align-items: center; gap: .7rem; min-height: 4.6rem; padding: .6rem 1rem; font: 400 1.5rem/1 var(--display); background: #fff; border: 2px solid var(--on-paper); } .tick label span::before { content: ""; flex: none; width: 1.25rem; height: 1.25rem; border: 2px solid currentColor; border-radius: 50%; } .tick label:hover span { background: #ffd9bf; } @media (prefers-reduced-motion: no-preference) { .tick label:active span { translate: 0 2px; } } .tick input:checked + span { background: var(--ink); color: var(--bone); } .tick input:checked + span::before { background: radial-gradient(circle, var(--main) 0 45%, transparent 48%); } .tick input:focus-visible + span { outline: 3px solid var(--on-paper); outline-offset: 3px; } .tick.bad label span { border-color: #a8240f; }

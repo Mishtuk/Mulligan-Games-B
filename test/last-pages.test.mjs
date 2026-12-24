@@ -24,6 +24,16 @@ test('Sell: the whole form has one outer width at every size, on a wide screen i
   assert.match(sellWide, /\.sign \{ display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/); // Anything else? | name over email
   for (const part of ['guide', 'payout']) assert.doesNotMatch(sellCss, new RegExp('\\.' + part + ' \\{[^}]*max-width:'), part); // on a tablet the line "How worn is it?" stopped short of the fields
 });
+test('Sell: that a rough count is enough stands under the list and nowhere else, and "Anything else?" points to no empty line', needsBuild, () => {
+  const sell = main('sell/index.html');
+  assert.match(sell, /<\/textarea><small id="f-cards-help">Like this: 4 Brainstorm, light play\. Or: 1 binder, about 300 cards, mostly Magic\.<\/small>/);
+  assert.doesNotMatch(text(sell), /collection|roughly/i); assert.doesNotMatch(sell.match(/<textarea id="f-note"[^>]*>/)[0], /aria-describedby/);
+});
+test('the two lists and the message on Visit are one white field: the edge of every other field, the lines inside', () => {
+  const shared = read('src/styles/shared.css');
+  assert.match(shared, /\.ruled textarea, \.post textarea \{[^}]*background: [^}]*, #fff repeating-linear-gradient\([^}]* local content-box border-box; \}/);
+  for (const css of [shared.replace('.ruled textarea, .post textarea', ''), sellCss, read('src/styles/shop.css'), read('src/styles/visit.css')]) assert.doesNotMatch(css, /\.(?:ruled|post)(?:\.bad)? textarea \{[^}]*(?:border|background)/, 'no edge or ground of its own');
+});
 test('Sell: the crown, the cat and the rift hang from the paper that cuts them', () => {
   // they have cream in them, like the paper: hung from it, so the height of the words cannot push cream onto the cut
   for (const n of [5, 6, 8]) assert.match(sellWide, new RegExp('\\.loose:nth-child\\(' + n + '\\) \\{[^}]*top: auto; bottom: -[\\d.]+cqi;'), 'card ' + n);

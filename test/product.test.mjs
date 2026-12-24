@@ -142,6 +142,10 @@ function held(search) {
   const history = { scrollRestoration: 'auto' }, document = { documentElement: { classList: { add, toggle: (c, on) => (on ? add(c) : cls.delete(c)) } }, getElementById: (id) => (id === 'want-h' ? h : { textContent: JSON.stringify(setsData) }), createElement: (t) => (t === 'li' ? li : {}), querySelector: () => ({ cloneNode: () => card, append() {} }) };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'public/js/hold.js'), 'utf8'), { document, history, location: { search }, URLSearchParams, CSS: { escape: (s) => s } }); return { stay: history.scrollRestoration, head: h.now, was: h.dataset.was, cls: [...cls].sort().join(' '), photo: card.photo, card: card.className };
 }
+test('Shop on a large screen: the list stands beside game, name and email; a set asked for has no list and keeps one column', () => {
+  const css = fs.readFileSync(path.join(root, 'src/styles/shop.css'), 'utf8'), wide = css.slice(css.indexOf('(min-width: 94rem)')); assert.match(css, /\(min-width: 94rem\)/);
+  assert.match(wide, /html:not\(\.short\) \.pad \.needs-js \{ display: grid;/); assert.match(wide, /\.ruled \{ grid-area: 1 \/ 1 \/ 12;/);
+});
 test('a set asked for: its name on a second line, only what we do not know is asked, and no photo of another box', () => {
   const was = 'Tell us what you are after', whole = 'card ink-blue boxcard wide';
   assert.deepEqual(held('?hold=mtg-star-trek'), { stay: 'manual', head: ['Ask us to hold ', 'Star Trek'], was, cls: 'short which', photo: true, card: whole });

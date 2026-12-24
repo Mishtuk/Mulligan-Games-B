@@ -176,7 +176,7 @@ All rows of this form are here; the email help is under "Shared: forms". Every l
 | Slot | File | Words now | New words | Most letters at 320 | Why |
 |---|---|---|---|---|---|
 | Sell, label of the box | `sell/index.html` | Your cards, one on each line | no change | 35 in 1 line. Longest: 28 | Good |
-| Sell, example | `sell/index.html` | Like this: 4 Brainstorm, light play | no change | 78 in 2 lines. Longest: 35 | Good |
+| Sell, examples | `sell/index.html` | Like this: 4 Brainstorm, light play | Like this: 4 Brainstorm, light play. Or: 1 binder, about 300 cards, mostly Magic. | 2 lines at 390. Longest: 80 | A rough count is enough, said where the visitor starts. "A big collection? Tell us roughly how many cards." under "Anything else?" is gone (S3) |
 | Sell, empty | `sell/index.html` | Write at least one card. Got too many to list? Bring the box. | no change | 78 in 2 lines. Longest: 61 | Good |
 | Sell, too much | `sell/index.html` | Up to 50 lines, with 100 letters on a line. | no change | 78 in 2 lines. Longest: 43 | Good |
 | Sell, wear guide, heading | `sell/index.html` | How worn is it? | no change | 16 in 1 line, 24 on a phone. Longest: 15 | Good |

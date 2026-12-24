@@ -49,4 +49,8 @@
   .counter .paper { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 4cqi; padding-top: calc(2cqi + 4rem); padding-bottom: calc(2.6cqi + 4rem); } #now { columns: 2; column-gap: 4cqi; } #now:has(.none, .bones) { columns: auto; } .lot { break-inside: avoid; padding-top: 0; }
   .want { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: 5cqi; padding: 6rem var(--gut) 5rem; } .pitch h2 { font-size: clamp(4rem, 8cqi, 8.5rem); } .pitch > p { font-size: 1.25rem; margin-top: 1.6rem; } .pad { margin: 0; rotate: 1deg; } .pad .form { max-width: none; } .pitch h2:has(span) { font-size: clamp(4rem, 6.4cqi, 8.5rem); } .held.held { margin: 0; } .held .card { --cw: min(16.5cqi, 20rem); }
 }
+/* the list beside game, name and email, so the form is as low as the heading next to it. From 94rem, because a scrollbar takes one of the 96 of a 1536 window. A set asked for has no list: one column */
+@container page (min-width: 94rem) {
+  html:not(.short) .pad .needs-js { display: grid; grid-template: repeat(10, auto) 1fr / minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 2.4rem; } .pad .needs-js > * { grid-column: 2; } .pad .needs-js > .ruled { grid-area: 1 / 1 / 12; grid-template-rows: auto 1fr auto; align-content: normal; } .pad .btn { justify-self: start; }
+}
 [data-set="mtg-star-trek"] .cut-out { max-width: 510px; } /* the page designer's line: as large as the box is in the publisher's own file, also on the widest screens */

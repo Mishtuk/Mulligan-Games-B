@@ -251,7 +251,7 @@ Theme button `.theme`: bottom right. Facts leave its corner free (`padding-right
 
 ## Forms and messages
 
-Always on `.paper`, one column on a phone. From 60rem the short fields stand in pairs on one outer width (Events, Sell, the postcard on Visit), `.field` around each label and input. Label above, help under it in `small`. White input, 2px ink border, square corners, 3.25rem high.
+Always on `.paper`, one column on a phone. From 60rem the short fields stand in pairs on one outer width (Events, Sell, the postcard on Visit), and on Shop from 94rem the list stands beside game, name and email, so the form is as low as the heading next to it; `.field` around each label and input. Label above, help under it in `small`. White input, 2px ink border, square corners, 3.25rem high.
 
 - Wrong answer: `.field.bad`, `aria-invalid`, and `small` says how to fix it.
 - `.msg.ink-lime` ok, `.msg.ink-red` error, `.msg.ink-yellow` waiting. Each starts with a bold line, so colour is never the only sign.
@@ -273,7 +273,7 @@ Always on `.paper`, one column on a phone. From 60rem the short fields stand in 
 | spam check blocked | `.shut-out.msg.ink-yellow` | takes the place of the button, the typed text stays | `blocked` |
 | scripts off | `.no-js.msg.ink-yellow` | takes the place of all fields and the button | |
 
-`.field.pick-one` is a select with its own arrow. `.field.tick` is a row of answers of which one is ticked: cash or credit, and `.people`, how many seats, 1 to 4. `.field.ruled` is the pad for a list, one card or set on a line; it grows to 70% of the screen, then scrolls.
+`.field.pick-one` is a select with its own arrow. `.field.tick` is a row of answers of which one is ticked: cash or credit, and `.people`, how many seats, 1 to 4. `.field.ruled` is a list, one card or set on a line: white with the black edge of every field, the writing lines inside it (the message on Visit has the same rule, in `shared.css`); it grows to 70% of the screen, then scrolls.
 
 More seats than are left: the line under `.people` says how many there are and the button says "Join the waitlist", before anything is sent (`two`). A full night only changes the button. `.sent` has room for one link between its lines and "Hold another seat". `.hp` is the trap field for robots.
 
