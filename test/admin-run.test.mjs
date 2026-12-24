@@ -135,6 +135,37 @@ test('a want list says at once what is in Shop items, before anything is put asi
   fresh.button('Put aside until').onclick(); assert.deepEqual(seen, ['nearest']); assert.equal(focus, until);
 });
 
+test('a card put aside of which none is left is sold out on the website, and nobody is sent to take it off', async () => {
+  const item = (name, qty) => ({ id: name, kind: 'single', game: 'magic', name, set_name: '', cond: 'NM', foil: 0, price_cents: null, qty, hidden: 0 });
+  lists = { items: [item('Sol Ring', 0), item('Opt', 1)], requests: [{ id: 1, name: 'Ann', email: 'ann@example.com', game: 'magic', cards: 'Sol Ring\nOpt', until: day(3), done: 0, created: '2026-12-01 10:00:00' }] }; await import('../public/js/admin/inbox.js?gone'); await wait();
+  assert.match(page.querySelector('#aside .lines').textContent, /Sol RingSold out on the website\. In Shop items: 0OptThe website may still list this\. Find it in Shop items/);
+});
+
+test('a start outside the hours of its weekday is asked about while it is typed, and saves all the same; a date with its own hours has only the warning it had', async (t) => {
+  const f = page.querySelector('#form form'), was = f.elements, past = page.querySelector('#past'), v = f.elements = Object.fromEntries(['title', 'day', 'date', 'time', 'game', 'fee_cents', 'seats', 'notes', 'signup_url'].map((k) => [k, { value: '', focus() {} }])); t.after(() => { f.elements = was; days = []; });
+  const type = (more) => { for (const [k, x] of Object.entries(more)) v[k].value = x; f.oninput({ target: v.time }); return past.textContent; }, name = (d) => words.sayDay(d).split(',')[0] + 's'; lists = {}; events = []; days = [{ id: 'own', date: day(9), open: '16:00', close: '20:00', hidden: 0 }];
+  await import('../public/js/admin/events.js?time'); await wait(); page.querySelector('#add-weekly').onclick(); await wait(); assert.equal(past.textContent, '', 'nothing before a time is typed');
+  assert.equal(type({ day: '6', time: '19:00' }), ''); assert.equal(type({ time: '14:00' }), ''); assert.equal(type({ time: '22:00' }), 'The shop closes at 10pm on Saturdays. Is 10pm right?'); assert.equal(type({ title: 'League', time: '07:00' }), 'The shop opens at 2pm on Saturdays. Is 7am right?');
+  sent.length = 0; await f.onsubmit({ preventDefault() {}, submitter: new El('button') }); await wait(); assert.deepEqual([sent[0][1], sent[0][2].time], ['weekly', '07:00'], 'a notice, not a lock');
+  page.querySelector('.desk').dataset.list = 'coming'; page.querySelector('#add').onclick(); await wait(); assert.equal(type({ date: day(10), time: '07:00' }), 'The shop opens at 2pm on ' + name(day(10)) + '. Is 7am right?'); assert.equal(type({ time: '17:00' }), '');
+  assert.equal(type({ date: day(9), time: '07:00' }), 'Open 4pm to 8pm on ' + words.md(day(9)) + ', so the website will show this night as Cancelled.'); assert.equal(type({ time: '17:00' }), '');
+  const at = page.querySelector('#hours-data'), kept = at.textContent; at.textContent = JSON.stringify({ hours: store.hours, listed: [] }); const { oddTime } = await import('../public/js/admin/hours.js?closed'); at.textContent = kept;
+  assert.equal(oddTime(1, '23:00', []), 'Mondays are closed. The website will say open from 11pm for this night.'); assert.equal(oddTime(1, '23:00', [{ time: '17:00', title: 'Draft' }]), 'Mondays are closed. The website will say open from 5pm for Draft.');
+  assert.equal(oddTime(1, '23:00', [], true), 'Mondays are closed. Is 11pm right?', 'not confirmed: the website says Check first'); assert.equal(oddTime(5, '23:30', []), '');
+});
+
+test('two sales at once: only the one the website shows is running, the other waits with its day or the word that it is never shown; the form names the one a new sale hides', async (t) => {
+  const f = page.querySelector('#form form'), was = f.elements, v = f.elements = Object.fromEntries(['title', 'details', 'starts_on', 'ends_on'].map((k) => [k, { value: '', focus() {} }])), state = page.querySelector('#state'), clash = page.querySelector('#clash'); t.after(() => { f.elements = was; });
+  const sale = (id, from, to, hidden = 0) => ({ id, title: 'Sale ' + id, details: '', starts_on: day(from), ends_on: day(to), hidden }), one = ' The website shows one sale at a time: the one that ends first.', type = (from, to) => { v.title.value = 'New'; v.starts_on.value = day(from); v.ends_on.value = day(to); f.oninput({ target: v.title }); return [state.textContent, clash.textContent]; };
+  const parts = () => page.querySelector('#list').all.filter((e) => e.tag === 'section').map((e) => e.kids[0].textContent + ': ' + e.all.filter((x) => /^sale( |$)/.test(x.attrs.class) || /website (?:until|will)/.test(x.kids[0])).map((x) => (x.attrs.class === 'sub' ? x.textContent : x.all[0].textContent)).join('|'));
+  lists = { sales: [sale('long', -1, 9), sale('short', 0, 3), sale('tie', 0, 3), sale('off', 0, 1, 1), sale('next', 2, 6), sale('later', 12, 14)] }; await import('../public/js/admin/sales.js?two'); await wait();
+  assert.deepEqual(parts(), ['Running now: Sale short', 'Waiting: Sale long|Not on the website until ' + words.md(day(7)) + '.' + one + '|Sale tie|The website will not show it, because another sale is there until ' + words.md(day(3)) + '.', 'Coming: Sale next|Not on the website until ' + words.md(day(4)) + '.' + one + '|Sale later', 'Off the website: Sale off']);
+  page.querySelector('#add').onclick(); await wait(); assert.equal(clash.textContent, '');
+  assert.deepEqual(type(0, 1), ['Running now: the website shows it as soon as you save.', 'While this sale runs, the website does not show Sale long, Sale short and Sale tie.']);
+  assert.deepEqual(type(0, 8), ['', 'Not on the website until ' + words.md(day(7)) + '.' + one + ' While this sale runs, the website does not show Sale long.']);
+  assert.deepEqual(type(16, 17), ['Coming: the website shows it from ' + words.md(day(16)) + '.', '']);
+});
+
 test('a sale that is off the website has a part of its own, whatever its dates; one that is over stays under Ended', async () => {
   const sale = (id, from, to, hidden) => ({ id, title: 'Sale ' + id, details: '', starts_on: day(from), ends_on: day(to), hidden }), parts = () => page.querySelector('#list').all.filter((e) => e.tag === 'section').map((e) => e.kids[0].textContent + ': ' + e.all.filter((x) => /^sale( |$)/.test(x.attrs.class)).map((x) => x.attrs.class + ' ' + x.all[0].textContent).join());
   lists = { sales: [sale('a', -1, 1, 1), sale('b', 0, 2, 0), sale('c', 2, 3, 1), sale('d', -3, -1, 1)] }; await import('../public/js/admin/sales.js'); await wait();

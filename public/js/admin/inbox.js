@@ -17,8 +17,8 @@ function spot(r, i, line) {
   const k = key(r) + ' ' + i; if (spots.has(k)) { spots.get(k).paint(); return spots.get(k).box; }
   const box = h('div', { class: 'take' }), show = (...what) => box.replaceChildren(...what); let still = false, first = ''; // still: taken off, saving or not saved, so nobody else's change is painted over it
   function paint() {
-    if (still) return; const it = r.until && itemOf(line, items), has = stockOf(line, items), name = !it && listed && (has?.name ?? nameIn(line)), maybe = has?.qty === null && ': ' + has.name, look = r.until && has && !maybe; // maybe another card: its name stays in sight
-    const text = first + (it ? 'The website says ' + it.qty + ' here.' : name && look ? 'The website may still list this. ' : ''), say = look ? 'Find it in Shop items' : !has ? 'Not in Shop items' : maybe ? 'Maybe in Shop items' : 'In Shop items: ' + has.qty;
+    if (still) return; const it = r.until && itemOf(line, items), has = stockOf(line, items), name = !it && listed && (has?.name ?? nameIn(line)), maybe = has?.qty === null && ': ' + has.name, gone = r.until && has?.qty === 0, look = r.until && has && !maybe && !gone; // maybe another card: its name stays in sight
+    const text = first + (it ? 'The website says ' + it.qty + ' here.' : name && look ? 'The website may still list this. ' : gone ? 'Sold out on the website. ' : ''), say = look ? 'Find it in Shop items' : !has ? 'Not in Shop items' : maybe ? 'Maybe in Shop items' : 'In Shop items: ' + has.qty;
     show(...(text ? [h('span', {}, text)] : []), ...(name ? [h('a', { class: 'more', href: '/admin/shop/#' + new URLSearchParams({ find: name }), 'aria-label': say + (maybe || ', ' + name) }, say + (look ? '' : maybe || ''))] : []), ...(it ? [quiet('Take one off', (e) => move(it, -1, e.currentTarget), { 'aria-label': 'Take one off: ' + it.name })] : []));
   }
   async function move(it, by, btn, note) {

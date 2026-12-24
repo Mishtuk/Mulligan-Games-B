@@ -245,6 +245,12 @@ These lines win over every older row for the same place.
 | The same, once it is put aside | `inbox.js` | The website may still list this. ‹Find it in Shop items› | no change where the line fits. Else as before: Not in Shop items, or Maybe in Shop items: ‹Sol Ring› | It would send people to an empty search, or have them count down another card |
 | Heading of the sales that are off | `sales.js` | (in Running now, with a tag) | Off the website | It does not run |
 | Form of such a sale | `sales.js`, last line | Running now: the website shows it as soon as you save. | Off the website: nobody sees it until you put it back. | It said something untrue |
+| A start outside the usual hours, in the form for an event and a weekly night | `hours.js`, right under the time | (new) | The shop opens at ‹2pm› on ‹Saturdays›. Is ‹7am› right? / The shop closes at ‹10pm› on ‹Wednesdays›. Is ‹11pm› right? | Asked, not refused: a noon championship is real |
+| The same on a day off | `hours.js` | (new) | ‹Mondays› are closed. The website will say open from ‹11pm› for ‹this night›. On a date that is not confirmed: ‹Mondays› are closed. Is ‹11pm› right? | The website opens a closed day for its night |
+| A card put aside of which none is left | `inbox.js` | The website may still list this. ‹Find it in Shop items› | Sold out on the website. ‹In Shop items: 0› | There is nothing left to do |
+| Heading of a sale that another one hides, and its line | `sales.js` | Home shows one sale at a time: the one that ends first. | Waiting / Not on the website until ‹Jan 18›. The website shows one sale at a time: the one that ends first. / The website will not show it, because another sale is there until ‹Jan 17›. | It is so on every page, not only on Home |
+| A sale that hides others, in the form, right under the dates | `sales.js` | (new) | While this sale runs, the website does not show ‹Sleeves week›. | |
+| A sale put back | `sales.js` | Back on the website, on its own dates. | Put back, on its own dates. | It may have to wait |
 
 ## Lines that go
 
