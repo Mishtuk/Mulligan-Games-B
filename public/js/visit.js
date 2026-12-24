@@ -5,9 +5,7 @@ import { startForm } from './forms.js';
 import { DAY_SHORT, addDays, doorsOn, hoursText } from './hours.js';
 import { builtIn, dayParts, unsure } from './nights.js';
 
-const { day } = addDays(today, 0), last = addDays(today, 6).date, { mon, dom } = dayParts(today), week = $('.hours tbody');
-for (let i = 0; i < 7; i++) week.append($('[data-day="' + (day + i) % 7 + '"]', week));
-week.firstElementChild.setAttribute('aria-current', 'date');
+const { day } = addDays(today, 0), last = addDays(today, 6).date, { mon, dom } = dayParts(today);
 
 // rows = the nights, days = the dates with their own hours. The large words are the header's own line, which shell.js has just set.
 function draw(rows, days) {

@@ -4,9 +4,10 @@ import { launch, sleep } from './cdp.mjs';
 
 const PAGES = ['/', '/events/', '/shop/', '/shop/mtg-star-trek/'], SIZES = [[390, 664], [1366, 625], [1536, 730], [1920, 950], [2560, 1290]];
 const TIGHT = [320, 700, 768, 1024, 1200, 1280, 1440, 3440]; // Home and Events also where their layout changes, first screens only
-// And what stands there only after a press or with larger text: the other two hands with their last card up (the first, longest name is then far out in the fan), another week, the slab beside the pile. [page, width, script, what to look at]
+// And what stands there only after a press or with larger text: the other two hands with their last card up (the first, longest name is then far out in the fan), another week, the slab beside the pile, and a week in which managers added five nights to every day, each with the longest name. [page, width, script, what to look at]
+const MORE = "for (const r of document.querySelectorAll('#week .rows:has(.row)')) { r.prepend(...[1, 2, 3, 4, 5].map(() => r.querySelector('.row').cloneNode(true))); r.closest('.day:not(.today)')?.querySelector('.dow').replaceChildren('Wednesday'); }";
 const HAND = (n) => `document.querySelectorAll('.hands-row button')[${n}].click(); [...document.querySelectorAll('[data-now] .pick')].at(-1).click()`, TEXT = (n) => `document.documentElement.style.fontSize = '${n}%'`;
-const PRESSED = [...[390, 768, 1366].flatMap((w) => [1, 2].map((n) => ['/', w, HAND(n), '.hands'])), ...[390, 1024, 1920].map((w) => ['/events/', w, "document.querySelector('.draw .mull').click()", '.deal']), ...[150, 200].map((n) => ['/events/', 390, TEXT(n), '.draw'])];
+const PRESSED = [...[390, 768, 1366].flatMap((w) => [1, 2].map((n) => ['/', w, HAND(n), '.hands'])), ...[390, 1024, 1920].map((w) => ['/events/', w, "document.querySelector('.draw .mull').click()", '.deal']), ...[150, 200].map((n) => ['/events/', 390, TEXT(n), '.draw']), ...[1857, 1920, 2560].map((w) => ['/events/', w, MORE, '#week .day:not(.today, .shut)'])];
 // Home's hand from every weekday: which card lies face down, and in which seat, goes with the day
 const DAYS = [320, 768, 1024, 1200, 1280].flatMap((w) => [1, 2, 3, 4, 5, 6].map((by) => ['/', w, 900, true, , , by]));
 

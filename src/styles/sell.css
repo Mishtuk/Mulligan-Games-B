@@ -1,4 +1,5 @@
 /* Sell: the box from the closet, tipped out over the paper you write on. */
+@import './loose.css';
 .dump { position: relative; background: var(--main); color: var(--ink); padding: 1.6rem var(--gut) 78cqi; clip-path: polygon(0 0, 52% 1cqi, 100% 0, 100% 100%, 0 100%); overflow: clip; overflow-clip-margin: 0px; }
 .dump .words { position: relative; z-index: 3; } .dump h1 { font-size: clamp(3.2rem, 15.4cqi, 12rem); line-height: .86; } .dump h1 span { display: inline-block; } /* so no tall letter stands under the g, at any width */ .dump p { margin-top: 1rem; max-width: 27rem; } .dump .all { margin-left: 1rem; }
 .spill { position: absolute; inset: auto 0 0; height: 82cqi; --cw: 33cqi; } .longbox { position: absolute; z-index: 2; right: -9cqi; top: 0; width: 66cqi; filter: drop-shadow(0 1.2rem 1rem rgb(90 30 0 / .5)); --q: #d5cab1; --a: #7cc3ea; --b: #f5c33b; }
