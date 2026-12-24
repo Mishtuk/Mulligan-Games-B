@@ -14,6 +14,11 @@ function waits(s, all = sales) {
   if (s.hidden || s.ends_on < T) return ''; const d = shownFrom(s, all);
   return d === begins(s) ? '' : d ? 'Not on the website until ' + md(d) + '. The website shows one sale at a time: the one that ends first.' : 'The website will not show it, because another sale is there until ' + md(s.ends_on) + '.';
 }
+// Another one that takes its place for some of its days.
+function pauses(s, all = sales) {
+  const d = !s.hidden && s.ends_on >= T && shownFrom(s, all), gap = d ? all.filter((x) => !x.hidden && x.starts_on > d && x.starts_on <= s.ends_on && first(x, s)) : [];
+  return gap.length ? 'The website shows ' + list(gap.map((x) => x.title + ' (' + span(x.starts_on, x.ends_on) + ')')) + ' instead.' : '';
+}
 // As drawSale in week.js has it. Without a last day, while somebody types, only the details.
 const asSite = (s) => h('p', { class: s.hidden ? 'sale quiet' : 'sale' }, h('b', {}, s.title || 'Title'), ' ', h('span', {}, s.ends_on ? saleLine(s) : s.details));
 // After a save. Without the new list the page draws what it knows and says so.
@@ -22,7 +27,7 @@ function draw() {
   const group = (g) => { const rows = sales.filter((s) => stage(s) === g); return ['Waiting', 'Off the website', 'Ended'].includes(g) && !rows.length ? '' : h('section', {}, h('h2', {}, g), rows.length ? h('ul', { class: 'lines' }, rows.map(line)) : h('p', { class: 'wait' }, g === 'Coming' ? 'No sale is planned.' : 'No sale today, so the website shows none.')); };
   $('#list').replaceChildren(...(sales.length ? ['Running now', 'Waiting', 'Coming', 'Off the website', 'Ended'].map(group) : [h('p', { class: 'wait' }, 'No sales yet.'), quiet('Add a sale', () => edit(null))])); live?.(); // the form beside the list names other sales
 }
-const line = (s) => h('li', { class: 'sale-line' }, asSite(s), h('p', { class: 'sub' }, span(s.starts_on, s.ends_on) + ', ' + n(Math.round((Date.parse(s.ends_on) - Date.parse(s.starts_on)) / 864e5) + 1, 'day')), waits(s) ? h('p', { class: 'sub' }, waits(s)) : null,
+const line = (s) => h('li', { class: 'sale-line' }, asSite(s), h('p', { class: 'sub' }, span(s.starts_on, s.ends_on) + ', ' + n(Math.round((Date.parse(s.ends_on) - Date.parse(s.starts_on)) / 864e5) + 1, 'day')), ...[waits(s), pauses(s)].filter(Boolean).map((x) => h('p', { class: 'sub' }, x)),
   h('div', { class: 'acts' }, s.hidden && stage(s) === 'Ended' ? chip(['Off the website', 'night']) : null, quiet('Change', () => edit(s), { id: 'sale-' + s.id, 'aria-label': 'Change ' + s.title }), quiet(s.hidden ? 'Put back on the website' : 'Take off the website', (e) => flip(s, e.currentTarget), { 'aria-label': (s.hidden ? 'Put back on the website: ' : 'Take off the website: ') + s.title })),
   flash?.id !== s.id ? null : flash.res ? problem(flash.res, flash.again) : did(flash.text, flash.undo));
 async function flip(s, btn, back) {
@@ -38,7 +43,7 @@ async function edit(s, quietly = false) { // quietly: the wide layout keeps the 
     const { v, errors } = read(form, 'sales', s ?? {}), odd = errors.starts_on || errors.ends_on, others = sales.filter((x) => x.id !== s?.id), all = [...others, v], wait = odd ? '' : waits(v, all); $('#as-site').replaceChildren(asSite(v));
     $('#state').textContent = odd ? 'The website shows it from the start to the end, both days included.' : wait ? '' : { 'Running now': 'Running now: the website shows it as soon as you save.', Coming: 'Coming: the website shows it from ' + md(v.starts_on) + '.', 'Off the website': 'Off the website: nobody sees it until you put it back.', Ended: 'Ended: the website will not show it.' }[stage(v, all)];
     const from = !odd && !v.hidden && v.ends_on >= T && shownFrom(v, all), under = from ? others.filter((x) => !x.hidden && x.starts_on <= v.ends_on && x.ends_on >= from && first(v, x)) : [];
-    $('#clash').textContent = [wait, under.length && 'While this sale runs, the website does not show ' + list(under.map((x) => x.title)) + '.'].filter(Boolean).join(' ');
+    $('#clash').textContent = [wait, !odd && pauses(v, all), under.length && 'While this sale runs, the website does not show ' + list(under.map((x) => x.title)) + '.'].filter(Boolean).join(' ');
   };
   form.reset(); fill(form, s ?? { starts_on: T }); $('#form h2').textContent = s ? 'Change this sale' : 'Add a sale';
   useForm(form, { area: 'sales', row: s, rows: () => sales, found: refresh, live, async done(saved, by, sent) { await closePane(true); keep(sales, saved); flash = { id: saved.id, text: !sent ? 'Nothing was changed.' : s ? 'Saved.' : sent === 'before' ? 'Added. ' + BEFORE : 'Added.' }; await refresh(); land('sale-' + saved.id); tell(flash.text); } });

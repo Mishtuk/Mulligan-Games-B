@@ -105,7 +105,7 @@ export async function closePane(sure, next) {
   (document.getElementById(opener) ?? $('#add'))?.focus({ preventScroll: true }); return true;
 }
 for (const p of $$('.pane')) { p.addEventListener('cancel', (e) => { e.preventDefault(); closePane(); }); $('.close', p).onclick = () => closePane(); }
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('dialog:modal') && $('.pane[open]')) closePane(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('dialog:modal') && $('.pane[open]')) { e.preventDefault(); closePane(); } }); // or the same press also closes the question it asks
 // Back on a phone. Where a question is due, or one is open, the step comes back first, so a second Back does not leave the page.
 addEventListener('popstate', () => {
   const p = $('.pane[open]'), q = $('.ask[open]'), f = p && $('form', p); if (!p?.matches(':modal') || step()) return;

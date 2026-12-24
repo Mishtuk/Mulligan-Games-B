@@ -164,6 +164,8 @@ test('two sales at once: only the one the website shows is running, the other wa
   assert.deepEqual(type(0, 1), ['Running now: the website shows it as soon as you save.', 'While this sale runs, the website does not show Sale long, Sale short and Sale tie.']);
   assert.deepEqual(type(0, 8), ['', 'Not on the website until ' + words.md(day(7)) + '.' + one + ' While this sale runs, the website does not show Sale long.']);
   assert.deepEqual(type(16, 17), ['Coming: the website shows it from ' + words.md(day(16)) + '.', '']);
+  assert.deepEqual(type(10, 16), ['Coming: the website shows it from ' + words.md(day(10)) + '.', 'The website shows Sale later (' + words.span(day(12), day(14)) + ') instead.'], 'days in the middle that another sale takes');
+  assert.equal(page.querySelector('#list').textContent.match(/instead/g), null);
 });
 
 test('a sale that is off the website has a part of its own, whatever its dates; one that is over stays under Ended', async () => {

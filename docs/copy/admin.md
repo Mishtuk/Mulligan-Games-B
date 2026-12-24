@@ -250,6 +250,7 @@ These lines win over every older row for the same place.
 | A card put aside of which none is left | `inbox.js` | The website may still list this. ‹Find it in Shop items› | Sold out on the website. ‹In Shop items: 0› | There is nothing left to do |
 | Heading of a sale that another one hides, and its line | `sales.js` | Home shows one sale at a time: the one that ends first. | Waiting / Not on the website until ‹Jan 18›. The website shows one sale at a time: the one that ends first. / The website will not show it, because another sale is there until ‹Jan 17›. | It is so on every page, not only on Home |
 | A sale that hides others, in the form, right under the dates | `sales.js` | (new) | While this sale runs, the website does not show ‹Sleeves week›. | |
+| A sale that another one interrupts, in its line and in the form | `sales.js` | (new) | The website shows ‹Sleeves week› (‹Dec 25 to 27›) instead. | |
 | A sale put back | `sales.js` | Back on the website, on its own dates. | Put back, on its own dates. | It may have to wait |
 
 ## Lines that go

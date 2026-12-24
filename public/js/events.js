@@ -152,7 +152,7 @@ function pickNight(id) { drawNights(id); $('#not-that').hidden = !!select.value;
 const from = []; addEventListener('popstate', ({ state }) => state && requestAnimationFrame(() => { scrollTo({ top: state.y, behavior: 'instant' }); from.pop()?.focus({ preventScroll: true }); }));
 document.addEventListener('click', (ev) => {
   const a = ev.target.closest('a[href*="/events/?night="]'), day = ev.target.closest('a[href*="#day-"]');
-  if (!a && !day) return; ev.preventDefault(); from.push(a ?? day); history.replaceState({ y: scrollY }, ''); history.pushState(null, '', a ?? day);
+  if (!a && !day) return; ev.preventDefault(); if (from.at(-1) !== (a ?? day)) { from.push(a ?? day); history.replaceState({ y: scrollY }, ''); history.pushState(null, '', a ?? day); }
   if (a) return pickNight(new URLSearchParams(a.search).get('night'));
   const id = day.hash.slice(1), go = () => goTo(document.getElementById(id) ?? $('#week-h'));
   if (day.closest('.teach')) { const w = weekOf(id.slice(4)); choose(''); if (NAMES[w]) deal(w, w === wk ? null : go); } // the lesson may be in another week, or not of the game chosen

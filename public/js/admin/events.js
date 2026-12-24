@@ -53,7 +53,7 @@ function live() {
   last.textContent = siteWord(e, isToday, min, doors); last.className = 'last ' + (joins(e) && open ? 'seat' : 'word');
   $('#why').textContent = s === 'check' ? NOT_SURE : !open ? '' : away ? 'It has its own sign-up link, so this website takes no sign-ups for it.' : joins(e) ? 'Players can sign up here, because it has a seat count or a fee.' : 'No seat count and no fee, so there is no sign-up. Players walk in.';
   $('#past').textContent = !w && v.date && v.date < T ? md(v.date) + ' is over. The website never lists a past date.' : shut && outside(shut, v) ? typed(shut) + ' on ' + md(v.date) + ', so the website will show this night as Cancelled.'
-    : shut || e.cancelled || !v.time || errors.time || !(w || doors) ? '' : oddTime(w ? v.day : dayOf(v.date), v.time, (w ? weekly.filter((x) => x.day === v.day) : events.filter((x) => x.date === v.date)).filter((x) => x.id !== row?.id && !x.hidden), doors?.holiday);
+    : shut || e.cancelled || !v.time || errors.time || !(w || doors) ? '' : oddTime(w ? v.day : dayOf(v.date), v.time, (w ? weekly.filter((x) => x.day === v.day) : events.filter((x) => x.date === v.date)).filter((x) => x.id !== row?.id && !x.hidden), doors?.holiday || !!row?.hidden);
   const here = away && row && !w ? row.seated + row.waiting : 0; $('#linked').textContent = here ? n(here, 'seat is', 'seats are') + ' taken or waiting here. They stay on this list, not on the other site.' : '';
   const on = w ? coming().filter((x) => x.seated + x.waiting) : []; $('#reach').textContent = !w || !row ? '' : on.length ? 'Seats taken on coming dates: ' + list(on.map((x) => x.seated + ' on ' + md(x.date) + (x.waiting ? ' with ' + x.waiting + ' waiting' : ''))) + '.' : 'Nobody has signed up on a coming date.';
 }
