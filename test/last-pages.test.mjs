@@ -24,9 +24,11 @@ test('Sell: the whole form has one outer width at every size, on a wide screen i
   assert.match(sellWide, /\.sign \{ display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/); // Anything else? | name over email
   for (const part of ['guide', 'payout']) assert.doesNotMatch(sellCss, new RegExp('\\.' + part + ' \\{[^}]*max-width:'), part); // on a tablet the line "How worn is it?" stopped short of the fields
 });
-test('Sell: the crown, the cat and the rift hang from the paper that cuts them', () => {
+test('Sell: the crown, the cat and the rift hang from the paper that cuts them, and it cuts no card back', needsBuild, () => {
   // they have cream in them, like the paper: hung from it, so the height of the words cannot push cream onto the cut
   for (const n of [5, 6, 8]) assert.match(sellWide, new RegExp('\\.loose:nth-child\\(' + n + '\\) \\{[^}]*top: auto; bottom: -[\\d.]+cqi;'), 'card ' + n);
+  const spill = [...main('sell/index.html').match(/<div class="spill"[\s\S]*?<svg class="longbox"/)[0].matchAll(/<div class="loose([^"]*)"/g)].map((m) => m[1]); // the paper cuts cards 5 to 9
+  assert.equal(spill.length, 9); for (const n of [5, 6, 7, 8, 9]) assert.match(spill[n - 1], /ink-/, `card ${n}: a back has a cream frame, and it would grow out of the paper`);
 });
 
 test('Visit: true with scripts off, nothing the owner has not confirmed', needsBuild, () => {

@@ -246,6 +246,11 @@ test('15c: words on a day card are 16px or more; a back is orange without its dr
   assert.match(site, /\.tag b \{[^}]*width: min-content/); assert.match(home, /\.hand \.night:first-child \.foot:not\(:has\(a\)\) \{ display: none; \}/);
 });
 
+test('S1: under a sliding thumb the other cards go down, no card goes up over the words; the hero\'s small line is a box, so no button stands in its second line', () => {
+  const home = read('src/styles/home.css'); assert.match(home, /\.hand:has\(\.thumb\) \.card:not\(\.up, \.thumb\) \{ --lift: 3\.5em; \}/); assert.doesNotMatch(home, /--lift: -/);
+  assert.match(home, /\.say-more \{ [^}]*display: inline-block; margin-right: 2rem; \}/);
+});
+
 test('D45: a card comes up only under a real pointer, and under reduced motion it stays where it is', () => {
   for (const f of fs.readdirSync('src/styles')) { // taken out of every (hover: hover), nothing is left that lifts a card
     let css = read('src/styles/' + f).replace(/\/\*[\s\S]*?\*\//g, ''), m; const lifts = /--pop: 1|:hover[^{}]*\{[^}]*(?:--lift|translate|rotate)/;

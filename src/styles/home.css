@@ -18,7 +18,7 @@ html:not(.js) .stage { display: none !important; }
 .hand .card.up { z-index: 0; --over: 0; --rise: -1.4em; --lean: var(--r, 0deg); transform-style: flat; perspective: 1700px; } /* the hand is nearer to you than the card you put down. Flat: tipped in one space with its own frame, its lower half sank behind that and no link took a press */
 .hand .card.up .pick, .hand .art { pointer-events: none; }
 .hand .card:not(.up) .txt { transform: translateY(104%); } .hand .card:not(.up) .txt a { visibility: hidden; }
-.hand .card.thumb { --lift: -7em; } .hand .card:not(.up) .idx { left: .6em; } /* clear of the next card's edge */ .hand .tag { left: 0; padding: .9em .9em .7em .5em; } .hand :is(.tag b, .night:not(.up) h3) { font-size: 3.7em; }
+.hand:has(.thumb) .card:not(.up, .thumb) { --lift: 3.5em; } /* the others make way: there is no room above it, only words */ .hand .card:not(.up) .idx { left: .6em; } /* clear of the next card's edge */ .hand .tag { left: 0; padding: .9em .9em .7em .5em; } .hand :is(.tag b, .night:not(.up) h3) { font-size: 3.7em; }
 .up.rays:not(.boxcard) .art > :last-child { transform: translateY(-70px); } /* the large object looks out over the paper with its whole head */
 .hand .shut:not(.up) .back > img { visibility: hidden; } /* in the fan the next card would cut the logo in two */
 .hand .card.live .turn { transition: transform .12s linear, var(--popping); } .hand .card.live .sheen { opacity: 1; }
@@ -109,8 +109,8 @@ html:not(.js) .stage { display: none !important; }
 
 @container page (min-width: 60rem) {
   .say h1 { font-size: min(6.2cqi, 18svh - 2.5rem, 9rem); } /* 'Stop in and stay' is one line */
-  .say-now { font-size: clamp(1.75rem, min(2.5cqi, 4.2svh), 3rem); -webkit-line-clamp: 3; } .say-more { font-size: clamp(1.125rem, 1.25cqi, 1.5rem); display: inline; margin-right: 2rem; } .tonight:has(.map:not([hidden])) .say-more a { display: none; }
-  @media (max-height: 41rem) { .say-more, .first:not(:has(a)) { font-size: 1rem; } } /* four nights that have begun, or no lesson to name: a longer sentence, and it pushes Mulligan out of a low window */
+  .say-now { font-size: clamp(1.75rem, min(2.5cqi, 4.2svh), 3rem); -webkit-line-clamp: 3; } .say-more { font-size: clamp(1.125rem, 1.25cqi, 1.5rem); display: inline-block; margin-right: 2rem; } /* a box of its own: the button stands beside one line or under two, never in the second */ .tonight:has(.map:not([hidden])) .say-more a { display: none; }
+  @media (max-height: 41rem) { .say-more, .first:not(:has(a)) { font-size: 1rem; } .say { margin-top: -.85rem; } } /* four nights that have begun, or no lesson to name: a longer sentence, and it pushes Mulligan out of a low window */
   .hands-row { justify-content: flex-start; gap: 0 1.2rem; padding: 0; margin: clamp(.4rem, 9svh - 3rem, 5rem) 0 0 -.6rem; } .hands-row button { font-size: 1.375rem; } .hands { grid-column: 2; grid-row: 1 / 4; }
   .redraw { background: none; clip-path: none; grid-row: 3; display: flex; align-items: center; align-self: start; gap: 1.6rem; padding: .6rem 0 1rem; } .redraw p { padding: 0; font-size: 1rem; line-height: 1.35; }
 
