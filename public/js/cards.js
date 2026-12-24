@@ -1,10 +1,12 @@
 // Every card, from data and <template id="card-t">. Text goes in with textContent only.
 import { fmtTime } from './hours.js';
 import { draw, icon, inkFor, scene, suitOf, suitsOf } from './art.js';
-import { backOn, champLine, dateText, dayParts, dayWord, joins, money, seatHref, seatText, seatWord, state, stateWord } from './nights.js';
+import { backOn, champLine, dateText, dayParts, dayWord, joins, money, seatHref, seatText, seatWord, state, stateWord, teacher } from './nights.js';
 
 export const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 export const link = (href, text, cls) => { const a = el('a', cls, text); a.href = href; return a; };
+// "Never played?": the lesson's day and hour lead to that day on Events.
+export function teach(...now) { const [say, date, when] = teacher(...now); document.querySelector('.teach').replaceChildren(say, date ? link('/events/#day-' + date, when + '.') : ''); }
 export const pic = (p) => ({ width: p.width, height: p.height, src: p.webp[0][0], srcset: p.webp.map(([u, w]) => u + ' ' + w + 'w').join(', ') });
 
 export function card({ cls, ink, top, big, suits = [], art, lead, note, rows = [], foot, pick, tag }) {

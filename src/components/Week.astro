@@ -20,7 +20,7 @@ const order = [3, 4, 5, 6, 0, 1, 2], notice = today <= store.notice?.until && st
     <p class="getting needs-js" id="getting" role="status">Getting the nights.</p>
     <ol class="week" id="week">
       {order.map((d) => <li class:list={['day', !week[d] && 'shut']}><h3><b class="dow">{DAYS[d]}</b> <span class="when">{week[d] ? hoursText(week[d]) : ''}</span></h3>{nights(d).length
-        ? <ul class="rows">{nights(d).map((e) => <li class="row"><b class="time">{fmtTime(e.time)}</b><span class="what"><span class="name">{e.title}</span></span><span class="fee">{e.fee_cents ? money(e.fee_cents) : ''}</span><Seat e={e} of={`, ${e.title}, ${DAYS[d]}`} /></li>)}</ul>
+        ? <ul class="rows">{nights(d).map((e) => <li class="row"><b class="time">{fmtTime(e.time)}</b><span class="what"><span class="name">{e.title}</span></span><span class="fee">{e.fee_cents ? money(e.fee_cents) : ''}</span><Seat e={e} /></li>)}</ul>
         : <p class="rest">{week[d] ? 'Nothing is booked. Come in anyway.' : 'Closed'}</p>}</li>)}
       <li class="notes"><slot /></li>
     </ol>

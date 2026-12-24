@@ -4,7 +4,6 @@ import { card, el, pic } from './cards.js';
 import { dateText, dayParts } from './nights.js';
 
 const n = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)) / 864e5;
-export const fmtDate = (d, t) => `${Object.values(dayParts(d)).join(' ')}${d.slice(0, 4) === t.slice(0, 4) ? '' : ', ' + d.slice(0, 4)}`;
 export const isOut = (d, t) => d <= t;
 // The prerelease date to show: from the first news until the set is out, so also on the day itself.
 export const preOf = (r, t) => (r.prereleaseDate && !isOut(r.releaseDate, t) ? r.prereleaseDate : null);

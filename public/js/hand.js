@@ -71,8 +71,9 @@ export function startHand() {
       if (thumb && Math.abs(e.clientX - start) > 8) { thumb = near(e.clientX); cardsOf(now).forEach((c) => c.classList.toggle('thumb', c === thumb)); }
       const up = e.target.closest?.('.up'); if (e.pointerType !== 'mouse' || calm.matches || busy) return;
       cardsOf(now).forEach((c) => c.classList.toggle('live', c === up)); if (!up) return;
+      // The spot under the mouse comes nearer. Leaning away it lies behind the card's own box, and the browser gives the click to that and not to the link.
       const b = up.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
-      for (const [k, v] of [['--ty', (px - .5) * 16 + 'deg'], ['--tx', (.5 - py) * 12 + 'deg'], ['--gx', px * 100 + '%'], ['--gy', py * 100 + '%']]) up.style.setProperty(k, v);
+      for (const [k, v] of [['--ty', (.5 - px) * 16 + 'deg'], ['--tx', (py - .5) * 12 + 'deg'], ['--gx', px * 100 + '%'], ['--gy', py * 100 + '%']]) up.style.setProperty(k, v);
     });
     list.addEventListener('pointerleave', () => cardsOf(now).forEach((c) => { c.classList.remove('live'); c.style.removeProperty('--tx'); c.style.removeProperty('--ty'); }));
     const drop = (e) => { if (thumb && thumb !== true && e.type === 'pointerup') pick(thumb); cardsOf(now).forEach((c) => c.classList.remove('thumb')); thumb = null; };

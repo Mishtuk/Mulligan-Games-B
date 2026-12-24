@@ -6,7 +6,8 @@ import path from 'node:path';
 import eventsData from '../src/data/events.json' with { type: 'json' };
 import store from '../src/data/store.json' with { type: 'json' };
 import { gameId } from '../src/lib/events.js';
-import { SUITS, inkFor, scene, suitIds, suitsOf } from '../public/js/art.js';
+import { SUITS, inkFor, scene, suitsOf } from '../public/js/art.js';
+import { suitIds } from '../public/js/calendar.js';
 import * as N from '../public/js/nights.js';
 import { dayLine } from '../public/js/week.js';
 import { toWeek } from '../src/lib/hours.js';
@@ -66,10 +67,9 @@ test('your own seats count at once: held only, for two minutes, never more than 
   const s = read('public/js/events.js'); assert.match(s, /if \(!waitlist\) \{ own\[e\.id\] = \[Number\.isInteger\(e\.seats_left\) \? Math\.max\(0, e\.seats_left - n\) : null, Date\.now\(\), taken\];/); assert.equal(s.match(/sessionStorage\.setItem/g).length, 1);
 });
 
-test('"is on now" only when nothing is still to come', () => {
+test('"is on now" comes first, and what is still to come after it', () => {
   const week = N.sevenDays([ev('Pauper', { time: '14:00' }), ev('Draft')], hours, tz, now), one = N.sevenDays([ev('Pauper', { time: '14:00' })], hours, tz, now);
-  assert.match(N.tonight(week, 900).say, /^Draft/); assert.doesNotMatch(N.tonight(week, 900).more, /on now/); assert.match(N.tonight(one, 900).say, /is on now$/);
-  assert.equal(N.wayFoot([], '2027-01-13', [3]), 'None on the calendar yet');
+  assert.equal(N.tonight(week, 900).say, 'Pauper is on now'); assert.match(N.tonight(week, 900).more, /Draft tonight at\xa07\.$/); assert.deepEqual([N.tonight(one, 900).say, N.tonight(one, 900).more], ['Pauper is on now', 'Just come in.']);
 });
 
 test('a later week says "Closed" beside a date the store closed itself, not beside a usual closed day or a day with other hours', () => {
@@ -105,6 +105,7 @@ test('words: the counter is named once on Events and twice on Home; "Add to cale
 test('the theme button keeps off a cost too, and measures its own resting place', () => {
   const s = read('public/js/theme.js'); assert.match(s, /TAKEN = '[^']*\.cost/); assert.match(s, /getComputedStyle\(btn\)\.bottom/);
   assert.match(s, /checkTheme = moved; moved\(\);/, 'it looks when a page has loaded'); assert.match(read('public/js/product.js'), /asks\.remove\(\); \}\)\.then\(checkTheme\)/, 'and when the night of a set is written');
+  assert.match(s, /\.ev \.st-on, \.ev \.st-on \*'\)/, 'the hour at which a night on a card began is no fact to keep free: at 320 x 568 the button was gone from Home');
 });
 
 test('the stage: the old headline is gone before the new one comes', () => {
