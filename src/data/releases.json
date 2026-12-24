@@ -53,7 +53,6 @@
       "credit": "Image: Wizards of the Coast",
       "sourceUrl": "https://magic.wizards.com/en/products/star-trek"
     },
-    "tab": "Star Trek",
     "headline": "Magic: Star Trek",
     "line": "Crews and starships, with Commander decks."
   },
@@ -108,7 +107,6 @@
       "credit": "Image: The Pokemon Company International",
       "sourceUrl": "https://www.pokemon.com/us/news/pokemon-tcg-mega-evolution-delta-reign-product-showcase"
     },
-    "tab": "Pokemon",
     "headline": "Pokemon: Delta Reign",
     "line": "A Mega Evolution set of over 135 cards."
   },
@@ -143,7 +141,6 @@
     "theme": "riftbound",
     "gameId": "riftbound",
     "product": null,
-    "tab": "Riftbound",
     "headline": "Riftbound: Legacy",
     "line": "Riftbound’s first set of 2027, 239 cards.",
     "aside": "The cat can’t wait either."
@@ -179,7 +176,6 @@
     "theme": "hololive",
     "gameId": "hololive",
     "product": null,
-    "tab": "Hololive",
     "headline": "Hololive: Volume Vortex",
     "line": "BIG3 on the pack: Subaru, Noel and Lamy."
   },
@@ -213,7 +209,7 @@
       "credit": "Image: Bandai / ONE PIECE CARD GAME",
       "sourceUrl": "https://en.onepiece-cardgame.com/products/st37.html"
     },
-    "tab": "One Piece",
+    "tab": "Starter decks",
     "headline": "One Piece: two starter decks",
     "line": "ST-37 and ST-38, 51 cards each."
   },
@@ -231,7 +227,6 @@
     "theme": "magic",
     "gameId": "magic",
     "product": null,
-    "tab": "Nauctis",
     "headline": "Magic: Nauctis",
     "line": "A Magic set with four Commander decks."
   },
@@ -249,7 +244,6 @@
     "theme": "hololive",
     "gameId": "hololive",
     "product": null,
-    "tab": "Bouncer Bound",
     "headline": "Hololive: Bouncer Bound",
     "line": "A Hololive booster set."
   },
@@ -267,7 +261,6 @@
     "theme": "hololive",
     "gameId": "hololive",
     "product": null,
-    "tab": "Diva Fever",
     "headline": "Hololive: Diva Fever",
     "line": "A booster set with 125 card types."
   },
@@ -285,7 +278,6 @@
     "theme": "one-piece",
     "gameId": "one-piece",
     "product": null,
-    "tab": "EB-06",
     "headline": "One Piece: East Blue",
     "line": "Extra Booster EB-06."
   },
@@ -303,7 +295,6 @@
     "theme": "one-piece",
     "gameId": "one-piece",
     "product": null,
-    "tab": "OP-19",
     "headline": "One Piece: Come In, World",
     "line": "Booster set OP-19."
   }

@@ -22,7 +22,7 @@ export function pickStage(rows, today) {
 
 export function startStage(rows, today) {
   const stage = document.getElementById('new'), box = stage.querySelector('.slides'), bar = stage.querySelector('.tabs'), pause = stage.querySelector('.pause'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const { sets, rest, open } = pickStage(rows, today); let now = open, paused = calm.matches, hover = false, focus = false, seen = false, timer = 0, left = '';
+  const { sets, rest, open } = pickStage(rows, today); let now = open, paused = false, hover = false, focus = false, seen = false, timer = 0, left = '';
   if (!sets.length) { stage.hidden = true; return { sets, rest }; }
   const inks = sets.map((r) => (left = releaseInk(r, left)));
   const slides = sets.map((r, i) => {
@@ -43,22 +43,23 @@ export function startStage(rows, today) {
   });
   const load = (i) => { // the files come with their turn
     const r = sets[i], s = slides[i], put = (sel, p, sizes) => { const n = s.querySelector(sel); if (n) Object.assign(n, { sizes: '(min-width: 60rem) ' + sizes, ...pic(p) }); }; if (s.dataset.in) return; s.dataset.in = 1;
-    put('.window img', r.image, r.product ? '72vw, 150vw' : '98vw, 190vw'); put('.stand .pic', r.product, '33vw, 70vw');
+    put('.window img', r.image, '104vw, 160vw'); put('.stand .pic', r.product, '33vw, 70vw');
   };
-  const tabs = sets.map((r, i) => { const b = el('button', '', r.tab); b.type = 'button'; b.id = 'tab-' + i; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'set-' + i); b.addEventListener('click', () => show(i)); return b; });
+  const tabs = sets.map((r, i) => { const b = el('button', '', r.tab ?? r.headline.split(': ').pop()); b.type = 'button'; b.id = 'tab-' + i; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'set-' + i); b.addEventListener('click', () => { paused = true; show(i); }); return b; });
   function show(i) {
     const old = now; now = i; slides.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('was', k === old && k !== i); s.inert = k !== i; }); tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
     stage.dataset.ink = inks[i]; stage.className = 'stage ink-' + inks[i]; load(i); again();
   }
   function again() {
-    clearTimeout(timer);
+    clearTimeout(timer); pause.hidden = sets.length < 2 || calm.matches; pause.classList.toggle('is-off', paused); pause.querySelector('span').textContent = paused ? 'Play' : 'Pause';
     if (shouldRun({ paused, hover, focus, hidden: document.hidden || !seen, reduced: calm.matches, n: sets.length })) { load(step(now, sets.length)); timer = setTimeout(() => show(step(now, sets.length)), ROTATE_MS + 1000); }
   }
   bar.replaceChildren(...tabs); box.replaceChildren(...slides); bar.hidden = sets.length < 2;
-  bar.addEventListener('keydown', (e) => { const i = tabKey(e.key, now, sets.length); if (i === null) return; e.preventDefault(); show(i); tabs[i].focus(); });
-  pause.hidden = sets.length < 2 || calm.matches; calm.addEventListener('change', () => { pause.hidden = sets.length < 2 || calm.matches; again(); });
-  pause.addEventListener('click', () => { paused = !paused; pause.classList.toggle('is-off', paused); pause.querySelector('span').textContent = paused ? 'Play' : 'Pause'; again(); });
-  stage.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hover = true; again(); } }); stage.addEventListener('pointerleave', () => { hover = false; again(); });
+  bar.addEventListener('keydown', (e) => { const i = tabKey(e.key, now, sets.length); if (i === null) return; e.preventDefault(); tabs[i].click(); tabs[i].focus(); });
+  calm.addEventListener('change', again);
+  pause.addEventListener('click', () => { paused = !paused; again(); });
+  // neither the pointer nor the focus on the button stops them, or Play would do nothing
+  stage.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') { hover = !pause.contains(e.target); again(); } }); stage.addEventListener('pointerleave', () => { hover = false; again(); });
   stage.addEventListener('focusin', (e) => { focus = e.target !== pause; again(); }); stage.addEventListener('focusout', () => { focus = false; again(); });
   document.addEventListener('visibilitychange', again); new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) load(now); again(); }, { threshold: .35 }).observe(box);
   show(open); return { sets, rest };

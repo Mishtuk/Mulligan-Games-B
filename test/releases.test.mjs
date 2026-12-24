@@ -78,6 +78,13 @@ test('releases.json: only Confirmed rows (an ad states its date as fact, so a Li
   }
 });
 
+test('Home: every button in New and next names the set, never the game, and each name stands there once', () => {
+  assert.match(fs.readFileSync(path.join(root, 'public/js/stage.js'), 'utf8'), /r\.tab \?\? r\.headline\.split\(': '\)\.pop\(\)/);
+  const tabs = rel.map((r) => r.tab ?? r.headline.split(': ').pop()); for (const [i, r] of rel.entries()) assert.ok(!r.game.includes(tabs[i]) && tabs[i] !== r.headline, r.id + ': ' + tabs[i]);
+  assert.equal(new Set(tabs).size, rel.length);
+  const SAYS = { 'one-piece-st37-38': 'Starter decks', 'hololive-diva-fever': 'Diva Fever', 'mtg-star-trek': 'Star Trek', 'pokemon-delta-reign': 'Delta Reign', 'riftbound-legacy': 'Legacy', 'hololive-volume-vortex': 'Volume Vortex' }; for (const [i, r] of rel.entries()) assert.equal(tabs[i], SAYS[r.id] ?? tabs[i]);
+});
+
 test('CSP: a frame can only be the spam check, and scripts come from here or from it', () => {
   const csp = fs.readFileSync(path.join(root, 'public/_headers'), 'utf8').match(/Content-Security-Policy:\s*(.+)/)[1];
   assert.equal(csp.match(/frame-src ([^;]*)/)[1], 'https://challenges.cloudflare.com');

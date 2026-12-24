@@ -56,13 +56,13 @@ html:not(.js) .stage { display: none !important; }
 
 /* ---------- Release stage: one ink sheet with a window cut for the picture, and the set's card in front of it ---------- */
 .stage { position: relative; background: var(--g); color: var(--ink); margin-top: -2.8cqi; padding: calc(2.8cqi + 2.5rem) 0 2.6cqi; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.4cqi), 38% 100%, 0 calc(100% - 1.2cqi)); transition: background-color .45s; }
-.stage-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; padding: 0 var(--gut) .8rem; position: relative; z-index: 3; } .stage-top h2 { font-size: clamp(min(2rem, 10cqi), 3.4cqi, 3.5rem); }
-.tabs { order: 3; width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.6rem), 1fr)); gap: .1rem .3rem; margin-left: -.7rem; }
-.tabs button { position: relative; isolation: isolate; min-height: 3rem; padding: .2rem .7rem; border: 0; background: none; font: 400 1.125rem/1 var(--display); text-align: left; }
+.stage-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.2cqi; padding: 0 var(--gut) .8rem; position: relative; z-index: 3; }
+.tabs { width: 100%; display: flex; flex-wrap: wrap; gap: .1rem .3rem; margin-left: -.5rem; }
+.tabs button { position: relative; isolation: isolate; min-height: 3rem; padding: .2rem .5rem; border: 0; background: none; font: 400 clamp(1.125rem, 1.1cqi, 1.5rem)/1 var(--display); text-align: left; }
 .tabs button::before { content: ""; position: absolute; inset: .2rem 0; z-index: -1; clip-path: polygon(0 6%, 99% 0, 100% 94%, 2% 100%); }
 .tabs button[aria-selected="true"] { color: var(--bone); } .tabs button[aria-selected="true"]::before { background: var(--ink); }
 .tabs button:hover:not([aria-selected="true"]) { text-decoration: underline; text-decoration-thickness: .14em; }
-.pause { display: inline-flex; align-items: center; gap: .5rem; min-height: 3rem; padding: 0 .2rem; border: 0; background: none; font-weight: 700; }
+.pause { display: inline-flex; align-items: center; gap: .5rem; min-width: 4.8rem; min-height: 3rem; padding: 0 .2rem; border: 0; background: none; font-weight: 700; }
 .pause i { width: .8rem; height: 1rem; background: linear-gradient(90deg, currentColor 34%, transparent 34% 66%, currentColor 66%); } .pause.is-off i { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .slides { display: grid; grid-template-columns: minmax(0, 1fr); }
 .set { grid-area: 1 / 1; position: relative; display: grid; grid-template-rows: 78cqi auto; visibility: hidden; overflow: clip; } .set.on { visibility: visible; }
@@ -70,14 +70,16 @@ html:not(.js) .stage { display: none !important; }
 .set .words h3 { font-size: clamp(min(2.4rem, 12cqi), 6cqi, 6.5rem); margin: .3rem 0 .6rem; }
 .window { position: absolute; left: 0; right: 0; top: 0; height: 66cqi; clip-path: polygon(0 3%, 58% 0, 100% 5%, 100% 93%, 40% 100%, 0 95%); background: var(--d); } .window svg { --d: var(--g); }
 .window :is(img, svg) { width: 100%; height: 100%; object-fit: cover; object-position: 22% 40%; display: block; } .window img { position: absolute; }
-:is([data-set="riftbound-legacy"], [data-set="pokemon-delta-reign"]) .window img { left: -68%; width: 168%; max-width: none; object-position: 0 55%; } /* the cat looks past the card; the two logos are out of the picture */ [data-set="hololive-volume-vortex"] .window img { height: 165%; object-position: 42% 0; } /* above the lettering: a word is whole or not there */
+:is([data-set$="legacy"], [data-set$="reign"]) .window img { left: -68%; width: 168%; max-width: none; object-position: 0 66%; } /* the cat looks past the card; the two logos are out of the picture */
+[data-set$="vortex"] { grid-template-rows: 68cqi auto; } [data-set$="vortex"] .window { height: 55cqi; } [data-set$="vortex"] .window img { height: 165%; object-position: 52% 0; } [data-set$="vortex"] .stand { --cw: 30cqi; justify-self: end; margin: 0 3cqi -20cqi; z-index: 3; } [data-set$="vortex"] h3 { max-width: 8em; } /* above the lettering, a word is whole or not there; the card stands under a chin, all three faces are free, and the words come up beside it */
+:is(.box, .card-only) .window { z-index: -1; } /* rays stand behind the floor, a picture before it */
 .floor { position: absolute; left: 0; right: 0; top: 60cqi; bottom: 0; background: var(--l); clip-path: polygon(0 1.4rem, 46% .2rem, 100% 1.8rem, 100% 100%, 0 100%); }
 /* The card stands a little to the left when a box steps out of it on the right. */
-.stand { grid-row: 1; position: relative; z-index: 1; align-self: end; justify-self: center; margin-bottom: 1rem; } .stand .card { --cw: 47cqi; left: -3em; list-style: none; } .stand .wide { left: -1em; } .stand .nopic { left: 0; }
+.stand { --cw: 47cqi; grid-row: 1; position: relative; z-index: 1; align-self: end; justify-self: center; margin-bottom: 1rem; } .stand .card { left: -3em; list-style: none; } .stand .wide { left: -1em; } .stand .nopic { left: 0; }
 .stand .boxcard:not(.wide, .tall) .cut-out { width: 42em; height: 40em; right: -15.6em; }
 /* It deals: the old set is swept off to the left, the next one slides in and its card lands on it. Without motion they change places at once */
 @media (prefers-reduced-motion: no-preference) {
-  .was { z-index: 1; animation: stay .42s; } .was :is(.floor, .words) { display: none; } .was .window { animation: swept .4s cubic-bezier(.5,0,.8,.5) both; } .was .stand { animation: tossed .36s cubic-bezier(.5,0,.8,.5) both; }
+  .was { z-index: 1; animation: stay .42s; } .was :is(.floor, .words) { visibility: hidden; } .was .window { animation: swept .4s cubic-bezier(.5,0,.8,.5) both; } .was .stand { animation: tossed .36s cubic-bezier(.5,0,.8,.5) both; }
   .slides:has(.was) .on .window { animation: slid .45s cubic-bezier(.2,.7,.3,1) .16s both; } .slides:has(.was) .on .stand { animation: dealt .6s var(--spring) .26s both; }
 }
 @keyframes stay { from, 99% { visibility: visible; } } @keyframes swept { to { translate: -110cqi; } } @keyframes tossed { to { translate: -100cqi 6cqi; rotate: -22deg; } } @keyframes slid { from { translate: 110cqi; } } @keyframes dealt { from { translate: 80cqi -10cqi; rotate: 20deg; } }
@@ -97,7 +99,7 @@ html:not(.js) .stage { display: none !important; }
   .day-line a { grid-template-columns: minmax(0, 1fr) .5rem; padding: .6rem 0; } .day-line .nights { grid-area: 2 / 1; } .day-line a::after { grid-area: 1 / 2; }
 }
 
-@container page (min-width: 40rem) { .say-now { font-size: 2.1rem; } .say-more { font-size: 1.25rem; } .week { columns: 2; column-gap: 3rem; } .tabs { display: flex; flex-wrap: wrap; } }
+@container page (min-width: 40rem) { .say-now { font-size: 2.1rem; } .say-more { font-size: 1.25rem; } .week { columns: 2; column-gap: 3rem; } }
 
 @container page (min-width: 60rem) {
   .say-now, .say-more { grid-column: 1; } .say-now { font-size: clamp(1.75rem, 2.5cqi, 3rem); -webkit-line-clamp: 3; } .say-more { font-size: clamp(1.125rem, 1.25cqi, 1.5rem); margin-top: .35rem; } .tonight:has(.map:not([hidden])) .say-more a { display: none; }
@@ -108,10 +110,12 @@ html:not(.js) .stage { display: none !important; }
   .js .week { columns: auto; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: repeat(7, auto) 1fr; column-gap: 5cqi; } .js .week .today { grid-column: 1; grid-row: 1 / 9; } .day-line { grid-column: 2; } .js .week .notes { grid-column: 2; grid-row: 8; align-self: start; }
   .day-line a { grid-template-columns: clamp(5rem, 6.6cqi, 6.4rem) minmax(0, 1fr) .6rem; min-height: 4rem; font-size: clamp(1.0625rem, 1.4cqi, 1.375rem); } .day-line b { font-size: clamp(1.375rem, 1.8cqi, 1.75rem); }
 
-  .stage-top { flex-wrap: nowrap; gap: 2rem; padding-bottom: 1.2rem; } .tabs { order: 0; width: auto; margin-left: auto; } .tabs button { font-size: 1.25rem; padding: .2rem .9rem; }
+  .tabs { width: auto; margin-left: auto; }
   .set { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: auto; min-height: clamp(32rem, 47cqi, 52rem); }
-  .window { left: 36%; height: 74%; clip-path: polygon(4% 2%, 60% 0, 100% 3%, 100% 96%, 44% 100%, 0 94%); } [data-set="hololive-volume-vortex"] .window img { object-position: 50% 0; } .floor { top: auto; height: 34%; clip-path: polygon(0 16%, 46% 0, 100% 20%, 100% 100%, 0 100%); }
-  .stand { grid-column: 2; grid-row: 1; margin: 0 var(--gut) 5cqi 0; } .stand .card { --cw: min(26cqi, 25rem); }
+  .window { left: 36%; height: 74%; clip-path: polygon(4% 2%, 60% 0, 100% 3%, 100% 96%, 44% 100%, 0 94%); }
+  [data-set$="legacy"] .window img { left: -20%; width: 120%; } [data-set$="legacy"] .stand { justify-self: end; } [data-set$="reign"] .window { left: max(38%, 100% - 72rem); } /* no picture larger than its file */ [data-set$="reign"] .stand { justify-self: start; } [data-set$="vortex"] .window { height: 70%; } [data-set$="vortex"] .stand { --cw: min(14.6cqi, 16rem); justify-self: start; margin: 0 0 1cqi 4cqi; }
+  .floor { top: auto; height: 34%; clip-path: polygon(0 16%, 46% 0, 100% 20%, 100% 100%, 0 100%); }
+  .stand { grid-column: 2; grid-row: 1; margin: 0 var(--gut) 5cqi 0; --cw: min(26cqi, 25rem); }
   .set .words { grid-column: 1; grid-row: 1; align-self: center; padding: 1rem 3.6cqi 3rem var(--gut); } .view .date, .card-only .date { font-size: clamp(3rem, 6.4cqi, 7rem); } .set .words h3 { font-size: clamp(3rem, 5.9cqi, 7rem); } .view .words h3, .card-only .words h3 { font-size: clamp(2.4rem, 3.7cqi, 4.4rem); }
   .later { display: grid; grid-template-columns: auto 1fr auto; gap: 0 4cqi; align-items: center; } .later h2 { margin: 0; } .later ul { display: flex; flex-wrap: wrap; gap: 0 2.4rem; } .later li { display: flex; gap: .7rem; border: 0; }
 
