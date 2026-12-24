@@ -16,7 +16,8 @@ html:not(.js) .stage { display: none !important; }
 .hand .card.up { z-index: 0; --over: 0; --rise: -1.4em; --lean: var(--r, 0deg); transform-style: flat; perspective: 1700px; } /* the hand is nearer to you than the card you put down. Flat: tipped in one space with its own frame, its lower half sank behind that and no link took a press */
 .hand .card.up .pick, .hand .art { pointer-events: none; }
 .hand .card:not(.up) .txt { transform: translateY(104%); } .hand .card:not(.up) .txt a { visibility: hidden; }
-.hand .card.thumb { --lift: -7em; } .hand .card:not(.up) .idx { left: .6em; } /* clear of the next card's edge */
+.hand .card.thumb { --lift: -7em; } .hand .card:not(.up) .idx { left: .6em; } /* clear of the next card's edge */ .hand .tag { left: 0; padding: .9em .3em .7em .5em; } .hand :is(.tag b, .night:not(.up) h3) { font-size: 3.7em; }
+.up.rays:not(.boxcard) .art > :last-child { transform: translateY(-70px); } /* the large object looks out over the paper with its whole head */
 .hand .shut:not(.up) .back > img { visibility: hidden; } /* in the fan the next card would cut the logo in two */
 .hand .card.live .turn { transition: transform .12s linear, var(--popping); } .hand .card.live .sheen { opacity: 1; }
 /* Ways to play: the name runs down the side, where a rank would be, before its sign: the sign may go under the table's edge, a name never */

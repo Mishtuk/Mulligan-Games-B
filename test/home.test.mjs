@@ -242,7 +242,7 @@ test('15c: words on a day card are 16px or more; a back is orange without its dr
   const site = read('src/styles/site.css'), home = read('src/styles/home.css');
   assert.match(site, /\.note, \.ev \{[^}]*font-size: max\([\d.]+em, 1rem\)/); assert.match(site, /\n?\.foot \{[^}]*font-size: max\([\d.]+em, 1rem\)/);
   for (const css of [site, home]) assert.doesNotMatch(css, /\.(?:note|ev|foot)\b[^{}]*\{[^}]*font-size: max\([^)]*, *\.\d+rem\)/);
-  assert.match(site, /\n\.back \{[^}]*background: repeating-conic-gradient\(#f58b4c /); assert.match(site, /\.face, \.back \{[^}]*background: linear-gradient\(var\(--g\), var\(--g\)\)/);
+  assert.match(site, /\n\.back \{[^}]*background: repeating-conic-gradient\(#f58b4c /); assert.match(site, /\.face, \.back \{[^}]*background: var\(--g\) padding-box/);
   assert.match(site, /\.tag b \{[^}]*width: min-content/); assert.match(home, /\.hand \.night:first-child \.foot:not\(:has\(a\)\) \{ display: none; \}/);
 });
 

@@ -2,7 +2,7 @@
 import { holdLink, isOut, preOf, releaseCard, shownReleases } from './releases.js';
 import { el, link, pic } from './cards.js';
 import { dateText, dayParts } from './nights.js';
-import { draw, releaseInk } from './art.js';
+import { draw, gameInk } from './art.js';
 
 const say = (d) => dateText(dayParts(d)), day = (d) => Date.parse(d + 'T12:00:00Z') / 864e5;
 // Turning the sets, as plain rules (no DOM, no timers).
@@ -22,9 +22,9 @@ export function pickStage(rows, today) {
 
 export function startStage(rows, today) {
   const stage = document.getElementById('new'), box = stage.querySelector('.slides'), bar = stage.querySelector('.tabs'), pause = stage.querySelector('.pause'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const { sets, rest, open } = pickStage(rows, today); let now = open, paused = false, hover = false, focus = false, seen = false, timer = 0, left = '';
+  const { sets, rest, open } = pickStage(rows, today); let now = open, paused = false, hover = false, focus = false, seen = false, timer = 0;
   if (!sets.length) { stage.hidden = true; return { sets, rest }; }
-  const inks = sets.map((r) => (left = releaseInk(r, left)));
+  const inks = sets.map((r) => gameInk(r.gameId));
   const slides = sets.map((r, i) => {
     const s = document.getElementById('set-t').content.firstElementChild.cloneNode(true), q = (x) => s.querySelector(x), out = isOut(r.releaseDate, today), pre = preOf(r, today);
     s.classList.add('ink-' + inks[i], r.image && r.product ? 'both' : r.image ? 'view' : r.product ? 'box' : 'card-only'); s.id = 'set-' + i; s.dataset.set = r.id; s.setAttribute('aria-labelledby', 'tab-' + i);

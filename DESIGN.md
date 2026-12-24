@@ -57,7 +57,7 @@ Put `.ink-orange .ink-blue .ink-lime .ink-yellow .ink-red .ink-jade .ink-night` 
 
 Text goes on `--g` or `--l`, never on `--d`. That is why the date on a card has a plain corner of `--g` cut behind it.
 
-Game inks: Magic blue, Pokemon yellow, One Piece red, Riftbound lime, Hololive orange, everything else jade. A set's card always has its game's ink, also on a ground of the same ink: its black edge and its shadow set it off. The second choice is for a stage slide beside one of the same game.
+Game inks: Magic blue, Pokemon yellow, One Piece red, Riftbound lime, Hololive orange, everything else jade. That is the ground: the shelf on Shop, the stage, the set's own page, and the card of a single. **A set's card never has the ink it stands on,** or it looks like an empty frame: Magic orange, Pokemon red, One Piece yellow, Riftbound blue, Hololive lime, any other game lime, and Star Trek night, Nauctis jade. Both lists stand in `js/art.js` (`INK`, `releaseInk`), for the scripts and the build; a product's box must stand out from the card too.
 
 ## Type
 
@@ -111,7 +111,7 @@ Titles pick the suit for Magic nights: crown Commander and cEDH, pack Draft and 
 
 A card shows one full scene, that of the first suit in `suitsOf`: a championship or cEDH, then a night with a fee, then the others, plain Commander last. So the crown is large only on a night that has nothing else. No suit is the empty table (`s-open`). A championship puts the crown on the cup (`s-crown-champ`, `s-coin-champ`). The second crown or pack night of a week takes the second drawing (`-b`). The small signs under the date still name every suit, six at most. On Events the kind chosen comes first, then the crown, because Visit tells people to look for it (`signsOf` in `js/calendar.js`): neither is the one left out. On a phone four signs shrink into one row, five and six stand in two, and the first card's drawing stands whole beside them. With very large text (19rem and under) a card is low and as wide as the page: its signs stand beside the date, and under 16rem the first card has no drawing.
 
-The paper never cuts the scene: `fit()` in `js/cards.js` measures the free height and sets `--art`, the scale from the top right corner. Cards in the fan show it at full size. When the scene would be under two thirds, the day you hold up shows one large `o-` object instead (the lamp when nothing is on), cut by the edge and the paper. Each scene ends in a flat strip of its floor colour from y 338 to 500, over its foot, where every shape is cut a little differently: the card is taller than the scene.
+The paper never cuts the scene: `fit()` in `js/cards.js` measures the free height and sets `--art`, the scale from the top right corner. Cards in the fan show it at full size. It also keeps clear of a date on one line. It measures the set you hold up too. When the scene would be under .7, the day you hold up shows one large `o-` object instead (the lamp when nothing is on), whole and lying on the paper. Events keeps the scene however small, so two draft nights never show the same pack. `.art` overflows and the card's face cuts it, so a small scene's ground runs on to the edge. Each scene ends in a flat strip of its floor colour from y 338 to 500 (the pack on `s-pack` and the man on `s-head` run on down there themselves), over its foot, where every shape is cut a little differently: the card is taller than the scene.
 
 ### Make or change a drawing
 
@@ -124,7 +124,7 @@ A new suit needs `i-name`, `o-name` and `s-name`. The owner likes the cut paper 
 - **Everything is carried** by something: ground, water, hand, box. Only stars, sparks, bubbles and thrown cards float.
 - Two things overlap by at least 12 units or stay 15 apart. No tip ends on another edge.
 - Nothing thinner than 6 units in `o-`, 7 in `s-` and `i-`. Leave out what you cannot name.
-- Grounds run from x -260 to 344, because a busy day scales the scene towards the top right.
+- Grounds run from x -700 to 344, because a busy day scales the scene towards the top right, on Events to half its size. Only grounds: a small thing at the foot stays behind as a crumb over the paper, and a star half behind a box as one over the box.
 
 1. Write `design/art/<id>.svg` with straight cuts, 5 to 9 points a shape, nothing on a perfect grid. Run `node tools/art.mjs`.
 2. Fill only with variables: `--k` black, `--n` lifted black, `--p` paper, `--q` paper in shade, `--g --d --l` ground, `--a --b` partners. Then it works in every ink. Two things keep one colour in every ink: skin (`#f58b4c`) and the sea (`#7cc3ea`); do not give those suits that colour as an ink. Black lies on black only at Visit: there the crown's band, the pack's body and the book's cover take `--cover` and `--fold` (`visit.css`). Both are unset everywhere else, and then they are `--k` and `--n`.
@@ -145,7 +145,7 @@ A new suit needs `i-name`, `o-name` and `s-name`. The owner likes the cut paper 
 | busy | `.n3`, `.n4` | the drawing gets smaller and leaves at four, with day and date on one line. Four nights at most, then "+3 more tonight" to the day in the list. One link |
 | empty | `.n0` | lamp over a free table, "Free play" |
 | not known yet | `.off` | face down, built into the page (`Backs.astro`), the day above its number on a paper tag; read aloud "Monday, Dec 28, not turned over yet" |
-| closed | `.shut` | in the fan it is face down with a paper `.tag`: day, number, "Closed" under each other, narrow enough that no neighbour covers the number; raised it is the sleeping cat on night ink |
+| closed | `.shut` | in the fan it is face down with a paper `.tag`: day, number, "Closed" under each other, narrow enough that no neighbour covers the number ("Closed" stands upright where the strip is narrower than the word: up to 24.5rem and from 60 to 70rem); raised it is the sleeping cat on night ink |
 | no time | `.untimed` | comes last, "Time to be announced" |
 | cancelled | `.st-off` | name struck through, the word "Cancelled" stays |
 | full | `.st-full` | "Full" and "Join the waitlist" |
@@ -159,15 +159,15 @@ A new suit needs `i-name`, `o-name` and `s-name`. The owner likes the cut paper 
 
 **Words on a day card are 16px or more, in full ink.** The size is `max(em, 1rem)`, so a small card gets relatively larger words, not a larger card. Only the narrow full cards on Events (under 86rem) go down to 14px. With a filter on, a night of another kind is in `--paper-dim`. Today's card on Home does not repeat the hours: they stand in the header and in tonight's line. "+2 more" stays.
 
-**A back is paint, a face has its ink.** `.back` is CSS alone (D45): paper frame, seven orange rays on black, a paper middle under the blue logo. It is the one card without a black edge, so the pile and the closed days stand off the table; its focus ring is black between two light lines, the other way round than elsewhere. `.face` has `--g` as its own ground, so a card is a card while `art.svg` is on its way or does not come. The drawing `#back` is only for cards lying about (Home and Sell) and for the wear.
+**A back is paint, a face has its ink.** `.back` is CSS alone (D45): paper frame, seven orange rays on black, a paper middle under the blue logo. It is the one card without a black edge, so the pile and the closed days stand off the table; its focus ring is black between two light lines, the other way round than elsewhere. `.face` has `--g` as its own ground, so a card is a card while `art.svg` is on its way or does not come. The drawing `#back` is the same card for those lying about (Home and Sell, `.loose` without an ink gets the paper frame) and for the wear, where a line goes round the frame because it lies on paper.
 
 **A tag is never the colour of what it lies on.** A date on a back is yellow, with a straight left edge along the frame; on the pile it is lime, like the slab that deals it. "Closed" is never green: green says "Open now".
 
-The date never moves, whatever the night holds. Names take two lines at most on a card and full length in the list. Neighbouring cards never share an ink.
+The date never moves, whatever the night holds. On Events the signs stand beside it, not under it: there the ground of a small scene runs. Only a championship with one date has its sign under it, from 48rem: its card is as tall as the one with several dates, so the drawing has its full size. Names take two lines at most on a card and full length in the list. Neighbouring cards never share an ink.
 
 ### The set's card
 
-One object wherever a set stands: a card in its game's ink with date and game mark, a hard paper shadow (`--cast`, right and down), and in front of it the box or on it our drawing. `js/releases.js` decides what is on it (`releaseKind`, `releaseArt`), `js/art.js` its ink (`releaseInk`), `site.css` how it looks.
+One object wherever a set stands: a card in an ink its ground does not have, with date and game mark, a hard paper shadow (`--cast`, right and down), and in front of it the box or on it our drawing. `js/releases.js` decides what is on it (`releaseKind`, `releaseArt`), `js/art.js` its ink (`releaseInk`), `site.css` how it looks.
 
 | Where | Made by | The box |
 |---|---|---|
@@ -178,18 +178,18 @@ One object wherever a set stands: a card in its game's ink with date and game ma
 
 - **The same picture at both ends of a trip.** Shop, stage and own page show the same card with the same drawing and the same box. No card has a photo for a face: key art stands only in the stage's window. The own page names it in its credit.
 - **What is behind the box** follows the shape of its picture (`shape`): wide (over 1.5) or tall (under .8) leaves our drawing in sight, so the hat rises over Star Trek's bundle and the ship passes behind ST-37. A box that is nearly square has rays.
-- **Rays** in `--d` and `--l`, never `--g`: the page behind has that. Behind a tall box they start lower and reach the card's lower left corner. A plain corner of `--g` lies under date and mark, and neither the box nor a ray comes into it.
+- **Rays** in `--d` and `--l`; `--g` is for the corner under the date. Behind a tall box they start lower and reach the card's lower left corner. A plain corner of `--g` lies under date and mark, and neither the box nor a ray comes into it.
 - **The left edge of the card stays whole,** so the box never makes it another shape. Star Trek's box is as wide as the card allows: its shuttle looks past the left edge, low down.
 - **No box wider than in its publisher's file.** Star Trek 510px (`max-width` in `product.css` and `shop.css`; on the stage it never gets that wide). A new picture: measure the box in the file, not the file.
 - **No soft shadow, no blur, no floor.** A picture with ragged edges gets a `clip-path` by its `data-set`.
-- A scene without paper fills the whole card. It starts lower than under a paper, and the floor closes it.
+- A scene without paper fills the whole card, and under its lower quarter the card is black, or a line of ink shows where a black ground meets the frame. It starts lower than under a paper, and the floor closes it.
 - It has to be the same thing at 90, 200 and 480px. Look at all three before you change a number.
 
 ### Cards come up
 
 A card you point at, or reach with Tab, rises, straightens, grows 6% and lies on top (`site.css`, Pop-up). One rule does it everywhere: `--pop: 1` on the card, or on whatever holds it (a shelf, a link, the slab beside the pile), moves `.turn`; the outer card stays and keeps the pointer, so nothing shakes at an edge. A card that lies crooked says so with `--lean`, never with `rotate`. `--rise` is how far it comes up, `--over` its layer meanwhile. In a hand a card keeps its layer and its lean, or it would hide the dates of the next ones. Loose cards (`.loose`) only grow. Only where there is a real pointer; under reduced motion it gets a line round it and stays.
 
-**Nothing lies on words.** The pile on Events lies over the end of the slab and under the row of cards, and both only where nothing is written; `--u` is one measure for all three. In the fan a closed card has no logo, because its neighbour would cut it. `tools/covered.mjs` (part of `npm run a11y`, 1k) asks along every line of text what is painted over it: Home, Events, Shop and a set's page from 390 to 2560, the first two also from 320 to 3440, Home's other hands, another week, and the slab with larger text.
+**Nothing lies on words.** The pile on Events lies over the end of the slab and under the row of cards, and both only where nothing is written; `--u` is one measure for all three. In the fan a closed card has no logo, because its neighbour would cut it. `tools/covered.mjs` (part of `npm run a11y`, 1k) asks along every line of text what is painted over it: Home, Events, Shop and a set's page from 390 to 2560, the first two also from 320 to 3440, Home's other hands, Home on the six other weekdays, another week, and the slab with larger text.
 
 ### Held hand
 

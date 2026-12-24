@@ -34,10 +34,10 @@ function eventRow(e, d, min, linked = true) {
   what.append(small); return li;
 }
 
-// The more a card has to say, the smaller its drawing: the paper never cuts it. Under two thirds, the day you hold up shows one large object, and that is cut.
+// The more a card has to say, the smaller its drawing: the paper never cuts it, nor does it touch a date on one line (r: the room beside it). With little room the raised day shows one large object, whole; Events keeps the scenes, or two draft nights show the same pack.
 export function fit() {
-  for (const c of document.querySelectorAll(':is(.night, .champ, .way, .shut):has(.art)')) { const t = c.querySelector('.txt'), a = c.querySelector('.art'), h = t.offsetTop / t.offsetWidth, k = t.offsetHeight ? (h + .06) * 1.08 : 1, s = c.s ??= a.firstChild.getAttribute('href'), one = k < .67 && c.matches('.hand .night.up'), z = one ? 1.36 / (h + .34) : 1;
-    c.style.setProperty('--art', one || k > .92 ? 1 : k); a.setAttribute('viewBox', [one ? 286 - 340 * z : 0, 0, 340 * z, 490 * z]); const u = one ? s.replace(/#s-(\w+).*/, '#o-$1').replace('open', 'lamp') : s; if (c.u !== u) a.firstChild.setAttribute('href', c.u = u); } // set once: the same address again loads the drawing again
+  for (const c of document.querySelectorAll(':is(.night, .champ, .way, .shut, .up.nopic:not(.rays)):has(.art)')) { const t = c.querySelector('.txt'), a = c.querySelector('.art'), d = c.querySelector('.idx'), h = t.offsetTop / t.offsetWidth, r = 1 - (d.offsetLeft + d.offsetWidth) / t.offsetWidth, k = Math.min((h + .06) * 1.08, r * 1.33) || 1, s = c.s ??= a.firstChild.getAttribute('href'), one = k < .7 && c.matches('.hand .night.up'), w = 340 / Math.min(h, r - .06);
+    c.style.setProperty('--art', one || k > .92 ? 1 : k); a.setAttribute('viewBox', one ? [340 - .96 * w, 340 - w * (h + .04), w, 1.44 * w] : '0 0 340 490'); const u = one ? s.replace(/#s-(\w+).*/, '#o-$1').replace('open', 'lamp') : s; if (c.u !== u) a.firstChild.setAttribute('href', c.u = u); } // set once: the same address again loads the drawing again
 }
 // The backs in the page until the week is known.
 export function dateBacks(box, week) {
@@ -68,6 +68,6 @@ export function champCard(g, { ink, next, check = () => false }) {
   const on = g.filter((x) => !x.cancelled), e = on[0] ?? g[0], { mon, dom } = dayParts(e.date), suit = suitOf({ game: 'magic', title: e.title });
   const list = (next ? [e] : g).map((x) => { const p = dayParts(x.date), li = el('li', x.cancelled ? 'st-off' : ''), what = el('span'), { facts, word, href } = champLine(x, check(x.date));
     li.append(el('b', '', dateText(p)), what); if (facts) what.append(el('span', 'name', facts), ' '); const a = href ? link(href, word, 'seat') : el(x.cancelled ? 'small' : 'span', '', word); a.append(el('span', 'vh', (x.cancelled ? ': ' : ' for ') + x.title + ', ' + dateText(p))); what.append(a); return li; });
-  return card({ cls: 'champ n' + Math.min(g.length, 4), ink: ink ?? inkFor(suit), top: mon, big: dom, suits: [suit], art: scene([{ game: 'magic', title: e.title }]), lead: e.title, rows: list,
+  return card({ cls: 'champ n' + Math.min(list.length, 4), ink: ink ?? inkFor(suit), top: mon, big: dom, suits: [suit], art: scene([{ game: 'magic', title: e.title }]), lead: e.title, rows: list,
     foot: on.some((x) => !x.time) ? 'Start time to be announced' : '', pick: next && 'Pick up ' + e.title + ', ' + mon + ' ' + dom });
 }

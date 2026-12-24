@@ -92,16 +92,16 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 /* ---------- A card: 34em wide, 47.5em tall, everything in em, so it scales as one printed object ---------- */
 .card { font-size: calc(var(--cw) / 34); width: 34em; height: 47.5em; position: relative; color: var(--ink); rotate: var(--lean); transition: z-index .28s; }
 .turn, .face, .back { position: absolute; inset: 0; border-radius: 1.75em; }
-.face, .back { overflow: hidden; border: 1.15em solid var(--stock); background: linear-gradient(var(--g), var(--g)) 50% / calc(100% - 2px) calc(100% - 2px) no-repeat padding-box, var(--stock); /* a pixel short of the frame, or it shines through where dark paint meets it */ box-shadow: 0 0 0 1px var(--rim), -1em 1.2em 3.4em -.6em var(--shade); }
+.face, .back { overflow: hidden; border: 1.15em solid var(--stock); background: var(--g) padding-box; box-shadow: 0 0 0 1px var(--rim), -1em 1.2em 3.4em -.6em var(--shade); }
 /* A back is paint alone, no drawing to wait for: a paper frame, seven rays (a third of a degree between the two colours, or the edge has steps) and a paper middle, so the blue logo lies on no blue */
 .back { border-color: var(--bone); background: repeating-conic-gradient(#f58b4c 2deg 26deg, #16130f 26.3deg 53.1deg, #f58b4c 53.43deg) padding-box, var(--bone); }
-.back::before { content: ""; position: absolute; inset: 26% 2%; background: var(--bone); clip-path: polygon(50% 6%, 82% 16%, 100% 46%, 83% 81%, 50% 94%, 17% 81%, 0 46%, 18% 16%); }
-.art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; scale: var(--art, 1); transform-origin: 100% 0; clip-path: polygon(calc((1 - var(--art, 1)) * 14%) 0, 100% 0, 100% 100%, 0 100%); transition: scale .45s; } .hand .card:not(.up) .art { scale: 1; clip-path: none; }
+.back::before { content: ""; position: absolute; inset: 26% 2%; background: var(--bone); clip-path: polygon(50% 6%, 88% 16%, 100% 46%, 88% 82%, 50% 94%, 12% 82%, 0 46%, 12% 16%); }
+.art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; /* a small scene's ground runs on to the card's edge */ scale: var(--art, 1); transform-origin: 100% 0; transition: scale .45s; } .hand .card:not(.up) .art { scale: 1; }
 
 .idx { position: absolute; left: 1.3em; top: 1.1em; width: 9em; isolation: isolate; }
 /* A plain corner of the card's own ink under the date, so no ray or shade of the drawing runs behind it */
 .idx::before { content: ""; position: absolute; z-index: -1; left: -1.3em; top: -1.1em; width: 10.4em; height: 13em; background: var(--g); clip-path: polygon(0 0, 100% 0, 88% 88%, 0 100%); }
-.idx :is(h3, p) { font: 400 4em/.86 var(--display); } .idx .top { display: block; white-space: nowrap; } .idx .big { display: block; font-weight: 400; font-size: 1.3em; }
+.idx :is(h3, p) { font: 400 4em/.86 var(--display); } .idx .top { display: block; white-space: nowrap; } .idx .big { display: block; margin: 0; font-weight: 400; font-size: 1.3em; }
 .pips { display: grid; grid-template-columns: repeat(2, 3em); gap: .5em; margin-top: 1em; } .pips svg { width: 3em; height: 3em; fill: var(--k); }
 .pips svg:only-child { width: 3.6em; height: 3.6em; }
 .txt { position: absolute; inset: auto 0 0; padding: 3.4em 2em 1.1em; isolation: isolate; transition: transform .45s var(--spring); }
@@ -116,18 +116,18 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 .st-off .name { text-decoration: line-through; } .st-off, .st-past { color: #5a5142; } .st-off small { font-weight: 700; }
 .foot { display: flex; justify-content: space-between; margin-top: .5em; font-size: max(1.5em, 1rem); } .foot a { min-height: 3rem; }
 
-.back > img { position: absolute; left: 7%; top: 50%; width: 86%; translate: 0 -50%; }
+.back > img { position: absolute; left: 9%; top: 50%; width: 82%; translate: 0 -50%; }
 /* As narrow as its longest word: in the hand only a strip of the card shows, and the day, its number and "Closed" stand in it under each other */
 .tag { position: absolute; left: 0; top: .5em; width: min-content; padding: .9em .7em .7em .6em; background: #f5c33b; line-height: 1; clip-path: polygon(0 3%, 96% 0, 100% 95%, 0 100%); } /* straight on the left: along the frame a slant lets the dark back through, right beside the words */
 .tag b { display: block; width: min-content; font: 400 4em/.88 var(--display); margin-bottom: .1em; } .tag span { font: 400 max(2.1em, calc(1rem / var(--seat, 1)))/1 var(--display); }
 
 .tag:empty { display: none; }
-.shut .idx { color: var(--bone); }
-/* The set's card: one object wherever a set stands, in its game's ink, with date and game mark. .boxcard has the publisher's box in front, .nopic our drawing.
+.ink-night .idx { color: var(--bone); --k: var(--bone); }
+/* The set's card: one object wherever a set stands, in an ink its shelf does not have, with date and game mark. .boxcard has the publisher's box in front, .nopic our drawing.
    With paper, here, the box stands on the paper, inside the frame. Without: set-card.css. */
 :is(.boxcard, .nopic) .face { box-shadow: 0 0 0 1px var(--rim), .9em 1.1em 0 var(--cast); } :is(.boxcard, .nopic) .idx::before { height: 17.4em; } /* the mark stands on it too */
-.rays .face { background: linear-gradient(var(--d), var(--d)) padding-box, var(--stock); } .rays .art { --d: var(--l); border-radius: .6em; }
-.wide .art > * { transform: translateY(-30px); } .tall .art > * { transform: translateX(-16px); } /* the drawing looks out from behind the box */ .cut-out { position: absolute; right: 1em; bottom: calc(100% - 2em); z-index: -2; width: 26em; height: 21em; filter: drop-shadow(.9em .6em 0 var(--cast)); } .cut-out .pic { width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: 100% 100%; }
+.rays .face { background: var(--d) padding-box; } .rays .art { --d: var(--l); }
+.wide .art > * { transform: translateY(-14px); } .tall .art > * { transform: translateX(-16px) scale(1.05); } /* the drawing looks out from behind the box */ .cut-out { position: absolute; right: 1em; bottom: calc(100% - 2em); z-index: -2; width: 26em; height: 21em; filter: drop-shadow(.9em .6em 0 var(--cast)); } .cut-out .pic { width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: 100% 100%; }
 [data-set="pokemon-delta-reign"] .cut-out .pic { clip-path: polygon(.6% 6.7%, 23% .95%, 99.2% 9.8%, 99.2% 89.7%, 23% 98.8%, .6% 92.6%); } /* this file has ragged edges */
 
 .pick { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 1.75em; background: none; color: transparent; font-size: 1em; overflow: hidden; }
@@ -182,7 +182,7 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 /* ---------- Championships: cards from the same deck ---------- */
 .spread { display: grid; justify-items: center; padding: 2.2rem 0 1rem; }
 .spread .card { --cw: min(19.5rem, 80cqi); height: auto; min-height: 47.5em; } .spread .back { display: none; }
-.spread .turn, .spread .face { position: relative; inset: auto; min-height: inherit; } .spread .face { display: flex; flex-direction: column; justify-content: flex-end; } .spread .txt { position: relative; margin-top: 23em; }
+.spread :is(.turn, .face) { position: relative; inset: auto; min-height: inherit; } .spread .face { display: flex; flex-direction: column; justify-content: flex-end; } .spread .art { height: auto; /* the words make the card taller, not the drawing wider */ } .spread .txt { position: relative; margin-top: 23em; }
 .spread .card:nth-child(1) { --lean: -2deg; z-index: 3; }
 .spread .ev li { min-height: 3rem; align-items: center; padding: 0; } .spread .ev .seat { display: inline-flex; min-height: 3rem; }
 
@@ -190,8 +190,8 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 .sell { position: relative; background: var(--main); color: var(--ink); overflow: clip; margin-top: 6cqi; clip-path: polygon(0 3.5cqi, 41% 0, 100% 5cqi, 100% calc(100% - 2cqi), 58% 100%, 0 calc(100% - 4.5cqi)); padding: 18cqi var(--gut) 98cqi; }
 .sell .words { position: relative; z-index: 1; } .sell h2 { font-size: clamp(min(3rem, 13cqi), 8.6cqi, 9.5rem); } .sell p { max-width: 29rem; margin-top: 1.1rem; } .sell .btn { margin-top: .5rem; }
 
-.loose { position: absolute; font-size: calc(var(--cw) / 34); width: 34em; height: 47.5em; border-radius: 1.75em; border: 1.15em solid var(--stock); background: linear-gradient(var(--g, #16130f), var(--g, #16130f)) padding-box, var(--stock); box-shadow: 0 0 0 1px rgb(0 0 0 / .25), 0 1.4em 3em -.5em rgb(60 20 0 / .55); overflow: hidden; }
-.loose svg { width: 100%; height: 100%; display: block; }
+.loose { position: absolute; font-size: calc(var(--cw) / 34); width: 34em; height: 47.5em; border-radius: 1.75em; border: 1.15em solid var(--stock); background: var(--g) padding-box; box-shadow: 0 0 0 1px rgb(0 0 0 / .25), 0 1.4em 3em -.5em rgb(60 20 0 / .55); overflow: hidden; }
+.loose svg { width: 100%; height: 100%; display: block; } .loose:not([class*=ink]) { border-color: var(--bone); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .loose { transition: scale .28s var(--spring); } .loose:hover { scale: 1.08; } } /* it only grows, so its edge never leaves the pointer */
 .loose:nth-child(1) { right: 27%; top: 52%; rotate: -31deg; } .loose:nth-child(2) { right: -6%; top: -3%; rotate: 38deg; } .loose:nth-child(3) { right: 17%; top: 2%; rotate: -14deg; }
 .loose:nth-child(4) { right: -4%; top: 55%; rotate: 101deg; } .loose:nth-child(5) { right: 14%; top: 44%; rotate: 17deg; } .loose:nth-child(6) { right: 1%; top: 24%; rotate: -7deg; }
@@ -201,7 +201,8 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 .visit h2 { font-size: clamp(min(3.2rem, 15cqi), 13.4cqi, 15rem); line-height: .86; } .visit h2 span { display: block; font-size: .42em; line-height: 1.15; color: var(--dim); }
 .big { font: 400 1.9rem/1.1 var(--display); margin-bottom: .8rem; } .come p + p { margin-top: 1rem; max-width: 27rem; }
 
-.cat { position: absolute; right: 7%; top: -7.1rem; width: 8.6rem; height: 8.6rem; z-index: 1; } [data-theme="dark"] .cat { --k: #f58b4c; --n: #ffb07d; --p: #16130f; --b: #16130f; }
+/* The paper lies over its paws, so it sits on the edge whatever the slope */
+.cat { position: absolute; right: 7%; top: -6.65rem; width: 8.6rem; height: 8.6rem; rotate: 3deg; } [data-theme="dark"] .cat { --k: #f58b4c; --n: #ffb07d; --p: #16130f; --b: #16130f; }
 .hours { border-collapse: collapse; width: 100%; } .hours caption { text-align: left; font: 400 1.5rem/1 var(--display); padding: .3rem 0 .6rem; }
 .hours :is(th, td) { text-align: left; font-weight: 400; padding: .5rem 0; border-top: 1px solid var(--paper-rule); } .hours small { font: 600 1rem/1 var(--body); color: var(--paper-dim); white-space: nowrap; } .hours td { text-align: right; } .hours .off { color: var(--paper-dim); }
 .hours .today :is(th, td) { font: 400 1.6rem/1.1 var(--display); padding: .8rem 0; border-top: 2px solid var(--on-paper); color: var(--on-paper); }
@@ -218,11 +219,10 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 @container page (max-width: 19rem) {
   .ev .seat { white-space: normal; } .ev .name { -webkit-line-clamp: none; } .bar .open-now { margin: 0; } .mull { flex-wrap: wrap; width: calc(100% - 60px); padding: 1rem .8rem .8rem var(--gut); } .btn { max-width: 100%; padding-inline: 1rem; }
   .spread .card:nth-child(n) { position: relative; left: 0; width: 100%; height: auto; min-height: 0; margin: 0; font-size: .48rem; --lean: 0deg; translate: none; }
-  .spread .face { position: relative; inset: auto; transform: none; }
   .spread .txt { margin-top: 17em; } .spread { padding-inline: 0; grid-template-columns: minmax(0, 1fr); } .lead { font-size: 2.3em; } .spread .txt .lead { font-size: min(1.85em, 8cqi); } .ev { grid-template-columns: minmax(0, 1fr); }
   .rows { grid-template-columns: minmax(0, 1fr) auto; } .row { align-content: start; padding: .5rem 0; } .row > .time { grid-area: 1 / 1; } .row > .fee { grid-area: 1 / 2; } .row > .what { grid-area: 2 / 1 / auto / 3; } .row > :is(.seat, .word) { grid-area: 3 / 1 / auto / 3 !important; justify-self: start; max-width: none; text-align: left; min-height: 48px; }
   .day.shut { display: block; } .hours, .hours :is(tbody, tr, th, td, caption) { display: block; } .hours :is(th, td, .today th, .today td) { text-align: left; border: 0; padding: 0; } .hours tr { border-top: 1px solid var(--paper-rule); padding: .5rem 0; }
-  .cat { width: 5rem; height: 5rem; top: -4.1rem; }
+  .cat { width: 5rem; height: 5rem; top: -3.5rem; }
 }
 
 /* ---------- Middle ---------- */

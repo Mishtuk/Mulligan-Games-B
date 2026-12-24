@@ -105,3 +105,14 @@ test('15c: one card for a set wherever it stands: no key art on it, and our draw
     ['boxcard wide, s-planet', 'boxcard tall, s-decks', 'boxcard rays, g-rays', 'nopic, s-rift', 'nopic rays, o-mic']);
   const f = fs.readFileSync(path.join(root, 'src/components/SetCard.astro'), 'utf8'); assert.doesNotMatch(f, /\br\.image|photo/); assert.match(f, /releaseKind\(r\)/); assert.match(f, /releaseArt\(r\)/);
 });
+
+test('a set\'s card never has the ink it stands on, its words read at 4.5 to 1, and Shop, the set\'s page and the stage use those two inks', async () => {
+  const { gameInk, releaseInk } = await import('../public/js/art.js'), css = fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8'), hex = (sel, v) => css.match(new RegExp(sel + ' \\{[^}]*' + v + ': (#\\w{6})'))[1];
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [.2126, .7152, .0722][i], 0), ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + .05) / (lo + .05); };
+  for (const r of [...rel, ...ten, { id: 'new', gameId: 'lorcana' }]) {
+    const ink = releaseInk(r), g = hex('\\.ink-' + ink, '--g'); assert.notEqual(g, hex('\\.ink-' + gameInk(r.gameId), '--g'), r.id);
+    assert.ok(ratio(g, ink === 'night' ? '#f4eee0' : '#16130f') >= 4.5, r.id + ' on ' + ink);
+  }
+  assert.match(css, /\.ink-night \.idx \{ color: var\(--bone\); --k: var\(--bone\); \}/, 'date and mark are paper on night');
+  assert.match(fs.readFileSync(path.join(root, 'public/js/stage.js'), 'utf8'), /gameInk\(r\.gameId\)/); assert.match(fs.readFileSync(path.join(root, 'src/components/SetCard.astro'), 'utf8'), /releaseInk\(r\)/);
+});
