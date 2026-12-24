@@ -127,7 +127,7 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
    With paper, here, the box stands on the paper, inside the frame. Without: set-card.css. */
 :is(.boxcard, .nopic) .face { box-shadow: 0 0 0 1px var(--rim), .9em 1.1em 0 var(--cast); } :is(.boxcard, .nopic) .idx::before { height: 17.4em; } /* the mark stands on it too */
 .rays .face { background: var(--d) padding-box; } .rays .art { --d: var(--l); }
-.wide .art > * { transform: translateY(-14px); } .tall .art > * { transform: translateX(-16px) scale(1.05); } /* the drawing looks out from behind the box */ .cut-out { position: absolute; right: 1em; bottom: calc(100% - 2em); z-index: -2; width: 26em; height: 21em; filter: drop-shadow(.9em .6em 0 var(--cast)); } .cut-out .pic { width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: 100% 100%; }
+.wide .art > * { transform: translateY(-14px); } /* the drawing looks out from behind the box */ .cut-out { position: absolute; right: 1em; bottom: calc(100% - 2em); z-index: -2; width: 26em; height: 21em; filter: drop-shadow(.9em .6em 0 var(--cast)); } .cut-out .pic { width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: 100% 100%; }
 [data-set="pokemon-delta-reign"] .cut-out .pic { clip-path: polygon(.6% 6.7%, 23% .95%, 99.2% 9.8%, 99.2% 89.7%, 23% 98.8%, .6% 92.6%); } /* this file has ragged edges */
 
 .pick { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 1.75em; background: none; color: transparent; font-size: 1em; overflow: hidden; }

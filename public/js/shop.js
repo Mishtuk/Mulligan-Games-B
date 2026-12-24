@@ -4,7 +4,7 @@ import { el } from './cards.js';
 import { startForm } from './forms.js';
 import { HOLD, bones, go, itemRow, none, oneLine } from './items.js';
 import { dateText, dayParts } from './nights.js';
-import { isOut, releaseArt, shownReleases } from './releases.js';
+import { isOut, shownReleases } from './releases.js';
 import { $, $$, fresh, read, today } from './shell.js';
 import { checkTheme } from './theme.js';
 import { drawSale } from './week.js';
@@ -81,7 +81,7 @@ function question(set) { mine = set; page.classList.toggle('which', !!set); whic
 // The same card as on the shelf; one that has left it goes by its name alone. Its photo shows one box: with another one chosen the card stands there as drawn. Without the mark: only the card on the shelf can travel.
 function picture(r, b) {
   const c = $('.shelves [data-set="' + CSS.escape(r.id) + '"] .card')?.cloneNode(true), li = el('li'); held.replaceChildren(...(c ? [li] : [])); if (!c) return;
-  if (r.product && b && b !== sets[r.id].photo) { $('.cut-out', c).remove(); c.className = c.className.replace(/boxcard.*/, 'nopic unboxed'); $('.art', c).setAttribute('viewBox', '0 0 340 490'); $('.art use', c).setAttribute('href', '/img/art.svg#' + releaseArt({ ...r, product: null })); }
+  if (r.product && b && b !== sets[r.id].photo) { $('.cut-out', c).remove(); c.className = c.className.replace(/boxcard.*/, 'nopic unboxed'); $('.art', c).setAttribute('viewBox', '0 0 340 490'); $('.art use', c).setAttribute('href', '/img/art.svg#' + sets[r.id].art); }
   delete c.dataset.card; li.dataset.set = r.id; li.append(c);
 }
 // What we know already is out of sight, until the visitor wants to add to it.

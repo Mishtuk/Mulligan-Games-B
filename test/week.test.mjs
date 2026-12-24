@@ -68,7 +68,7 @@ test('the date and its signs have a place of their own, and a moved scene still 
   assert.doesNotMatch(site, /(?:^|[},]) *\.big[ ,{]/m, 'a .big for the whole page had a margin that pushed the sign into the drawing');
   assert.doesNotMatch(shop, /\.pitch p \{/, 'the held card stands in .pitch, and its date is a p'); assert.doesNotMatch(shop, /\.idx::before/, 'one corner for a set\'s card wherever it stands, or Shop and the set\'s page show two pictures');
   for (const part of [/\.titles \.idx \{ display: flex/, /\.deal \.idx:has\(\.pips\) \{ display: flex/]) assert.match(events, part, 'signs beside the date, above the ground of a small scene');
-  for (const [css, re] of [[site, /\.tall \.art > \* \{ transform: translateX\((-?[\d.]+)px\) scale\(([\d.]+)\)/], [set, /transform: scale\(([\d.]+)\) translate\((-?[\d.]+)px/]]) { const [, a, b] = css.match(re).map(Number), [x, k] = b > 0 ? [344 * b + a, b] : [(344 + b) * a, a]; assert.ok(x >= 340 && k < 1.4, 'grounds end at 344, the card at 340: ' + x); }
+  const [, x, y, k] = set.match(/\.tall [^{]*\{ transform: translate\((-?[\d.]+)px, ([\d.]+)px\) scale\(([\d.]+)\)/).map(Number); assert.ok(340 * k + x >= 315 && 340 * k + y >= 451, 'rays are 340 square, the card shows them to 315 and 451 (RAYS)');
   assert.match(read('design/art/s-crown.svg'), /M-700 316H86V264H64V250H344V344H-700z/, 'the table runs out of the picture');
 });
 
@@ -122,6 +122,9 @@ test('what was sent: one count that adds up, a waitlist that promises no seat, a
 test('the day of the lesson shows the focus as a filled box, off the words beside it, and its press leaves "Get directions" whole', () => {
   const css = read('src/styles/site.css'); assert.match(css, /\.teach a \{ display: inline-block; position: relative; margin-top: \.25em; padding-bottom: \.1em; line-height: 1; \} :root \.teach a:focus-visible \{ outline: 1px solid var\(--text\); outline-offset: 0; box-shadow: none; background: var\(--text\); color: var\(--table\); text-decoration: none; \}/); assert.match(css, /\.first \{ margin-top: \.8rem;/);
   assert.doesNotMatch(css, /\.teach a \{[^}]*margin: 0 \.25rem/, 'one space, not two');
+});
+test('a card that comes up between others stays behind its right neighbour, or it hides that one\'s date and name: Other sets and Events', () => {
+  assert.match(read('src/styles/product.css'), /\.small-fan \.card:hover \{ --over: auto;/); assert.match(read('src/styles/events.css'), /\.deal \.card:hover \{ --over: auto;/);
 });
 test('nothing stands half beside: the words on Shop, the fan of a set, the sun on Singles, "Get directions" on Events', () => {
   assert.match(read('src/styles/shop.css'), /@container page \(max-width: 79\.99rem\) \{ \.picks \{ grid-column: 1 \/ -1;/); assert.match(read('src/styles/product.css'), /\.small-fan \{ --cw: 19cqi; padding: 2rem 0 max\(3rem, 3\.6cqi\); \}/);

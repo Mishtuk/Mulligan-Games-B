@@ -3,6 +3,7 @@
 import releases from '../data/releases.json' with { type: 'json' };
 import contents from '../data/product-contents.json' with { type: 'json' };
 import { fmtDate } from './releases.js';
+import { releaseArt } from '../../public/js/releases.js';
 
 // One page per confirmed release. "singles" is reserved for the singles search (D13) and is never emitted.
 export const productReleases = () => releases.filter((r) => /^Confirmed/.test(r.certainty) && r.id !== 'singles');
@@ -53,7 +54,7 @@ export const productsFor = (id) => (contents[id]?.products ?? []).filter((p) => 
 // The one box the picture of a set shows; with another one chosen the form on Shop leaves the picture out. The starter deck's words name it by its number.
 export const photoOf = (r) => productsFor(r.id).find((b) => [b.alt, b.name.split(':')[0] + ' box'].some((s) => r.product?.alt.includes(s)))?.id;
 
-// The two data blocks the scripts read: what a card or a picture of a set needs, and the names a hold is written with.
+// The two data blocks the scripts read: what a card or a picture of a set needs, and the names a hold is written with. art: the drawing that stands there without the photo.
 export const releasesData = productReleases().map(({ id, name, gameId, headline, line, releaseDate, prereleaseDate, image, product }) => ({ id, name, gameId, headline, line, releaseDate, prereleaseDate, image,
   product: product && { webp: product.webp, width: product.width, height: product.height } }));
-export const setsData = Object.fromEntries(productReleases().map((r) => [r.id, { name: shortSet(r), photo: photoOf(r), boxes: Object.fromEntries(productsFor(r.id).map((p) => [p.id, p.name.replace(/-(?=\d)/g, '‑')])) }]));
+export const setsData = Object.fromEntries(productReleases().map((r) => [r.id, { name: shortSet(r), photo: photoOf(r), art: r.product ? releaseArt({ ...r, product: null }) : undefined, boxes: Object.fromEntries(productsFor(r.id).map((p) => [p.id, p.name.replace(/-(?=\d)/g, '‑')])) }]));

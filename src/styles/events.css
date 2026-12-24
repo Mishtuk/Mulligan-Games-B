@@ -16,7 +16,7 @@
 .deal .card:first-child { grid-column: span 2; } .deal .card:not(:first-child) .art, .deal .txt, .deal .back > img { display: none; } .deal .card:first-child .art { width: min(55%, 13.5em); left: auto; right: 0; height: auto; } /* whole, beside the signs */
 .deal .idx { left: .9em; top: .9em; } .deal .idx h3 { font-size: 3.6em; } .deal .pips { display: flex; margin-top: .7em; gap: .4em; } .deal .pips svg { width: 2.7em; height: 2.7em; } .deal .other { color: var(--paper-dim); }
 .deck .tag { width: max-content; background: #8bc53f; /* as the slab that deals it; a closed day's is yellow: green says "Open now" */ } .deck .tag b { font-size: max(4em, 1rem); } .deal .tag { left: .5em; top: 1.2em; padding: .8em .5em .6em; } .deal .tag b { font-size: 2.5em; margin: 0; white-space: nowrap; } .deal .tag span { font-size: 2.3em; line-height: 1.2; } .deal .tag span:empty { display: none; }
-.jump { position: absolute; inset: 0; z-index: 2; border-radius: 1.75em; color: transparent; overflow: hidden; }
+.jump { position: absolute; inset: 0; z-index: 2; border-radius: 1.75em; color: transparent; overflow: hidden; } .deal .card:hover { --over: auto; /* behind the next one, or its edge cuts that one's words */ }
 .deal .shut:not(:first-child) .turn { transform: rotateY(180deg); } 
 .deal .closed { font: 400 max(2.6em, 1rem)/1 var(--display); }
 .deal .card:first-child .tag { width: max-content; max-width: calc(100% - 1.6em); }
