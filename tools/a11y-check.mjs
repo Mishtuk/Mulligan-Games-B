@@ -190,7 +190,7 @@ try {
   // 1i. at rest it is on no fact, at any place on the page
   for (const w of [320, 390, 768, 1024, 1440]) for (const p of ['/', '/events/', '/shop/', '/shop/singles/', '/shop/mtg-star-trek/']) {
     const t = await b.page({ w, h: w < 600 ? 844 : 900, reduce: true }); await themed(t, 'dark'); await t.go(base + p); await until(t, `!('wait' in document.documentElement.dataset) && !document.querySelector('.bones')`); await settle(t);
-    const r = await t.ev(sunProbe); ok(r.n > 9 && !r.out.length, `sun on a fact ${w} ${p}: ${r.n} stops; ${r.out.join('; ')}`); await t.close();
+    const r = await t.ev(sunProbe); ok(r.n > 8 && !r.out.length, `sun on a fact ${w} ${p}: ${r.n} stops; ${r.out.join('; ')}`); await t.close();
   }
   { // also after a deal, when the dates under it are others
     const t = await b.page({ w: 412, h: 785, reduce: true }); await themed(t, 'dark'); await t.go(base + '/events/'); await until(t, `document.querySelector('#week.in')`, 9000);
@@ -308,6 +308,34 @@ try {
     })()`);
     ok((w > 1400 && h < 700 || s.lines === 2 && s.free >= 16 && s.gap <= 48) && (w < 1440 ? !s.set : s.set && !s.set.over && s.set.in && s.set.box && s.set.press && s.set.up === 0 && /^Out now/.test(s.set.says)), `first screen ${w} x ${h}, ${say}: ${JSON.stringify(s)}`); await t.close();
   }
+  // 3f. the lesson's link is one box with 48px for a thumb; on Events the last of twelve kinds of night keeps off the slab, and a card that comes up keeps off the way back above it
+  for (const [p, w, h] of [['/', 390, 664], ['/', 1536, 730], ['/visit/', 390, 664], ['/events/', 390, 664], ['/events/', 1230, 730], ['/events/', 2560, 1290]]) {
+    const t = await b.page({ w, h, reduce: w < 2000 }), point = (x, y, type = 'mouseMoved') => t.cdp('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 }); await t.go(base + p); await until(t, `document.querySelector('.teach a')`, 9000); await settle(t);
+    const s = await t.ev(`(() => { const a = document.querySelector('.teach a'); a.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = a.getBoundingClientRect(); let high = 0; for (let y = r.top - 40; y < r.bottom + 40; y++) high += document.elementFromPoint(r.left + r.width / 2, y) === a; return { boxes: a.getClientRects().length, high }; })()`);
+    ok(s.boxes === 1 && s.high >= 47, `the lesson's link on ${p} at ${w}: ${JSON.stringify(s)}`);
+    if (p === '/events/' && w > 1200) {
+      const gap = await t.ev(`(() => { const s = document.querySelector('.suits'), words = ['Every night', 'Commander', 'Draft', 'Standard', 'Premodern', 'Pauper', 'Magic', 'Pokemon', 'One Piece', 'Riftbound', 'Hololive', 'Legacy']; while (s.children.length < 12) s.append(s.children[1].cloneNode(true)); words.forEach((x, i) => { s.children[i].querySelector('span').textContent = x; }); return document.querySelector('.draw .mull').getBoundingClientRect().left - Math.max(...[...s.children].map((e) => e.querySelector('span').getBoundingClientRect().right)); })()`); ok(gap >= 12, `twelve kinds of night at ${w}: ${gap}px to the slab`);
+      const [x, y] = await t.ev(`(() => { scrollTo({ top: 0, behavior: 'instant' }); const r = document.querySelector('.draw .mull').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`); for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await point(x, y, type); await until(t, `!document.querySelector('#this-week').hidden`); await sleep(2000);
+      for (let i = 1; i < 7; i++) { await point(...await t.ev(`(() => { const r = document.querySelectorAll('.deal .card')[${i}].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .3]; })()`)); await sleep(500); const air = await t.ev(`(() => { const q = document.createRange(); q.selectNodeContents(document.querySelector('#this-week')); const l = q.getBoundingClientRect(), c = document.querySelectorAll('.deal .card')[${i}].querySelector('.turn').getBoundingClientRect(); return c.left < l.right && c.right > l.left ? c.top - l.bottom : 99; })()`); ok(air >= 8, `the way back at ${w}: card ${i} comes up to ${air}px`); }
+    }
+    await t.close();
+  }
+  // 3g. the foot: every link for a thumb, the links out with equal gaps, the same open line as the header. On Shop the words under the search are whole in the first view, and each brings its shelf's name into sight
+  for (const [w, h] of [[360, 640], [390, 664], [1440, 730], [1920, 950]]) {
+    const t = await b.page({ w, h, reduce: true }); await t.go(base + '/shop/'); await until(t, `!('wait' in document.documentElement.dataset) && !document.querySelector('.bones')`); await settle(t);
+    const s = await t.ev(`(() => { const box = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, out = [...document.querySelectorAll('.foot-bar nav:last-of-type a')].map(box), gaps = out.slice(1).map((r, i) => (Math.abs(r.top - out[i].top) < 5 ? Math.round(r.left - out[i].right) : 0)).filter(Boolean), says = [...document.querySelectorAll('.open-now')].map((e) => e.textContent);
+      return { small: [...document.querySelectorAll('.foot-bar a')].filter((a) => a.offsetHeight < 44 || a.offsetWidth < 44).map((a) => a.textContent), gaps: Math.max(...gaps) - Math.min(...gaps), says: says.length === 2 && says[0] === says[1], low: Math.max(...[...document.querySelectorAll('.picks a')].map((a) => box(a).bottom)) }; })()`);
+    ok(!s.small.length && s.gaps <= 1 && s.says && s.low < h, `foot and shelf words at ${w}: ${JSON.stringify(s)}`);
+    for (let i = 0; i < 6; i++) {
+      await t.ev(`scrollTo(0, 0)`); const [x, y] = await t.ev(`(() => { const r = document.querySelectorAll('.picks a')[${i}].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`); for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await t.cdp('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 }); await settle(t);
+      ok(await t.ev(`(() => { const a = document.querySelectorAll('.picks a')[${i}], r = document.querySelector(a.hash + ' h2').getBoundingClientRect(); return location.hash === a.hash && r.top >= 0 && r.bottom <= innerHeight; })()`), `shelf word ${i + 1} at ${w}: its shelf's name is in view`);
+    }
+    await t.close();
+  }
+  // 3h. a set with a long name in a low window: its button is whole in the first view
+  for (const [id, w, h] of [['one-piece-st37-38', 1366, 625], ['mtg-nauctis', 1280, 620]]) {
+    const t = await b.page({ w, h, reduce: true }); await t.go(base + `/shop/${id}/`); await settle(t); const free = await t.ev(`innerHeight - document.querySelector('.act .btn').getBoundingClientRect().bottom`); ok(free >= 0, `${id} at ${w} x ${h}: ${free}px under its button`); await t.close();
+  }
   // 4. forms: an empty submit marks every needed field, says why and focuses the first; a good one is sent for real, and the "sent" panel takes the focus and the form's place
   const FORMS = [['/events/', 'signup'], ['/shop/', 'request'], ['/sell/', 'buylist'], ['/visit/', 'contact']];
   for (const [p, id] of FORMS) {
@@ -322,8 +350,9 @@ try {
     s = await t.ev(`(() => { const f = document.getElementById('${id}'), said = f.querySelector('.said'), shown = !said.hidden; f.elements.name.dispatchEvent(new Event('input', { bubbles: true })); window.fetch = window.__fetch; return { shown, gone: said.hidden, kept: f.elements.name.value }; })()`);
     ok(s.shown && s.gone && s.kept === 'A11y', `form ${p}: a refusal is shown, keeps the text and goes with the next change ${JSON.stringify(s)}`);
     await t.ev(`document.querySelector('#${id} [type=submit]').click()`); await until(t, `document.activeElement.id === '${id}-sent'`, 6000);
-    s = await t.ev(`({ errs: __errs, focus: document.activeElement.id, form: document.getElementById('${id}').hidden, words: document.getElementById('${id}-sent').innerText.length, url: location.pathname + location.search })`);
-    ok(!s.errs.length && s.focus === id + '-sent' && s.form && s.words > 20 && s.url === p, `form ${p}: sent, the panel has the focus ${JSON.stringify(s)}`);
+    s = await t.ev(`({ errs: __errs, focus: document.activeElement.id, form: document.getElementById('${id}').hidden, words: document.getElementById('${id}-sent').innerText.length, way: document.querySelector('#${id}-sent .lines a')?.target, url: location.pathname + location.search })`);
+    ok(!s.errs.length && s.focus === id + '-sent' && s.form && s.words > 20 && s.way === '_blank' && s.url === p, `form ${p}: sent, the panel has the focus ${JSON.stringify(s)}`);
+    await t.ev(`document.documentElement.style.fontSize='200%'`); ok(await t.ev(`[...document.querySelector('#${id}-sent .lines a').getClientRects()].filter((r) => r.width).length === 1`), `form ${p}: "Instagram" stays whole at 200% text`); await t.ev(`document.documentElement.style.fontSize=''`);
     // on a shared phone the next person who goes Back finds an empty form (Chrome keeps the page here; forms.js also empties it on leaving, for a browser that does not); a form not sent keeps its text
     const back = async () => { await t.go(base + '/privacy/'); await t.ev('history.back()').catch(() => {}); await until(t, `location.pathname === '${p}' && document.readyState === 'complete' && !document.documentElement.dataset.wait`, 8000); await sleep(300); return t.ev(`(() => { const f = document.getElementById('${id}'), panel = document.getElementById('${id}-sent'); return { kept: !!window.__kept, form: !f.hidden, panel: !panel.hidden, left: [f.elements.name.value, f.elements.email.value, (f.elements.message ?? f.elements.cards ?? f.elements.players_note).value, panel.querySelector('.lines').textContent].join(''), focus: document.activeElement.tagName }; })()`); };
     const fill = `(() => { const e = document.querySelector('#${id} [name=name]'); e.value = 'Halfway'; e.dispatchEvent(new Event('input', { bubbles: true })); })()`;

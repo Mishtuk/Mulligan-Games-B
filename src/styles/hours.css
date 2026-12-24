@@ -1,0 +1,8 @@
+/* The table with the hours, on Home and on Visit. */
+.hours { border-collapse: collapse; width: 100%; } .hours caption { text-align: left; font: 400 1.5rem/1 var(--display); padding: .3rem 0 .6rem; }
+.hours :is(th, td) { text-align: left; font-weight: 400; padding: .5rem 0; border-top: 1px solid var(--paper-rule); } .hours small { font: 600 1rem/1 var(--body); color: var(--paper-dim); white-space: nowrap; } .hours td { text-align: right; } .hours .off { color: var(--paper-dim); }
+.hours .today :is(th, td) { font: 400 1.6rem/1.1 var(--display); padding: .8rem 0; border-top: 2px solid var(--on-paper); color: var(--on-paper); }
+.hours a { color: var(--paper-link); }
+@container page (max-width: 19rem) { .hours, .hours :is(tbody, tr, th, td, caption) { display: block; } .hours :is(th, td, .today th, .today td) { text-align: left; border: 0; padding: 0; } .hours tr { border-top: 1px solid var(--paper-rule); padding: .5rem 0; } }
+@container page (min-width: 40rem) { .hours td { text-align: left; } } /* right behind the days: at the far edge a time lost its day */
+@container page (min-width: 60rem) { .hours { font-size: 1.25rem; } .hours .today :is(th, td) { font-size: 2.1rem; } }

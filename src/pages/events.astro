@@ -34,7 +34,7 @@ const WORDS = ['One date', 'Two dates', 'Three dates', 'Four dates', 'Five dates
   <section class="sheet week-sheet" aria-labelledby="week-h"><div class="paper">
     <Week>
       <div slot="none" class="none" id="no-night" role="status" hidden><b></b><p></p><button class="btn dark" type="button" id="that-week" hidden>Show that week</button> <button class="btn" type="button" id="every-night">Show every night</button></div>
-      No fee listed? Ask at the counter. EDH and Commander are the same game. FNM is Friday Night Magic.
+      No fee listed? Ask at the counter or <a href="/visit/#write">write to us</a>. EDH and Commander are the same game. FNM is Friday Night Magic.
     </Week>
   </div></section>
 
@@ -48,7 +48,7 @@ const WORDS = ['One date', 'Two dates', 'Three dates', 'Four dates', 'Five dates
         <div class="field pick-one"><label for="f-event_id">Which night</label><p class="getting">Getting your night</p><select id="f-event_id" name="event_id" aria-describedby="f-event_id-help" data-empty="Pick a night from the list." data-bad="Pick a night from the list."><option value="">Pick a night</option></select><small id="f-event_id-help" hidden></small></div>
         <fieldset class="field tick people"><legend>How many seats?</legend>{[1, 2, 3, 4].map((x) => <label><input type="radio" name="people" value={x} checked={x === 1}><span>{x}</span></label>)}<small role="status"></small></fieldset>
         <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" aria-describedby="f-name-help" type="text" maxlength="80" autocomplete="name" data-empty="Type your name." data-bad="Up to 80 letters."><small id="f-name-help" hidden></small></div>
-        <div class="field"><label for="f-email">Your email</label><input id="f-email" name="email" aria-describedby="f-email-help" type="email" maxlength="120" autocomplete="email" spellcheck="false" data-empty="Type your email." data-bad="Check the email. It should look like sam@example.com."><small id="f-email-help">So the store can reach you. The website sends no email.</small></div>
+        <div class="field"><label for="f-email">Your email</label><input id="f-email" name="email" aria-describedby="f-email-help" type="email" maxlength="120" autocomplete="email" spellcheck="false" data-empty="Type your email." data-bad="Check the email. It should look like sam@example.com."><small id="f-email-help">The store can reach you here about your seat, but no automatic receipt comes.</small></div>
         <div class="field"><label for="f-players_note">Anything we should know? <span>(optional)</span></label><textarea id="f-players_note" name="players_note" aria-describedby="f-players_note-help" maxlength="200" rows="3" data-bad="Up to 200 letters."></textarea><small id="f-players_note-help">First time here? Say so.</small></div>
         <FormEnd button="Hold my seat" />
       </div>

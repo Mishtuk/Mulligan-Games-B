@@ -16,5 +16,5 @@ function draw(rows, days) {
 }
 draw(builtIn(read('events-data'), tz, at), []);
 fresh.then(({ ok, data }) => { if (ok) draw(data.events, data.days); });
-startForm($('#contact'), { done: ({ data }) => ['We have your message', 'It is on the store’s list, with ' + data.get('email') + '.', 'In a hurry? Ask at the counter when we are open.'] });
+startForm($('#contact'), { done: ({ data }) => ['We have your message', 'It is on the store’s list, with ' + data.get('email') + '.', 'Nobody has read it yet.', 'Heard nothing? Message us on Instagram, or ask at the counter when we are open.'] });
 delete document.documentElement.dataset.wait; // last line: everything above worked, see theme-init.js

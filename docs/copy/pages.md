@@ -64,9 +64,9 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | Heading of the form, a set chosen | `js/shop.js` |  for me | Ask us to hold ‹Star Trek› | 96 in 5 lines. Longest: 59 | Longest: Delta Reign’s Build & Battle Box, 60 letters. The name stands in a smaller second line |
 | Button of the form, a set chosen | `shop/index.html` | Send my list | Ask us to hold it | 32 in 1 line. Longest: 17 | The button says what is sent |
 | Set link not known | `shop/index.html` | We could not tell which one you wanted held. | no change | not measured | Good |
-| Sent, heading | `js/shop.js` | We have your list | Not held yet | 34 in 2 lines. Longest: 12 | Ruling in the order |
-| Sent, first line | `js/shop.js` | We write to you at  | The store has your request for ‹Star Trek›. | 153 in 4 lines. Longest: 76 | The website does this much by itself |
-| Sent, lines 2 and 3 | `js/shop.js` | Want to know today? Ask at the counter. | It is yours once somebody at the store says so. / Message us on Instagram before you make a trip, or ask at the counter. | 85 in 3 lines at 320, each. Longest: 70 | What happens next. Asking at the counter is the trip itself, so Instagram comes first (D32). Two lines, so both fit at 320 |
+| Sent, heading | `js/shop.js` | We have your list | We have your request | 34 in 2 lines. Longest: 20 | R12: after every form the panel says, in this order, that the store has it, what it is not yet, and what to do when you hear nothing. "Not held yet" opens the second line |
+| Sent, first line | `js/shop.js` | We write to you at  | ‹Star Trek and 2 cards›, with ‹sam@example.com›. | 153 in 4 lines | R12. The website does this much by itself, and a typing mistake in the address shows |
+| Sent, lines 2 and 3 | `js/shop.js` | Want to know today? Ask at the counter. | Not held yet: it is yours once somebody at the store says so. / Heard nothing? Message us on Instagram before you make a trip, or ask at the counter. | 85 in 3 lines at 320, each. Longest: 85 | What happens next. Asking at the counter is the trip itself, so Instagram comes first (D32). Two lines, so both fit at 320 |
 | Sent, button | `shop/index.html` | Write another list | Ask for another | 35 in 1 line. Longest: 15 | Only after a hold; after a list it stays |
 | Date on a shelf, not out | `js/shop.js` | , prerelease from ‹Jan 22› | Out ‹Jan 29› | 44 in 2 lines. Longest: 10 | 15a: the prerelease date stands only on the set page, beside the question about it. "In store" promised a box on the shelf |
 | Card of a set, not out | `js/cards.js` | In store  | Out ‹Jan 29›. ‹line› | 100 in 3 lines. Longest: 53 | Same. "Out now" stays |
@@ -77,10 +77,10 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 
 | Slot | File | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
-| Help under Your email, seat form | `events/index.html` | We use it if the night changes. | So the store can reach you. The website sends no email. | 101 in 2 lines. Longest: 55 | One line on all four forms: why we ask, and what not to wait for |
-| The same, want list | `shop/index.html` | We write to you here if we have it. | So the store can reach you. The website sends no email. | 101 in 2 lines. Longest: 55 | Same |
-| The same, sell list | `sell/index.html` | We answer here about your list. | So the store can reach you. The website sends no email. | 101 in 2 lines. Longest: 55 | Same |
-| The same, message | `visit/index.html` | We answer here. | So the store can reach you. The website sends no email. | 101 in 2 lines. Longest: 55 | Same |
+| Help under Your email, seat form | `events/index.html` | We use it if the night changes. | The store can reach you here about your seat, but no automatic receipt comes. | 101 in 2 lines. Longest: 80 | One sentence on all four forms, only the word for the thing sent differs (R12): what the address is for, and what not to wait for |
+| The same, want list | `shop/index.html` | We write to you here if we have it. | The store can reach you here about your request, but no automatic receipt comes. | 101 in 2 lines. Longest: 80 | Same. "Request" fits a list and a set to hold |
+| The same, sell list | `sell/index.html` | We answer here about your list. | The store can reach you here about your list, but no automatic receipt comes. | 101 in 2 lines. Longest: 80 | Same |
+| The same, message | `visit/index.html` | We answer here. | The store can reach you here about your message, but no automatic receipt comes. | 101 in 2 lines. Longest: 80 | Same |
 | Refused by the server (403), heading | `js/forms.js` | (new) | That was not accepted | 74 in 2 lines. Longest: 21 | Order 09 wants its own words for 403 |
 | Refused by the server (403), text | `js/forms.js` | (new) | What you typed is still here. Copy it, reload the page and send it again, or ask at the counter. | 290 in 6 lines. Longest: 96 | Reloading empties the form, so it says to copy first |
 | By the button and in each sent panel, preview only | `(09)` | (new) | Demo: this stays in your browser. The store does not get it. | 104 in 2 lines. Longest: 60 | Ruling in the order. The banner uses the same words |
@@ -107,7 +107,7 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | Slot | File | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
 | Count of a week | `js/events.js` |  nights | ‹14› events / 1 event | 32 in 1 line. Longest: 9 | 14 nights do not fit in one week. Count only the events that are on, not the cancelled ones |
-| Note under the list | `events/index.html` | No fee listed? Ask at the counter. Commander is four players with 100-card decks. | No fee listed? Ask at the counter. EDH and Commander are the same game. FNM is Friday Night Magic. | 187 in 4 lines. Longest: 98 | 15a: the plain line in the list says how many players and cards. FNM stands in a name and nothing explained it |
+| Note under the list | `events/index.html` | No fee listed? Ask at the counter. Commander is four players with 100-card decks. | No fee listed? Ask at the counter or write to us. EDH and Commander are the same game. FNM is Friday Night Magic. | 187 in 4 lines. Longest: 113 | 15a: the plain line in the list says how many players and cards. FNM stands in a name and nothing explained it. R12: "write to us" is a link to the form on Visit, so a parent need not drive here to ask |
 | Championships, first line | `js/events.js` |  at our own tables. Register ahead on TopDeck. | ‹Six› dates at our own tables. cEDH is Commander, played to win. Register ahead on TopDeck. | 170 in 4 lines. Longest: 89 | Says what cEDH is. Count only the dates that are still on |
 | Note under the name of an event (09) | `(09)` | (new) | ‹the store’s own note, as typed› | not measured. Up to 500 letters, so it wraps | D32: in full, also when the event is cancelled; only on Events, not on Home or the cards. No label of ours before it |
 
@@ -123,13 +123,13 @@ All rows of this form are here; the email help is under "Shared: forms". Every l
 | Help under Anything we should know? | `events/index.html` | First time here, or coming with friends. | First time here? Say so. | 78 in 2 lines (as on Sell). Longest: 24 | Friends are counted above now |
 | Refused, one text for every cause | `events/index.html` | We could not hold that seat. The night may have changed, or that email may be on its list already. What you typed is still here. | We could not hold that seat. The night may have changed. What you typed is still here: try once more, or ask at the counter. | not measured. Longest: 124 | Adds what to do. An email that is on the list already is taken like any other (order 14) |
 | Sent, heading | `js/events.js` | Your seat is held / Your seats are held | Your seat is held / Your ‹3› seats are held | 27 in 2 lines. Longest: 21 | The website does hold them: the count goes down at once |
-| Sent, line 1 | `js/events.js` | 2 seats: Draft, Saturday, Dec 26 at 6pm. | no change | 85 in 3 lines. Longest today: 53 | Good |
-| Sent, line 2 | `js/events.js` |  at the counter.  | ‹$20› at the counter. Give your name when you come in. / ‹$20› each, at the counter. Give your name when you come in. / no fee: Give your name when you come in. | 85 in 3 lines. Longest: 58 | Two seats at $20 are not $20 |
-| Sent, line 3 | `js/events.js` | (new) | No email follows, so note the date. | 85 in 3 lines. Longest: 35 | Stops people waiting for one |
+| Sent, line 1 | `js/events.js` | 2 seats: Draft, Saturday, Dec 26 at 6pm. | ‹2 seats› on the store’s list: ‹Draft›, ‹Saturday, Dec 26 at 6pm›. | 85 in 3 lines. Longest today: 73 | R12: the store has it. No email here: the page has no bytes left (D36) |
+| Sent, line 2 | `js/events.js` |  at the counter.  | Not paid yet: ‹$20› at the counter. Give your name when you come in. / Not paid yet: ‹$20› each, at the counter. Give your name when you come in. / no fee: Give your name when you come in. | 85 in 3 lines. Longest: 72 | Two seats at $20 are not $20. R12: what it is not yet |
+| Sent, line 3 | `js/events.js` | (new) | Heard nothing? Still held. Check our Instagram before you travel. | 85 in 3 lines. Longest: 65 | R12: what to do when you hear nothing |
 | Waitlist, heading | `js/events.js` | You are on the waitlist | no change | 27 in 2 lines. Longest: 23 | Good |
-| Waitlist, line 1 | `js/events.js` | 3 seats: Draft, Saturday, Dec 26 at 6pm. | no change | 85 in 3 lines. Longest today: 53 | Good |
-| Waitlist, line 2 | `js/events.js` |  we write to you, in the order people signed up. | The store moves people up by hand. No email goes out. | 85 in 3 lines. Longest: 53 | D32: no promise to write, for one seat or for three |
-| Waitlist, line 3 | `js/events.js` | (new) | Message us on Instagram before you come, or ask at the counter. | 85 in 3 lines. Longest: 63 | D32. "Look here again" would mislead: the page shows a full night, never your own place in line |
+| Waitlist, line 1 | `js/events.js` | 3 seats: Draft, Saturday, Dec 26 at 6pm. | ‹3 seats› asked for: ‹Draft›, ‹Saturday, Dec 26 at 6pm›. | 85 in 3 lines. Longest today: 73 | "On the store’s list" stood right above "No seat yet" and read as a seat |
+| Waitlist, line 2 | `js/events.js` |  we write to you, in the order people signed up. | No seat yet: the store moves people up by hand. | 85 in 3 lines. Longest: 47 | D32: no promise to write, for one seat or for three. R12: what it is not yet |
+| Waitlist, line 3 | `js/events.js` | (new) | Heard nothing? Message us on Instagram before you come, or ask at the counter. | 85 in 3 lines. Longest: 78 | D32. "Look here again" would mislead: the page shows a full night, never your own place in line |
 | Sent, link | `events/index.html` | Plans changed? Write to us | no change | 29 in 1 line. Longest: 26 | Good, for a seat and for the waitlist |
 | Sent, button | `events/index.html` | Hold another seat | Hold a seat on another night | 29 in 1 line. Longest: 28 | One form is for one night. The same email may sign up twice (D40), so this is a help, not a rule |
 
@@ -143,7 +143,7 @@ All rows of this form are here; the email help is under "Shared: forms". Every l
 | Nothing typed in, text | `js/shop.js` | Nothing is written up here yet. Come and look, or send us your list below and we will check. | Nothing is written up here yet. Come and look, or write down below what you are after. | 173 in 4 lines. Longest: 86 | No promise to check |
 | Want list, first lines | `shop/index.html` | A set, a box or one card. We look for it and write back if we have it. Nothing is paid online. | A set, a box or one card. Write it down and it is on the store’s own list. Nothing is paid online. | 199 in 4 lines. Longest: 98 | What the website does by itself. With a set chosen only the last sentence shows |
 | Want list sent, first line | `js/shop.js` |  lines. We write to you at  | ‹2 lines›, with ‹sam@example.com›. | 71 in 4 lines. Longest: 56 | Shows a typing mistake in the address. One line: "1 line, with ..." |
-| Want list sent, second line | `js/shop.js` | Want to know today? Ask at the counter. | Nobody has checked the shelf yet. Want to know today? Ask at the counter. | 147 in 4 lines. Longest: 73 | Says where things stand |
+| Want list sent, second line | `js/shop.js` | Want to know today? Ask at the counter. | Nobody has checked the shelf yet. / Heard nothing? Message us on Instagram before you make a trip, or ask at the counter. | 147 in 4 lines. Longest: 85 | Says where things stand, and what to do when you hear nothing (R12) |
 | Picture credits | `shop/index.html` | Product pictures: Wizards of the Coast. Star Trek is a trademark of CBS Studios / Paramount.; The Pokemon Company International; Riot Games; COVER Corp. / Bushiroad; Bandai / ONE PIECE CARD GAME. | Product pictures: Wizards of the Coast, The Pokemon Company International, Riot Games, COVER Corp. / Bushiroad, Bandai / ONE PIECE CARD GAME. Star Trek is a trademark of CBS Studios / Paramount. | not measured | ".;" in the middle. Same owners, same words |
 | Singles, description | `shop/singles/index.html` | or tell us which card you want and we look for it. | Search singles listed at Mulligan Games in Warminster, or put the card you are after on your want list. | 155 for a description. This: 103 | No promise to look |
 | Singles, no match | `js/singles.js` | It may be here and not typed in yet. Ask at the counter, or have us look for it. | It may be here and not typed in yet. Ask at the counter, or put it on your want list. | 194 in 4 lines. Longest: 85 | Same, and it names the button |
@@ -169,7 +169,7 @@ All rows of this form are here; the email help is under "Shared: forms". Every l
 | Commander | `visit/index.html` | There is a Commander table every day we are open. | Look for the crown on this week’s cards. EDH is the same game. | 114 in 4 lines. Longest: 62 | False the day one night is cancelled. The crown is on the Events cards at every width |
 | Never played, scripts off | `visit/index.html` | Magic Academy teaches Magic on Sundays at 4. | Say so at the counter. Everybody started somewhere. | 109 in 4 lines. Longest: 68 | With scripts on: the "Who teaches" line |
 | Help under Your message | `visit/index.html` | (empty) | Giving up a seat? Say which night. | 104 in 2 lines. Longest: 34 | The seat panel sends people here |
-| Sent, first line | `js/visit.js` | We answer you at  | It is on the store’s list, with ‹sam@example.com›. | 105 in 4 lines. Longest: 73 | Heading "We have your message" stays, and so does "In a hurry? ..." |
+| Sent, first line | `js/visit.js` | We answer you at  | It is on the store’s list, with ‹sam@example.com›. | 105 in 4 lines. Longest: 73 | Heading "We have your message" stays. R12, lines 2 and 3: Nobody has read it yet. / Heard nothing? Message us on Instagram, or ask at the counter when we are open. |
 
 ## The other new slots (order 05d)
 
@@ -181,8 +181,8 @@ All rows of this form are here; the email help is under "Shared: forms". Every l
 | Sell, too much | `sell/index.html` | Up to 50 lines, with 100 letters on a line. | no change | 78 in 2 lines. Longest: 43 | Good |
 | Sell, wear guide, heading | `sell/index.html` | How worn is it? | no change | 16 in 1 line, 24 on a phone. Longest: 15 | Good |
 | Sell, wear guide, first sentence | `sell/index.html` | Add the wear if you know it. We check every card with you anyway. | Add the wear if you know it. We look at the cards with you anyway. | 104 in 3 lines. Longest: 66 | "Every card" is a lot of cards in a closet |
-| Sell sent, line 1 | `js/sell.js` | , for  | ‹50 lines›. You would rather have ‹store credit›. / 1 line. You would rather have ‹cash›. | 85 in 3 lines. Longest: 45 | D32: the seller’s wish, not what the store pays |
-| Sell sent, lines 2 and 3 | `js/sell.js` | Bring them in when we are open and we go through them together. If we have a question first, we write to you at  | Bring them in when we are open and we go through them together. / Nothing is sold until you say so. | 85 in 3 lines, each. Longest: 63 | Drops the promise to write |
+| Sell sent, line 1 | `js/sell.js` | , for  | ‹50 lines›, with ‹sam@example.com›. You would rather have ‹store credit›. / 1 line, with ... | 85 in 3 lines. Longest: 67 | D32: the seller’s wish, not what the store pays |
+| Sell sent, lines 2 and 3 | `js/sell.js` | Bring them in when we are open and we go through them together. If we have a question first, we write to you at  | Nothing is sold until you say so. / Heard nothing? Message us on Instagram, or bring the cards in when we are open and we go through them together. | 85 in 3 lines, 4 at 320. Longest: 110 | Drops the promise to write. R12: what it is not yet, then what to do when you hear nothing |
 | Holiday line, Home, Events and Visit | `index.html` | Hours from Dec 24 to Jan 1 are not confirmed. Check our Instagram before you travel. | no change | 117 in 3 lines. Longest: 84 | From `src/data/store.json` |
 | Closed date, title on the card and in the hero | `js/nights.js` | Closed / Closed today | no change | 34 in 2 lines. Longest: 12 | Good: the card already shows the day. "Mondays we rest" stays for the usual closed days |
 | Visit, card on a closed date | `js/visit.js` | Closed today. | no change | 42 in 2 lines. Longest: 13 | Good. "We rest today" stays on Mondays and Tuesdays |
@@ -300,10 +300,10 @@ The head and the button go by the lines in the box that start with "Hold one: ".
 | Head, several | `shop.js` | (new) | Ask us to hold these ‹3› cards | 96 in 5 lines. Longest: 28 |  |
 | Head, other lines in the box, or a name from a search | `shop.js` | Tell us what you are after | no change | 96 in 5 lines. Longest: 26 | Button: Send my list, no change |
 | Button of the form, one / several | `shop.js` | Ask us to hold it | Ask us to hold it / Ask us to hold them | 32 in 1 line. Longest: 19 | Under the two heads above |
-| Sent, heading, one line or more asks to hold | `shop.js` | Not held yet | no change | 34 in 2 lines. Longest: 12 | D37 |
-| Sent, first line | `shop.js` | The store has your request for ‹Star Trek›. | The store has your request for ‹1 card›. / ‹3 cards›. / ‹Star Trek› and ‹2 cards›. | 153 in 4 lines. Longest: 90 | Cards are counted, sets are named |
-| Sent, second line | `shop.js` | It is yours once somebody at the store says so. | no change for one / They are yours once somebody at the store says so. | 85 in 3 lines at 320. Longest: 50 |  |
-| Sent, a line more, only when other lines were on the list | `shop.js` | (new) | 1 more line is on your want list. / ‹2› more lines are on your want list. | 85 in 3 lines at 320. Longest: 35 | What the visitor wrote. Stands before the Instagram line, which does not change |
+| Sent, heading, one line or more asks to hold | `shop.js` | Not held yet | We have your request | 34 in 2 lines. Longest: 20 | R12, see "Shared: holding" |
+| Sent, first line | `shop.js` | The store has your request for ‹Star Trek›. | ‹1 card›, with ‹sam@example.com›. / ‹3 cards›, with ... / ‹Star Trek› and ‹2 cards›, with ... | 153 in 4 lines | Cards are counted, sets are named |
+| Sent, after that | `shop.js` | It is yours once somebody at the store says so. | Not held yet: it is yours once somebody at the store says so. / Not held yet: they are yours once somebody at the store says so. | 85 in 3 lines at 320. Longest: 64 |  |
+| Sent, a line more, only when other lines were on the list | `shop.js` | (new) | 1 more line is on your want list. / ‹2› more lines are on your want list. | 85 in 3 lines at 320. Longest: 35 | What the visitor wrote. Stands before "Not held yet" |
 
 ### Lane A: set pages
 
@@ -411,8 +411,8 @@ These lines win over every older row for the same place. "Room" and "New" as in 
 | Before sending | seat form, under How many seats? | (new) | You took 1 seat for this night. This takes ‹1› more. / You took ‹2› seats for this night. This takes ‹3› more. | 74 in 2 lines. Longest: 51 | Only when this tab took a seat for the night that is picked. The number follows the choice |
 | The same, the choice does not fit | the same | (new) | You took ‹2› seats for this night. | 74 in 2 lines. Longest: 34 | First sentence alone, then the waitlist sentence that is there now |
 | Sent, heading | `events.js` | Your seat is held / Your ‹3› seats are held | no change | 27 in 2 lines. Longest: 21 | It is about the seats just sent |
-| Sent, a line after line 1 | `events.js` | (new) | You took ‹3› seats for this night in all. | 85 in 3 lines at 320. Longest: 39 | Past tense: the store may have removed one since. Not after a waitlist answer: a place there is not a seat |
-| Sent, calendar button (4f) | `events.js` | (new) | Add to calendar | 29 in 1 line. Longest: 15 | With its icon. Read aloud as in the rows, with the night. Not on the waitlist. The line "No email follows, so note the date." stays |
+| Sent, a line after line 1 | `events.js` | (new) | That makes ‹4› seats for this night. | 85 in 3 lines at 320. Longest: 35 | Line 1 counts the seats just sent, this one adds them up. "You took 4 seats" right under "3 seats" read as a contradiction. Not after a waitlist answer: a place there is not a seat |
+| Sent, calendar button (4f) | `events.js` | (new) | Add to calendar | 29 in 1 line. Longest: 15 | With its icon. Read aloud as in the rows, with the night. Not on the waitlist |
 | Privacy, new part before Sun and moon: **Seats you took** | `privacy/index.astro` | (new) | This tab remembers which nights you took seats for, and how many, until you close it. No name and no email, and it is not sent to us. | Running text. 133 | Names what the tab stores and nothing else |
 
 ### Diva Fever (5f)
@@ -498,14 +498,14 @@ Use a row only when the owner has said yes to that form. Add a time only if the 
 
 | Slot | Now (above) | Second version |
 |---|---|---|
-| Your email, seat | So the store can reach you. The website sends no email. | We write to you here if the night changes. |
+| Your email, seat | The store can reach you here about your seat, but no automatic receipt comes. | We write to you here if the night changes. |
 | Your email, want list | the same | We write to you here if we have it. |
 | Your email, sell | the same | We write to you here if we have a question. |
 | Your email, message | the same | We answer here. |
-| Seat sent, third line | No email follows, so note the date. | We write to ‹sam@example.com› if the night changes. |
-| Waitlist sent, lines 2 and 3 | The store moves people up by hand. No email goes out. / Message us on Instagram before you come, or ask at the counter. | If a seat opens we write to ‹sam@example.com›, in the order people signed up. / If ‹3› seats open we write to ‹sam@example.com›, in the order people signed up. (no line 3) |
-| Hold sent, lines 2 and 3 | It is yours once somebody at the store says so. / Message us on Instagram before you make a trip, or ask at the counter. | We write to ‹sam@example.com› when it is put aside. (no line 3) |
-| Want list sent, second line | Nobody has checked the shelf yet. Want to know today? Ask at the counter. | We write to you if we have it. Want to know today? Ask at the counter. |
+| Seat sent, third line | Heard nothing? Still held. Check our Instagram before you travel. | We write to ‹sam@example.com› if the night changes. |
+| Waitlist sent, lines 2 and 3 | No seat yet: the store moves people up by hand. / Heard nothing? Message us on Instagram before you come, or ask at the counter. | If a seat opens we write to ‹sam@example.com›, in the order people signed up. / If ‹3› seats open we write to ‹sam@example.com›, in the order people signed up. (no line 3) |
+| Hold sent, lines 2 and 3 | Not held yet: it is yours once somebody at the store says so. / Heard nothing? Message us on Instagram before you make a trip, or ask at the counter. | We write to ‹sam@example.com› when it is put aside. (no line 3) |
+| Want list sent, lines 2 and 3 | Nobody has checked the shelf yet. / Heard nothing? Message us on Instagram before you make a trip, or ask at the counter. | We write to you if we have it. Want to know today? Ask at the counter. |
 | Sell sent, one more line | (nothing) | If we have a question first, we write to ‹sam@example.com›. |
 | Message sent, first line | It is on the store’s list, with ‹sam@example.com›. | We answer at ‹sam@example.com›. |
 | Privacy, the reasons | ... the store can reach you. | seat: and we can write if the night changes. want list: and we can write if we have it. message: we can answer. |

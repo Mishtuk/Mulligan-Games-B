@@ -127,7 +127,7 @@ test('the page of a set: date and button come first, on phones before the card, 
 
 test('ST-38 is not cut at its hyphen in the words of a set, and in a low window the button moves up', { skip }, () => {
   for (const id of ids) { const line = read(`shop/${id}/index.html`).match(/<p class="line">([^<]*)</)[1]; assert.doesNotMatch(line, /[A-Z]{2}-\d/, id); }
-  assert.match(fs.readFileSync(path.join(root, 'src/styles/product.css'), 'utf8'), /@media \(max-height: 42rem\) \{ \.one \.title \{ padding: \.4rem 0; \}/);
+  assert.match(fs.readFileSync(path.join(root, 'src/styles/product.css'), 'utf8'), /@media \(max-height: 42rem\) \{ \.one \.title \{ padding: \.4rem 0; \} \.one \.title\.long \{ font-size: 7\.6cqi; \}.* \.boxed\.alone \.title\.long \{ font-size: 6\.1cqi; \}/, 'a long title gives back what its open lines take');
 });
 
 test('the one box a photo shows is known, so another one is not asked for under it', () => {
@@ -154,7 +154,7 @@ test('the form for a set: hold.js right above it, one line opens the list and th
   const h = html('shop/index.html'), js = fs.readFileSync(path.join(root, 'public/js/shop.js'), 'utf8'), css = fs.readFileSync(path.join(root, 'src/styles/shop.css'), 'utf8');
   const at = ['id="want-h"', 'id="sets-data"', 'src="/js/hold.js"', 'id="request"', 'id="f-which"', '<p class="add"><button class="all" type="button">Add something else</button></p>', 'id="f-cards"', 'id="f-game"', 'id="f-name"'].map((s) => h.indexOf(s)); assert.ok(at.every((n, i) => n > (at[i - 1] ?? 0)), String(at));
   assert.match(css, /#which, \.add \{ display: none; \}/); assert.match(css, /\.short :is\(\.ruled, \.ruled \+ \.field\) \{ display: none; \}/); assert.match(js, /classList\.toggle\('short', lines\.value\.trim\(\) === s\.line\)/, 'only while our line is the only one'); assert.match(js, /\$\('\.add button'\)\.addEventListener\('click', \(\) => \{ page\.classList\.remove\('short'\); lines\.focus\(\)/);
-  assert.match(js, /requestAnimationFrame\(\(\) => scrollTo\(\{ top: scrollY \+ a\.getBoundingClientRect\(\)\.top - state\.y, behavior: 'instant' \}\)\)/);
+  assert.match(js, /requestAnimationFrame\(\(\) => \{ a\.focus\(\{ preventScroll: true \}\); scrollTo\(\{ top: scrollY \+ a\.getBoundingClientRect\(\)\.top - state\.y, behavior: 'instant' \}\); \}\)/, 'after the browser went to the #word in the address: it takes the focus away');
   assert.match(css, /\.js\.asks \{ scrollbar-gutter: stable; \} \.js\.asks \.foot-bar \{ visibility: hidden; \}/, 'nothing jumps when the shelves come in');
   assert.match(js, /WORDS = \[head\.dataset\.was \?\? head\.textContent/, '"Ask for another" brings the first heading back');
 });
@@ -162,14 +162,20 @@ test('the form for a set: hold.js right above it, one line opens the list and th
 // The part of shop.js that asks for a set, run on a page of nothing but what it touches, with a history of its own. again: the page is read again where it stands.
 function shop(at = '/shop/', entries = [{ url: 'https://x' + at, state: null }], i = 0) {
   const js = fs.readFileSync(path.join(root, 'public/js/shop.js'), 'utf8'), code = js.match(/function add\(text\).*/)[0] + '\n' + js.slice(js.indexOf("const form = $('#request')"), js.indexOf('drawStock(); fresh')) + "\nif (url.has('hold')) hold(url.get('hold'), url.get('box'));";
-  const node = () => ({ value: '', hidden: false, dataset: {}, options: [{}], on: {}, addEventListener(t, f) { (this.on[t] ??= []).push(f); }, dispatchEvent(e) { for (const f of this.on[e.type] ?? []) f(e); }, replaceChildren() {}, setSelectionRange() {}, focus() {}, setAttribute() {} });
+  const node = () => ({ value: '', hidden: false, dataset: {}, options: [{}], on: {}, addEventListener(t, f) { (this.on[t] ??= []).push(f); }, dispatchEvent(e) { for (const f of this.on[e.type] ?? []) f(e); }, replaceChildren(...kids) { this.kids = kids; }, setSelectionRange() {}, focus() {}, setAttribute() {} });
   const nodes = {}, $ = (s) => (s.startsWith('.shelves') ? null : (nodes[s] ??= node())), cls = new Set(), page = { classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c), toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)) } }, listen = {}, doc = {}, location = { get href() { return entries[i].url; }, get search() { return new URL(entries[i].url).search; } };
-  const history = { get state() { return entries[i].state; }, replaceState(s) { entries[i].state = s; }, pushState(s, _, u) { entries.splice(++i, 99, { url: u, state: s }); } }, link = (id) => ({ href: 'https://x' + holdHref(id), focus() {}, getBoundingClientRect: () => ({ top: 300 }) }), sent = {};
-  vm.runInNewContext(code, { $, $$: () => ids.map(link), page, inUse: () => false, land() {}, el: node, HOLD: 'Hold one: ', GAMES, rows: releases, sets: setsData, releaseArt() {}, startForm(f, o) { sent.reset = o.reset; }, url: new URLSearchParams(location.search), location, history, CSS: { escape: String }, URL, URLSearchParams, Event: class { constructor(type) { this.type = type; } }, document: { addEventListener(t, f) { doc[t] = f; } }, addEventListener(t, f) { listen[t] = f; }, requestAnimationFrame() {}, scrollY: 0, scrollTo() {}, aim: null });
+  const history = { get state() { return entries[i].state; }, replaceState(s) { entries[i].state = s; }, pushState(s, _, u) { entries.splice(++i, 99, { url: u, state: s }); } }, link = (id) => ({ href: 'https://x' + holdHref(id), focus() {}, getBoundingClientRect: () => ({ top: 300 }) }), sent = {}, moves = [], frames = [];
+  const world = { $, $$: () => ids.map(link), page, inUse: () => false, land() { world.aim = (how) => moves.push('form ' + how); }, el: (tag, cls, textContent) => ({ ...node(), textContent }), HOLD: 'Hold one: ', GAMES, rows: releases, sets: setsData, releaseArt() {}, startForm(f, o) { sent.reset = o.reset; }, url: new URLSearchParams(location.search), location, history, CSS: { escape: String }, URL, URLSearchParams, Event: class { constructor(type) { this.type = type; } }, document: { addEventListener(t, f) { doc[t] = f; } }, addEventListener(t, f) { listen[t] = f; }, requestAnimationFrame(f) { frames.push(f); }, scrollY: 0, scrollTo() { moves.push('shelf'); }, scrollBy() { moves.push('aside'); }, aim: null };
+  vm.runInNewContext(code, world);
   const [lines, game, which] = ['#f-cards', '#f-game', '#f-which'].map($);
-  return { lines, game, press(id) { const a = link(id); doc.click({ target: { closest: () => a }, preventDefault() {} }); }, go(n) { i += n; listen.popstate({ state: entries[i].state }); }, pick(b) { which.value = b; which.dispatchEvent({ type: 'change' }); }, send() { $('#request').hidden = true; $('#request-sent').hidden = false; }, another() { $('#request').hidden = false; $('#request-sent').hidden = true; lines.value = game.value = ''; sent.reset(); },
+  return { lines, game, get name() { return $('#want-h').kids?.at(-1).textContent; }, press(id) { const a = link(id); doc.click({ target: { closest: () => a }, preventDefault() {} }); }, go(n) { i += n; listen.popstate({ state: entries[i].state }); }, pick(b) { which.value = b; which.dispatchEvent({ type: 'change' }); }, send() { $('#request').hidden = true; $('#request-sent').hidden = false; }, another() { $('#request').hidden = false; $('#request-sent').hidden = true; lines.value = game.value = ''; sent.reset(); },
+    frame() { moves.length = 0; for (const f of frames.splice(0)) f(); return moves.join(', '); },
     again: () => shop(at, entries, i), get now() { return [lines.value.replaceAll('Hold one: ', ''), game.value, [...cls].sort().join(' '), which.value].join(' | '); } };
 }
+test('the heading names the set just asked for, also one that stood in the list before', () => {
+  const s = shop(); s.press('mtg-star-trek'); assert.equal(s.name, 'Star Trek'); s.pick('trk-scene-box'); s.press('pokemon-delta-reign'); assert.match(s.name, /Delta Reign/);
+  s.press('mtg-star-trek'); assert.equal(s.name, 'Star Trek Scene Box'); s.press('one-piece-eb06'); s.go(-1); assert.equal(s.name, 'Star Trek Scene Box', 'and after Back');
+});
 const TREK = 'Magic, Star Trek, not sure which one', BLUE = 'One Piece, Extra Booster EB-06: East Blue';
 test('Back after a second hold gives the first one back whole: its line, its question with the answer, its game, the short form', () => {
   const s = shop(); s.press('mtg-star-trek'); const first = s.now; assert.equal(first, TREK + ' | magic | short which | ');
@@ -183,10 +189,18 @@ test('Forward goes through every request, one by one or both at once, also when 
   s.go(-1); s.go(-1); s.go(1); assert.equal(s.now, first); s.go(1); assert.equal(s.now, both); s.go(-2); assert.equal(s.now, ' |  |  | '); s.go(2); assert.equal(s.now, both);
   const r = s.again(); assert.equal(r.now, BLUE + ' | one-piece | short | '); r.go(-1); assert.equal(r.now, first); r.go(-1); assert.equal(r.now, ' |  |  | '); r.go(1); r.go(1); assert.equal(r.now, both);
 });
+test('Forward ends at the form, also when the browser glides back to the shelf where the next press was made', () => {
+  const s = shop(); for (const id of ['mtg-star-trek', 'pokemon-delta-reign', 'mtg-star-trek']) s.press(id); for (const n of [-1, -1, -1]) { s.go(n); assert.equal(s.frame(), 'shelf'); }
+  for (const n of [1, 1, 1]) { s.go(n); assert.equal(s.frame(), 'aside, form instant'); }
+});
 test('a line the visitor changed stays on Back, and Forward does not ask for the set a second time; what was sent is not sent again', () => {
   const s = shop(); s.press('mtg-star-trek'); s.lines.value += ' foil please'; s.go(-1); s.go(1); assert.equal(s.lines.value, 'Hold one: ' + TREK + ' foil please'); s.lines.value = ''; s.go(-1); s.go(1); assert.equal(s.lines.value, 'Hold one: ' + TREK, 'an empty list gets our line');
   const t = shop(); t.press('mtg-star-trek'); t.send(); t.press('one-piece-eb06'); assert.equal(t.now, BLUE + ' | one-piece | short | '); t.send(); t.go(-1); assert.equal(t.lines.value, 'Hold one: ' + BLUE, 'Back leaves alone what was sent');
   const u = shop(); u.press('mtg-star-trek'); u.press('one-piece-eb06'); u.another(); u.go(-1); assert.equal(u.lines.value, '');
+});
+test('the same set again is the same request, also after its question was answered; Forward brings the answer back', () => {
+  const s = shop(), one = 'Star Trek Bundle | magic | short which | trk-bundle'; s.press('mtg-star-trek'); s.pick('trk-bundle'); s.press('mtg-star-trek'); assert.equal(s.now, one); s.go(-1); assert.equal(s.now, one, 'the first press still asks for it');
+  const t = shop(), both = 'Star Trek Bundle\n' + BLUE + ' | other |  | '; t.press('mtg-star-trek'); t.pick('trk-bundle'); t.press('one-piece-eb06'); t.go(-2); assert.equal(t.now, ' |  |  | '); t.go(1); assert.equal(t.now, one); t.go(1); assert.equal(t.now, both); t.go(-2); t.go(2); assert.equal(t.now, both);
 });
 
 test('the ledge has the height of the smaller cards before they come, or the set\'s own card jumps', () => {

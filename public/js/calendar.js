@@ -1,6 +1,6 @@
 // One night as a calendar file, made in the page, because a night a manager adds is only in the live list. Times are the store's wall clock; no end
 // time, because the store has not given one.
-import { SUITS, suitOf, suitsOf } from './art.js';
+import { SUITS, suitOf } from './art.js';
 import { joins, money } from './nights.js';
 
 const TZID = 'America/New_York';
@@ -35,9 +35,4 @@ export function suitIds(rows) {
 export function twoOf(events, fits) {
   const rank = (e) => !fits(e) * 2 + (e.cancelled || !joins(e)), two = events.toSorted((a, b) => rank(a) - rank(b)).slice(0, 2);
   return events.filter((e) => two.includes(e)).sort((a, b) => !fits(a) - !fits(b));
-}
-// The signs of a day, six at most: the kind chosen, then the crown, which Visit tells people to look for. Neither is the one left out.
-export function signsOf(events, fits) {
-  const rank = (s) => !events.some((e) => suitOf(e) === s && fits(e)) * 2 + (s !== 'crown');
-  return suitsOf(events).sort((a, b) => rank(a) - rank(b)).slice(0, 6);
 }

@@ -16,7 +16,7 @@ Object.assign($('.find'), { method: 'get', action: '/shop/singles/' }); // the p
 /* ---------- shelves: what is out first, then what comes next. The cards are in the page as built ---------- */
 const say = (date) => dateText(dayParts(date));
 for (const shelf of $$('.shelf')) {
-  const list = shown.filter((r) => r.gameId === shelf.dataset.game && shelf.querySelector('[data-set="' + r.id + '"]')); shelf.hidden = !list.length;
+  const list = shown.filter((r) => r.gameId === shelf.dataset.game && shelf.querySelector('[data-set="' + r.id + '"]')); shelf.hidden = $('.picks [href="#' + shelf.id + '"]').hidden = !list.length;
   shelf.querySelector('.goods').replaceChildren(...list.map((r) => { const li = shelf.querySelector('[data-set="' + r.id + '"]');
     li.querySelector('.date').textContent = isOut(r.releaseDate, today) ? 'Out now' : 'Out ' + say(r.releaseDate); return li; }));
 }
@@ -58,10 +58,10 @@ function count(text) {
   const all = text.split('\n').map((l) => l.trim()).filter(Boolean), holds = all.filter((l) => l.startsWith(HOLD)), names = holds.map((l) => asked.get(l) ?? asked.get([...asked.keys()].filter((k) => l.startsWith(k + ' ') || l.startsWith(k + ',')).pop()));
   return { n: all.length, holds: holds.length, sets: [...new Set(names.filter(Boolean))], cards: names.filter((x) => !x).length };
 }
-// Head and button go by the lines in the box, and follow them.
+// Head and button go by the lines in the box, and follow them. Of several sets the head names the one pressed last, whose card and question stand there: its line may be further up.
 function title() {
-  const { n, holds, sets, cards } = count(lines.value), all = holds > 0 && holds === n; if (!sets.length) { held.replaceChildren(); page.classList.remove('short'); }
-  if (sets.length) head.replaceChildren('Ask us to hold ', el('span', '', sets.at(-1))); else head.textContent = !all ? WORDS[0] : cards === 1 ? 'Ask us to hold this card' : 'Ask us to hold these ' + cards + ' cards';
+  const { n, holds, sets, cards } = count(lines.value), all = holds > 0 && holds === n, now = asked.get(steps[step]?.line); if (!sets.length) { held.replaceChildren(); page.classList.remove('short'); }
+  if (sets.length) head.replaceChildren('Ask us to hold ', el('span', '', sets.includes(now) ? now : sets.at(-1))); else head.textContent = !all ? WORDS[0] : cards === 1 ? 'Ask us to hold this card' : 'Ask us to hold these ' + cards + ' cards';
   send.textContent = !all ? WORDS[1] : holds === 1 ? 'Ask us to hold it' : 'Ask us to hold them';
 }
 lines.addEventListener('input', title);
@@ -72,9 +72,9 @@ which.addEventListener('change', () => { // only the line we wrote follows. Chan
 startForm(form, { reset() { asked.clear(); steps.length = 0; question(null); title(); }, done({ data }) {
   const { n, holds, sets, cards } = count(data.get('cards')), rest = n - holds;
   $('#request-sent button').textContent = holds ? 'Ask for another' : WORDS[2];
-  return holds ? ['Not held yet', 'The store has your request for ' + [...sets, cards && (cards === 1 ? '1 card' : cards + ' cards')].filter(Boolean).join(' and ') + '.', (holds === 1 ? 'It is' : 'They are') + ' yours once somebody at the store says so.',
-    rest && (rest === 1 ? '1 more line is' : rest + ' more lines are') + ' on your want list.', 'Message us on Instagram before you make a trip, or ask at the counter.'].filter(Boolean)
-    : ['We have your list', (n === 1 ? '1 line' : n + ' lines') + ', with ' + data.get('email') + '.', 'Nobody has checked the shelf yet. Want to know today? Ask at the counter.'];
+  return holds ? ['We have your request', [...sets, cards && (cards === 1 ? '1 card' : cards + ' cards')].filter(Boolean).join(' and ') + ', with ' + data.get('email') + '.', rest && (rest === 1 ? '1 more line is' : rest + ' more lines are') + ' on your want list.',
+    'Not held yet: ' + (holds === 1 ? 'it is' : 'they are') + ' yours once somebody at the store says so.', 'Heard nothing? Message us on Instagram before you make a trip, or ask at the counter.'].filter(Boolean)
+    : ['We have your list', (n === 1 ? '1 line' : n + ' lines') + ', with ' + data.get('email') + '.', 'Nobody has checked the shelf yet.', 'Heard nothing? Message us on Instagram before you make a trip, or ask at the counter.'];
 } });
 
 function question(set) { mine = set; page.classList.toggle('which', !!set); which.replaceChildren(which.options[0], ...Object.entries(set?.boxes ?? {}).map(([k, name]) => { const o = el('option', '', name); o.value = k; return o; })); which.value = ''; }
@@ -95,8 +95,8 @@ function hold(id, boxId, stay) { // stay: written down without going to the form
   if (!r) { title(); if (!stay) land(lines, 'center'); return; }
   const { name, boxes } = sets[id], b = Object.hasOwn(boxes, boxId ?? '') ? boxes[boxId] : '', open = !b && Object.keys(boxes).length > 1, old = lines.value.trim() || inUse();
   const line = sure(b || GAMES[r.gameId] + ', ' + name + (open ? ', not sure which one' : ''));
-  const there = lines.value.split('\n').includes(line), was = game.value; asked.set(line, b || name); if (!there) add(line); game.value = old && was && was !== r.gameId ? 'other' : r.gameId;
-  show(steps[step] = there && steps.slice(0, step).find((s) => s?.line === line) || { r, name, boxes, line, open: open && line, pick: b ? boxId : '', was, game: game.value }); if (!stay) land(head); // the same set again is the same request
+  const has = (l) => lines.value.split('\n').includes(l), same = steps.slice(0, step).find((s) => s?.r === r && (!b || s.line === line) && has(s.line)), was = game.value; asked.set(line, b || name); if (!same && !has(line)) add(line); game.value = old && was && was !== r.gameId ? 'other' : r.gameId;
+  show(steps[step] = same || { r, name, boxes, line, open: open && line, pick: b ? boxId : '', was, game: game.value }); if (!stay) land(head); // the same set again is the same request, also with its answer
 }
 function typed() { for (const f of [lines, game]) f.dispatchEvent(new Event('input', { bubbles: true })); } // as if typed: an old mistake or refusal goes
 // Heading, question, card and what is out of sight, for one request.
@@ -111,13 +111,14 @@ const holdFrom = (a, stay) => { const q = new URL(a.href).searchParams; hold(q.g
 // Back takes a request out again and leaves the form as the one before it had it, and returns to the shelf, also while the page still glides, with the focus on the link that was pressed. Forward asks again. A link to a part of the page has no state.
 addEventListener('popstate', ({ state }) => {
   aim = null; if (!state) return; const { n } = state, from = step, a = n < from && $$('.shelf .all').find((x) => x.href === state.at);
-  while (step < n) { const s = steps[++step]; if (s?.kept && lines.value.trim()) land(head); else if (step === n) holdFrom(location); else if (s) hold(s.r.id, s.open ? '' : s.pick, true); }
+  while (step < n) { const s = steps[++step]; if (s?.kept && lines.value.trim()) land(head); else { if (step === n) holdFrom(location); else if (s) hold(s.r.id, s.open ? '' : s.pick, true); if (s?.open && s.pick) { which.value = s.pick; which.dispatchEvent(new Event('change')); } } }
   const left = steps.slice(n + 1, from + 1).filter(Boolean); while (step > n) { if (!form.hidden) undo(steps[step], step); step--; }
   if (left.length && !form.hidden && !left.some((s) => s.kept)) { // after "Ask for another" nothing of ours is left, and what was sent is not asked for again
     if (!steps[n] && new URLSearchParams(location.search).has('hold')) holdFrom(location, true); // the page was read again in between
     else if (steps[n] && count(lines.value).sets.length) show(steps[n]); else { question(null); held.replaceChildren(); typed(); }
   }
-  if (a) { a.focus({ preventScroll: true }); requestAnimationFrame(() => scrollTo({ top: scrollY + a.getBoundingClientRect().top - state.y, behavior: 'instant' })); } // after the browser has gone to the old place, where the shelf no longer is once the page was read again
+  if (a) requestAnimationFrame(() => { a.focus({ preventScroll: true }); scrollTo({ top: scrollY + a.getBoundingClientRect().top - state.y, behavior: 'instant' }); }); // after the browser has gone to the old place, where the shelf no longer is once the page was read again, and to the #part in the address, which takes the focus away
+  else if (aim) requestAnimationFrame(() => { scrollBy({ top: -1, behavior: 'instant' }); aim?.('instant'); }); // Forward: the browser glides to the old place too, and that was the shelf. Who stands at the form already does not stop it without the step aside
 });
 
 drawStock(); fresh.then(({ ok, data }) => { if (ok) drawSale(data.sales, today); checkTheme(); });

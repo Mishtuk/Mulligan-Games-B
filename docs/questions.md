@@ -13,9 +13,9 @@ The website can go live without most of them. Answer these four before that, bec
 
 **Children**
 
-2. From what age are children welcome?  
+2. From what age are children welcome, and from what age at Learn to Play, the lesson for beginners?  
    *Until then:* nothing about age.
-3. Does a parent have to stay?  
+3. Does a parent have to stay, also at Learn to Play?  
    *Until then:* nothing.
 4. Which day is best for a child's first visit?  
    *Until then:* everybody new is sent to Learn to Play, Sundays at 4pm.
@@ -43,8 +43,8 @@ The website can go live without most of them. Answer these four before that, bec
 
 10. Which phone number may we publish?  
     *Until then:* no number.
-11. How fast does somebody answer when a person asks you to hold a card?  
-    *Until then:* no time is promised. The card is theirs "once somebody at the store says so".
+11. Who answers when somebody asks you to hold a card, sends a list or writes a message, and within how many days?  
+    *Until then:* no answer and no time is promised, and people read "Heard nothing? Message us on Instagram". The card is theirs "once somebody at the store says so".
 
 **Pictures**
 
@@ -71,9 +71,9 @@ The website can go live without most of them. Answer these four before that, bec
 ## Playing here
 
 20. What does Learn to Play cost?  
-    *Until then:* "No fee listed? Ask at the counter."
-21. How long does Learn to Play take?  
-    *Until then:* only the start, 4pm.
+    *Until then:* "No fee listed? Ask at the counter or write to us."
+21. How long does Learn to Play take, and do you lend cards for it?  
+    *Until then:* only the start, 4pm, and nothing about cards.
 22. What can a child with Pokemon cards do at the store today?  
     *Until then:* nothing about it.
 23. Can children come without an adult?  

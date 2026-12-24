@@ -37,7 +37,7 @@ test('the scripts of Singles, Shop and a set page write text only, and the hand 
 });
 
 test('Singles as built: the list and the hand have what the script fills, the ask is a link, and without scripts there is another way', { skip }, () => {
-  const h = html('shop/singles/index.html'), hand = h.slice(h.indexOf('id="mine"'), h.indexOf('class="ways-on"'));
+  const h = html('shop/singles/index.html'), hand = h.slice(h.indexOf('id="mine"'), h.indexOf('<footer'));
   for (const id of ['single-t', 'picked-t', 'facts-t']) assert.equal(h.split('<template id="' + id + '"').length, 2, id);
   assert.match(h, /<p class="vh" id="said" role="status"><\/p>/); assert.match(h, /<section class="mine needs-js[^>]*aria-label="Your hand"/);
   assert.match(hand, /<a class="btn dark ask" hidden>Ask us to hold it<\/a>/); assert.match(hand, /class="note" hidden/); assert.match(h, /Ask at the counter or message us on/);

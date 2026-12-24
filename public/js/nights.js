@@ -105,8 +105,8 @@ export function tonight(week, min) {
   if (day.shut) return { event: null, say: day.rest, more: [backOn(day), ...off].join(' ') };
   return { event: null, go: true, say: 'Open ' + dayWord(min).toLowerCase(), more: [...off, (day.events.length ? 'Nothing else' : 'Nothing') + ' is booked. Come in anyway.'].join(' ') };
 }
-const dayOf = (e) => addDays(e.date, 0).day;
-const ahead = (e, { date, min }) => e.date > date || (e.date === date && mins(e.time) > min);
+export const dayOf = (e) => addDays(e.date, 0).day;
+export const ahead = (e, { date, min }) => e.date > date || (e.date === date && mins(e.time) > min);
 // The next night for beginners, on a date with known hours: [words, its date, the day and hour in words], or only words.
 export function teacher(rows, now, check) {
   const e = rows.find((x) => !x.cancelled && x.time && ahead(x, now) && /learn to play|beginner/i.test(x.title) && !check(x.date));
@@ -115,15 +115,6 @@ export function teacher(rows, now, check) {
   return ['Learn ' + (GAMES[e.game] ?? 'to play') + (today ? ' ' : ' on '), e.date, today ? clock(e.time) : DAYS[dayOf(e)] + ', ' + dateText(dayParts(e.date)) + ' at' + NB + fmtTime(e.time)];
 }
 export const listed = (words) => words.join(', ').replace(/, ([^,]*)$/, ' and $1');
-// The foot of a card in Ways to play. rows = its nights of the next four weeks; a championship is a single day and says nothing about the week.
-// "Every open day" when each usual open day has one; "Check first" with it when one of the next seven has none or is not confirmed. No count: such a day would be in it (D33.3).
-// Any other kind: "Wed 7pm, Fri 7pm and Sat 6pm", in the order of the week, Sunday last, or the day of a cancelled night would come at the end.
-export function wayFoot(rows, now, hours, check) {
-  const on = rows.filter((e) => !/championship/i.test(e.title)), lacks = (rows) => DAY_SHORT.some((_, d) => hours[d] && !rows.some((e) => dayOf(e) === d));
-  if (!on[0]) return 'No weekly night yet';
-  if (!lacks(on)) return 'Every open day' + (lacks(on.filter((e) => e.date < addDays(now.date, 7).date && !check(e.date))) ? '. Check first this week.' : '');
-  return listed([...new Set(on.toSorted((a, b) => (dayOf(a) || 7) - (dayOf(b) || 7)).map((e) => DAY_SHORT[dayOf(e)] + (e.time ? ' ' + fmtTime(e.time) : '')))]) + (check(on.find((e) => ahead(e, now))?.date) ? '. Check first.' : '');
-}
 // After a sale's name, with a full stop when the store typed none.
 export function saleLine({ details, ends_on }) {
   const d = (details ?? '').trim().replace(/[\s,]+$/, '');

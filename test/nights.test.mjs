@@ -10,6 +10,7 @@ import { send } from '../public/js/api.js';
 import { siteWord } from '../public/js/admin/words.js';
 import { SUITS } from '../public/js/art.js';
 import * as N from '../public/js/nights.js';
+import { wayFoot } from '../public/js/ways.js';
 import { toWeek, zoned } from '../src/lib/hours.js';
 import { gameId } from '../src/lib/events.js';
 
@@ -54,7 +55,7 @@ const site = (z, change = (rows) => rows) => {
   const { date, min } = zoned(tz, at(z)), cup = ev('2027-02-20', { id: 'cup', title: 'Not-So-Pauper Championship', time: '12:00', signup_url: 'https://topdeck.gg/x' });
   const rows = change([...N.builtIn(own, tz, at(z)).filter((e) => e.id !== cup.id && e.date < '2027-02-20'), cup]), days = N.sevenDays(rows, hours, tz, at(z), HOLIDAY), check = (d) => N.unsure(d, HOLIDAY, []);
   const word = (title) => { const e = days[0].events.find((x) => x.title === title), s = N.state(e, true, min, days[0].doors); return [s, N.stateWord(e, s, min)]; };
-  return { rows, days, min, word, hero: N.tonight(days, min), foot: (re) => N.wayFoot(rows.filter((e) => re.test(e.title)), { date, min }, hours, check) };
+  return { rows, days, min, word, hero: N.tonight(days, min), foot: (re) => wayFoot(rows.filter((e) => re.test(e.title)), { date, min }, hours, check) };
 };
 const WED3 = '2026-12-23T20:00:00Z', WED630 = '2026-12-23T23:30:00Z', WED930 = '2026-12-24T02:30:00Z', SAT930 = '2027-01-03T02:30:00Z', SUN730 = '2027-01-11T00:30:00Z';
 
@@ -102,14 +103,21 @@ test('a free table is not over while the store is open: after four hours it says
 
 test('Ways to play: no championship, no count, and "Check first" when the next date is not confirmed', () => {
   const s = site(WED3); assert.deepEqual([/commander|edh/i, /draft/i, /pauper/i, /pre-modern/i, /tabletop/i, /academy/i].map(s.foot),
-    ['Every open day. Check first this week.', 'Fri 7pm and Sat 6pm. Check first.', 'Wed 7pm', 'Thu 7pm. Check first.', 'Wed 5pm', 'Thu 7pm and Sun 4pm. Check first.']);
-  assert.equal(site(WED930).foot(/pauper/i), 'Wed 7pm. Check first.', 'today it has begun, so its next date is Dec 30');
+    ['Every open day. Check first this week.', 'Fri\xa07pm and Sat\xa06pm. Check first.', 'Wed\xa07pm', 'Thu\xa07pm. Check first.', 'Wed\xa05pm', 'Thu\xa07pm and Sun\xa04pm. Check first.']);
+  assert.equal(site(WED930).foot(/pauper/i), 'Wed\xa07pm. Check first.', 'today it has begun, so its next date is Dec 30');
   assert.equal(site('2027-01-06T20:00:00Z').foot(/commander|edh/i), 'Every open day', 'the holiday is over');
   assert.equal(site('2027-01-06T20:00:00Z', (rows) => rows.map((e) => (e.date === '2027-01-08' ? { ...e, cancelled: 1 } : e)).filter((e) => !e.cancelled)).foot(/commander|edh/i), 'Every open day. Check first this week.', 'one open day of the week without it');
   const no25 = site(WED3, (rows) => rows.filter((e) => e.date !== '2026-12-25')); // Friday, Dec 25 closed by a manager: its nights are cancelled
-  assert.deepEqual([/commander|edh/i, /draft/i].map(no25.foot), ['Every open day. Check first this week.', 'Fri 7pm and Sat 6pm. Check first.'], 'the days keep the order of the week');
-  assert.equal(site('2027-01-06T20:00:00Z', (rows) => rows.filter((e) => new Date(e.date).getUTCDay() !== 5)).foot(/commander|edh/i), 'Wed 2pm, Thu 5pm, Sat 2pm and Sun 2pm', 'no Friday in four weeks: the days one by one');
+  assert.deepEqual([/commander|edh/i, /draft/i].map(no25.foot), ['Every open day. Check first this week.', 'Fri\xa07pm and Sat\xa06pm. Check first.'], 'the days keep the order of the week');
+  assert.equal(site('2027-01-06T20:00:00Z', (rows) => rows.filter((e) => new Date(e.date).getUTCDay() !== 5)).foot(/commander|edh/i), 'Wed\xa02pm, Thu\xa05pm, Sat\xa02pm and Sun\xa02pm', 'no Friday in four weeks: the days one by one');
   assert.deepEqual([s.foot(/championship/i), s.foot(/nothing/)], ['No weekly night yet', 'No weekly night yet']);
+});
+
+test('Ways to play: when this week\'s night is closed or cancelled and the next one stands, every card says "Check first this week"', () => {
+  const without = (...gone) => site('2027-01-06T20:00:00Z', (rows) => rows.filter((e) => !gone.includes(e.date))), week = '. Check first this week.';
+  assert.deepEqual([/draft/i, /pauper/i, /academy/i].map(without('2027-01-08', '2027-01-06').foot), ['Fri\xa07pm and Sat\xa06pm' + week, 'Wed\xa07pm' + week, 'Thu\xa07pm and Sun\xa04pm'], 'Friday and today are off');
+  assert.equal(without('2027-01-15').foot(/draft/i), 'Fri\xa07pm and Sat\xa06pm', 'next week is not this week');
+  assert.equal(site('2027-01-07T02:30:00Z').foot(/pauper/i), 'Wed\xa07pm', 'a night that has begun was there this week');
 });
 
 test('the day of the lesson is a link on Home, Events and Visit; a kind of night leads to Events with it chosen', async (t) => {

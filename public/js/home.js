@@ -2,11 +2,12 @@
 import { SUITS, inkFor, suitOf } from './art.js';
 import { card, champCard, dateBacks, dayCards, link, teach } from './cards.js';
 import { setHand, startHand } from './hand.js';
-import { builtIn, champRows, counted, isOld, joins, kindLine, seatHref, seatWord, sevenDays, tonight, unsure, wayFoot } from './nights.js';
+import { builtIn, champRows, counted, isOld, joins, kindLine, seatHref, seatWord, sevenDays, tonight, unsure } from './nights.js';
 import { newest, releaseCard } from './releases.js';
 import { $, at, fresh, holiday, min, read, today, tz, week7 } from './shell.js';
 import { drawRest, startStage } from './stage.js';
 import { checkTheme } from './theme.js';
+import { wayFoot } from './ways.js';
 import { dayLine, drawSale, showWeek } from './week.js';
 
 // The third hand, one card per way to play. Here, because no other page has it.
