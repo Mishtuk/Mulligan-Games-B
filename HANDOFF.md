@@ -16,7 +16,7 @@ Every order is in `docs/orders/`, every ruling with its reason in `DECISIONS.md`
 | Security: two checks and a recheck, nothing open above low | 14 | D40 |
 | Three jury loops and the last list | 15, 15a, 15b, 15c | D41 to D43 |
 | Hand-over: README, launch guide, page for managers, questions, restore drill | 16 | D44 |
-| After the owner saw the preview: nothing covers text, box colours, cards that come up; the drawings cut anew; a jury that gives orders | 17 | D45 to D47 |
+| After the owner saw the preview: nothing covers text, box colours, cards that come up; the drawings cut anew; a jury that gives orders | 17 | D45 to D48 |
 
 **The jury's mark was not met:** 4.05, 4.09 and 4.09 of 5, the mark was 4.5 (`docs/jury/loop-3-verdict.md`). The judge expects about 4.3 once the owner has answered; photos of the room and the answer about children count most.
 
