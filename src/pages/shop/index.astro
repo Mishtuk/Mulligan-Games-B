@@ -24,6 +24,7 @@ const wide = (r) => r.product && r.product.width / r.product.height > 1.5, sizes
   <section class="shop-top" aria-labelledby="shop-h">
     <h1 id="shop-h">Open something good.</h1>
     <form class="find needs-js" action="/shop/singles/" method="get" role="search"><label for="find-q">After one card?</label><span class="find-row"><input id="find-q" name="q" type="search" maxlength="100" autocomplete="off" enterkeyhint="search"><button class="btn">Search singles</button></span></form>
+    <nav class="picks" aria-label="Shelves">{Object.keys(INK).map((g) => <a href={'#' + g} hidden={!sets.some((r) => r.gameId === g)}>{GAMES[g]}</a>)}<a href="#counter">At the counter</a></nav>
     <p class="sale" id="sale" hidden><b></b> <span></span></p>
   </section>
 
@@ -33,7 +34,7 @@ const wide = (r) => r.product && r.product.width / r.product.height > 1.5, sizes
     </ul></section>; })}
   </div>
 
-  <section class="sheet counter" aria-labelledby="now-h"><div class="paper">
+  <section class="sheet counter" id="counter" aria-labelledby="now-h"><div class="paper">
     <h2 id="now-h">At the counter now</h2>
     <div class="needs-js" id="now" aria-live="polite"></div>
     <p class="no-js">Things come and go. Ask at the counter what is on the shelf today.</p>
@@ -52,7 +53,7 @@ const wide = (r) => r.product && r.product.width / r.product.height > 1.5, sizes
         <div class="field ruled"><label for="f-cards">Cards or sets, one on each line</label><textarea id="f-cards" name="cards" aria-describedby="f-cards-help" rows="7" maxlength="5100" autocapitalize="words" data-empty="Write at least one card or set." data-bad="Up to 50 lines, with 100 letters on a line."></textarea><small id="f-cards-help">Add the set or the version if it matters.</small></div>
         <div class="field pick-one"><label for="f-game">Game</label><select id="f-game" name="game" aria-describedby="f-game-help" data-empty="Pick a game." data-bad="Pick a game."><option value="">Pick a game</option>{games.map((g) => <option value={g.id}>{g.name}</option>)}<option value="other">Something else</option></select><small id="f-game-help" hidden></small></div>
         <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" aria-describedby="f-name-help" type="text" maxlength="80" autocomplete="name" data-empty="Type your name." data-bad="Up to 80 letters."><small id="f-name-help" hidden></small></div>
-        <div class="field"><label for="f-email">Your email</label><input id="f-email" name="email" aria-describedby="f-email-help" type="email" maxlength="120" autocomplete="email" spellcheck="false" data-empty="Type your email." data-bad="Check the email. It should look like sam@example.com."><small id="f-email-help">So the store can reach you. The website sends no email.</small></div>
+        <div class="field"><label for="f-email">Your email</label><input id="f-email" name="email" aria-describedby="f-email-help" type="email" maxlength="120" autocomplete="email" spellcheck="false" data-empty="Type your email." data-bad="Check the email. It should look like sam@example.com."><small id="f-email-help">The store can reach you here about your request, but no automatic receipt comes.</small></div>
         <FormEnd button="Send my list" />
       </div>
       <NoForm />

@@ -25,6 +25,7 @@ function want(name) { const f = el('form'), b = el('button', 'btn dark', name ? 
 
 /* ---------- the hand: the last card stands there whole, the row it came from lies open on a phone ---------- */
 const mine = $('#mine'), fan = $('.fan'), start = $('.start'), ask = $('.ask'), hand = []; let open = null;
+new IntersectionObserver((seen) => document.body.classList.toggle('at-foot', seen.at(-1).isIntersecting), { rootMargin: '0px 0px -60px' }).observe($('.foot-bar')); // the strip ends where the foot begins: from there on the sun button goes down to its usual place
 const copy = (id) => $(id).content.cloneNode(true), inkOf = (i) => gameInk(i.game);
 function tell(n, text) { if (text) n.textContent = text; else n.remove(); }
 function cost(n, i) { n.textContent = price(i); n.classList.toggle('words', !i.price_cents); }

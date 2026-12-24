@@ -6,7 +6,7 @@ import path from 'node:path';
 import store from '../src/data/store.json' with { type: 'json' };
 import events from '../src/data/events.json' with { type: 'json' };
 import { LOGO, SITE_URL, TURNSTILE_SITE_KEY } from '../src/lib/site.js';
-import { dist, html, needsBuild, pages, ranOn, urlOf } from './built.mjs';
+import { dist, html, needsBuild, pages, ranOn, read, urlOf } from './built.mjs';
 
 const each = (name, f) => test(name, needsBuild, (t) => { ranOn(t); for (const p of pages) f(html(p), p); });
 const drawn = (h) => h.replace(/<template\b[\s\S]*?<\/template>/g, ''); // a template is filled in by a script, not shown
@@ -81,6 +81,22 @@ each('skip link first, the independence line and Privacy in the footer; nothing 
   if (!store.email) assert.doesNotMatch(h, /href="mailto:/, p);
   const fees = [...events.weekly, ...events.oneoffs].map((e) => '$' + e.fee);
   for (const [m] of text(h).matchAll(/\$\d+(?:\.\d\d)?/g)) assert.ok(fees.includes(m), `${p}: ${m}`);
+});
+
+test('one foot ends every page and leads on: address, the open line of the header, our four pages, then the links with equal gaps; it is a cut sheet, and no other row of links stands above it', needsBuild, (t) => {
+  ranOn(t); const feet = new Set(pages.map((p) => html(p).match(/<footer[\s\S]*?<\/footer>/)[0])), css = read('src/styles/site.css'); assert.equal(feet.size, 1, 'the same on every page'); const [foot] = feet, { street, city, state, zip } = store.address;
+  assert.ok(text(foot).includes(`${street}, ${city}, ${state} ${zip} Get directions `)); assert.ok(foot.includes(store.mapsUrl.replaceAll('&', '&amp;')) || foot.includes(store.mapsUrl)); assert.match(foot, /<p class="open-now">Open Wednesday to Sunday<\/p>/, 'shell.js writes every .open-now');
+  assert.deepEqual([...foot.matchAll(/<a href="(\/[^"]*)"/g)].map((m) => m[1]), ['/events/', '/shop/', '/sell/', '/visit/', '/privacy/']);
+  assert.match(css, /\.foot-bar \{[^}]*background: var\(--lamp\); clip-path: polygon\(/); assert.match(css, /\.foot-bar nav a \{[^}]*min-height: 3rem; padding: 0 1\.6rem 0 \.6rem; \}/, 'no gap and no least width: beside the X the gap was wider; less at the left, so the frame stays on the screen');
+  assert.match(css, /\.foot-bar nav:first-child a \{ flex: 1 1 max\(40%, 9rem\);/, 'two and two, or one under the other: never three and one'); assert.match(css, /\.foot-bar nav:first-child a\):hover \{ text-decoration-line: underline;/, 'the large words answer the mouse');
+  assert.match(css, /\.foot-bar \.all \{ margin: \.4rem 0; \}/, 'the frame of "Get directions" lies clear of the address and the hours');
+  for (const p of pages.filter((p) => /^(sell|shop)\//.test(p))) assert.doesNotMatch(html(p), /ways-on|after-slip|>Hours and directions<|>See the shop</i, p);
+});
+test('Shop: under the search field one word leads to each shelf and to the counter; a shelf without a set has none', needsBuild, () => {
+  const h = html('shop/index.html'), row = h.match(/<\/form>\s*<nav class="picks" aria-label="Shelves">(.*?)<\/nav>/)[1], links = [...row.matchAll(/<a href="#([\w-]+)"( hidden)?>([^<]+)<\/a>/g)];
+  assert.deepEqual(links.map((m) => m[3]), ['Magic', 'Pokemon', 'One Piece', 'Riftbound', 'Hololive', 'At the counter']);
+  for (const [, id, hidden] of links) assert.equal(!!hidden, / hidden(?:[ =>]|$)/.test(h.match(new RegExp('<section [^>]*id="' + id + '"[^>]*>'))[0]), id);
+  assert.match(read('public/js/shop.js'), /shelf\.hidden = \$\('\.picks \[href="#' \+ shelf\.id \+ '"\]'\)\.hidden = !list\.length;/, 'and so on the day it is read');
 });
 
 // The Worker reads these names; a page may lay its form out as it likes.

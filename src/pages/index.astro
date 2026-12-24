@@ -65,7 +65,7 @@ const releasesData = releases.map(({ id, name, gameId, tab, headline, line, asid
 
   <section class="visit" id="visit" aria-labelledby="visit-h">
     <h2 id="visit-h">{store.address.street} <span>{store.address.city}, {store.address.state} {store.address.zip}</span></h2>
-    <div class="come"><p class="open-now big">Open Wednesday to Sunday</p><p>New to a game, or buying for someone who plays? Tell us at the counter and we will help.</p><p><a class="btn" href={store.mapsUrl}>Get directions</a></p></div>
+    <div class="come"><p>New to a game, or buying for someone who plays? Tell us at the counter and we will help.</p><p><a class="btn" href={store.mapsUrl}>Get directions</a></p></div>
     <div class="note-card"><svg class="cat ink-night" viewBox="0 0 200 200" aria-hidden="true"><use href="/img/art.svg#o-cat"/></svg><div class="paper"><table class="hours"><caption>Hours</caption><tbody>{[6, 0, 1, 2, 3, 4, 5].map((d) => <tr data-day={d} class={week[d] ? undefined : 'off'}><th scope="row">{DAYS[d]}</th><td>{hoursText(week[d])}</td></tr>)}</tbody></table></div></div>
   </section>
 

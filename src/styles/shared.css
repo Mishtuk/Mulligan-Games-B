@@ -21,7 +21,7 @@ summary { cursor: pointer; }
 /* The spam check draws itself in here when it wants a tap: 300 by 65, also inside a 288px column */
 .robot { width: 300px; margin: 1.2rem calc((min(100%, 300px) - 300px) / 2) 0; }
 .msg { overflow-wrap: anywhere; } .msg a { font-weight: 700; } .msg:focus { outline: none; } .said b + span { display: block; }
-.sent { padding: 1.8rem 1.6rem 1.2rem; margin-top: 1.6rem; } .sent b { font-size: 2.25rem; line-height: 1; margin-bottom: .6rem; } .sent p + p { margin-top: .5rem; } .sent .all { display: flex; align-items: center; width: fit-content; min-height: 3rem; border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: .2em; }
+.sent { padding: 1.8rem 1.6rem 1.2rem; margin-top: 1.6rem; } .sent b { font-size: min(2.25rem, 15cqi); line-height: 1; margin-bottom: .6rem; } .sent p + p { margin-top: .5rem; } .sent, .field small { text-wrap: pretty; } .sent p a { position: relative; } .sent p a::after { content: ""; position: absolute; inset: -1.6rem 0 0; } .sent .all { display: flex; align-items: center; width: fit-content; text-align: left; min-height: 3rem; border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: .2em; } @container page (max-width: 19rem) { .sent { padding-inline: 1rem; } } /* with very large text "Instagram" stays whole, and the lines end before the theme button */
 
 /* ---------- Lists that are filled in later: loading, empty, failed ---------- */
 .none { max-width: 34rem; } .none b { display: block; font: 400 clamp(1.75rem, 3.4cqi, 2.75rem)/1 var(--display); margin-bottom: .6rem; text-wrap: balance; overflow-wrap: anywhere; } .none .btn { margin-top: 1rem; } .none .btn + .all { margin-left: 1.2rem; }

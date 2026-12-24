@@ -17,7 +17,7 @@ Set on `:root`, changed by `[data-theme="light"]`. The theme key in localStorage
 | Token | Dark | Light | Use |
 |---|---|---|---|
 | `--table` | #0c0b0a | #cde3ee | page ground |
-| `--lamp` | #2b2823 | #eef7fb | soft pool of light behind the hand |
+| `--lamp` | #2b2823 | #eef7fb | soft pool of light behind the hand, ground of the foot |
 | `--text` | #f4eee0 | #14110d | text on the table |
 | `--dim` | #bdb5a5 | #3c4a52 | second line on the table |
 | `--rule` | #3a362f | #9dbccb | hairline on the table |
@@ -109,7 +109,7 @@ Each drawing is one file in `design/art/`, named by its id. `node tools/art.mjs`
 
 Titles pick the suit for Magic nights: crown Commander and cEDH, pack Draft and FNM, banner Standard, coin Pauper, glass Premodern, book Academy, head Legacy, hat any other Magic night. Games pick the rest: beast Pokemon, ship One Piece, rift Riftbound, mic Hololive, die tabletop, d20 D&D, fan other.
 
-A card shows one full scene, that of the first suit in `suitsOf`: a championship or cEDH, then a night with a fee, then the others, plain Commander last. So the crown is large only on a night that has nothing else. No suit is the empty table (`s-open`). A championship puts the crown on the cup (`s-crown-champ`, `s-coin-champ`). The second crown or pack night of a week takes the second drawing (`-b`). The small signs under the date still name every suit, six at most. On Events the kind chosen comes first, then the crown, because Visit tells people to look for it (`signsOf` in `js/calendar.js`): neither is the one left out. On a phone four signs shrink into one row, five and six stand in two, and the first card's drawing stands whole beside them. With very large text (19rem and under) a card is low and as wide as the page: its signs stand beside the date, and under 16rem the first card has no drawing.
+A card shows one full scene, that of the first suit in `suitsOf`: a championship or cEDH, then a night with a fee, then the others, plain Commander last. So the crown is large only on a night that has nothing else. No suit is the empty table (`s-open`). A championship puts the crown on the cup (`s-crown-champ`, `s-coin-champ`). The second crown or pack night of a week takes the second drawing (`-b`). The small signs under the date still name every suit, six at most. The crown comes first, on Home too, because Visit tells people to look for it, on Events after the kind chosen (`signsOf` in `js/art.js`): neither is the one left out. On a phone four signs shrink into one row, five and six stand in two, and the first card's drawing stands whole beside them. With very large text (19rem and under) a card is low and as wide as the page: its signs stand beside the date, and under 16rem the first card has no drawing.
 
 The paper never cuts the scene: `fit()` in `js/cards.js` measures the free height and sets `--art`, the scale from the top right corner. Cards in the fan show it at full size. It also keeps clear of a date on one line. It measures the set you hold up too. When the scene would be under .7, the day you hold up shows one large `o-` object instead (the lamp when nothing is on), whole and lying on the paper. Events keeps the scene however small, so two draft nights never show the same pack. `.art` overflows and the card's face cuts it, so a small scene's ground runs on to the edge. Each scene ends in a flat strip of its floor colour from y 338 to 500 (the pack on `s-pack` and the man on `s-head` run on down there themselves), over its foot, where every shape is cut a little differently: the card is taller than the scene.
 
@@ -244,7 +244,7 @@ Naming an approved picture in the data is the whole change. Six sets at most: pi
 
 Hover grows the slab a little, press shrinks it. Every target is 48px high; in lists and on cards the whole row is the target.
 
-**Focus** is one ring in two lines, everywhere: 3px of `--bone` between two lines of `--ink`, 2px off the part, so one of them shows on any ground. One rule in `site.css` (`:root :focus-visible`) does it and outranks the pages; do not write another. A card you pick up has the ring round the card (`.pick`). What a script puts the focus on (`tabindex="-1"`) has none.
+**Focus** is one ring in two lines, everywhere: 3px of `--bone` between two lines of `--ink`, 2px off the part, so one of them shows on any ground. One rule in `site.css` (`:root :focus-visible`) does it and outranks the pages; do not write another. A card you pick up has the ring round the card (`.pick`). What a script puts the focus on (`tabindex="-1"`) has none. The one exception is the day in "Never played?": it stands inside a sentence, and one word space is narrower than the ring. It fills its box with `--text` and turns the letters to `--table`, with a line of 1px that also shows in forced colors.
 
 Theme button `.theme`: bottom right. Facts leave its corner free (`padding-right: calc(60px - var(--gut))`): a set's date, the sale line and `.check` beside "This week", and Sell's three steps. It goes away while scrolling down, back on scroll up, on keyboard focus and at the page end. It is never at rest on a control, a price, a time, a count, a date or the sale line: it tests its whole square, not five points of it, and goes away when one is under it. Running text may lie under it. It reads its resting place from its own `bottom`. It looks when the page has loaded; a script that writes a line later calls `checkTheme()`.
 
@@ -257,14 +257,14 @@ Always on `.paper`, one column on a phone. From 60rem the short fields stand in 
 - Use `role="status"` for ok and waiting, `role="alert"` for errors.
 - An error keeps everything the visitor typed.
 
-`js/forms.js` runs all four forms. The form's id is its rule in `rules.js`: `signup`, `request`, `buylist`, `contact`. The words for a mistake are on the field: `data-empty` when nothing is typed, `data-bad` when it is wrong. Mistakes show on send, focus goes to the first one, and a mistake goes away while you type.
+`js/forms.js` runs all four forms. The form's id is its rule in `rules.js`: `signup`, `request`, `buylist`, `contact`. The words for a mistake are on the field: `data-empty` when nothing is typed, `data-bad` when it is wrong. Mistakes show on send, focus goes to the first one, and a mistake goes away while you type. Once sent, "Instagram" in the last line is a copy of the foot's link, in a tab of its own, because leaving the page empties the box.
 
 | State | Class | Looks like | `?case=` |
 |---|---|---|---|
 | empty | `.form` | labels, help, one orange button that says what it does | |
 | field wrong | `.field.bad` | red edge, bold help that says how to fix it | |
 | sending | `.btn[aria-disabled="true"]` | grey paper slab, "Sending" | `sending` |
-| sent | `.sent.msg.ink-lime` | takes the place of the form: what we have, what happens next, a way to send another | |
+| sent | `.sent.msg.ink-lime` | takes the place of the form: that we have it, what it is not yet (held, sold, paid, read), "Heard nothing?" with what to do, a way to send another | |
 | on the waitlist (seat) | `.sent.msg.ink-yellow` | "You are on the waitlist", with the number of seats | `waitlist`, `full`, `two` |
 | refused or failed | `.said.msg.ink-red` | above the button, takes focus, the form stays filled in | `refused`, `slow` |
 | no connection | `.said.msg.ink-red` | "No connection" | `offline` |
@@ -337,12 +337,12 @@ Anything that moves by itself has a visible Pause and stops on hover and focus. 
 
 ## Inner pages
 
-Every page loads `js/shell.js` first: the open line, the hours table, the holiday line, the current page in the menu (`aria-current`, underlined) and the theme button. Header, footer and theme button are the same bytes on every page. Home is the measure of weight (`test/budget.test.mjs`): what one page needs goes in that page's own file, not in one Home loads.
+Every page loads `js/shell.js` first: the open line, the hours table, the holiday line, the current page in the menu (`aria-current`, underlined) and the theme button. Header, footer and theme button are the same bytes on every page. The foot (`.foot-bar`) is a cut sheet that lies over the end of the page: logo, address with Get directions and the open line of the header at left, our four pages in the headline letter, the links out and the legal line at right, on a phone one under the other. The large words get the menu's line under the mouse. Under 60rem they stand two and two, or one under the other when there is no room. No page has a row of links of its own above it, and the last section of a page has a straight lower edge, because the foot cuts it. Home is the measure of weight (`test/budget.test.mjs`): what one page needs goes in that page's own file, not in one Home loads.
 
 | Page | One big thing | Ground | Parts, in `src/styles/<page>.css` |
 |---|---|---|---|
 | Events | seven open cards in a row | table, paper, red steps | `.deal` cards, `.suits` filter, the week list with `.cal`, `.week-after` three weeks in small print, `.climb .stairs` championships on steps, `.your-night` the card that turns when you pick a night |
-| Shop | boxes standing on five shelves | one ink a game | `.shelf`, `.good` with `.on-edge`, each set's card whole on the edge, `.boxed` and `.wide` with more room for a box, `.counter` stock, `.pad` the want list |
+| Shop | boxes standing on five shelves | one ink a game | `.shelf`, `.good` with `.on-edge`, each set's card whole on the edge, `.picks` a word for each shelf under the search field (the look of the row on Singles), `.boxed` and `.wide` with more room for a box, `.counter` stock, `.pad` the want list |
 | Singles | your own hand, beside one slot to type in | yellow, then paper | `.build` holds it all: `.look`, `.picks` games, `.found`, `table.singles`, `.mine` the hand. See "Build a hand" |
 | A set | the set's card, whole and upright, on a ledge | the game's ink, then paper | `.one`, `.title` (`.mid`, `.long` by length), `.thing`, `.ledge`, `.boxed` with a box, `.alone` without others on the ledge, `.kin` the game's other sets without a box, `.boxes` and `.count` what is inside, `.small-fan` other sets. See "A set's ledge" |
 | Sell | a long box tipped out | orange, then paper | `.dump`, `.spill .loose`, `.longbox`, `.slip` the list, `.payout`, `.sign`, `.guide` five worn cards: open beside the form from 60rem, down to its button, one closed line under it on a phone. Cards with cream in them hang from the paper (`bottom` in cqi), so nothing cream meets its cut |
@@ -354,7 +354,7 @@ Every page loads `js/shell.js` first: the open line, the hours table, the holida
 - **Events on a phone:** the seven cards shrink to their corners (day, date, suits) and jump to the day in the list. Full cards from 40rem, four and three to a row; all seven in one row from 75rem.
 - **A link to one night** is `/events/?night=<id>#seat`, to a set `/shop/?hold=<id>#hold-<id>` (with `&box=<product>` for one box). An id that is unknown, over, cancelled or a walk-in chooses nothing and says so. The id is never shown. The name of a set comes from the page's data, never from the drawn card. The page opens at the form with the focus on its heading (`h2#seat`, `#want-h`) and keeps it in place until the visitor does something. A weekly night that is over keeps the place of its message until the live list is in. `.your-night` has `overflow-anchor: none`, so its new card does not move the form. On Shop `js/asks.js` hides the shelves until the form is there. `js/hold.js`, right above the form, writes "Ask us to hold" with the name in a smaller second line and puts the set in `.held`: a copy of its card on the shelf, without `data-card`, small beside the heading. A photo shows one box (`photo` in `setsData`); with another box chosen the card stands there as drawn (`.unboxed`).
 - **The form for a set** (`.short`) asks only what the page does not know: which one, name, email. The list and the game are filled in and out of sight until "Add something else" is pressed, or from the start when the list holds more than our line. What is sent stays the same.
-- **"Ask us to hold one" on Shop is a step:** Back returns to the shelf, gives the focus to the link that was pressed and takes our line out of the list again, unless the visitor changed it by hand. The form is then as it was for the request before: question with its answer, card, game. Forward asks again, but not for a line the visitor changed. `history.state` holds the number of the step (`n`), `steps` in `js/shop.js` what each one asked for. What was sent leaves the list with the next press. Read again, a page with `?hold=` opens at the form (`scrollRestoration` in `js/hold.js`).
+- **"Ask us to hold one" on Shop is a step:** Back returns to the shelf, gives the focus to the link that was pressed and takes our line out of the list again, unless the visitor changed it by hand. The form is then as it was for the request before: question with its answer, card, game. Forward asks again, but not for a line the visitor changed, and ends at the form. `history.state` holds the number of the step (`n`), `steps` in `js/shop.js` what each one asked for. What was sent leaves the list with the next press. Read again, a page with `?hold=` opens at the form (`scrollRestoration` in `js/hold.js`).
 - **A set** says nothing about contents we do not know. A count is a big number and its thing small under it; a line without a number is a note. One bracket at the end of a line goes small; a line with brackets anywhere else stays whole.
 - **Shop on a laptop:** a ledge has room for a two-line name and a two-line date. A longer name in the data needs a look at 1024 and 1280. No shelf has a hole. Magic lies across the page (`.across`, for one or two sets): its word is as large as the sets and stands on the edge beside them, the g hanging over it. With three sets it is a shelf like the others. A game with one set shows it larger, so the rows under it go one and three, twice.
 - **Shop on a phone:** the edge runs between the date and "Ask us to hold one", never through either. A wide box has its name left and the link right, in one row.
@@ -389,7 +389,7 @@ On Home the shop deals you a hand; on Singles you build your own. Nothing here i
 - **By keyboard:** Tab from a picked row comes to "Your hand" (`.to-hand`, seen only with the focus, over the price), which leads to the ask. "Put it back" takes the focus back to the card's row. `#said` tells a screen reader each pick.
 - **Motion:** the first card turns up (`.turned`), later ones are drawn (`.drawn`). Both only on a pick, never on load. Do not call them `first` or `new`: `site.css` has a `.first`.
 - `.price.words` and `.cost.words` are for "Ask at the counter", `.cost.words` also for "Sold out" on a box. A single that is sold out is not in the list the server sends.
-- The theme button stands above the strip. The row that opens scrolls clear of it.
+- The theme button stands above the strip, and goes down to its usual place where the foot begins (`at-foot`, set by `js/singles.js`), because the strip ends there. The row that opens scrolls clear of it.
 
 ### A set's ledge
 
@@ -414,7 +414,7 @@ The final words, slot by slot: `docs/copy/pages.md` (public) and `docs/copy/admi
 - Sentence case. 20 words at most in a sentence. No exclamation marks.
 - Headings and labels do not start with "The". Slogans and full sentences may.
 - Never: please, sorry, oops, easy, simply, invalid, or words of an online checkout.
-- Say only what the store has said or what the website does by itself. The website sends no email, so no line says we write, answer, look or check.
+- Say only what the store has said or what the website does by itself. The website sends no email, so no line says we write, answer, look or check. Under an email field stands that the store can reach you there and that no automatic receipt comes, the same sentence on all four forms.
 - A fact nobody has confirmed says so: "Ask at the counter", "Check first", "Start time to be announced".
 - A mistake says what to do ("Type your name."). A refusal says that nothing typed is lost. A result says what happens next.
 - A price stands there only when the store typed it.

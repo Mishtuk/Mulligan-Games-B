@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" overflow="visible" viewBox="0 0 200 200">
+<svg xmlns="http://www.w3.org/2000/svg" overflow="visible" viewBox="0 -22 200 200">
 <path fill="var(--a)" d="M37 107.5 47.5 54.5 71.5 90.5 99 45.5 128.5 88.5 150.5 52.5 163 106z"/>
 <path fill="var(--p)" d="M28.5 154 16.5 70 56 100.5 75 42 101 95.5 126.5 37 142 99 181.5 64.5 169.5 156z"/>
 <path fill="var(--q)" d="M75 42 101 95.5 97.5 154 73.5 154zM126.5 37 142 99 138 156 111 155zM181.5 64.5 169.5 156 152.5 156z"/>

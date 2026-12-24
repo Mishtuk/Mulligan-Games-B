@@ -6,8 +6,8 @@ import path from 'node:path';
 import eventsData from '../src/data/events.json' with { type: 'json' };
 import store from '../src/data/store.json' with { type: 'json' };
 import { gameId } from '../src/lib/events.js';
-import { SUITS, inkFor, scene, suitOf, suitsOf } from '../public/js/art.js';
-import { signsOf, suitIds, twoOf } from '../public/js/calendar.js';
+import { SUITS, inkFor, scene, signsOf, suitOf, suitsOf } from '../public/js/art.js';
+import { suitIds, twoOf } from '../public/js/calendar.js';
 import * as N from '../public/js/nights.js';
 import { dayLine } from '../public/js/week.js';
 import { toWeek } from '../src/lib/hours.js';
@@ -44,7 +44,7 @@ test('a ground reaches the card\'s left edge when a full day on Events shows the
 test('art.svg is what design/art holds', () => assert.equal(read('public/img/art.svg'), joined(), 'run node tools/art.mjs'));
 
 test('a card that lies about is the card in CSS: paper frame and middle, no blue; nothing cuts a scene but its card', () => {
-  const css = read('src/styles/site.css'), back = read('design/art/back.svg'); assert.doesNotMatch(back, /7cc3ea/); assert.match(back, /fill="#f4eee0"/); assert.match(css, /\.loose:not\(\[class\*=ink\]\) \{ border-color: var\(--bone\); \}/);
+  const css = read('src/styles/site.css'), back = read('design/art/back.svg'); assert.doesNotMatch(back, /7cc3ea/); assert.match(back, /fill="#f4eee0"/); assert.match(read('src/styles/loose.css'), /\.loose:not\(\[class\*=ink\]\) \{ border-color: var\(--bone\); \}/);
   for (const f of ['sell/index', 'shop/singles']) assert.match(read('src/pages/' + f + '.astro'), /<rect [^>]*fill="#f4eee0"[^>]*\/><use href="\/img\/art\.svg#back"/, f);
   assert.match(css.match(/^\.art \{[^}]*\}/m)[0], /overflow: visible/); assert.doesNotMatch(css.match(/^\.art \{[^}]*\}/m)[0], /clip-path/);
 });
@@ -63,7 +63,7 @@ test('fit: with little room a day shows its large object whole and right of its 
 
 test('the date and its signs have a place of their own, and a moved scene still reaches the card\'s edge', () => {
   const site = read('src/styles/site.css'), events = read('src/styles/events.css'), shop = read('src/styles/shop.css'), set = read('src/styles/set-card.css');
-  assert.match(site, /\.idx \.big \{[^}]*margin: 0/, 'the page\'s own .big has a margin that pushed the sign into the drawing');
+  assert.doesNotMatch(site, /(?:^|[},]) *\.big[ ,{]/m, 'a .big for the whole page had a margin that pushed the sign into the drawing');
   assert.doesNotMatch(shop, /\.pitch p \{/, 'the held card stands in .pitch, and its date is a p'); assert.doesNotMatch(shop, /\.idx::before/, 'one corner for a set\'s card wherever it stands, or Shop and the set\'s page show two pictures');
   for (const part of [/\.titles \.idx \{ display: flex/, /\.deal \.idx:has\(\.pips\) \{ display: flex/]) assert.match(events, part, 'signs beside the date, above the ground of a small scene');
   for (const [css, re] of [[site, /\.tall \.art > \* \{ transform: translateX\((-?[\d.]+)px\) scale\(([\d.]+)\)/], [set, /transform: scale\(([\d.]+)\) translate\((-?[\d.]+)px/]]) { const [, a, b] = css.match(re).map(Number), [x, k] = b > 0 ? [344 * b + a, b] : [(344 + b) * a, a]; assert.ok(x >= 340 && k < 1.4, 'grounds end at 344, the card at 340: ' + x); }
@@ -85,6 +85,35 @@ test('a black ground meets the black frame without a line of ink, and a phone\'s
   assert.ok(228 / 340 * w < tile, 'the foot of the hourglass is above the edge');
 });
 
+test('what lay too close has air: two lines of a heading, the day on a closed tag, two rows in a foot; the crown lies on the paper, and no black shows between a torn corner and its edge', () => {
+  const home = read('src/styles/home.css'), dmg = read('design/art/w-dmg.svg'); assert.match(read('src/styles/product.css'), /\.one \.title\.long \{[^}]*line-height: \.98; \}/); assert.match(home, /\.champs h2 \{ line-height: calc\(\.94em \+ 3px\); \}/);
+  assert.match(home, /\.hand \.tag \{[^}]*padding: \.9em \.9em \.7em \.5em; \}/); assert.match(home, /\.way \.foot \{ margin-bottom: \.4rem;/); assert.match(read('src/styles/singles.css'), /\.picks button:hover \{ text-decoration-line: underline;/, 'the chosen line keeps its thickness under the pointer');
+  assert.match(read('src/styles/events.css'), /\.deal \.card:first-child \.idx::before \{ width: auto; right: calc\(min\(10%, 12\.6em - 100%\) - 3\.4em\); clip-path: polygon\([^;]*100% 48%/, 'on a phone the ground beside the signs begins on a slope');
+  assert.match(read('design/art/o-crown.svg'), /viewBox="0 -22 200 200"/); assert.ok(dmg.indexOf('--tear') < dmg.indexOf('M362 326'), 'the band lies over the edge of the hole'); assert.match(read('src/pages/sell/index.astro'), /#w-' \+ id\} x="-5" y="-7" width="372" height="511"/);
+});
+test('a worn card ends at its frame, and is laid on the same way on Sell and on Singles', () => {
+  const lay = 'x="-5" y="-7" width="372" height="511"'; for (const p of ['sell/index', 'shop/singles']) assert.ok(read('src/pages/' + p + '.astro').includes(lay + '/>'), p);
+  assert.match(read('src/styles/singles.css'), /\.wear \{[^}]*clip-path: inset\(0 -9px -9px\)/, 'no paper above the card, on the blue');
+  for (const [f, fill] of [['w-hp', 'n'], ['w-dmg', 'q']]) { const d = read('design/art/' + f + '.svg').match(new RegExp('var\\(--' + fill + '\\)" d="([^"]+)"'))[1], n = d.match(/\d+/g).map(Number); // the card is 356 x 491 from 3, 3
+    const x = f === 'w-hp' ? n.filter((v) => v > 200) : [n[0], ...n.filter((v) => v > 300)]; assert.ok(Math.max(...x) <= 356 && Math.min(...x) >= 6, f + ': ' + d); }
+});
+test('what was sent: one count that adds up, a waitlist that promises no seat, and Instagram as a link of our own in a tab of its own', () => {
+  const ev = read('public/js/events.js'), forms = read('public/js/forms.js'), css = read('src/styles/shared.css');
+  assert.match(ev, /'That makes ' \+ taken \+ ' seats for this night\.'/); assert.match(ev, /waitlist \? ' asked for: ' : ' on the store’s list: '/);
+  assert.match(forms, /querySelector\('\.foot-bar \[href\*=instagram\]'\)\?\.cloneNode\(true\)/); assert.match(forms, /way\.target = '_blank'; last\.replaceChildren\(before, way, after\);/, 'text goes in as text');
+  assert.match(css, /\.sent, \.field small \{ text-wrap: pretty; \}/, 'no word alone on the last line'); assert.match(css, /\.sent b \{ font-size: min\(2\.25rem, 15cqi\);/, 'with large text "message" stays whole');
+  assert.match(css, /@container page \(max-width: 19rem\) \{ \.sent \{ padding-inline: 1rem; \} \}/); for (const [f, box] of [['shop', 'pad'], ['visit', 'postcard']]) assert.match(read('src/styles/' + f + '.css'), new RegExp('max-width: 19rem\\) \\{ \\.' + box + '[^{]* \\{ padding-inline: \\.5rem; \\} \\.' + box + ' \\.sent \\{ padding-inline: \\.6rem; \\}'), 'and "Instagram": ' + f);
+  assert.match(read('src/styles/form.css'), /\.msg \{[^}]*padding: 1\.1rem 1\.4rem 1rem;[^}]*clip-path: polygon\(0 min\(5%, 1rem\), 99\.4% 0, 100% calc\(100% - min\(5%, 1rem\)\), \.8% 100%\)/, 'the cut stays in the padding, however tall the box');
+});
+test('the day of the lesson shows the focus as a filled box, off the words beside it, and its press leaves "Get directions" whole', () => {
+  const css = read('src/styles/site.css'); assert.match(css, /\.teach a \{ display: inline-block; position: relative; margin-top: \.25em; padding-bottom: \.1em; line-height: 1; \} :root \.teach a:focus-visible \{ outline: 1px solid var\(--text\); outline-offset: 0; box-shadow: none; background: var\(--text\); color: var\(--table\); text-decoration: none; \}/); assert.match(css, /\.first \{ margin-top: \.8rem;/);
+  assert.doesNotMatch(css, /\.teach a \{[^}]*margin: 0 \.25rem/, 'one space, not two');
+});
+test('nothing stands half beside: the words on Shop, the fan of a set, the sun on Singles, "Get directions" on Events', () => {
+  assert.match(read('src/styles/shop.css'), /@container page \(max-width: 79\.99rem\) \{ \.picks \{ grid-column: 1 \/ -1;/); assert.match(read('src/styles/product.css'), /\.small-fan \{ --cw: 19cqi; padding: 2rem 0 max\(3rem, 3\.6cqi\); \}/);
+  assert.match(read('src/styles/singles.css'), /body:not\(\.at-foot\):has\(\.mine \.card:not\(\.start\)\) \.theme \{ bottom: 7\.2rem; \}/); assert.match(read('public/js/singles.js'), /toggle\('at-foot', seen\.at\(-1\)\.isIntersecting\)/);
+  assert.doesNotMatch(read('src/styles/events.css'), /\.where a \{[^}]*margin/);
+});
 test('art.svg holds only drawings somebody asks for', () => {
   const files = ['public/js', 'src'].flatMap((d) => walk(path.join(root, d))).filter((f) => /\.(?:js|astro)$/.test(f)).map((f) => fs.readFileSync(f, 'utf8').replace(/(^|\s)\/\/ .*$/gm, '')).join('\n'), used = new Set([...files.matchAll(/(?<=#|')(?:back|[iosgw]-[a-z\d-]+)\b/g)].map((m) => m[0])), all = [...read('public/img/art.svg').matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);
   // Names put together at run time: icon(), scene() and fit() for every suit (fit: one large object on a busy day, the lamp when nothing is on), and how worn a card is on Sell.
@@ -156,6 +185,7 @@ test('Events: with nine kinds of night on one day the six signs begin with the k
   const all = signs(() => true); assert.equal(all.length, 6); assert.equal(all[0], 'crown'); assert.deepEqual(signs(kind('crown')), all);
   for (const s of ['pack', 'mic', 'glass']) assert.deepEqual(signs(kind(s)).slice(0, 2), [s, 'crown']);
   assert.deepEqual(signs((e) => e.game === 'pokemon').slice(0, 2), ['beast', 'crown'], 'a link that asks for a whole game'); assert.deepEqual(signs(() => true, [ev('Draft'), ev('Pauper')]), ['pack', 'coin'], 'no crown on a day without Commander');
+  const cards = read('public/js/cards.js'); assert.match(cards, /suits: signsOf\(d\.events\)/, 'the same order on Home');
 });
 
 test('Events on a phone: five and six signs stand in two rows, the drawing stands whole beside them, and the way back is beside the heading', () => {
@@ -211,7 +241,8 @@ test('no seat number before the live one, not in the page, its data or a place t
 });
 test('Events: a ninth kind of night fits beside the slab, the way back keeps its ring off it, and with very large text the signs stand beside the date', () => {
   const css = read('src/styles/events.css'), wide = css.slice(css.indexOf('@container page (min-width: 75rem) {'));
-  assert.match(wide, /\.suits:has\(button:nth-child\(9\)\) button \{[^}]*font-size: min\(1\.375rem, 1\.55cqi\); \} \.suits:has\(button:nth-child\(11\)\) button \{ font-size: min\(1\.375rem, 1\.35cqi\); \}/);
+  assert.match(wide, /\.suits:has\(button:nth-child\(9\)\) button \{[^}]*font-size: min\(1\.375rem, 1\.55cqi\); \} \.suits:has\(button:nth-child\(11\)\) button \{ gap: \.25em; font-size: min\(1\.375rem, 1\.3cqi\); \}/);
   assert.match(wide, /\.draw \{[^}]*min-height: calc\(15\.5em \+ 3\.5rem\);[^}]*padding-top: 5\.2em; \}/, 'the link has 48px and its ring under the slab at every width');
+  assert.match(wide, /#this-week:not\(\[hidden\]\) ~ \.deal \{ --rise: 0em; \}/, 'a card that comes up stays under the way back');
   const phone = css.indexOf('@container page (max-width: 43.99rem)'), large = css.indexOf('@container page (max-width: 19rem) { .deal .idx:has(svg) { display: flex;'); assert.ok(phone > 0 && large > phone, 'after the rule for phones, which it changes');
 });

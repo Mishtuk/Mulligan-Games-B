@@ -78,9 +78,12 @@ const dated = events.oneoffs.filter((e) => e.date && isShown(e)).map(({ date, ti
 </main>
 
 <footer class="foot-bar">
-  <img src="/img/logo/mulligan-games-480.webp" width="480" height="140" alt="Mulligan Games" loading="lazy">
+  <div><img src="/img/logo/mulligan-games-480.webp" width="480" height="140" alt="Mulligan Games" loading="lazy">
+  <p class="at">{a.street}, <span>{a.city}, {a.state} {a.zip}</span></p><a class="all" href={store.mapsUrl}>Get directions</a>
+  <p class="open-now">Open Wednesday to Sunday</p></div>
+  <div><nav aria-label="Our pages">{nav.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
   <nav aria-label="More">{social.map(([label, url]) => <a href={url}>{label}</a>)}<a href="/privacy/">Privacy</a></nav>
-  <p>Mulligan Games is an independent shop. It is not affiliated with, or endorsed by, the publishers of the games it sells. Card names, art and logos belong to their owners.</p>
+  <p>Mulligan Games is an independent shop. It is not affiliated with, or endorsed by, the publishers of the games it sells. Card names, art and logos belong to their owners.</p></div>
 </footer>
 </div>
 

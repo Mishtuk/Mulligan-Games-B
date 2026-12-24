@@ -1,4 +1,5 @@
 /* Sell: the box from the closet, tipped out over the paper you write on. */
+@import './loose.css';
 .dump { position: relative; background: var(--main); color: var(--ink); padding: 1.6rem var(--gut) 78cqi; clip-path: polygon(0 0, 52% 1cqi, 100% 0, 100% 100%, 0 100%); overflow: clip; overflow-clip-margin: 0px; }
 .dump .words { position: relative; z-index: 3; } .dump h1 { font-size: clamp(3.2rem, 15.4cqi, 12rem); line-height: .86; } .dump h1 span { display: inline-block; } /* so no tall letter stands under the g, at any width */ .dump p { margin-top: 1rem; max-width: 27rem; } .dump .all { margin-left: 1rem; }
 .spill { position: absolute; inset: auto 0 0; height: 82cqi; --cw: 33cqi; } .longbox { position: absolute; z-index: 2; right: -9cqi; top: 0; width: 66cqi; filter: drop-shadow(0 1.2rem 1rem rgb(90 30 0 / .5)); --q: #d5cab1; --a: #7cc3ea; --b: #f5c33b; }
@@ -13,7 +14,6 @@
 .guide > ul { padding-bottom: .6rem; }
 @media (hover: hover) { .guide summary:is(:hover, :focus-visible) h2 { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .15em; } } @media (prefers-reduced-motion: no-preference) { .guide summary:active h2 { translate: 0 2px; } }
 .guide > p { margin: .2rem 0 .8rem; max-width: 28rem; } .guide li { display: grid; grid-template-columns: 5.4rem 1fr; gap: 1.1rem; align-items: center; padding: .9rem 0; border-top: 1px solid var(--paper-rule); } .guide svg { width: 100%; height: auto; display: block; --tear: var(--paper); overflow: visible; } .guide li:nth-child(odd) svg { rotate: -2.5deg; } .guide li:nth-child(even) svg { rotate: 2deg; } .guide h3 { font-size: 1.375rem; line-height: 1.1; } .guide h3 span { font: 600 1rem/1 var(--body); color: var(--paper-dim); } .guide li p { line-height: 1.35; margin-top: .2rem; }
-.after-slip { padding: 1.4rem var(--gut); display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.4rem; }
 @container page (max-width: 19rem) { .payout { grid-template-columns: minmax(0, 1fr); } .guide li { grid-template-columns: minmax(0, 1fr); } .guide svg { width: 6rem; } .dump .all { margin-left: 0; } }
 @container page (min-width: 60rem) {
   .dump { padding: 2.6rem var(--gut) 15cqi; min-height: 46cqi; } .dump .words { max-width: 46cqi; } .dump h1 { font-size: 9.6cqi; } .dump p { font-size: 1.375rem; margin-top: 1.4rem; max-width: min(27rem, 29cqi); }

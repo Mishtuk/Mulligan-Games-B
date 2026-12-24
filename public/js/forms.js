@@ -34,6 +34,8 @@ export function startForm(form, { done, reset = () => {} }) {
     if (!r.ok) { show(WHY[r.status] ?? ['That did not go through', form.dataset.refused]); said.focus(); return; }
     const { waitlist } = r.data, [title, ...lines] = done({ waitlist, data }); sent.classList.toggle('ink-yellow', waitlist); sent.classList.toggle('ink-lime', !waitlist);
     sent.querySelector('b').textContent = title; sent.querySelector('.lines').replaceChildren(...lines.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
+    const way = document.querySelector('.foot-bar [href*=instagram]')?.cloneNode(true), last = sent.querySelector('.lines').lastChild, [before, after] = last.textContent.split('Instagram');
+    if (way && after) { way.target = '_blank'; last.replaceChildren(before, way, after); } // the way there is in the sentence. In a tab of its own: this page forgets what was sent when you leave it
     form.hidden = true; sent.hidden = false; sent.focus();
   });
   // Start another. Also on leaving the page and on coming back to it: the next person at a shared phone finds an empty form, not what was sent.

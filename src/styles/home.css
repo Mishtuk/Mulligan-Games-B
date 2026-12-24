@@ -1,5 +1,6 @@
 /* Home only, loaded after site.css: the headline's lines, the three hands, the week in short, the stage, one championship, the pile, the paper with the hours. */
 @import './set-card.css';
+@import './loose.css';
 html:not(.js) .stage { display: none !important; }
 
 /* ---------- A held hand ---------- */
@@ -16,13 +17,13 @@ html:not(.js) .stage { display: none !important; }
 .hand .card.up { z-index: 0; --over: 0; --rise: -1.4em; --lean: var(--r, 0deg); transform-style: flat; perspective: 1700px; } /* the hand is nearer to you than the card you put down. Flat: tipped in one space with its own frame, its lower half sank behind that and no link took a press */
 .hand .card.up .pick, .hand .art { pointer-events: none; }
 .hand .card:not(.up) .txt { transform: translateY(104%); } .hand .card:not(.up) .txt a { visibility: hidden; }
-.hand .card.thumb { --lift: -7em; } .hand .card:not(.up) .idx { left: .6em; } /* clear of the next card's edge */ .hand .tag { left: 0; padding: .9em .3em .7em .5em; } .hand :is(.tag b, .night:not(.up) h3) { font-size: 3.7em; }
+.hand .card.thumb { --lift: -7em; } .hand .card:not(.up) .idx { left: .6em; } /* clear of the next card's edge */ .hand .tag { left: 0; padding: .9em .9em .7em .5em; } .hand :is(.tag b, .night:not(.up) h3) { font-size: 3.7em; }
 .up.rays:not(.boxcard) .art > :last-child { transform: translateY(-70px); } /* the large object looks out over the paper with its whole head */
 .hand .shut:not(.up) .back > img { visibility: hidden; } /* in the fan the next card would cut the logo in two */
 .hand .card.live .turn { transition: transform .12s linear, var(--popping); } .hand .card.live .sheen { opacity: 1; }
 /* Ways to play: the name runs down the side, where a rank would be, before its sign: the sign may go under the table's edge, a name never */
 .way .idx::before { top: -1.6em; width: 6em; height: 34em; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); } .way .top { display: none; } .way .idx { top: .5em; display: flex; flex-direction: column; gap: 1em; width: auto; } .way .pips { margin: 0; display: block; }
-.way .idx h3 { writing-mode: vertical-rl; font-size: max(3em, 1rem / var(--seat, 1)); line-height: 1; white-space: nowrap; } .way.up .idx h3 { position: absolute; clip-path: inset(50%); } .way.up .idx::before { height: 9em; } /* raised, the paper says the name */
+.way .idx h3 { writing-mode: vertical-rl; font-size: max(3em, 1rem / var(--seat, 1)); line-height: 1; white-space: nowrap; } .way.up .idx h3 { position: absolute; clip-path: inset(50%); } .way.up .idx::before { height: 9em; } /* raised, the paper says the name */ .way .foot { margin-bottom: .4rem; text-wrap: balance; }
 @container page (max-width: 59.99rem) { .hand-wrap:has(.way) { --step: 1.5; --dip: -.02; } } /* flat, so the longest name stands clear of the slab */
 @container page (max-width: 24.5rem) or (60rem <= width <= 72rem) { .hand .tag { padding-bottom: .5em; } .hand .tag span { writing-mode: vertical-rl; } } /* the strip is narrower than "Closed" */
 /* very large text: the hand becomes a list */
@@ -87,8 +88,12 @@ html:not(.js) .stage { display: none !important; }
 .later li { display: grid; grid-template-columns: 5.2rem 1fr; align-items: center; border-top: 1px solid var(--rule); } .later li b { font: 400 1.25rem/1 var(--display); } .later li a { display: flex; align-items: center; min-height: 3rem; min-width: 3rem; }
 
 /* ---------- One championship, the pile on Sell, the paper with the hours ---------- */
-.champs { padding: 5.5rem var(--gut) 0; overflow-x: clip; } .champs .words p { max-width: 27rem; margin-top: 1rem; }
+.champs { padding: 5.5rem var(--gut) 0; overflow-x: clip; } .champs .words p { max-width: 27rem; margin-top: 1rem; } .champs h2 { line-height: calc(.94em + 3px); } /* the d stands right under the p */
+.sell { position: relative; background: var(--main); color: var(--ink); overflow: clip; margin-top: 6cqi; clip-path: polygon(0 3.5cqi, 41% 0, 100% 5cqi, 100% calc(100% - 2cqi), 58% 100%, 0 calc(100% - 4.5cqi)); padding: 18cqi var(--gut) 98cqi; }
+.sell .words { position: relative; z-index: 1; } .sell h2 { font-size: clamp(min(3rem, 13cqi), 8.6cqi, 9.5rem); } .sell p { max-width: 29rem; margin-top: 1.1rem; } .sell .btn { margin-top: .5rem; }
 .pile { position: absolute; inset: auto 0 0; height: 100cqi; --cw: 48cqi; }
+.visit { padding: 5rem var(--gut) 4rem; display: grid; gap: 2rem 4cqi; } .come p { margin-bottom: 1rem; max-width: 27rem; }
+.visit h2 { font-size: clamp(min(3.2rem, 15cqi), 13.4cqi, 15rem); line-height: .86; } .visit h2 span { display: block; font-size: .42em; line-height: 1.15; color: var(--dim); }
 .note-card { position: relative; margin-top: 5.5rem; } .note-card .paper { padding: 2rem clamp(1rem, 5cqi, 2.6rem) 2rem; clip-path: polygon(0 1.1rem, 34% 0, 100% 1.5rem, 98.6% 100%, 1% calc(100% - .9rem)); }
 
 @container page (max-width: 22rem) { .hands-row { padding-inline: calc(var(--gut) - .35rem); } .hands-row button { font-size: 1rem; padding: 0 .35rem; } }
@@ -122,7 +127,9 @@ html:not(.js) .stage { display: none !important; }
 
   /* the other way round than the sections above and below: the card first, then the words, large */
   .js .champs { display: grid; } .champs { grid-template-columns: 34cqi minmax(0, 1fr); align-items: center; gap: 0 3cqi; padding-top: 5cqi; } .champs .words { order: 1; } .champs h2 { font-size: 8.4cqi; } .champs .words p { font-size: 1.25rem; } .spread .card:nth-child(n) { --cw: 26cqi; --lean: -3deg; }
+  .sell { margin-top: 4cqi; padding: 13cqi var(--gut) 12cqi; } .sell .words { max-width: 50cqi; } .sell .words p { font-size: 1.25rem; }
   .pile { inset: 0; height: auto; --cw: 25cqi; } .note-card { margin-top: -3.4cqi; }
+  .visit { grid-template-columns: 6fr 6fr; padding: 8cqi var(--gut) 7cqi; gap: 3rem 4cqi; } .visit h2 { grid-column: 1 / -1; } .visit h2 span { font-size: .38em; } .come p { font-size: 1.25rem; }
 }
 
 /* The newest set, beside the card in your hand: as wide as the room there, and never as tall as that card, or in a low window it lies on the fan's dates */

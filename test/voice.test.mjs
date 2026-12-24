@@ -51,3 +51,16 @@ test('nothing sounds like online checkout, and no page promises stock or that we
   const NO = /buy (?:it )?online|add to cart|order now|buy now|shop now|checkout|check out|free shipping|\bshipping\b|limited (?:time|stock)|hurry|don'?t miss|\d+% off|\bin stock\b|\bin store\b|hold one for me|we write to you|we will write/i;
   for (const f of files) { const raw = fs.readFileSync(f, 'utf8'), t = f.endsWith('.html') ? text(raw) : raw; assert.equal(t.match(NO)?.[0], undefined, path.relative(dist, f)); if (f.endsWith('.html')) assert.doesNotMatch(t, /sold out/i, path.relative(dist, f)); }
 });
+
+// R12: who gives a name and an email knows what for, and what to do when nothing comes. Not one word says that the store writes, or when.
+test('forms: one sentence under every email field; after sending: we have it, what it is not yet, what to do when you hear nothing', needsBuild, (t0) => {
+  ranOn(t0, ['events/index.html', 'shop/index.html', 'sell/index.html', 'visit/index.html']); const page = (p) => fs.readFileSync(path.join(dist, p, 'index.html'), 'utf8'), js = (f) => fs.readFileSync(path.join(dist, 'js', f + '.js'), 'utf8'), EMAIL = 'email';
+  for (const [p, thing, ...panels] of [['events', 'seat', ['You are on the waitlist', 'kept', 'No seat yet', 'Heard nothing?'], ['Your seat is held', 'kept', 'Not paid yet', 'Heard nothing?']], ['shop', 'request', ['We have your request', EMAIL, 'Not held yet', 'Heard nothing?'], ['We have your list', EMAIL, 'Nobody has checked', 'Heard nothing?']],
+    ['sell', 'list', ['We have your list', EMAIL, 'Nothing is sold', 'Heard nothing?']], ['visit', 'message', ['We have your message', EMAIL, 'Nobody has read it', 'Heard nothing?']]]) {
+    assert.equal(page(p).match(/<small id="f-email-help">([^<]*)</)[1], `The store can reach you here about your ${thing}, but no automatic receipt comes.`, p);
+    for (const words of panels) { let at = 0; for (const w of words) { at = js(p).indexOf(w, at); assert.ok(at > -1, `${p}: "${w}" is missing or not in its place`); } }
+    for (const s of [text(page(p)), js(p)]) assert.doesNotMatch(s, /\b(?:we|store|shop|somebody)(?: will|’ll)? (?:writes?|calls?|answers?|repl(?:y|ies)|emails?)\b|\bwithin (?:a|\d+|\w+) (?:hours?|days?)\b/i, p);
+  }
+  for (const f of walk(dist).filter((x) => /\.(?:html|js)$/.test(x))) { const raw = fs.readFileSync(f, 'utf8'); assert.doesNotMatch(raw, /So the store can reach you\./, f); if (f.endsWith('.html')) for (const [b] of raw.matchAll(/<button\b[\s\S]*?<\/button>/g)) assert.doesNotMatch(text(b), /\bdeals\b/i, f); }
+  assert.match(page('events'), /No fee listed\? Ask at the counter or <a href="\/visit\/#write">write to us<\/a>\./); assert.match(page('visit'), /id="write"/);
+});

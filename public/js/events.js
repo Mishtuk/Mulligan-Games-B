@@ -1,7 +1,7 @@
 // Events: a deck that deals four weeks, seven cards at a time, a filter by suit or game, the list of the week shown, championships and the seat form.
 import { $, $$, at, fresh, goTo, holiday, min, read, today, tz, week7 } from './shell.js';
-import { SUITS, icon, inkFor, suitOf, suitOfGame } from './art.js';
-import { save, signsOf, suitIds, twoOf } from './calendar.js';
+import { SUITS, icon, inkFor, signsOf, suitOf, suitOfGame } from './art.js';
+import { save, suitIds, twoOf } from './calendar.js';
 import { champCard, dateBacks, dayCards, el, fit, link, teach } from './cards.js';
 import { startForm } from './forms.js';
 import { GAMES, builtIn, champRows, counted, dateText, dayWord, joins, kindLine, money, own, seatHref, seatText, seatWord, sevenDays, state, stateWord, takesSeats, unsure, whenText } from './nights.js';
@@ -139,11 +139,11 @@ function sayParty() {
 }
 for (const r of $$('[name=people]')) r.addEventListener('change', sayParty);
 const night = () => openNights().find(({ e }) => e.id === select.value);
-const seatForm = startForm($('#signup'), { reset: () => drawNights(''), done: ({ waitlist, data }) => { const { e, d } = weeks.flat().flatMap((d) => d.events.map((e) => ({ e, d }))).find(({ e }) => e.id === data.get('event_id')), n = +data.get('people'), many = n > 1 ? n + ' seats: ' : '1 seat: ', when = d.name + ', ' + dateText(d) + (e.time ? ' at ' + fmtTime(e.time) : '');
-  const taken = (own[e.id]?.[2] ?? 0) + n, cal = $('#signup-sent .cal'); cal.hidden = waitlist; cal.onclick = () => save(e); cal.querySelector('.vh').textContent = ', ' + e.title + ', ' + when;
+const seatForm = startForm($('#signup'), { reset: () => drawNights(''), done: ({ waitlist, data }) => { const { e, d } = weeks.flat().flatMap((d) => d.events.map((e) => ({ e, d }))).find(({ e }) => e.id === data.get('event_id')), n = +data.get('people'), when = e.title + ', ' + d.name + ', ' + dateText(d) + (e.time ? ' at ' + fmtTime(e.time) : ''), kept = n + (n > 1 ? ' seats' : ' seat') + (waitlist ? ' asked for: ' : ' on the store’s list: ') + when + '.';
+  const taken = (own[e.id]?.[2] ?? 0) + n, cal = $('#signup-sent .cal'); cal.hidden = waitlist; cal.onclick = () => save(e); cal.querySelector('.vh').textContent = ', ' + when;
   if (!waitlist) { own[e.id] = [Number.isInteger(e.seats_left) ? Math.max(0, e.seats_left - n) : null, Date.now(), taken]; try { sessionStorage.setItem('held', JSON.stringify(own)); } catch { /* storage blocked: only this page counts it */ } draw(...last); }
-  return waitlist ? ['You are on the waitlist', many + e.title + ', ' + when + '.', 'The store moves people up by hand. No email goes out.', 'Message us on Instagram before you come, or ask at the counter.']
-    : [n > 1 ? 'Your ' + n + ' seats are held' : 'Your seat is held', many + e.title + ', ' + when + '.', ...(taken > n ? ['You took ' + taken + ' seats for this night in all.'] : []), (e.fee_cents > 0 ? money(e.fee_cents) + (n > 1 ? ' each,' : '') + ' at the counter. ' : '') + 'Give your name when you come in.', 'No email follows, so note the date.']; } });
+  return waitlist ? ['You are on the waitlist', kept, 'No seat yet: the store moves people up by hand.', 'Heard nothing? Message us on Instagram before you come, or ask at the counter.']
+    : [n > 1 ? 'Your ' + n + ' seats are held' : 'Your seat is held', kept, ...(taken > n ? ['That makes ' + taken + ' seats for this night.'] : []), (e.fee_cents > 0 ? 'Not paid yet: ' + money(e.fee_cents) + (n > 1 ? ' each,' : '') + ' at the counter. ' : '') + 'Give your name when you come in.', 'Heard nothing? Still held. Check our Instagram before you travel.']; } });
 select.addEventListener('change', () => { $('#not-that').hidden = true; drawMine(); });
 function pickNight(id) { drawNights(id); $('#not-that').hidden = !!select.value; if (select.value) seatForm.mark(select, ''); $('#signup').hidden = false; $('#signup-sent').hidden = true; goTo($('#seat')); }
 document.addEventListener('click', (ev) => {
