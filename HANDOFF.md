@@ -1,6 +1,6 @@
 # Handoff
 
-**State on 2026-12-23:** the website is built from scratch on branch `rebuild`, checked, and ready to go live. It is not online, and nothing goes online without the owner's yes.
+**State on 2026-12-24:** the website is built from scratch on branch `rebuild`, checked, and ready to go live. It is not online, and nothing goes online without the owner's yes.
 The public preview (https://mishtuk.github.io/Mulligan-Games-B/, managers at `/admin/`) shows the rebuild since 2026-12-23, by the owner's order; it is a demo and keeps everything in the visitor's own browser. `main` still holds the first build (tag `v1-first-build`). Start with `README.md`: how to run and check it, where things are, what nobody has tried.
 
 ## Done
@@ -16,7 +16,7 @@ Every order is in `docs/orders/`, every ruling with its reason in `DECISIONS.md`
 | Security: two checks and a recheck, nothing open above low | 14 | D40 |
 | Three jury loops and the last list | 15, 15a, 15b, 15c | D41 to D43 |
 | Hand-over: README, launch guide, page for managers, questions, restore drill | 16 | D44 |
-| After the owner saw the preview: nothing covers text, box colours, cards that come up; the drawings cut anew; a jury that gives orders | 17 | D45 to D48 |
+| After the owner saw the preview: nothing covers text, box colours, cards that come up; the drawings cut anew; a jury that gives orders | 17 | D45 to D49 |
 
 **The jury's mark was not met:** 4.05, 4.09 and 4.09 of 5, the mark was 4.5 (`docs/jury/loop-3-verdict.md`). The judge expects about 4.3 once the owner has answered; photos of the room and the answer about children count most.
 
@@ -34,9 +34,9 @@ Everything is in `docs/questions.md`: 53 questions, most useful first, and at th
 
 ## Good to know before changing something
 - On a phone a day card shows four nights. With a fifth night and several long names its paper can cover part of the date; "Today" and the list below still say it. A normal day with one more night fits.
-- Home has no byte left. The limits are in `test/budget.test.mjs` and rise only for more sets, four at most (D44); D45 raised Home's once more, for what the owner asked after seeing the preview.
+- Home has 6 bytes left, Events 127. The limits are in `test/budget.test.mjs` and rise only for more sets, four at most (D44); D45 raised Home's once more, for what the owner asked after seeing the preview.
 - A page with a form never reloads itself; only Home does (D27).
 - "Take one off" does not remember that a card was taken, and two managers in the same second count down from one number (D42.9). Both need a column and a check in the Worker. Build it if the store asks.
 - No fault is logged, because a log would keep visitors' internet addresses and Privacy says we do not (`observability` in `wrangler.jsonc`). Change Privacy first.
 - The security reports are in `.work/14`, `14b` and `14c` on this computer, not in git, because the repo is public. Keep them out.
-- Worktrees `V:/MulliganGamesB-*` belong to the running orders of round 17; once merged they can go. The managers' browser scripts are saved in `.work/12/`.
+- All twelve orders of the first docket are in (D49). A second jury looks at the renewed preview; its orders, if any, become `docs/orders/18-docket.md`. Worktrees `V:/MulliganGamesB-*` are merged and can go once that round is over. The managers' browser scripts are saved in `.work/12/`.
