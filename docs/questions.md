@@ -148,6 +148,11 @@ The website can go live without most of them. Answer these four before that, bec
 53. How late may somebody still sit down at a free table, such as Commander Open Play?  
     *Until then:* for four hours the website says "On now", after that "Started at 2pm" until you close, and nothing about how late one may join.
 
+## Parking and the way in
+
+54. Where do people park, and which door do they use?  
+    *Until then:* Visit gives the address, directions and hours, and nothing about parking.
+
 One thing to fix on your side: the flyer for the two championships says "Feburary".
 
 ## Waiting for your yes
