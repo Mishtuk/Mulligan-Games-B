@@ -47,7 +47,8 @@ test('Visit: true with scripts off, nothing the owner has not confirmed', needsB
 });
 
 test('not found: not indexed, no canonical, four main links and Home that need no script', needsBuild, () => {
-  const h = html('404.html'); assert.match(h, /<meta name="robots" content="noindex">/); assert.doesNotMatch(h, /rel="canonical"/);
+  const h = html('404.html'); assert.equal(read('public/js/404.js').match(/card\(\{ cls: 'says',/g)?.length, 2); assert.match(read('src/styles/404.css'), /\.says \.idx \{ width: min-content; \} \.says \.big \{ font-size: 1em;/, 'words are smaller than a date: "cards" broke in two');
+  assert.match(h, /<meta name="robots" content="noindex">/); assert.doesNotMatch(h, /rel="canonical"/);
   assert.deepEqual([...h.match(/<nav id="ways"[\s\S]*?<\/nav>/)[0].matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), ['/events/', '/shop/', '/sell/', '/visit/', '/']);
 });
 

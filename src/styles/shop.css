@@ -51,6 +51,7 @@
 }
 /* the list beside game, name and email, so the form is as low as the heading next to it. From 94rem, because a scrollbar takes one of the 96 of a 1536 window. A set asked for has no list: one column */
 @container page (min-width: 94rem) {
-  html:not(.short) .pad .needs-js { display: grid; grid-template: repeat(10, auto) 1fr / minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 2.4rem; } .pad .needs-js > * { grid-column: 2; } .pad .needs-js > .ruled { grid-area: 1 / 1 / 12; grid-template-rows: auto 1fr auto; align-content: normal; } .pad .btn { justify-self: start; }
+  html:not(.short) .pad .needs-js { display: grid; grid-template: repeat(10, auto) 1fr / minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 2.4rem; } .pad .needs-js > * { grid-column: 2; } .pad .needs-js > .ruled { grid-area: 1 / 1 / 12; grid-template-rows: auto 1fr auto; align-content: normal; } .pad .ruled textarea { field-sizing: fixed; max-height: none; } /* as tall as what stands beside it, then it scrolls: stopped short, its help line hung alone */ .pad .btn { justify-self: start; }
+  .pad #which { grid-column: 1; } .which .pad .ruled { grid-row-start: 2; } /* over the list, where the Tab key comes to it */
 }
 [data-set="mtg-star-trek"] .cut-out { max-width: 510px; } /* the page designer's line: as large as the box is in the publisher's own file, also on the widest screens */

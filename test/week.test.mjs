@@ -105,8 +105,10 @@ test('a worn card ends at its frame, and is laid on the same way on Sell and on 
 });
 test('things stand: the torn pack has its seam and foot on the card, the coins a shadow and the edge of a table, the figure on Legacy no loose strips', () => {
   const paths = (id) => [...read('design/art/' + id + '.svg').matchAll(/fill="var\(--(\w+)\)"[^>]* d="([^"]+)"/g)].map(([, fill, d]) => ({ fill, d, y: d.match(/-?[\d.]+/g).map(Number).filter((_, i) => i % 2) }));
-  const foot = paths('s-pack').find(({ fill, y }) => fill === 'q' && Math.min(...y) > 260); assert.ok(foot && foot.d.split(' ').length > 30 && Math.max(...foot.y) <= 300, 'a zigzag seam over the paper');
-  assert.match(read('design/art/s-coin.svg'), /<path fill="var\(--k\)" fill-opacity="\.35" d="M141 258/, 'a shadow under the stack'); assert.match(read('design/art/s-coin.svg'), /<path fill="var\(--k\)" d="M-700 420 344 402V500H-700z"\/>\n<\/svg>/, 'the tall card for tonight does not end in plain green');
+  const foot = paths('s-pack').find(({ fill, y }) => fill === 'q' && Math.min(...y) > 240); assert.ok(foot && foot.d.split(' ').length > 30 && Math.max(...foot.y) <= 270, 'a zigzag seam over the paper, and over the line in the list on Events');
+  assert.match(read('src/styles/events.css'), /#week \.day:has\(\.card\) \{ min-height: 11\.6rem; \}/, 'room for that foot beside two nights: 285 of the drawing\'s 340');
+  assert.match(read('design/art/s-coin.svg'), /<path fill="var\(--k\)" fill-opacity="\.35" d="M141 258/, 'a shadow under the stack'); assert.match(read('design/art/s-coin.svg'), /<path fill="var\(--edge,none\)" fill-opacity="\.35" d="M-700 390[^>]*>\n<path fill="var\(--edge,none\)" d="M-700 420 344 402V500H-700z"\/>\n<\/svg>/, 'the tall card for tonight does not end in plain green');
+  assert.match(read('src/styles/events.css'), /\.rows > \.card \{[^}]*--edge: var\(--k\); \}/); for (const f of ['site', 'home', 'visit', 'shared']) assert.doesNotMatch(read('src/styles/' + f + '.css'), /--edge/, 'on a day card a wedge of it showed over the paper');
   const rift = read('design/art/s-rift.svg'); assert.doesNotMatch(rift.slice(rift.indexOf('</g>')), /--p\)/);
 });
 test('what was sent: one count that adds up, a waitlist that promises no seat, and Instagram as a link of our own in a tab of its own', () => {

@@ -17,6 +17,6 @@
 <path fill="var(--g)" d="M224 187 251 182 257 207 229.5 213z"/>
 <path fill="var(--p)" d="M197.5 172 211.5 159 217 163 203 177z"/>
 </g>
-<path fill="var(--k)" fill-opacity=".35" d="M-700 390 344 374V500H-700z"/>
-<path fill="var(--k)" d="M-700 420 344 402V500H-700z"/>
+<path fill="var(--edge,none)" fill-opacity=".35" d="M-700 390 344 374V500H-700z"/>
+<path fill="var(--edge,none)" d="M-700 420 344 402V500H-700z"/>
 </svg>
