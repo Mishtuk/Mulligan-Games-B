@@ -14,6 +14,8 @@ export const shownReleases = (rows, t) => rows.filter((r) => !isStale(r.releaseD
   return x !== y ? (x ? -1 : 1) : x ? b.releaseDate.localeCompare(a.releaseDate) : a.releaseDate.localeCompare(b.releaseDate);
 });
 
+// The one Home shows beside the hand: the newest that is out and has a picture of its box. rows as shownReleases sorts them.
+export const newest = (rows, t) => rows.find((r) => r.product && isOut(r.releaseDate, t));
 // The box by its picture: a wide or tall one leaves the drawing in sight, one that is nearly square hides it.
 const shape = ({ width: w, height: h }) => (w / h > 1.5 ? 'wide' : w / h < .8 ? 'tall' : '');
 const SCENE = { 'mtg-star-trek': 's-planet', 'one-piece-st37-38': 's-decks', 'one-piece-eb06': 's-isle', 'one-piece-op19': 's-ship-b', 'hololive-bouncer-bound': 's-mic-b', 'hololive-volume-vortex': 'o-mic' }; // a set's own drawing, where the game's stands beside it or does not fit

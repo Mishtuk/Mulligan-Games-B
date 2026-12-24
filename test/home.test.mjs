@@ -178,7 +178,7 @@ test('fix 2: closed days, the day after them that opens, and a Monday whose only
   const off = home('2027-01-11T15:00:00Z', [row('2027-01-11', '12:00', 'Cup', { cancelled: 1 })]);
   assert.deepEqual([off.days[0].shut, off.header, off.say, off.more], [true, [false, 'Opens Wed 2pm'], 'Mondays we rest', 'Back on Wednesday at 2pm. Cup is cancelled.']); assert.deepEqual(off.days[0].off, ['Cup is cancelled.']);
   const wed = home('2027-01-13T15:00:00Z', [row('2027-01-13', '19:00', 'Cup', { cancelled: 1 })]); assert.equal(wed.days[0].shut, false, 'a usual open day stays open'); assert.deepEqual(wed.header, [false, 'Opens today 2pm']); assert.equal(wed.go, true);
-  const js = read('public/js/week.js'); assert.match(js, /week\.find\(\(d\) => !d\.shut\)/); assert.match(js, /'Tomorrow'/); assert.match(js, /'Closed too' : d\.i \? 'Closed' : 'Closed today'/);
+  const js = read('public/js/events.js'); assert.match(js, /week\.find\(\(d\) => !d\.shut\)/); assert.match(js, /'Tomorrow'/); assert.match(js, /'Closed too' : d\.i \? 'Closed' : 'Closed today'/);
 });
 
 test('fix 4: the hand has its own hidden h2, before the first card heading', () => {
@@ -258,4 +258,41 @@ test('D45: a card comes up only under a real pointer, and under reduced motion i
 
 test('15c: the stage keeps rays under the key art, and the card that travels is no second link to a screen reader', () => {
   const js = read('public/js/stage.js'); assert.match(js, /stand\.setAttribute\('aria-hidden', true\)/); assert.doesNotMatch(js, /window svg'\)\.remove/); assert.match(js, /draw\(q\('\.window svg'\), \[\['g-rays'\]\]\)/);
+});
+
+test('R1: the words above the hand answer at once, Mulligan riffles once, and a press during a deal ends it', () => {
+  const js = read('public/js/hand.js'), deal = js.slice(js.indexOf('async function deal('), js.indexOf('// Fresh cards'));
+  assert.ok(deal.indexOf('name();') > 0 && deal.indexOf('name();') < deal.indexOf('await'), 'the line moves before the first wait');
+  assert.match(js, /'click', \(\) => deal\(i\)\)/, 'a word deals without a riffle'); assert.match(js, /deal\(\(now \+ 1\) % hands\.length, !busy\)/); assert.match(deal, /if \(riffle\) \{ pile\(from, \.36/); assert.equal(deal.match(/\.36/g).length, 1); assert.doesNotMatch(deal, /\bfor \(|\bwhile \(/);
+  assert.equal(deal.match(/await late\([^;]*\)\) return;/g).length, deal.match(/await /g).length, 'after every wait it looks whether a newer press has taken over');
+});
+
+test('R1: quiet links answer the pointer, the focus and a press; under reduced motion only their line or colour changes', () => {
+  const site = read('src/styles/site.css'), shared = read('src/styles/shared.css');
+  assert.match(site, /\n@media \(hover: hover\) \{ :root :is\(a, button\):is\(:hover, :focus-visible\) \{ text-decoration-thickness: \.16em; \}/); assert.match(site, /\.theme:hover \{ outline:/); assert.match(read('src/styles/home.css'), /\.pause:is\(:hover, :focus-visible\) \{ text-decoration-line: underline; \}/);
+  assert.match(shared, /\.cal:is\(:hover, :focus-visible\) svg \{ fill:/); assert.ok(shared.indexOf('.tick label:hover span { background:') > 0 && shared.indexOf('.tick label:hover span {') < shared.indexOf('.tick input:checked + span {'), 'the tint gives way to the answer that is ticked');
+  const still = '@media (prefers-reduced-motion: no-preference) {';
+  for (const [css, press] of [[site, '.seat:active {'], [site, ':is(.all, .more, .foot-bar a, .pause, .cal, .theme):active {'], [shared, '.tick label:active span {']]) { const i = css.indexOf(press), line = css.slice(css.lastIndexOf('\n', i), i); assert.ok(i > 0 && line.includes(still), press); }
+  for (const f of fs.readdirSync('src/styles')) for (const [rule, sel] of read('src/styles/' + f).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*:active[^{}]*)\{[^}]*\}/g)) if (/\.seat\b/.test(sel)) assert.doesNotMatch(rule, /translate|transform|rotate|scale|position|filter/, f + ': its ::after is as large as the row only while .seat itself is no frame for it; else the press is lost');
+});
+
+test('R3: the set beside the hand is the newest one that is out and has a picture of its box', async () => {
+  const { newest, shownReleases } = await import('../public/js/releases.js'), on = (t, rows = ten) => newest(shownReleases(rows, t), t)?.id;
+  assert.deepEqual(['2026-11-12', '2026-11-13', '2026-11-20', '2026-12-17', '2026-12-18', '2027-02-05'].map((t) => on(t)), ['pokemon-delta-reign', ...Array(3).fill('mtg-star-trek'), 'one-piece-st37-38', 'one-piece-st37-38'], 'a set without a picture never takes the place');
+  assert.equal(on('2027-06-01'), undefined, 'too old: no card'); assert.match(read('public/js/home.js'), /if \(hot\) \{/);
+});
+
+test('R3: tonight in full stands on Home once, on its card; the code for full days is on Events alone', needsBuild, () => {
+  const h = read('dist/index.html'), e = read('dist/events/index.html');
+  for (const id of ['day-t', 'row-t']) { assert.ok(!h.includes(`id="${id}"`), id); assert.ok(e.includes(`id="${id}"`), id); }
+  assert.doesNotMatch(read('public/js/week.js') + read('public/js/home.js'), /drawWeek|row-t/); assert.match(read('public/js/events.js'), /function drawWeek\(week\)/);
+});
+
+test('R1, R3, after the testers: what stands beside the words and the cards on Home', () => {
+  const site = read('src/styles/site.css'), home = read('src/styles/home.css');
+  assert.match(site, /\n\.tag \{[^}]*clip-path: polygon\(0 [^,]+,.*, 0 100%\); \}/, 'the tag is straight along the frame, or the dark back shows as a stroke before "Closed"');
+  assert.match(home, /--room: min\(.*, var\(--cw\)\); display: block;/, 'the newest set is never as tall as the card beside it, or it lies on the dates in a low window');
+  assert.match(home, /\.newest \.face \{ overflow: clip; \}/, 'the link reaches a few pixels below the card: hidden would scroll them in on focus, and the paper stays up');
+  assert.match(read('public/js/home.js'), /\.querySelector\('\.lead a'\)\.className = 'jump'/, 'its focus ring goes round the card, not through "Out now"');
+  assert.match(read('src/styles/sell.css'), /@media \(hover: hover\) \{ \.guide summary:is\(:hover, :focus-visible\) h2 \{ text-decoration: underline;.*@media \(prefers-reduced-motion: no-preference\) \{ \.guide summary:active h2 \{ translate:/, 'a line that opens answers like a quiet link');
 });

@@ -89,7 +89,8 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 
 | Slot | File | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
-| Note under the list | `index.html` | No fee listed? Ask at the counter. New Year’s hours are not confirmed, so check our | No fee listed? Ask at the counter. EDH and Commander are the same game. | 186 in 4 lines. Longest: 71 | One line says it. The hours sentence comes from store.json, above the list |
+| Note under the list | `index.html` | No fee listed? Ask at the counter. EDH and Commander are the same game. | EDH and Commander are the same game. | 186 in 4 lines. Longest: 36 | Home's lines name no fee any more, so they need no word about one. Events keeps it |
+| Newest set beside the hand | `home.js` | (new) | Out now / ‹One Piece: two starter decks› | not measured. The name wraps | From 1440 wide. The name is `headline` in releases.json |
 | Hidden names of set links and cards | `js/stage.js` |  about  | More about ‹Star Trek› | not measured | A screen reader said "More about Star Trek has landed". Use the set’s name, not the headline. Also in "Pick up ..." and after the hold button |
 | Stage line, Star Trek | `src/data/releases.json` | Magic's new set, with Commander decks. | Magic meets Star Trek, with Commander decks. | 72 in 2 lines. Longest: 44 | "New" stops being true on Feb 5 |
 | Stage line, Delta Reign | `src/data/releases.json` | The new Pokemon set, in store. | A Mega Evolution set of over 135 cards. | 86 in 2 lines. Longest: 39 | Nobody has typed in any stock. Count: product-contents.md |
@@ -364,7 +365,7 @@ These lines win over every older row for the same place. "Room" and "New" as in 
 | Championship, link to the rest | the same | See the store on TopDeck | All championship dates | 35 in 1 line. Longest: 22 | To the championships on Events. It also stands with scripts off |
 | Mulligan, read aloud after the deal | status line | (new) | Dealt: ‹New and next›, ‹7› cards. / 1 card. | no limit | Also after a press on one of the three hand names |
 
-**One line for each other open day.** Under the day in full, on Home, scripts on. 16 px, 48 px high, room for about 42 letters at 390; with doubled text it may take a second line. The whole line is the link to that day on Events.
+**One line for each open day.** On Home, scripts on. Today's says "Today", and "Closed for tonight" once that is so. A day that is closed as usual has none, today neither. 16 px, 48 px high, room for about 42 letters at 390; with doubled text it may take a second line. The whole line is the link to that day on Events.
 
 - **The name** is the word on the filter's button for that night (`SUITS[suitOf(e)]`). Nothing the store typed stands here.
 - **What leaves first:** the night that comes last in the order the day's card already uses for its drawing (`suitsOf`): a night with a fee stays longest, Commander goes first, because it is on every open day. Of two equals the later one goes.

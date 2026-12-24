@@ -58,7 +58,7 @@
 .lede { margin-top: .8rem; max-width: 34rem; } .where { margin-top: 1.6rem; } .where a { color: var(--paper-link); margin-left: .3rem; } /* The card here is replaced when the live list comes: the page must not hold on to it, or the form jumps */
 .your-night { overflow-anchor: none; }
 .page:has(#getting:not(:empty)) #not-that { visibility: hidden; }
-#seat:focus, #week-h:focus { outline: none; } #seat { scroll-margin-top: 5rem; } /* the card that came with you is in view, beside the form */ .field label span { font-weight: 400; }
+#seat:focus, #week-h:focus { outline: none; } #seat { scroll-margin-top: 5rem; } /* the card that came with you is in view, beside the form */
 
 @container page (max-width: 19rem) { .draw .mull { padding-right: 5cqi; } .deck .tag { scale: .8; transform-origin: 0 0; } .draw .dates { white-space: normal; } .suits.suits { grid: auto / repeat(auto-fit, minmax(min(100%, 5.3rem), 1fr)); } .deal { grid-template-columns: minmax(0, 1fr); } .deal .card, .deal .card:first-child { grid-column: 1; height: 5.2rem; } .your-night { --cw: min(9rem, 70cqi); } #week .rows { grid-template-columns: minmax(0, 1fr) auto; } #week .row.row > .what { grid-area: 2 / 1 / auto / 3; } #week .row.row > :is(.seat, .word) { grid-area: 3 / 1 !important; } #week .row.row > .cal { grid-area: 3 / 2; } #week .time.none { width: auto; } .your-night.your-night { display: none; } .seat-slip.seat-slip :is(h2, .lede) { padding-right: 0; } }
 @container page (max-width: 22rem) { .deal .card:first-child .pips svg:nth-child(n+2) { display: none; } .suits button { font-size: .875rem; } .deal .tag b { font-size: 2em; } .deal .tag span { font-size: max(1.9em, .875rem); } .deal .card:not(:first-child) .pips svg:nth-child(n+3) { display: none; } }
