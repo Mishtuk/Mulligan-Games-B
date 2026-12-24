@@ -8,6 +8,7 @@ import '../styles/admin.css';
 interface Props { name: string; current?: string; }
 const { name, current = name } = Astro.props;
 const areas = [['Today', '/admin/'], ['Events', '/admin/events/'], ['Shop', '/admin/shop/'], ['Sales', '/admin/sales/'], ['Inbox', '/admin/inbox/'], ['Log', '/admin/log/']];
+const site = { Events: '/events/', Shop: '/shop/singles/' }[current] ?? '/'; // the page of the website that shows what is changed here
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -27,7 +28,7 @@ const areas = [['Today', '/admin/'], ['Events', '/admin/events/'], ['Shop', '/ad
 <div class="page"><div class="desk">
 <header class="shell">
   <a class="logo" href="/admin/"><img src="/img/logo/mulligan-games-480.webp" width="480" height="140" alt="Mulligan Games, managers: today"></a>
-  <a class="more" href="/">See the website</a>
+  <a class="more" href={site}>See the website</a>
   <button class="theme" type="button" aria-label="Switch to light theme"><svg viewBox="0 0 120 120" aria-hidden="true"><path class="sun" d="m60 2 10 21 21-10 1 24 25 4-14 20 14 20-25 4 1 23-22-8-11 20-11-20-22 9 1-24-25-4 14-20L3 41l25-4-1-24 22 10z"/><path class="moon" d="M72 8C40 12 18 34 20 64c2 30 28 48 56 44 12-2 22-8 29-18-26 6-46-6-50-28C52 40 58 22 72 8z"/></svg></button>
 </header>
 <nav class="areas" aria-label="Managers">{areas.map(([label, href]) => <a href={href} aria-current={label === current ? 'page' : undefined}>{label}{label === 'Inbox' && <Fragment>{' '}<b data-count hidden></b></Fragment>}</a>)}</nav>

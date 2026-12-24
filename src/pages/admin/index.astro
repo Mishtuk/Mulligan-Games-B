@@ -5,7 +5,7 @@ import Night from './_night.astro';
 ---
 <Admin name="Today">
 <script is:inline slot="head" type="module" src="/js/admin/today.js"></script>
-<div class="top"><h1 id="main" tabindex="-1">Today</h1><p class="lede"></p></div>
+<div class="top"><h1 id="main" tabindex="-1">Today</h1><p class="lede"></p><a class="need" id="need" href="/admin/events/" hidden><b></b> <span></span></a></div>
 <div class="paper slip"><h2 class="vh">Nights today</h2><div id="tonight"><p class="wait">Loading</p></div></div>
 <section class="latest"><h2>Last changes</h2><div class="paper slip"><div id="changes"><p class="wait">Loading</p></div><p><a class="more" href="/admin/log/">Whole log</a></p></div></section>
 <Fragment slot="side">

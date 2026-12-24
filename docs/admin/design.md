@@ -17,7 +17,7 @@ Users: shop staff with a phone in one hand and a customer in front of them, some
 | `public/js/admin/night.js` | One night, open, with Add a person. Used by Today and Events |
 | `public/js/admin/hours.js` | Closed or other hours on a date. Used by Events, and by Today for its first line |
 | `public/js/admin/today.js` ... `log.js` | One per page |
-| `test/admin-pages.test.mjs`, `test/admin-screens.test.mjs` | What may never be in these pages; the words, money, notes and the Inbox number |
+| `test/admin-pages.test.mjs`, `test/admin-screens.test.mjs`, `test/admin-run.test.mjs` | What may never be in these pages; the words, money, notes and the Inbox number; the scripts themselves, run without a browser |
 
 The forms and the back end both call `check()` from `public/js/rules.js`, so a limit lives in one place.
 
@@ -29,6 +29,7 @@ The forms and the back end both call `check()` from `public/js/rules.js`, so a l
 - Text 16px or more, targets 48px or more, contrast 4.5:1 or more in both themes.
 
 ## Shell
+- "See the website" opens the page that shows what is changed here: Events to Events, Shop to Singles, all others to Home.
 - **Phone and tablet:** demo bar, logo, "See the website", theme button, page title with its Add button, the list, and a bar of six words at the bottom: Today, Events, Shop, Sales, Inbox (with the number waiting), Log. All six fit at 320px, so there is no "More" menu.
 - **From 64rem (1024px):** three columns. Areas down the left, the list in the middle, and what you open on the right, beside the list and not over it. When nothing is open the right column holds something useful: Today's three buttons and inbox counts, Hours and the weekly nights, the add form (Shop, Sales), Put aside and Done (Inbox), the filters (Log).
 - Widths are container queries, so doubled text gets the phone layout. There the bottom bar stops sticking.
@@ -36,21 +37,22 @@ The forms and the back end both call `check()` from `public/js/rules.js`, so a l
 - Skip link, one `h1`, landmarks, and the site's focus ring.
 
 ## Screens
-1. **Today.** Date and hours; a date with its own hours says so, then the usual ones. Tonight's nights: time, title, seats taken, words. Three buttons: Add a single, Add an event, Add a sale; each opens its form with the cursor in it. Inbox counts by kind, each a link. Last five changes. A day with no nights names the next one.
+1. **Today.** Date and hours; a date with its own hours says so, then the usual ones. A line with the number of dates that need hours, to the first of them; none, no line. Tonight's nights: time, title, seats taken, words. Three buttons: Add a single, Add an event, Add a sale; each opens its form with the cursor in it. On a phone they are one flat row above tonight's list, so the bar never covers them. Inbox counts by kind, each a link. Last five changes. A day with no nights names the next one.
 2. **Events.** Weeks as folding groups: This week and Next week open, the following two shut, everything after "Later". Weekly nights and Hours are two more lists: three tabs on a phone, the right column on a computer. One form serves nights and weekly nights.
-   **Hours:** one form: date, Closed or Open at other times, Save. While typing it names the nights that fall outside and how many signed up. A saved date links to each of those nights (its Copy emails is there), and has Change and Use usual hours.
+   **Hours:** each date nobody has confirmed is a row with Usual hours, Other hours and Closed. Usual hours confirms at once, unless a night would fall outside: then the form names it first, as it does for the other two. A day heading "Hours not confirmed" under Coming leads to its row, and the date there gets a yellow mark, as after each save. Every save looks first: a date somebody else has changed meanwhile is shown as it is now, and nothing is saved over it unasked. One form for any date: the same three choices, none chosen in advance, and a button that says what it does ("Close Thursday, Dec 24"). While typing it names the nights that fall outside and how many signed up. A saved date stays in its place, says its hours ("confirmed" when they are the usual ones) with Undo, links to each night that is off (its Copy emails is there), and has Change and Use usual hours; on a holiday the second is "Put back to not confirmed", because that is what it does.
+   On a phone the big button follows the tab: Add an event, Add a weekly night, Change a date. On a computer the lists stand beside each other, and the other two have a link of their own.
 3. **A night, open** (Today and Events). When, state, seats, fee. Buttons: Cancel this night, Add a person. Links: Change, Take off the website. The public words it has now. Waiting, with Move up, stands above Signed up. A name opens Email, Remove and, when others signed up after it, "Remove this and later sign-ups". An email that is on the night more than once says "Same email more than once". Counts are seats, not rows. Copy emails, with the Bcc line; on a night that is off, "Tell them yourself" stands on top with Copy a message.
    **Add a person:** name and 1 to 4 seats, for somebody at the counter. Seated at once, also over the seats, and it says so first ("This makes 17 of 16."). The row says "Added here" and has no email.
-4. **Shop items.** Find, and Show (Everything, Singles, Sealed, Other, Sold out, Off the website). Each row has the price, the quantity with - and +, and Sold out. They save when you leave the field, press Enter, or stop tapping for 0.6 seconds; leaving the page sends whatever waits. Tapping the name opens the full form, which also takes the item off the website and links to its changes in the Log. A search with no match offers "Add it as a single" with the typed name.
-5. **Sales.** Running now, Coming, Ended. Each is drawn as the sale line on Home, then its dates and number of days, Change and Take off the website. The form says that a sale changes no price.
-6. **Inbox.** Longest wait first; past 500 of a kind the 250 oldest and the 250 newest, with a line between them that says how many are left out; and the newest 200 done ones, everything already open: who, email, what they wrote, cards one per line (six, then "Show all"). One button each: Put aside until a date (want lists and holds; a week ahead to start with), Mark done for the rest. Put aside is a second list, soonest first, with "Date passed"; Done is the third. A passed date counts as waiting again. Filters: All, Want lists, Sell lists, Messages, Sign-ups. Sign-ups are grouped by night, and link to it.
+4. **Shop items.** Find, and Show (Everything, Singles, Sealed, Other, Sold out, Off the website). Each row has the price, the quantity with - and +, and Mark sold out. "Sold out" is only the tag of an item at 0, and there the action is Back in stock, which leads to the count. Price and count stand in the same place in every row. They save when you leave the field, press Enter, or stop tapping for 0.6 seconds; leaving the page sends whatever waits. Tapping the name opens the full form, which also takes the item off the website and links to its changes in the Log. A search with no match offers "Add it as a single" with the typed name.
+5. **Sales.** Running now, Coming, Off the website (when there is one, whatever its dates, its title in grey), Ended. Each is drawn as the sale line on Home, then its dates and number of days, Change and Take off the website. The form says that a sale changes no price.
+6. **Inbox.** Longest wait first; past 500 of a kind the 250 oldest and the 250 newest, with a line between them that says how many are left out; and the newest 200 done ones, everything already open: who, email, what they wrote, cards one per line (six, then "Show all"). Beside each card of a want list a link to Shop items says "In Shop items: 2", "Not in Shop items", or "Maybe in Shop items: Sol Ring" when the name, or a part of it, is there but the set, condition or foil behind it is another; it goes by the name and changes nothing. One button each: Put aside until a date (want lists and holds; a week ahead to start with), Mark done for the rest. Put aside is a second list, soonest first, with "Date passed"; Done is the third. A passed date counts as waiting again. Filters: All, Want lists, Sell lists, Messages, Sign-ups. Sign-ups are grouped by night, and link to it.
 7. **Log.** One sentence per change with the time and person, by day. Find looks for every word; filters: person, area. Read only, last 500. Inbox lines give a number and no name, on purpose, and the page says so.
 
 ## Adding ten singles
-"Save and add another" keeps what it is, game, set and condition, clears name, price and foil, sets quantity to 1 and puts the cursor in Name. Enter saves from any field. A card is: name, Tab, price, Enter. "3 added. Last: ..." stays above the name. New rows stay on top of the list until you leave.
+"Save and add another" keeps what it is, game, set and condition, clears name, price and foil, sets quantity to 1 and puts the cursor in Name. The form goes from what is on the card to what stays: Name, Price and Quantity, Condition with Foil, Game and Set. It asks for the condition; None is an answer. All of it, with both save buttons, is in view at 390x664 and 1366x625, also after "1 added"; the pane scrolls by itself only when messages or long text need more room. Enter saves from any field. A card is: name, Tab, price, Enter. "3 added. Last: ..." stands above the name, on one line: a long name is cut. New rows stay on top of the list until you leave.
 
 ## Asking and undoing
-One action asks before, or offers Undo after. Never both.
+One action asks before, or offers Undo after. Never both, except the hours of a date. The second tap of a double tap does nothing once the button it was meant for is gone (`ui.js`).
 
 | Action | What happens |
 |---|---|
@@ -58,8 +60,8 @@ One action asks before, or offers Undo after. Never both.
 | Cancel a night with sign-ups | Asks: names, "Nobody is emailed", Copy emails. Later: Put it back on |
 | Take a night off the website, nobody signed up | Done at once, Undo |
 | Take a night with sign-ups off | Asks, and suggests cancelling instead |
-| Close a date or change its hours | Asks only when somebody signed up for a night that falls outside: nights, Copy emails |
-| Use usual hours again | Done at once, Undo |
+| Close a date or change its hours | Asks only when somebody signed up for a night that falls outside: nights, Copy emails. Always Undo |
+| Confirm usual hours, use them again, put a date back to not confirmed | Done at once, Undo |
 | Take a weekly night off, or put it back | Asks both ways: it reaches every date, and putting it back is not an exact way back |
 | Weekly seats below the people signed up | Asks, names the dates that keep their seats |
 | Price, quantity, sold out, an item or a sale off the website | Done at once, Undo. Older prices: Changes to this item |

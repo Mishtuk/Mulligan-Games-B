@@ -23,6 +23,16 @@ test('six pages, each with its own title and heading, none for search engines', 
   assert.doesNotMatch(fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8'), /admin/);
 });
 
+test('"See the website" opens the page that shows what is changed here', { skip }, () => {
+  each((s, name, p) => { const to = s.match(/<a class="more" href="([^"]+)">See the website</)[1]; assert.equal(to, { events: '/events/', shop: '/shop/singles/' }[p] ?? '/', name); assert.ok(fs.existsSync(path.join(dist, to, 'index.html')), to); });
+});
+
+test('Add a single: what is on the card comes first, and both ways to save stand in the bar that stays in view', { skip }, () => {
+  const s = html(file('shop')), form = s.slice(s.indexOf('id="form"'));
+  assert.deepEqual([...form.matchAll(/data-f="(\w+)"/g)].map((m) => m[1]), ['kind', 'name', 'price_cents', 'qty', 'cond', 'foil', 'game', 'set_name', 'release_id']);
+  assert.deepEqual([...form.match(/foot-acts">(.*?)<\/div>/s)[1].matchAll(/type="submit" id="(\w+)"/g)].map((m) => m[1]), ['again', 'once']);
+});
+
 // 15c: ".coming { display: none }", written for the seat form, hid the managers' whole list of nights on a phone.
 test('no public style sheet hides something on the managers\' pages by a name both use', { skip }, () => {
   const hides = ['site', 'shared', 'form'].flatMap((f) => [...fs.readFileSync(path.join(root, 'src/styles', f + '.css'), 'utf8').matchAll(/(?:^|[{}/])\s*\.([\w-]+)\s*\{\s*display:\s*none/gm)].map((m) => m[1]));
