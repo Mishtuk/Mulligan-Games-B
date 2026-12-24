@@ -1,13 +1,13 @@
 // Shop items: find, change price and quantity in the row, and add one after another without leaving the keyboard.
 import { RULES, check } from '../rules.js';
 import * as late from './late.js';
-import { $, BEFORE, MONEY_HELP, act, api, asked, chip, closePane, counts, draft, fill, h, isWide, keep, land, load, openPane, problem, quiet, revive, settled, tell, useForm } from './ui.js';
+import { $, BEFORE, MONEY_HELP, act, api, asked, chip, closePane, counts, draft, fill, h, isWide, keep, land, load, mark, openPane, problem, quiet, revive, settled, tell, useForm } from './ui.js';
 import { COND, GAME, dollars, itemCents, n } from './words.js';
 
 let items = [], fresh = [], limit = 60, row = null, added = 0;
 const form = $('#form form'), f = form.elements, KINDS = { single: 'single', sealed: 'sealed product', other: 'other item' };
 const facts = (r) => [GAME[r.game], r.kind === 'sealed' && 'sealed', r.set_name, r.cond && COND[r.cond], r.foil && 'foil'].filter(Boolean).join(', '), price = (c) => (c ? dollars(c) : 'ask at the counter');
-// Changes made here that have no answer yet: { note, sent }. One waits for the next tap on - or +, or behind another save. Leaving the page sends those; the note (late.js) stays, for the next page to look at.
+// Changes made here that are not saved yet: { note, sent, back: the answer came }. One waits for the next tap on - or +, or behind another save. Leaving the page sends those; the note (late.js) stays, for the next page to look at.
 const open = new Map(), max = { price_cents: RULES.items.price_cents.max, qty: RULES.items.qty.max };
 const send = (o) => { o.sent = true; return api('PATCH', 'items/' + o.note.id, { [o.note.field]: o.note.value }); };
 addEventListener('pagehide', () => { document.activeElement?.blur?.(); for (const o of open.values()) if (!o.sent) send(o); });
@@ -20,10 +20,10 @@ const refused = (r, back) => (r.status === 401 || r.status === 403 ? quiet('Relo
 function line(r) {
   const name = quiet('', () => edit(r), { class: 'title', id: 'item-' + r.id }), sub = h('span', { class: 'sub' }), tags = h('span', { class: 'chips' }), said = h('p', { class: 'did', role: 'status' });
   const cost = h('input', { type: 'text', inputMode: 'decimal', class: 'price', placeholder: 'Ask', autocomplete: 'off' }), qty = h('input', { type: 'text', inputMode: 'numeric', class: 'count', autocomplete: 'off' });
-  const less = h('button', { type: 'button', onclick: () => step(-1) }, '−'), more = h('button', { type: 'button', onclick: () => step(1) }, '+'), gone = quiet('Sold out', () => { qty.value = 0; save('qty', 0); });
+  const less = h('button', { type: 'button', onclick: () => step(-1) }, '−'), more = h('button', { type: 'button', onclick: () => step(1) }, '+'), gone = quiet('', () => { if (!r.qty) return qty.focus(); qty.value = 0; save('qty', 0); });
   function paint() {
-    name.textContent = r.name; sub.textContent = facts(r) + (r.price_cents ? '' : '. The website says: ask at the counter'); tags.replaceChildren(...[!r.qty && chip(['Sold out', 'yellow']), r.hidden && chip(['Off the website', 'night'])].filter(Boolean)); gone.hidden = !r.qty;
-    for (const [el, text] of [[cost, 'Price of '], [qty, 'Quantity of '], [less, 'One less of '], [more, 'One more of '], [gone, 'Sold out: ']]) el.setAttribute('aria-label', text + r.name);
+    name.textContent = r.name; sub.textContent = facts(r) + (r.price_cents || !r.qty || r.hidden ? '' : '. The website says: ask at the counter'); tags.replaceChildren(...[!r.qty && chip(['Sold out', 'yellow']), r.hidden && chip(['Off the website', 'night'])].filter(Boolean)); gone.textContent = r.qty ? 'Mark sold out' : 'Back in stock';
+    for (const [el, text] of [[cost, 'Price of '], [qty, 'Quantity of '], [less, 'One less of '], [more, 'One more of '], [gone, gone.textContent + ': ']]) el.setAttribute('aria-label', text + r.name);
     const set = (el, k, text) => { const o = open.get(r.id + k), v = o ? o.note.value : r[k]; if (document.activeElement !== el) el.value = text(v); }; // a change on its way is not painted over
     set(cost, 'price_cents', (v) => (v ? dollars(v) : '')); set(qty, 'qty', String);
   }
@@ -36,11 +36,11 @@ function line(r) {
     paint(); said.classList.remove('bad'); said.replaceChildren(h('span', {}, back ? 'Put back.' : k === 'price_cents' ? 'Saved: ' + price(r.price_cents) + ', was ' + price(was) + '.' : r.qty ? 'Saved: ' + r.qty + ', was ' + was + '.' : r.kind === 'single' ? 'Sold out. It is off the website.' : 'The website says Sold out.'), back ? '' : quiet('Undo', () => save(k, was, true)));
   }
   function save(k, value, back) { // one save at a time, in order
-    clearTimeout(timer); for (const el of [cost, qty]) el.removeAttribute('aria-invalid'); said.classList.remove('bad'); said.replaceChildren('Saving'); const note = wait(k, value);
+    clearTimeout(timer); const on = open.get(r.id + k); if (on?.sent && !on.back && on.note.value === value) return; /* pressed twice: that one is on its way, and its Undo comes with the answer */ for (const el of [cost, qty]) el.removeAttribute('aria-invalid'); said.classList.remove('bad'); said.replaceChildren('Saving'); const note = wait(k, value);
     turn = turn.then(async () => {
       const was = r[k], o = open.get(r.id + k); if (o?.note !== note || o.sent) return; // a newer one is on its way, or leaving has sent it
       if (was === value) { answered(note); said.replaceChildren(); return paint(); }
-      note.old = was; late.put(note); const res = await send(o);
+      note.old = was; late.put(note); const res = await send(o); o.back = true;
       if (res.ok) { answered(note); Object.assign(r, res.data.row); const next = open.get(r.id + k); if (next) late.put(Object.assign(next.note, { old: r[k] })); return saved(was, k, back); }
       if (res.status === 422 || res.status === 404) late.drop(note); // refused for good, and the row says why
       bad(h('span', {}, 'Not saved. ' + (res.data.fields?.[k] ?? res.data.error) + ' '), refused(res, () => again(note, was, back)));
@@ -80,7 +80,7 @@ $('#find').oninput = $('#only').onchange = () => { limit = 60; draw(); }; $('.fi
 function live() {
   const kind = f.kind.value, one = kind === 'single'; $('#form h2').textContent = row ? 'Change this ' + (one ? 'single' : 'item') : 'Add ' + (kind === 'other' ? 'an ' : 'a ') + KINDS[kind];
   for (const [k, on] of [['cond', one], ['foil', one], ['release_id', !one]]) $('[data-f="' + k + '"]', form).hidden = !on;
-  if (!one) { f.cond.value = ''; f.foil.checked = false; }
+  if (!one) { for (const c of f.cond) c.checked = false; f.foil.checked = false; } // none chosen, which is not None
   $('#zero').textContent = f.qty.value.trim() !== '0' ? '' : one ? 'At 0 a single leaves the website by itself.' : 'At 0 the website says Sold out.';
 }
 async function edit(r, kind = 'single', name = '', quietly = false) { // quietly: the wide layout keeps the form ready without taking the focus
@@ -88,14 +88,14 @@ async function edit(r, kind = 'single', name = '', quietly = false) { // quietly
   row = r; added = 0; form.reset(); fill(form, r ?? { kind, game: 'magic', qty: 1, name });
   $('#again').textContent = r ? 'Save' : 'Save and add another'; $('#once').hidden = !!r; $('#last').replaceChildren();
   $('#hide').replaceChildren(...(r ? hiding(r) : []));
-  useForm(form, { area: 'items', row: r, rows: () => items, live, async found() { const res = await api('GET', 'items'); if (res.ok) { for (const x of res.data.rows) keep(items, x); draw(); } }, async done(saved, by, sent) {
+  useForm(form, { area: 'items', row: r, rows: () => items, live, wrong: () => (f.kind.value === 'single' && ![...f.cond].some((c) => c.checked) ? { cond: 'Choose one, or None' } : {}), async found() { const res = await api('GET', 'items'); if (res.ok) { for (const x of res.data.rows) keep(items, x); draw(); } }, async done(saved, by, sent) {
     if (r) { Object.assign(r, saved); await closePane(true); draw(); return after(r, sent ? 'Saved.' : 'Nothing was changed.'); }
     keep(items, saved); fresh = [items.find((x) => x.id === saved.id), ...fresh.filter((x) => x.id !== saved.id)]; draw(); added++; const once = sent === 'before' ? ' ' + BEFORE : '';
     if (by.id === 'once') { await closePane(true); return after(fresh[0], 'Added.' + once); }
-    form.reset(); fill(form, { kind: saved.kind, game: saved.game, set_name: saved.set_name, cond: saved.cond, qty: 1 }); live(); f.name.focus();
-    const text = saved.name + ', ' + price(saved.price_cents) + (saved.qty === 1 ? '' : ', quantity ' + saved.qty) + '.' + once; $('#last').replaceChildren(h('b', {}, added + ' added. '), 'Last: ' + text); tell('Saved. ' + text);
+    form.reset(); fill(form, { kind: saved.kind, game: saved.game, set_name: saved.set_name, cond: saved.cond, qty: 1 }); mark(form, 'name', ''); live(); f.name.focus(); // mark: no letter count of the last name
+    const first = saved.qty === 1 ? '' : saved.qty + ' × ', rest = ', ' + (saved.price_cents ? dollars(saved.price_cents) : 'no price') + '.'; $('#last').replaceChildren(h('span', { class: 'one-line' }, h('b', {}, added + ' added. '), 'Last: ' + first, h('span', {}, saved.name), h('span', {}, rest)), once); tell('Saved. ' + first + saved.name + rest + once);
   } });
-  if (!quietly && !r) (name ? f.price_cents : f.game).focus();
+  if (!quietly && !r) (name ? f.price_cents : f.name).focus();
 }
 const hiding = (r) => [quiet(r.hidden ? 'Put back on the website' : 'Take off the website', (e) => flip(r, e.currentTarget)), h('a', { class: 'more', href: '/admin/log/?find=' + encodeURIComponent(r.name) }, 'Changes to this item')];
 function after(r, text, undo) { land('item-' + r.id); document.getElementById('item-' + r.id)?.closest('li').querySelector('.did').replaceChildren(h('span', {}, text), undo ? quiet('Undo', undo) : ''); tell(text); }
@@ -112,5 +112,6 @@ load($('#list'), 'items', async () => { await settled; return api('GET', 'items'
   items = data.rows; const find = new URLSearchParams(location.hash.slice(1)).get('find'); if (find) $('#find').value = find.slice(0, 100); // from a line in Inbox: a customer typed it, so it comes after the # and no server sees it
   const q = asked('add', 'item'), kept = draft(), one = items.find((r) => r.id === q.item), notes = late.all().filter((x) => x.id === q.item);
   if (one) fresh = [one]; draw(); if (one) land('item-' + one.id); if (notes.length && one) { after(one, notes.map((x) => 'One change may not have saved: ' + late.say(x) + '. ').join('')); for (const x of notes) late.drop(x); } // from "Check it.": said once more, then forgotten
+  if (kept && !kept.values.cond) delete kept.values.cond; // not chosen yet and None are both empty here, so it is asked again
   if (kept) { await edit(items.find((r) => r.id === kept.id) ?? null); revive(form, kept); } else if (q.add) edit(null, KINDS[q.add] ? q.add : 'single'); else if (isWide()) edit(null, 'single', '', true);
 });

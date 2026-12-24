@@ -1,17 +1,17 @@
 // Events: a deck that deals four weeks, seven cards at a time, a filter by suit or game, the list of the week shown, championships and the seat form.
 import { $, $$, at, fresh, goTo, holiday, min, read, today, tz, week7 } from './shell.js';
-import { SUITS, icon, inkFor, suitIds, suitOf, suitOfGame } from './art.js';
-import { save } from './calendar.js';
-import { champCard, dateBacks, dayCards, el, fit, link } from './cards.js';
+import { SUITS, icon, inkFor, suitOf, suitOfGame } from './art.js';
+import { save, suitIds } from './calendar.js';
+import { champCard, dateBacks, dayCards, el, fit, link, teach } from './cards.js';
 import { startForm } from './forms.js';
-import { GAMES, builtIn, champRows, counted, dateText, joins, money, own, sevenDays, state, takesSeats, teacher, unsure } from './nights.js';
+import { GAMES, builtIn, champRows, counted, dateText, joins, money, own, sevenDays, state, takesSeats, unsure } from './nights.js';
 import { checkTheme } from './theme.js';
 import { drawSale, drawWeek, showWeek } from './week.js';
 import { fmtTime } from './hours.js';
 
 const events = read('events-data'), url = new URLSearchParams(location.search), select = $('#f-event_id'), mine = $('.your-night');
-const game = Object.hasOwn(GAMES, url.get('game') ?? '') ? url.get('game') : ''; // a link can ask for a whole game
-let weeks = [], last, ready = false, only = game, wk = 0, sales = [];
+const ask = url.get('game') ?? '', game = Object.hasOwn(GAMES, ask) ? ask : ''; // a link can ask for a whole game, or for one kind of night
+let weeks = [], last, ready = false, only = game || (Object.hasOwn(SUITS, ask) ? ask : ''), wk = 0, sales = [];
 const fits = (e) => !only || suitOf(e) === only || e.game === only, dayOf = (e) => weeks.flat().find((d) => d.date === e.date);
 
 function calButton(b, e) { b.replaceChildren(icon('cal'), el('span', 'vh', 'Add to calendar, ' + e.title + ', ' + dayOf(e).name + ' ' + dateText(dayOf(e)))); b.onclick = () => save(e); return b; }
@@ -21,13 +21,14 @@ const told = (e) => { const t = (e.notes ?? '').replace(/\s+/g, ' ').trim(); ret
 
 function drawCards() {
   $('.deal').replaceChildren(...dayCards(weeks[wk], min).map((c, i) => {
-    const d = weeks[wk][i], rows = [...c.querySelectorAll('.ev > li')], q = (s) => c.querySelector(s), best = d.events.map((e, k) => [k, joins(e) && !e.cancelled ? 0 : 1]).sort((a, b) => a[1] - b[1] || a[0] - b[0]).slice(0, 2).map(([k]) => k);
+    const d = weeks[wk][i], rows = [...c.querySelectorAll('.ev > li')], q = (s) => c.querySelector(s), rank = (e) => !fits(e) * 2 + !(joins(e) && !e.cancelled), best = [...rows.keys()].sort((a, b) => rank(d.events[a]) - rank(d.events[b])).slice(0, 2); // the kind chosen first, then what takes seats
     q('.pick')?.remove(); q('.sheen').remove(); rows.forEach((r, k) => { r.querySelector('.seat')?.remove(); if (!best.includes(k)) r.remove(); });
     const more = d.events.length - Math.min(rows.length, 2); if (!d.shut) q('.foot')?.replaceChildren(more > 0 ? '+' + more + ' more' : d.doors.line);
     if (d.shut && !i) q('.idx').append(el('span', 'closed', 'Closed')); // on a phone in the place of the signs
     if (!q('.tag')) { const t = el('p', 'tag'); t.append(el('b', '', d.short + '\xa0' + d.dom), ' ', el('span', '', '')); q('.back').append(t); }
+    const sign = q('[href$="i-' + only + '"]')?.parentNode; sign?.parentNode.prepend(sign); // a card shows three signs at most
     const off = !!only && !d.events.some(fits); c.classList.toggle('off', off); q('.face').ariaHidden = off || null;
-    if (!off) { const a = link('#day-' + d.date, d.name + ', ' + dateText(d), 'jump'); c.append(a); }
+    if (!off) c.append(link('#day-' + d.date, d.name + ', ' + dateText(d), 'jump'));
     return c;
   }));
 }
@@ -59,14 +60,14 @@ function toDeck() { // where the deck lies, seen from each card
   for (const c of box.children) { c.style.translate = 'none'; const [cx, cy] = at(c); c.style.translate = ''; c.style.setProperty('--dx', x - cx + 'px'); c.style.setProperty('--dy', y - cy + 'px'); }
 }
 // Words and list first, then the week shown goes under the deck and the next one comes off the top, turning over on its way. Until the live list is in, that is seven backs with their dates.
-async function deal(to) {
-  if (busy) { want = to; return; } // a press during the deal is kept, and dealt next
+async function deal(to, then) { // then: only for a press that has to wait, once its list is there
+  if (busy) { want = [to, then]; return; } // a press during the deal is kept, and dealt next
   if (to === wk) return; const still = calm.matches; busy = true;
   wk = to; nameWeek(); drawList(); if (ready) drawNone(); tell(true);
   if (!still) { toDeck(); box.classList.add('away'); await wait(460); }
   stale = false; if (ready) drawCards(); else dateBacks(box, weeks[wk]); fit();
   if (!still) { box.classList.add('at-once', 'away'); toDeck(); box.offsetWidth; box.classList.remove('at-once', 'away'); box.classList.add('comes'); await wait(1000); box.classList.remove('comes'); }
-  busy = false; if (want !== null) { const next = want; want = null; deal(next); } else { if (stale) flip(); checkTheme(); }
+  busy = false; if (want) { const [next, go] = want; want = null; deal(next); go?.(); } else { if (stale) flip(); checkTheme(); }
 }
 slab.addEventListener('click', () => deal((wk + 1) % 4)); deck.addEventListener('click', () => slab.click());
 function drawSuits() {
@@ -91,13 +92,13 @@ function flip() { if (busy) { stale = true; return; } const old = $$('.deal .car
 /* ---------- the seat form ---------- */
 const openNights = () => weeks.flat().flatMap((d, i) => d.events.filter((e) => takesSeats(e) && /free|full/.test(state(e, i === 0, min, d.doors))).map((e) => ({ e, d, week: Math.floor(i / 7) })));
 function drawNights(id = select.value) {
-  const list = openNights(), groups = ['This week', 'Next week', 'In two weeks', 'In three weeks'].map((name, w) => { const g = el('optgroup'); g.label = name; g.append(...list.filter((x) => x.week === w).map(({ e, d }) => { const o = el('option', '', d.short + ' ' + dateText(d) + (e.time ? ', ' + fmtTime(e.time) : '') + ': ' + e.title + (e.seats_left === 0 ? ' (full, waitlist)' : '')); o.value = e.id; return o; })); return g; });
+  const list = openNights(), groups = NAMES.map((name, w) => { const g = el('optgroup'); g.label = name; g.append(...list.filter((x) => x.week === w).map(({ e, d }) => { const o = el('option', '', d.short + ' ' + dateText(d) + (e.time ? ', ' + fmtTime(e.time) : '') + ': ' + e.title + (e.seats_left === 0 ? ' (full, waitlist)' : '')); o.value = e.id; return o; })); return g; });
   select.replaceChildren(select.options[0], ...groups.filter((g) => g.children.length)); select.value = list.some(({ e }) => e.id === id) ? id : ''; drawMine();
 }
 function drawMine() {
-  const hit = openNights().find(({ e }) => e.id === select.value), old = mine.firstElementChild; sayParty(); if (!ready) return;
-  const c = dayCards([{ ...(hit?.d ?? { ...weeks[0][0], doors: {} }), i: hit?.d === weeks[0][0] ? 0 : 2, shut: false, events: hit ? [hit.e] : [] }], min)[0], q = (s) => c.querySelector(s);
-  q('.pick')?.remove(); q('.sheen').remove(); q('.foot')?.remove(); q('.tag')?.remove(); for (const a of c.querySelectorAll('.seat')) a.remove(); c.dataset.id = select.value;
+  const hit = night(), old = mine.firstElementChild; sayParty(); if (!ready) return;
+  const c = dayCards([{ ...(hit?.d ?? { ...weeks[0][0], doors: {} }), i: hit?.d === weeks[0][0] ? 0 : 2, shut: false, events: hit ? [hit.e] : [] }], min)[0];
+  for (const n of $$('.pick, .sheen, .foot, .tag, .seat', c)) n.remove(); c.dataset.id = select.value;
   const same = old.dataset.id === select.value; mine.replaceChildren(c); c.classList.toggle('off', !hit || !same); if (hit && !same) { mine.offsetWidth; c.classList.remove('off'); } fit(); // the same night with a new count does not turn again
 }
 // A party that does not fit is told before it sends: how many are left, and that the button now joins the waitlist.
@@ -117,16 +118,18 @@ const seatForm = startForm($('#signup'), { reset: () => drawNights(''), done: ({
 select.addEventListener('change', () => { $('#not-that').hidden = true; drawMine(); });
 function pickNight(id) { drawNights(id); $('#not-that').hidden = !!select.value; if (select.value) seatForm.mark(select, ''); $('#signup').hidden = false; $('#signup-sent').hidden = true; goTo($('#seat')); }
 document.addEventListener('click', (ev) => {
-  const a = ev.target.closest('a[href*="/events/?night="]'), day = ev.target.closest('a[href^="#day-"]');
+  const a = ev.target.closest('a[href*="/events/?night="]'), day = ev.target.closest('a[href*="#day-"]');
   if (a) { ev.preventDefault(); pickNight(new URLSearchParams(new URL(a.href).search).get('night')); }
-  if (day) { ev.preventDefault(); goTo(document.getElementById(day.hash.slice(1))); }
+  if (!day) return; ev.preventDefault(); const id = day.hash.slice(1), go = () => goTo(document.getElementById(id) ?? $('#week-h'));
+  if (day.closest('.teach')) { const w = weekOf(id.slice(4)); choose(''); if (NAMES[w]) deal(w, w === wk ? null : go); } // the lesson may be in another week, or not of the game chosen
+  go(); // a press while the cards move is dealt after them
 });
 $('#every-night').addEventListener('click', () => { choose(''); $('.suits button').focus(); });
 
 // rows = the nights; days = the dates with their own hours; isLive = from the live list, so the championships follow them too
 function draw(...now) {
   last = now; const [list, days, isLive] = now, rows = counted(list), check = (date) => unsure(date, holiday, days), titles = champRows(events.oneoffs, today, isLive && rows), n = titles.filter((e) => !e.cancelled).length;
-  weeks = [0, 7, 14, 21].map((from) => sevenDays(rows, week7, tz, at, holiday, days, from)); $('.teach').textContent = teacher(rows, { date: today, min }, check);
+  weeks = [0, 7, 14, 21].map((from) => sevenDays(rows, week7, tz, at, holiday, days, from)); teach(rows, { date: today, min }, check);
   drawSuits(); nameWeek(); if (ready) { flip(); drawNone(); tell(); } else dateBacks(box, weeks[wk]);
   drawList(); drawNights();
   $('.titles').hidden = !titles.length; let left = ''; $('.titles .spread').replaceChildren(...[...new Set(titles.map((e) => e.title))].map((title) => champCard(titles.filter((e) => e.title === title), { ink: left = inkFor(suitOf({ game: 'magic', title }), [left]), check })));
@@ -134,11 +137,11 @@ function draw(...now) {
 }
 const ours = builtIn(events, tz, at), asked = url.get('night') ?? '';
 // A line on Home leads to a day, also in a later week: that week is dealt before anybody looks. Not on Back, which has a place of its own.
-const day = performance.getEntriesByType('navigation')[0]?.type === 'navigate' && location.hash.match(/^#day-(\d{4}-\d\d-\d\d)$/)?.[1], ahead = day ? Math.floor((Date.parse(day) - Date.parse(today)) / 6048e5) : 0; if (NAMES[ahead]) wk = ahead;
+const day = performance.getEntriesByType('navigation')[0]?.type === 'navigate' && location.hash.match(/^#day-(\d{4}-\d\d-\d\d)$/)?.[1], weekOf = (date) => Math.floor((Date.parse(date) - Date.parse(today)) / 6048e5); if (NAMES[weekOf(day)]) wk = weekOf(day);
 if (day) history.replaceState(null, '', location.pathname + location.search); // until toDay: or the browser goes there in the very frame in which the list gets its length
 // The form you are at stays where it is while the list above it is drawn anew: no browser does that by itself.
 function still(change) { const n = document.activeElement?.closest('.field, #seat'), top = () => n?.getBoundingClientRect().top, was = top(); change(); if (n?.id === 'seat' && was > innerHeight / 4) n.scrollIntoView(); /* still on the way there: any other scroll would end the trip */ else if (n) scrollBy({ top: top() - was, behavior: 'instant' }); }
-still(() => draw(ours)); if (asked) { drawNights(asked); $('#not-that').hidden = !!select.value || !/-\d{4}-\d\d-\d\d$/.test(asked); } // a weekly night that is over or not open: the message has its place at once, unseen until the live list is in
+still(() => draw(ours)); if (only) inSight($('.suits [aria-pressed="true"]')); if (asked) { drawNights(asked); $('#not-that').hidden = !!select.value || !/-\d{4}-\d\d-\d\d$/.test(asked); } // a weekly night that is over or not open: the message has its place at once, unseen until the live list is in
 const found = () => document.documentElement.classList.remove('asks'); if (!asked || select.value) found(); // until then the field says that the night is on its way
 const toDay = () => { history.replaceState(null, '', '#day-' + day); const n = document.getElementById('day-' + day); if (n) { n.scrollIntoView({ behavior: 'instant' }); goTo(n); } }; if (day || location.hash.startsWith('#day-')) delete mine.dataset.card; if (day) requestAnimationFrame(() => setTimeout(toDay)); // once the list has its length on the screen, or the form below it counts as moved. Who came for a day brought no card for the form, so none goes back with them
 new ResizeObserver(fit).observe($('.deal')); // also when the letters have loaded

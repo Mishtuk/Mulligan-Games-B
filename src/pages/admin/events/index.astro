@@ -13,8 +13,8 @@ const times = Array.from({ length: 37 }, (_, i) => String(6 + (i >> 1)).padStart
 <div class="pick-list" role="group" aria-label="Which list"><button type="button" data-list="coming" aria-pressed="true">Coming</button><button type="button" data-list="weekly" aria-pressed="false">Weekly</button><button type="button" data-list="own-hours" aria-pressed="false">Hours</button></div>
 <div class="paper slip coming"><div id="coming"><p class="wait">Loading</p></div></div>
 <Fragment slot="side">
-<div class="idle own-hours"><div class="top"><h2>Hours</h2><button class="more" type="button" id="add-day">Close or change a date</button></div><div class="paper slip"><div id="days"><p class="wait">Loading</p></div></div></div>
-<div class="idle weekly"><div class="top"><h2>Weekly nights</h2><button class="more" type="button" id="add-weekly">Add a weekly night</button></div><p class="lede">Each one fills in its dates, four weeks ahead.</p><div class="paper slip"><div id="weekly"><p class="wait">Loading</p></div></div></div>
+<div class="idle own-hours"><div class="top"><h2>Hours</h2><button class="more wide-only" type="button" id="add-day">Close or change a date</button></div><div class="paper slip"><div id="days"><p class="wait">Loading</p></div></div></div>
+<div class="idle weekly"><div class="top"><h2>Weekly nights</h2><button class="more wide-only" type="button" id="add-weekly">Add a weekly night</button></div><p class="lede">Each one fills in its dates, four weeks ahead.</p><div class="paper slip"><div id="weekly"><p class="wait">Loading</p></div></div></div>
 <Night />
 <dialog class="pane paper" id="form" aria-labelledby="form-h">
   <div class="pane-top"><h2 id="form-h" tabindex="-1">Add an event</h2><button class="more close" type="button">Close</button></div>
@@ -42,7 +42,7 @@ const times = Array.from({ length: 37 }, (_, i) => String(6 + (i >> 1)).padStart
   <form novalidate>
     <div class="back-text"></div>
     <div class="field" data-f="date"><label for="d-date">Date</label><input id="d-date" name="date" aria-describedby="d-date-s" type="date" autocomplete="off"><small id="d-date-s"></small></div>
-    <fieldset class="choose" data-f="doors"><legend>That day</legend><div><label><input type="radio" name="doors" value="closed"><span>Closed</span></label><label><input type="radio" name="doors" value="open"><span>Open at other times</span></label></div><small></small></fieldset>
+    <fieldset class="choose" data-f="doors"><legend>That day</legend><div><label id="usual"><input type="radio" name="doors" value="usual"><span>Usual hours <i></i></span></label><label><input type="radio" name="doors" value="other"><span>Other hours</span></label><label><input type="radio" name="doors" value="closed"><span>Closed</span></label></div><small></small></fieldset>
     <div class="two" id="times" hidden><div class="field" data-f="open"><label for="d-open">From</label><select id="d-open" name="open" aria-describedby="d-open-s"><option value="" hidden></option>{times.slice(0, -1).map((t) => <option value={t}>{fmtTime(t)}</option>)}</select><small id="d-open-s"></small></div><div class="field" data-f="close"><label for="d-close">To</label><select id="d-close" name="close" aria-describedby="d-close-s"><option value="" hidden></option>{times.slice(1).map((t) => <option value={t}>{fmtTime(t)}</option>)}</select><small id="d-close-s"></small></div></div>
     <input type="hidden" name="hidden" value="0">
     <div id="outside" role="status"></div>

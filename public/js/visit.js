@@ -1,9 +1,9 @@
 // Visit: today on a raised card, the week from today on, coming dates with their own hours, who teaches, and the form that writes to the store.
 import { $, at, fresh, holiday, min, read, today, tz, week7 } from './shell.js';
-import { card, el } from './cards.js';
+import { card, el, teach } from './cards.js';
 import { startForm } from './forms.js';
 import { DAY_SHORT, addDays, doorsOn, hoursText } from './hours.js';
-import { builtIn, dayParts, teacher, unsure } from './nights.js';
+import { builtIn, dayParts, unsure } from './nights.js';
 
 const { day } = addDays(today, 0), last = addDays(today, 6).date, { mon, dom } = dayParts(today), week = $('.hours tbody');
 for (let i = 0; i < 7; i++) week.append($('[data-day="' + (day + i) % 7 + '"]', week));
@@ -14,7 +14,7 @@ function draw(rows, days) {
   const { text, holiday: check } = doorsOn(week7, { date: today, day }, rows, holiday, -1, days), shut = text === 'Closed', later = days.filter((d) => d.date > last), list = $('.other-days'), lead = $('.open-now').textContent, note = check ? 'Hours not confirmed.' : !shut ? 'Today, ' + text + '.' : week7[day] ? 'Closed today.' : 'We rest today.';
   $('.today-card').replaceChildren(card({ cls: shut ? 'shut' : 'open-day', ink: shut ? 'night' : 'yellow', top: DAY_SHORT[day], big: mon + ' ' + dom, art: [[shut ? 's-closed' : 's-open']], lead, note: note === lead + '.' ? '' : note }));
   list.hidden = !later.length; list.replaceChildren(...later.map((d) => { const x = dayParts(d.date); return el('li', '', DAY_SHORT[addDays(d.date, 0).day] + ', ' + x.mon + ' ' + x.dom + ': ' + (d.open ? hoursText(d) : 'closed')); }));
-  $('.teach').textContent = teacher(rows, { date: today, min }, (date) => unsure(date, holiday, days));
+  teach(rows, { date: today, min }, (date) => unsure(date, holiday, days));
 }
 draw(builtIn(read('events-data'), tz, at), []);
 fresh.then(({ ok, data }) => { if (ok) draw(data.events, data.days); });

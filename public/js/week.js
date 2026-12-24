@@ -2,14 +2,14 @@
 import { SUITS, suitOf, suitsOf } from './art.js';
 import { el, link } from './cards.js';
 import { fmtTime } from './hours.js';
-import { dateText, dayWord, joins, kindLine, money, saleLine, seatHref, seatText, seatWord, state, stateWord, whenText } from './nights.js';
+import { dateText, dayWord, joins, kindLine, listed, money, saleLine, seatHref, seatText, seatWord, state, stateWord, whenText } from './nights.js';
 
 const $ = (id) => document.getElementById(id);
 // Home: one line for each other day, the whole of it a link to that day on Events. Over 34 letters the kinds a day card shows last go first, counted in "+2". What is cancelled never goes.
 export function dayLine(d) {
   const n = d.events.length, sure = !d.shut && !d.doors.holiday, a = link('/events/#day-' + d.date), day = el('b', '', d.short + '\xa0' + d.dom), li = el('li', 'day-line'), kinds = [], on = () => kinds.filter((x) => !x.off).length; let more = 0;
   for (const e of d.events) { const s = suitOf(e), off = !!e.cancelled, k = kinds.find((x) => x.s === s && x.off === off && !x.t[0] === !e.time); if (k) k.t.push(e.time); else kinds.push({ s, off, t: [e.time] }); }
-  const say = () => [...kinds.map(({ s, off, t }) => SUITS[s] + ' ' + (off ? 'cancelled' : t[0] ? t.map(fmtTime).join(', ').replace(/, ([^,]*)$/, ' and $1') : '(no time yet)')), ...(more ? ['+' + more] : [])].join(', '), all = !on() && n > 1;
+  const say = () => [...kinds.map(({ s, off, t }) => SUITS[s] + ' ' + (off ? 'cancelled' : t[0] ? listed(t.map(fmtTime)) : '(no time yet)')), ...(more ? ['+' + more] : [])].join(', '), all = !on() && n > 1;
   for (const s of suitsOf(d.events).reverse()) for (let i; on() > 1 && say().length > 34 && (i = kinds.findLastIndex((x) => x.s === s && !x.off)) >= 0;) more += kinds.splice(i, 1)[0].t.length;
   day.append(el('span', 'vh', ': ')); a.append(day, el('span', 'nights', d.shut ? 'Closed' : !sure ? 'Hours not confirmed' : !n ? 'Nothing booked. Come in anyway.' : all ? (n > 2 ? 'All ' + n : 'Both') + ' nights are cancelled.' : say()),
     el('span', 'vh', '. ' + d.name + ', ' + dateText(d) + ', ' + (n > 1 && sure ? (n > 2 ? 'all ' + n : 'both') + ' nights ' : '') + 'on Events')); li.append(a); return li;

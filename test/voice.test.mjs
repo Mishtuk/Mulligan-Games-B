@@ -45,7 +45,7 @@ test('copy: Pokemon spelling, no exclamation marks', needsBuild, (t0) => {
   assert.deepEqual(bad, []);
 });
 
-// D13: nothing is sold on this site. A rule for the public pages: the managers' screens have "Sold out" as a button. "Sold out" is the one stock word, said of an item the store typed in (public/js/items.js), never in a built page.
+// D13: nothing is sold on this site. A rule for the public pages: the managers' screens have "Mark sold out" as a button. "Sold out" is the one stock word, said of an item the store typed in (public/js/items.js), never in a built page.
 test('nothing sounds like online checkout, and no page promises stock or that we will write', needsBuild, (t0) => {
   ranOn(t0); const files = walk(dist).filter((x) => !path.relative(dist, x).startsWith('admin' + path.sep) && /\.html$|[\\/]js[\\/](?:shop|product|singles|items|home|events|cards|forms)\.js$/.test(x));
   const NO = /buy (?:it )?online|add to cart|order now|buy now|shop now|checkout|check out|free shipping|\bshipping\b|limited (?:time|stock)|hurry|don'?t miss|\d+% off|\bin stock\b|\bin store\b|hold one for me|we write to you|we will write/i;

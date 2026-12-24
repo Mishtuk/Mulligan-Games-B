@@ -2,7 +2,7 @@
 import { DAYS, fmtTime, zoned } from '../hours.js';
 import { joins, money, outside as elsewhere, seatText, seatWord, state } from '../nights.js';
 import { RULES } from '../rules.js';
-import { $, $$, BEFORE, TZ, act, all, api, ask, asked, chip, closePane, counts, did, draft, fill, h, keep, land, load, now, openPane, problem, quiet, read, revive, tell, today, useForm } from './ui.js';
+import { $, $$, BEFORE, TZ, act, all, api, ask, asked, chip, closePane, counts, did, draft, fill, h, isWide, keep, land, load, now, openPane, problem, quiet, read, revive, tell, today, useForm } from './ui.js';
 import { NOT_SURE, doorsOf, hoursPane, outside, shows, typed, wordOf } from './hours.js';
 import { everybody, names, nightPane, nightRow, reach } from './night.js';
 import { asLive, dayOf, dollars, list, md, n, plus, sayDay, siteWord, span } from './words.js';
@@ -19,18 +19,20 @@ const night = nightPane($('#night'), { night: (id) => events.find((e) => e.id ==
   weekly: (id) => { const w = weekly.find((x) => x.id === id); return w && h('p', { class: 'from' }, 'One date of ' + w.title + ', every ' + DAYS[w.day] + '. ', quiet('Change every ' + DAYS[w.day], () => edit('weekly', id))); } });
 
 const hours = hoursPane({ days: () => days, events: () => events, night: (id) => night.open(id), refresh }), own = (date) => days.find((d) => d.date === date && !d.hidden);
-const openHours = (date) => { pick('own-hours'); hours.edit(own(date), date); };
+const openHours = async (date) => { if (!(await closePane())) return; pick('own-hours'); hours.open(date); };
 
 // ---- lists: weeks run Monday to Sunday; past the four weeks that fill in by themselves they are all "Later" ----
 const weekOf = (date) => { const m = plus(date, -((dayOf(date) + 6) % 7)); return m > plus(W, 27) ? 'later' : m; };
 const weekName = (k) => (k === 'later' ? 'Later' : k === W ? 'This week' : k === plus(W, 7) ? 'Next week' : span(k, plus(k, 6)));
 const line = (id) => (flash?.id === id ? did(flash.text) : null);
+const dateLine = (d) => { const name = d === T ? 'Today, ' + md(d) : sayDay(d);
+  return h('h3', { class: 'date-line' }, own(d) ? name + '. ' + typed(own(d)) : doorsOf(d, events, days).holiday ? quiet(name + '. Hours not confirmed', () => openHours(d)) : name); };
 function draw() {
   const were = new Map($$('#coming details').map((d) => [d.dataset.week, d.open])), weeks = [...new Set(events.map((e) => weekOf(e.date)))];
   $('#coming').replaceChildren(...(events.length ? weeks.map((k, i) => {
     const rows = events.filter((e) => weekOf(e.date) === k), off = rows.filter((e) => e.cancelled || e.shut).length;
     const el = h('details', { open: were.get(k) ?? i < 2 }, h('summary', {}, h('h2', {}, weekName(k)), h('span', { class: 'sub' }, n(rows.length, 'event') + (off ? ', ' + off + ' cancelled' : ''))),
-      [...new Set(rows.map((e) => e.date))].flatMap((d) => [h('h3', { class: 'date-line' }, (d === T ? 'Today, ' + md(d) : sayDay(d)) + (own(d) ? '. ' + typed(own(d)) : doorsOf(d, events, days).holiday ? '. Hours not confirmed' : '')), h('ul', { class: 'lines' }, rows.filter((e) => e.date === d).map((e) => nightRow(e, word(e), night.open, false, line(e.id))))]));
+      [...new Set(rows.map((e) => e.date))].flatMap((d) => [dateLine(d), h('ul', { class: 'lines' }, rows.filter((e) => e.date === d).map((e) => nightRow(e, word(e), night.open, false, line(e.id))))]));
     el.dataset.week = k; return el;
   }) : [h('p', { class: 'wait' }, 'Nothing is coming up.'), quiet('Add an event', () => edit('events'))]));
   $('#weekly').replaceChildren(weekly.length ? h('ul', { class: 'lines' }, weekly.map((w) => h('li', {}, h('button', { type: 'button', class: 'strip', id: 'night-' + w.id, onclick: () => edit('weekly', w.id) },
@@ -95,12 +97,15 @@ function hiding() {
   return [h('p', { class: 'sub' }, w.hidden ? 'Off the website, with all its dates.' : 'Stopping it for good, or for a while?'), quiet(w.hidden ? 'Put back on the website' : 'Take off the website', go)];
 }
 
-// ---- which list a phone shows ----
-function pick(which) { $('.desk').dataset.list = which; for (const b of $$('.pick-list button')) b.setAttribute('aria-pressed', String(b.dataset.list === which)); }
+// ---- which list a phone shows, and what its big button adds. Beside each other the other two lists have a link of their own ----
+const ADD = { coming: ['Add an event', () => edit('events', null, 'add')], weekly: ['Add a weekly night', () => edit('weekly', null, 'add')], 'own-hours': ['Change a date', () => hours.edit('', { from: 'add' })] };
+const adds = () => ADD[(!isWide() && $('.desk').dataset.list) || 'coming'], label = () => { $('#add').textContent = adds()[0]; };
+new ResizeObserver(label).observe($('.desk'));
+function pick(which) { $('.desk').dataset.list = which; label(); for (const b of $$('.pick-list button')) b.setAttribute('aria-pressed', String(b.dataset.list === which)); }
 for (const b of $$('.pick-list button')) b.onclick = () => pick(b.dataset.list);
-$('#add').onclick = () => edit('events', null, 'add'); $('#add-weekly').onclick = () => edit('weekly', null, 'add-weekly');
+$('#add').onclick = () => adds()[1](); $('#add-weekly').onclick = () => edit('weekly', null, 'add-weekly');
 counts();
 load($('#coming'), 'events', get, async (data) => {
   take(data); const q = asked('add', 'edit', 'night', 'hours'), kept = draft();
-  if (kept?.area === 'walkin') night.open(kept.values.event_id, kept); else if (kept?.area === 'days') { pick('own-hours'); hours.edit(null, '', kept); } else if (kept) { if (await edit(kept.area, [...events, ...weekly].some((x) => x.id === kept.id) ? kept.id : null)) revive(form, kept); } else if (q.hours) openHours(q.hours); else if (q.add) edit('events'); else if (q.edit) edit('events', q.edit); else if (events.some((e) => e.id === q.night)) night.open(q.night);
+  if (kept?.area === 'walkin') night.open(kept.values.event_id, kept); else if (kept?.area === 'days') { pick('own-hours'); hours.edit('', { kept }); } else if (kept) { if (await edit(kept.area, [...events, ...weekly].some((x) => x.id === kept.id) ? kept.id : null)) revive(form, kept); } else if (q.hours) openHours(q.hours); else if (q.add) edit('events'); else if (q.edit) edit('events', q.edit); else if (events.some((e) => e.id === q.night)) night.open(q.night);
 });

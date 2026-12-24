@@ -73,10 +73,3 @@ export function check(name, b) {
   }
   return { errors, v };
 }
-
-// Fields in b that RULES[name] does not have. Null prototype, so a field called __proto__ is reported too.
-export function unknown(name, b) {
-  const out = Object.create(null);
-  for (const k of Object.keys(b)) if (!Object.hasOwn(RULES[name], k)) out[k] = 'Unknown field';
-  return out;
-}

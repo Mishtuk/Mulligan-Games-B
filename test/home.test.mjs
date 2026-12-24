@@ -163,7 +163,7 @@ test('fix 1: from closing time nothing is on or open to join, but for what start
     const h = home(z); assert.deepEqual([h.header, h.say, h.more, h.go, h.event], [[false, 'Opens Thu 2pm'], 'Closed for tonight', 'Back on Thursday at 2pm. EDH Open Play at 5pm.', undefined, null], z);
     assert.ok(h.days[0].events.every((e) => state(e, true, h.min, h.days[0].doors) === 'past')); assert.equal(h.days[0].doors.line, 'Closed for tonight');
   }
-  assert.equal(home('2026-12-17T02:59:00Z').say, 'Pauper Night is on now');
+  assert.equal(home('2026-12-17T02:59:00Z').say, 'Open tonight', 'the night with a fee began at 7pm');
   const jan = home('2027-01-04T03:30:00Z'), cup = jan.days[0].events.find((e) => !e.time); assert.ok(cup); assert.equal(state(cup, true, jan.min, jan.days[0].doors), 'past', 'no time: it ends at closing');
   assert.equal(jan.more, 'Back on Wednesday at 2pm with Commander Open Play.', '"with" only when both times match');
   const late = home('2027-01-14T03:30:00Z', [row('2027-01-13', '19:00', 'Early'), row('2027-01-13', '23:00', 'Midnight Release')]); // open till 10pm, one starts at 11pm

@@ -41,6 +41,14 @@ test('sample rows: on whatever day it is, that night is full to the last seat an
 test('a long word breaks on every managers\' page, and a tag without room goes under its name', () => {
   const css = fs.readFileSync(new URL('../src/styles/admin.css', import.meta.url), 'utf8');
   assert.match(css, /^\.admin, \.admin :is\(h1, h2, h3\) \{ overflow-wrap: anywhere; \}/m); assert.match(css, /\.item \{ display: flex; flex-wrap: wrap;/);
+  assert.match(css, /\.date-hours h3:focus \{ outline: none; background: /, 'the date a heading under Coming leads to is marked');
+});
+
+test('the demo bar is as wide as the window, Today has its Add buttons above the list on a phone, and an action never moves the price beside it', () => {
+  const css = fs.readFileSync(new URL('../src/styles/admin.css', import.meta.url), 'utf8');
+  assert.match(css, /\.demo \{ --out: calc\(50cqi - 50%\);[^}]*margin: 0 calc\(-1 \* var\(--out\)\); padding: \.7rem var\(--out\)/);
+  assert.match(css, /max-width: 63\.99rem\) \{[^@]*\.desk:has\(\.big-three\) :is\(main > \.slip, \.idle > :not\(\.big-three\)\) \{ order: 1; \}/);
+  assert.match(css, /\.item \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto auto;/); assert.match(css, /\.quick \.more \{ flex: none; width: /);
 });
 
 test('a night has the word the website shows', () => {
@@ -72,6 +80,11 @@ test('an address cannot add a reader or a subject to the mail', () => {
 test('the log says how many sign-ups went at once, and from which night', () => {
   const line = (count) => sentence({ area: 'signups', action: 'delete run', row_id: 'w-2026-12-26', label: 'Pauper Night', before: { count, date: '2026-12-26' }, after: null });
   assert.equal(line(23), 'Removed 23 sign-ups from Pauper Night on Sat, Dec 26.'); assert.equal(line(1), 'Removed 1 sign-up from Pauper Night on Sat, Dec 26.');
+});
+
+test('the log does not call the hours of a date usual when they were only taken back: nobody may have confirmed it', () => {
+  const line = (hidden) => sentence({ area: 'days', action: 'change', row_id: '1', label: '2026-12-24', before: { hidden: 1 - hidden }, after: { hidden } });
+  assert.deepEqual([line(1), line(0)], ['Thu, Dec 24 no longer has its own hours.', 'Thu, Dec 24 has its own hours again.']);
 });
 
 test('the log says what a player typed as it is', () => {

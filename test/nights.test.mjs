@@ -1,12 +1,17 @@
 // The words on a night, for Home, Events and the managers: Today or Tonight (D32), dates with their own or no hours (D33), sale line, sending a form.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import events from '../src/data/events.json' with { type: 'json' };
 import games from '../src/data/games.json' with { type: 'json' };
 import store from '../src/data/store.json' with { type: 'json' };
 import { openState } from '../src/lib/hours.js';
 import { send } from '../public/js/api.js';
+import { siteWord } from '../public/js/admin/words.js';
+import { SUITS } from '../public/js/art.js';
 import * as N from '../public/js/nights.js';
-import { toWeek } from '../src/lib/hours.js';
+import { toWeek, zoned } from '../src/lib/hours.js';
+import { gameId } from '../src/lib/events.js';
 
 const tz = store.timezone, hours = toWeek(store.hours), HOLIDAY = { from: '2026-12-24', until: '2027-01-01' };
 const ev = (date, more) => ({ id: 'e' + date, date, time: '19:00', game: 'magic', title: 'Draft', fee_cents: 2000, seats: 8, seats_left: 8, signup_url: '', cancelled: 0, ...more });
@@ -30,17 +35,99 @@ test('a date with typed hours shows them, also when all is cancelled or nothing 
   }
 });
 
-test('an unconfirmed date is not said: championship line, teacher, "of the next 7 days"', () => {
+test('an unconfirmed date is not said: championship line, teacher', () => {
   const none = { time: null, fee_cents: null, seats: null, seats_left: null }, check = (d) => N.unsure(d, HOLIDAY, [{ date: '2026-12-26', open: '12:00', close: '17:00' }]);
   assert.deepEqual(['2026-12-23', '2026-12-24', '2026-12-26', '2027-01-01', '2027-01-02'].map(check), [false, true, false, true, false]);
   assert.deepEqual([N.champLine(ev('2026-12-27', none), true).word, N.champLine(ev('2026-12-27'), true)], ['Check first', { facts: 'Starts at 7pm, $20', word: 'Check first', href: null }]);
   assert.equal(N.champLine(ev('2026-12-27', { ...none, signup_url: 'https://topdeck.gg/x' }), true).href, 'https://topdeck.gg/x');
   assert.equal(N.champLine(ev('2026-12-27', { cancelled: 1 }), true).word, 'Cancelled');
   const learn = [ev('2026-12-27', { title: 'Learn to Play' }), ev('2027-01-03', { title: 'Learn to Play' })], now = { date: '2026-12-22', min: 600 };
-  assert.match(N.teacher(learn, now), /Dec\xa027/); assert.match(N.teacher(learn, now, check), /^Learn Magic on Sunday, Jan\xa03 at/);
-  assert.equal(N.teacher(learn.slice(0, 1), now, check), 'Say so at the counter. Everybody started somewhere.');
-  const on = ['23', '24', '25', '26', '27'].map((d) => ev('2026-12-' + d)), open = [3, 4, 5, 6, 0];
-  assert.deepEqual([N.wayFoot(on, '2026-12-22', open), N.wayFoot(on, '2026-12-22', open, check)], ['5 of the next 7 days', '2 of the next 7 days']);
+  const sure = () => false; assert.deepEqual(N.teacher(learn, now, sure), ['Learn Magic on ', '2026-12-27', 'Sunday, Dec\xa027 at\xa07pm']); assert.deepEqual(N.teacher(learn, now, check), ['Learn Magic on ', '2027-01-03', 'Sunday, Jan\xa03 at\xa07pm']);
+  assert.deepEqual(N.teacher(learn, { date: '2026-12-27', min: 600 }, sure), ['Learn Magic ', '2026-12-27', 'tonight at\xa07'], 'on the day itself');
+  assert.deepEqual(N.teacher(learn.slice(0, 1), now, check), ['Say so at the counter. Everybody started somewhere.']);
+});
+
+const source = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+// The store's own nights at one moment, as the pages have them: every weekly night and every date that is coming, however far.
+const own = Object.fromEntries(['weekly', 'oneoffs'].map((k) => [k, events[k].map((e) => ({ ...e, game: gameId(e.game) }))]));
+const site = (z, change = (rows) => rows) => {
+  const { date, min } = zoned(tz, at(z)), cup = ev('2027-02-20', { id: 'cup', title: 'Not-So-Pauper Championship', time: '12:00', signup_url: 'https://topdeck.gg/x' });
+  const rows = change([...N.builtIn(own, tz, at(z)).filter((e) => e.id !== cup.id && e.date < '2027-02-20'), cup]), days = N.sevenDays(rows, hours, tz, at(z), HOLIDAY), check = (d) => N.unsure(d, HOLIDAY, []);
+  const word = (title) => { const e = days[0].events.find((x) => x.title === title), s = N.state(e, true, min, days[0].doors); return [s, N.stateWord(e, s, min)]; };
+  return { rows, days, min, word, hero: N.tonight(days, min), foot: (re) => N.wayFoot(rows.filter((e) => re.test(e.title)), { date, min }, hours, check) };
+};
+const WED3 = '2026-12-23T20:00:00Z', WED630 = '2026-12-23T23:30:00Z', WED930 = '2026-12-24T02:30:00Z', SAT930 = '2027-01-03T02:30:00Z', SUN730 = '2027-01-11T00:30:00Z';
+
+test('hero: a free table that is on comes first, with the next start below it; of two the later one', () => {
+  const { hero } = site(WED3); assert.deepEqual([hero.say, hero.more, hero.event, hero.go], ['Commander Open Play is on now', 'Just come in. Avalon Hill Tabletop Open Play tonight at\xa05.', null, true]);
+  assert.match(site('2026-12-23T22:30:00Z').hero.say, /^Avalon Hill .* is on now$/, 'Wednesday 5:30pm');
+  assert.match(site('2026-12-23T18:00:00Z').hero.say, /^Commander Open Play today at\xa02pm$/, 'before it begins');
+});
+
+test('hero: with a very long name "On now" stands first, so it is never the part that is cut', () => {
+  const say = (title) => site(WED3, (rows) => [...rows, ev('2026-12-23', { title, time: '14:45', fee_cents: null, seats: null })].sort(N.inOrder)).hero.say, long = 'Sunday Commander for Everybody Here';
+  assert.equal(say(long), 'On now: ' + long, '35 letters'); assert.equal(say(long.slice(0, 34)), long.slice(0, 34) + ' is on now', '34 letters');
+});
+
+test('managers, Today: a night that has begun has the word the website has', () => {
+  const { rows, days, min } = site(WED930), word = (title) => siteWord(rows.find((e) => e.date === '2026-12-23' && e.title === title), true, min, days[0].doors);
+  assert.deepEqual(['Commander Open Play', 'Pauper Night'].map(word), ['Started at 2pm', 'Started at 7pm']);
+  assert.match(source('public/js/admin/night.js'), /\(on && !e\.cancelled && !e\.shut && !e\.hidden \? site \+ '\. ' : ''\)/);
+});
+
+test('Ways to play: the name up the side is one short word, and the card you hold up says it once, on the paper', () => {
+  const js = source('public/js/home.js'), ways = [...js.match(/const WAYS = \[([\s\S]*?)\];/)[1].matchAll(/\['(\w+)'/g)].map((m) => SUITS[m[1]]);
+  assert.deepEqual(ways, ['Commander', 'Draft', 'Standard', 'Pauper', 'Premodern', 'Tabletop', 'Academy']); assert.match(js, /cls: 'way', ink, top: '', big: SUITS\[suit\]/);
+});
+
+test('Events: a card names the kind chosen first, in words and signs; a day asked for while the cards move is gone to when its list is there', () => {
+  const js = source('public/js/events.js'); assert.match(js, /rank = \(e\) => !fits\(e\) \* 2 \+ !\(joins\(e\) && !e\.cancelled\)/); assert.match(js, /q\('\[href\$="i-' \+ only \+ '"\]'\)\?\.parentNode; sign\?\.parentNode\.prepend\(sign\);/);
+  assert.match(js, /if \(busy\) \{ want = \[to, then\]; return; \}/); assert.match(js, /const \[next, go\] = want; want = null; deal\(next\); go\?\.\(\);/);
+});
+
+test('a night with a fee, with sign-up or a lesson invites nobody once it has begun', () => {
+  for (const [z, title, began] of [[WED930, 'Pauper Night', '7pm'], [SAT930, 'Draft', '6pm'], [SUN730, 'Magic Academy: Learn to Play', '4pm']]) {
+    const s = site(z); assert.deepEqual(s.word(title), ['on', 'Started at ' + began], z);
+    assert.deepEqual([s.hero.say, s.hero.more, s.hero.event], ['Open tonight', 'Nothing else is booked. Come in anyway.', null], z);
+  }
+  for (const more of [{ fee_cents: 500 }, { fee_cents: null, seats: 8 }, { fee_cents: null, seats: null, signup_url: 'https://topdeck.gg/x' }, { title: 'Learn to Play', fee_cents: null, seats: null }]) assert.equal(N.freeTable(ev('2026-12-23', more)), false, JSON.stringify(more));
+  const s = site('2026-12-24T00:30:00Z', (rows) => [...rows, ev('2026-12-23', { title: 'Late Cup', time: '20:00' })].sort(N.inOrder)); assert.match(s.hero.say, /^Avalon Hill .* is on now$/); assert.match(s.hero.more, /Late Cup tonight at\xa08\.$/, 'the next thing one can still join, not Pauper Night at 7');
+});
+
+test('a free table is not over while the store is open: after four hours it says when it started, and only closing ends it', () => {
+  assert.deepEqual(site('2026-12-23T22:59:00Z').word('Commander Open Play'), ['on', 'On now']);
+  for (const z of ['2026-12-23T23:00:00Z', WED630, WED930]) assert.deepEqual(site(z).word('Commander Open Play'), ['on', 'Started at 2pm'], z);
+  assert.deepEqual(site('2026-12-24T03:00:00Z').word('Commander Open Play'), ['past', 'Started at 2pm'], 'Wednesday 10pm, closed');
+  assert.equal(N.state(ev('2026-12-23', { time: '12:00' }), true, 1110, {}), 'past', 'a night with a fee is over after four hours');
+});
+
+test('Ways to play: no championship, no count, and "Check first" when the next date is not confirmed', () => {
+  const s = site(WED3); assert.deepEqual([/commander|edh/i, /draft/i, /pauper/i, /pre-modern/i, /tabletop/i, /academy/i].map(s.foot),
+    ['Every open day. Check first this week.', 'Fri 7pm and Sat 6pm. Check first.', 'Wed 7pm', 'Thu 7pm. Check first.', 'Wed 5pm', 'Thu 7pm and Sun 4pm. Check first.']);
+  assert.equal(site(WED930).foot(/pauper/i), 'Wed 7pm. Check first.', 'today it has begun, so its next date is Dec 30');
+  assert.equal(site('2027-01-06T20:00:00Z').foot(/commander|edh/i), 'Every open day', 'the holiday is over');
+  assert.equal(site('2027-01-06T20:00:00Z', (rows) => rows.map((e) => (e.date === '2027-01-08' ? { ...e, cancelled: 1 } : e)).filter((e) => !e.cancelled)).foot(/commander|edh/i), 'Every open day. Check first this week.', 'one open day of the week without it');
+  const no25 = site(WED3, (rows) => rows.filter((e) => e.date !== '2026-12-25')); // Friday, Dec 25 closed by a manager: its nights are cancelled
+  assert.deepEqual([/commander|edh/i, /draft/i].map(no25.foot), ['Every open day. Check first this week.', 'Fri 7pm and Sat 6pm. Check first.'], 'the days keep the order of the week');
+  assert.equal(site('2027-01-06T20:00:00Z', (rows) => rows.filter((e) => new Date(e.date).getUTCDay() !== 5)).foot(/commander|edh/i), 'Wed 2pm, Thu 5pm, Sat 2pm and Sun 2pm', 'no Friday in four weeks: the days one by one');
+  assert.deepEqual([s.foot(/championship/i), s.foot(/nothing/)], ['No weekly night yet', 'No weekly night yet']);
+});
+
+test('the day of the lesson is a link on Home, Events and Visit; a kind of night leads to Events with it chosen', async (t) => {
+  t.after(() => { delete globalThis.document; }); const node = (tag) => ({ tag }), box = { replaceChildren(...k) { this.kids = k; } };
+  globalThis.document = { getElementById: () => null, createElement: node, querySelector: (s) => (s === '.teach' ? box : null) }; const { teach } = await import('../public/js/cards.js');
+  teach(site(WED3).rows, { date: '2026-12-23', min: 900 }, (d) => N.unsure(d, HOLIDAY, []));
+  assert.deepEqual([box.kids[0], box.kids[1].tag, box.kids[1].href, box.kids[1].textContent, box.kids[2]], ['Learn Magic on ', 'a', '/events/#day-2027-01-03', 'Sunday, Jan\xa03 at\xa04pm.', undefined], 'the full stop is part of the link, so the frame of the focus covers no neighbour on that side');
+  teach([], { date: '2026-12-23', min: 900 }); assert.deepEqual(box.kids, ['Say so at the counter. Everybody started somewhere.', '']);
+  for (const f of ['home', 'events', 'visit']) assert.match(source('public/js/' + f + '.js'), /\bteach\(rows, \{ date: today, min \}/, f);
+  assert.doesNotMatch(source('src/pages/visit/index.astro'), /See Magic nights/);
+  assert.match(source('public/js/home.js'), /link\('\/events\/\?game=' \+ suit, wayFoot\(/);
+  const js = source('public/js/events.js'); assert.match(js, /only = game \|\| \(Object\.hasOwn\(SUITS, ask\) \? ask : ''\)/, 'only a kind of night the page knows');
+  assert.match(js, /day\.closest\('\.teach'\)\) \{ const w = weekOf\(id\.slice\(4\)\); choose\(''\); if \(NAMES\[w\]\) deal\(w, w === wk \? null : go\); \}/, 'on Events itself: its week is dealt, and no filter hides it');
+});
+
+test('the card put down leans towards the mouse: leaning away, its links took no click', () => {
+  assert.match(source('public/js/hand.js'), /'--ty', \(\.5 - px\) \* 16 .*'--tx', \(py - \.5\) \* 12 /);
 });
 
 test('the header: closed for the day with an unconfirmed day next says only that; "check first" is for today', () => {

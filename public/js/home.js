@@ -1,8 +1,8 @@
 // Puts Home together from the page's data blocks; live data corrects it.
 import { SUITS, inkFor, suitOf } from './art.js';
-import { card, champCard, dateBacks, dayCards, link } from './cards.js';
+import { card, champCard, dateBacks, dayCards, link, teach } from './cards.js';
 import { setHand, startHand } from './hand.js';
-import { builtIn, champRows, counted, isOld, joins, kindLine, seatHref, seatWord, sevenDays, teacher, tonight, unsure, wayFoot } from './nights.js';
+import { builtIn, champRows, counted, isOld, joins, kindLine, seatHref, seatWord, sevenDays, tonight, unsure, wayFoot } from './nights.js';
 import { releaseCard } from './releases.js';
 import { $, at, fresh, goTo, holiday, min, read, today, tz, week7 } from './shell.js';
 import { drawRest, startStage } from './stage.js';
@@ -10,14 +10,14 @@ import { checkTheme } from './theme.js';
 import { drawSale, drawWeek, showWeek } from './week.js';
 
 // The third hand, one card per way to play. Here, because no other page has it.
-const WAYS = [['crown', 'Commander'], ['pack', 'Draft'], ['banner', 'Standard'], ['coin', 'Pauper'], ['glass', 'Premodern'], ['die', 'Tabletop', kindLine({ game: 'tabletop', title: 'board game' })[1]],
+const WAYS = [['crown'], ['pack'], ['banner'], ['coin'], ['glass'], ['die', , kindLine({ game: 'tabletop', title: 'board game' })[1]],
   ['book', 'Magic Academy', 'Learn Magic from the start, or how to choose cards for a deck of your own.']];
-function wayCards(rows, today, openDays, check) {
+function wayCards(rows, check) {
   let left = '';
-  return WAYS.map(([suit, name, line], i) => {
+  return WAYS.map(([suit, name = SUITS[suit], line]) => {
     const on = rows.filter((e) => !e.cancelled && suitOf(e) === suit);
     const ink = inkFor(suit, [left]); left = ink;
-    return card({ cls: 'way', ink, top: '', big: SUITS[suit], suits: [suit], art: [['s-' + suit]], lead: name, note: line ?? kindLine({ game: 'magic', title: name })[1], foot: wayFoot(on, today, openDays, check), pick: 'Pick up ' + name });
+    return card({ cls: 'way', ink, top: '', big: SUITS[suit], suits: [suit], art: [['s-' + suit]], lead: name, note: line ?? kindLine({ game: 'magic', title: name })[1], foot: link('/events/?game=' + suit, wayFoot(on, { date: today, min }, week7, check), 'more'), pick: 'Pick up ' + name });
   });
 }
 
@@ -28,11 +28,11 @@ const { sets, rest } = startStage(read('releases-data'), today);
 let last;
 function draw(...now) {
   last = now; const [list, days, isLive] = now, rows = counted(list), check = (date) => unsure(date, holiday, days), week = sevenDays(rows, week7, tz, at, holiday, days), t = tonight(week, min), go = $('.go-seat');
-  $('.say-now').textContent = t.say + '.'; $('.say-more span').textContent = t.more; $('.teach').textContent = teacher(rows, { date: today, min }, check);
+  $('.say-now').textContent = t.say + '.'; $('.say-more span').textContent = t.more; teach(rows, { date: today, min }, check);
   const seat = t.event && joins(t.event); go.hidden = !t.event && !t.go;
   go.classList.toggle('map', !seat); go.href = seat ? seatHref(t.event) : $('.visit .btn').href; go.textContent = seat ? seatWord(t.event) : 'Get directions';
   const dates = champRows(events.oneoffs, today, isLive && rows).filter((x) => !x.cancelled), title = dates.filter((x) => x.title === dates[0].title); // the next championship; Events has them all
-  setHand(2, wayCards(rows, today, Object.keys(week7).filter((d) => week7[d]).map(Number), check));
+  setHand(2, wayCards(rows, check));
   setHand(1, [...sets.map((r) => { const c = releaseCard(r, today); c.querySelector('.lead').replaceChildren(link('/shop/' + r.id + '/', r.headline)); return c; }), ...(title[0] ? [champCard(title, { next: true, check })] : [])]);
   $('.champs').hidden = !title[0]; $('.champs .spread').replaceChildren(...(title[0] ? [champCard(title, { check })] : []));
   if (isLive === undefined) dateBacks($('.hand'), week); else setHand(0, dayCards(week, min));

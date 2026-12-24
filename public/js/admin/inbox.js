@@ -2,7 +2,7 @@
 import { fmtTime } from '../hours.js';
 import { $, $$, act, all, api, ask, asked, chip, copyBtn, counts, did, h, isWide, load, now, problem, quiet, tell, today } from './ui.js';
 import { say } from './late.js';
-import { again, itemOf, nameIn, step } from './take.js';
+import { again, itemOf, nameIn, step, stockOf } from './take.js';
 import { AREA, GAME, ago, at, mailTo, n, plus, sayDay, shortDay } from './words.js';
 
 const KIND = { requests: ['Want list or hold', 'blue', 'want list'], buylists: ['Sell list', 'lime', 'sell list'], contacts: ['Message', 'orange', 'message'] }, T = today();
@@ -10,15 +10,16 @@ const KIND = { requests: ['Want list or hold', 'blue', 'want list'], buylists: [
 let rows = [], gaps = [], signups = [], show = 'all', last = null, dating = null;
 const key = (r) => r.kind + r.id, place = (r) => (r.done ? 'done' : r.until ? 'aside' : 'new');
 
-// ---- once the want list is put aside, "Take one off" beside a line that is exactly one item on the website; beside any other, where to look for it. listed: we have the list of items ----
+// ---- beside each line of a want list, whether it is in Shop items. Once it is put aside, "Take one off" where the line is exactly one item on the website; beside any other we have, where to look for it. listed: we have the list of items ----
 // Made once for each line, so what is being saved there outlives a redraw. One change at a time, each from the number the last one left.
 let items = [], listed = false, turn = Promise.resolve(); const spots = new Map();
 function spot(r, i, line) {
-  const k = key(r) + ' ' + i; if (spots.has(k)) return spots.get(k).box;
+  const k = key(r) + ' ' + i; if (spots.has(k)) { spots.get(k).paint(); return spots.get(k).box; }
   const box = h('div', { class: 'take' }), show = (...what) => box.replaceChildren(...what); let still = false, first = ''; // still: taken off, saving or not saved, so nobody else's change is painted over it
   function paint() {
-    if (still) return; const it = itemOf(line, items), name = !it && listed && nameIn(line), text = first + (it ? 'The website says ' + it.qty + ' here.' : name ? 'The website may still list this. ' : '');
-    show(...(text ? [h('span', {}, text)] : []), ...(name ? [h('a', { class: 'more', href: '/admin/shop/#' + new URLSearchParams({ find: name }), 'aria-label': 'Find it in Shop items: ' + name }, 'Find it in Shop items')] : []), ...(it ? [quiet('Take one off', (e) => move(it, -1, e.currentTarget), { 'aria-label': 'Take one off: ' + it.name })] : []));
+    if (still) return; const it = r.until && itemOf(line, items), has = stockOf(line, items), name = !it && listed && (has?.name ?? nameIn(line)), look = r.until && has, maybe = has?.qty === null && ': ' + has.name;
+    const text = first + (it ? 'The website says ' + it.qty + ' here.' : name && look ? 'The website may still list this. ' : ''), say = look ? 'Find it in Shop items' : !has ? 'Not in Shop items' : maybe ? 'Maybe in Shop items' : 'In Shop items: ' + has.qty;
+    show(...(text ? [h('span', {}, text)] : []), ...(name ? [h('a', { class: 'more', href: '/admin/shop/#' + new URLSearchParams({ find: name }), 'aria-label': say + (maybe || ', ' + name) }, say + (look ? '' : maybe || ''))] : []), ...(it ? [quiet('Take one off', (e) => move(it, -1, e.currentTarget), { 'aria-label': 'Take one off: ' + it.name })] : []));
   }
   async function move(it, by, btn, note) {
     if (btn.getAttribute('aria-disabled')) return; still = true;
@@ -38,22 +39,24 @@ function lines(text, more) {
 }
 function body(r) {
   if (r.kind === 'contacts') return h('p', { class: 'says' }, r.message);
-  if (r.kind === 'requests') return [h('p', { class: 'sub' }, 'For ' + (GAME[r.game] ?? r.game)), lines(r.cards, r.until && !r.done && ((i, c) => spot(r, i, c))), r.until && !r.done ? h('p', { class: 'until' }, h('b', {}, 'Put aside until ' + sayDay(r.until) + '. '), r.until < T ? chip(['Date passed', 'yellow']) : null) : null];
+  if (r.kind === 'requests') return [h('p', { class: 'sub' }, 'For ' + (GAME[r.game] ?? r.game)), lines(r.cards, !r.done && ((i, c) => spot(r, i, c))), r.until && !r.done ? h('p', { class: 'until' }, h('b', {}, 'Put aside until ' + sayDay(r.until) + '. '), r.until < T ? chip(['Date passed', 'yellow']) : null) : null];
   return [h('p', { class: 'says' }, h('b', {}, r.payout === 'cash' ? 'Wants cash. ' : 'Wants store credit. '), r.note), lines(r.cards)];
 }
 // The one button is the next step: put aside, then done. Everything else is a link.
 function acts(r, one) {
   if (dating?.r === r) return dateForm(r);
   const hold = r.kind === 'requests' && !r.done, first = !hold || r.until, again = r.done ? 'Mark not done' : 'Mark done';
-  return h('div', { class: 'acts' }, hold && !r.until ? h('button', { type: 'button', class: 'btn dark', id: 'aside-' + r.id, 'aria-label': 'Put aside until a date: ' + r.name, onclick: () => { dating = { r, date: plus(T, 7) }; last = null; draw(); $('#until').focus(); } }, 'Put aside until...') : null,
+  return h('div', { class: 'acts' }, hold && !r.until ? h('button', { type: 'button', class: 'btn dark', id: 'aside-' + r.id, 'aria-label': 'Put aside until a date: ' + r.name, onclick: () => pickDate({ r, date: plus(T, 7) }) }, 'Put aside until...') : null,
     h('button', { type: 'button', class: r.done || !first ? 'more' : 'btn dark', 'aria-label': again + ': ' + r.name, onclick: (e) => change(r, { done: Number(!r.done) }, e.currentTarget, r.name + (r.done ? ' is back.' : ' is done.')) }, again),
-    hold && r.until ? quiet('Change the date', () => { dating = { r, date: r.until }; last = null; draw(); $('#until').focus(); }) : null, copyBtn([r.email]), quiet('Delete', (e) => remove(r, one, e.currentTarget), { 'aria-label': 'Delete ' + r.name }));
+    hold && r.until ? quiet('Change the date', () => pickDate({ r, date: r.until })) : null, copyBtn([r.email]), quiet('Delete', (e) => remove(r, one, e.currentTarget), { 'aria-label': 'Delete ' + r.name }));
 }
+// The whole form comes into view, also the button that finishes it.
+function pickDate(next) { dating = next; last = null; draw(); const input = $('#until'); input.focus({ preventScroll: true }); input.form.scrollIntoView({ block: 'nearest' }); }
 function dateForm(r) {
   const input = h('input', { type: 'date', id: 'until', value: dating.date, 'aria-describedby': 'until-s', ...(dating.wrong && { 'aria-invalid': 'true' }), oninput: () => { dating.date = input.value; } }), stop = () => { dating = null; draw(); $('#' + key(r) + ' h3').focus({ preventScroll: true }); };
   return h('form', { class: 'dating', noValidate: true, onkeydown: (e) => { if (e.key === 'Escape') stop(); }, onsubmit: (e) => {
     e.preventDefault(); const date = input.value, wrong = date ? date < T && 'Pick today or later' : !r.until && 'Pick a date';
-    if (wrong) { dating = { r, date, wrong }; draw(); return $('#until').focus(); }
+    if (wrong) return pickDate({ r, date, wrong });
     change(r, { until: date }, $('button', e.currentTarget), date ? 'Put aside until ' + shortDay(date) + '. Nobody is emailed. Copy the email to tell them.' : r.name + ' is back in New.', false, date ? r.email : '');
   } }, h('div', { class: dating.wrong ? 'field bad' : 'field' }, h('label', { htmlFor: 'until' }, 'Put aside until'), input, h('small', { id: 'until-s' }, dating.wrong || (r.until ? 'Empty: back to New.' : ''))),
   h('div', { class: 'acts' }, h('button', { type: 'submit', class: 'btn dark' }, 'Put aside'), quiet('Never mind', stop)));
@@ -70,7 +73,7 @@ async function change(r, body, btn, text, back, email) {
   if (!res) return;
   if (!res.ok) { last = { r, res, again: (e) => change(r, body, e.currentTarget, text, back, email) }; return draw(); }
   Object.assign(r, res.data.row); dating = null; last = back ? null : { r, from, text, email, undo: (e) => change(r, was, e.currentTarget, 'Put back.', true) };
-  draw(); counts(); tell(text); (back ? $('#' + key(r) + ' h3') : $('.moved button'))?.focus({ preventScroll: true });
+  draw(); counts(); tell(text); const at = back ? $('#' + key(r) + ' h3') : $('.moved button'); at?.focus({ preventScroll: true }); at?.scrollIntoView({ block: 'nearest' }); // the row above got shorter, and what is next stands in it
 }
 async function remove(r, one, btn) {
   if (!(await ask({ title: 'Delete this ' + one + '?', body: [h('p', {}, h('b', {}, r.name + '.'), ' It is gone for good, with the name and email. It cannot be undone. The log keeps its number only.')], yes: 'Delete for good' }))) return;
