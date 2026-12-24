@@ -65,6 +65,13 @@ test('hero: a free table that is on comes first, with the next start below it; o
   assert.match(site('2026-12-23T18:00:00Z').hero.say, /^Commander Open Play today at\xa02pm$/, 'before it begins');
 });
 
+test('hero: every free table that is on is named; what has begun is named with its time, what is cancelled never as begun', () => {
+  const rest = (...rows) => { const { say, more } = N.tonight(week('2026-12-17T01:00:00Z', { rows }), 1200); return [say, more]; }, off = ev('2026-12-16', { title: 'Cup', cancelled: 1 }), draft = ev('2026-12-16'); // Wednesday 8pm
+  assert.equal(site('2026-12-23T22:30:00Z').hero.more, 'Just come in. Commander Open Play is on too. Pauper Night tonight at\xa07.', 'Wednesday 5:30pm');
+  assert.deepEqual(rest(off, draft), ['Open until 10pm', 'Cup is cancelled. Draft started at 7pm.']); assert.deepEqual(rest(off), ['Open tonight', 'Cup is cancelled. Nothing else is booked. Come in anyway.']); assert.deepEqual(rest(), ['Open tonight', 'Nothing is booked. Come in anyway.']);
+  const mon = [ev('2026-12-14', { time: '18:00' })]; assert.deepEqual([N.tonight(week('2026-12-15T00:30:00Z', { rows: mon }), 1170)].map((t) => [t.say, t.more])[0], ['Open tonight', 'Draft started at 6pm.'], 'a closed day opened for one night: nobody said until when');
+});
+
 test('hero: with a very long name "On now" stands first, so it is never the part that is cut', () => {
   const say = (title) => site(WED3, (rows) => [...rows, ev('2026-12-23', { title, time: '14:45', fee_cents: null, seats: null })].sort(N.inOrder)).hero.say, long = 'Sunday Commander for Everybody Here';
   assert.equal(say(long), 'On now: ' + long, '35 letters'); assert.equal(say(long.slice(0, 34)), long.slice(0, 34) + ' is on now', '34 letters');
@@ -86,9 +93,9 @@ test('Events: a day asked for while the cards move is gone to when its list is t
 });
 
 test('a night with a fee, with sign-up or a lesson invites nobody once it has begun', () => {
-  for (const [z, title, began] of [[WED930, 'Pauper Night', '7pm'], [SAT930, 'Draft', '6pm'], [SUN730, 'Magic Academy: Learn to Play', '4pm']]) {
+  for (const [z, title, began, say, more] of [[WED930, 'Pauper Night', '7pm', 'Open until 10pm', 'Commander Open Play started at 2pm, Avalon Hill Tabletop Open Play at 5pm, Pauper Night at 7pm, Standard Showdown at 7pm.'], [SAT930, 'Draft', '6pm', 'Open until midnight', 'Commander Open Play started at 2pm, Draft at 6pm.'], [SUN730, 'Magic Academy: Learn to Play', '4pm', 'Open until 10pm', 'Commander Open Play started at 2pm, Magic Academy: Learn to Play at 4pm.']]) {
     const s = site(z); assert.deepEqual(s.word(title), ['on', 'Started at ' + began], z);
-    assert.deepEqual([s.hero.say, s.hero.more, s.hero.event], ['Open tonight', 'Nothing else is booked. Come in anyway.', null], z);
+    assert.deepEqual([s.hero.say, s.hero.more, s.hero.event, s.hero.go], [say, more, null, true], z);
   }
   for (const more of [{ fee_cents: 500 }, { fee_cents: null, seats: 8 }, { fee_cents: null, seats: null, signup_url: 'https://topdeck.gg/x' }, { title: 'Learn to Play', fee_cents: null, seats: null }]) assert.equal(N.freeTable(ev('2026-12-23', more)), false, JSON.stringify(more));
   const s = site('2026-12-24T00:30:00Z', (rows) => [...rows, ev('2026-12-23', { title: 'Late Cup', time: '20:00' })].sort(N.inOrder)); assert.match(s.hero.say, /^Avalon Hill .* is on now$/); assert.match(s.hero.more, /Late Cup tonight at\xa08\.$/, 'the next thing one can still join, not Pauper Night at 7');

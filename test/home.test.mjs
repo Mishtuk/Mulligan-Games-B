@@ -163,7 +163,7 @@ test('fix 1: from closing time nothing is on or open to join, but for what start
     const h = home(z); assert.deepEqual([h.header, h.say, h.more, h.go, h.event], [[false, 'Opens Thu 2pm'], 'Closed for tonight', 'Back on Thursday at 2pm. EDH Open Play at 5pm.', undefined, null], z);
     assert.ok(h.days[0].events.every((e) => state(e, true, h.min, h.days[0].doors) === 'past')); assert.equal(h.days[0].doors.line, 'Closed for tonight');
   }
-  assert.equal(home('2026-12-17T02:59:00Z').say, 'Open tonight', 'the night with a fee began at 7pm');
+  assert.equal(home('2026-12-17T02:59:00Z').say, 'Open until 10pm', 'the night with a fee began at 7pm');
   const jan = home('2027-01-04T03:30:00Z'), cup = jan.days[0].events.find((e) => !e.time); assert.ok(cup); assert.equal(state(cup, true, jan.min, jan.days[0].doors), 'past', 'no time: it ends at closing');
   assert.equal(jan.more, 'Back on Wednesday at 2pm with Commander Open Play.', '"with" only when both times match');
   const late = home('2027-01-14T03:30:00Z', [row('2027-01-13', '19:00', 'Early'), row('2027-01-13', '23:00', 'Midnight Release')]); // open till 10pm, one starts at 11pm
@@ -244,6 +244,11 @@ test('15c: words on a day card are 16px or more; a back is orange without its dr
   for (const css of [site, home]) assert.doesNotMatch(css, /\.(?:note|ev|foot)\b[^{}]*\{[^}]*font-size: max\([^)]*, *\.\d+rem\)/);
   assert.match(site, /\n\.back \{[^}]*background: repeating-conic-gradient\(#f58b4c /); assert.match(site, /\.face, \.back \{[^}]*background: var\(--g\) padding-box/);
   assert.match(site, /\.tag b \{[^}]*width: min-content/); assert.match(home, /\.hand \.night:first-child \.foot:not\(:has\(a\)\) \{ display: none; \}/);
+});
+
+test('S1: under a sliding thumb the other cards go down, no card goes up over the words; the hero\'s small line is a box, so no button stands in its second line', () => {
+  const home = read('src/styles/home.css'); assert.match(home, /\.hand:has\(\.thumb\) \.card:not\(\.up, \.thumb\) \{ --lift: 3\.5em; \}/); assert.doesNotMatch(home, /--lift: -/);
+  assert.match(home, /\.say-more \{ [^}]*display: inline-block; margin-right: 2rem; \}/);
 });
 
 test('D45: a card comes up only under a real pointer, and under reduced motion it stays where it is', () => {
