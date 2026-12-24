@@ -24,7 +24,8 @@ const WORDS = ['One date', 'Two dates', 'Three dates', 'Four dates', 'Five dates
   <section class="open-week" aria-labelledby="ev-h">
     <h1 id="ev-h">Pick a&nbsp;night.</h1>
     <p class="first"><b>Never played?</b> Come as you are. <span class="teach">Say so at the counter. Everybody started somewhere.</span></p>
-    <div class="draw needs-js"><button class="mull" type="button"><b>Next week</b> <small></small></button><div class="card deck" aria-hidden="true"><div class="turn"><Back /></div></div><p class="dealt" role="status"></p></div>
+    <div class="draw needs-js"><button class="mull" type="button"><b>Next week</b> <small></small></button><div class="card deck" aria-hidden="true"><div class="turn"><Back /></div></div><p class="vh dealt" role="status"></p></div>
+    <a class="all" id="this-week" href="/events/" hidden>Back to this week</a>
     <h2 class="vh needs-js">Seven days, one card each</h2>
     <div class="suits needs-js" role="group" aria-label="Show only one game">{['', ...suitIds(builtIn(eventsData, store.timezone, new Date()))].map((s) => <button type="button" data-suit={s} aria-pressed={String(!s)}><svg viewBox="0 0 120 120" aria-hidden="true"><use href={'/img/art.svg#i-' + (s || 'fan')}/></svg><span>{s ? SUITS[s] : 'Every night'}</span></button>)}</div>
     <ol class="deal needs-js" aria-label="This week, one card a day"><Backs /></ol>

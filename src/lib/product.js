@@ -50,7 +50,10 @@ export const productsFor = (id) => (contents[id]?.products ?? []).filter((p) => 
   .map((p) => ({ id: p.id, name: boxName(p), kinds: p.name.match(/\(([^()]*)\)$/)?.[1].replace(/^single pack$/, 'one pack'), alt: p.name, lines: p.contents.map(boxLine),
     perPack: p.cardsPerPack && /box/.test(p.type) && !p.contents.join().includes('cards each') ? p.cardsPerPack : null }));
 
+// The one box the picture of a set shows; with another one chosen the form on Shop leaves the picture out. The starter deck's words name it by its number.
+export const photoOf = (r) => productsFor(r.id).find((b) => [b.alt, b.name.split(':')[0] + ' box'].some((s) => r.product?.alt.includes(s)))?.id;
+
 // The two data blocks the scripts read: what a card or a picture of a set needs, and the names a hold is written with.
 export const releasesData = productReleases().map(({ id, name, gameId, headline, line, releaseDate, prereleaseDate, image, product }) => ({ id, name, gameId, headline, line, releaseDate, prereleaseDate, image,
   product: product && { webp: product.webp, width: product.width, height: product.height } }));
-export const setsData = Object.fromEntries(productReleases().map((r) => [r.id, { name: shortSet(r), boxes: Object.fromEntries(productsFor(r.id).map((p) => [p.id, p.name.replace(/-(?=\d)/g, '‑')])) }]));
+export const setsData = Object.fromEntries(productReleases().map((r) => [r.id, { name: shortSet(r), photo: photoOf(r), boxes: Object.fromEntries(productsFor(r.id).map((p) => [p.id, p.name.replace(/-(?=\d)/g, '‑')])) }]));

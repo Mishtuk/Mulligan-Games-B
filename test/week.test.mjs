@@ -6,8 +6,8 @@ import path from 'node:path';
 import eventsData from '../src/data/events.json' with { type: 'json' };
 import store from '../src/data/store.json' with { type: 'json' };
 import { gameId } from '../src/lib/events.js';
-import { SUITS, inkFor, scene, suitsOf } from '../public/js/art.js';
-import { suitIds } from '../public/js/calendar.js';
+import { SUITS, inkFor, scene, suitOf, suitsOf } from '../public/js/art.js';
+import { signsOf, suitIds, twoOf } from '../public/js/calendar.js';
 import * as N from '../public/js/nights.js';
 import { dayLine } from '../public/js/week.js';
 import { toWeek } from '../src/lib/hours.js';
@@ -88,6 +88,36 @@ test('the filter: the kinds in the page, most nights first; a tie keeps the orde
   assert.deepEqual(suitIds([ev('Draft'), ev('EDH'), ev('Pauper'), ev('Pauper')]).slice(0, 1), ['coin']); assert.ok(suitIds([ev('Draft')]).every((s) => SUITS[s]));
 });
 
+test('Events, for every filter and four weeks: a card that lies face up names a night of that game first, without a filter the order is that of the evening', () => {
+  const from = new Date('2026-12-23T20:00:00Z'), rows = N.builtIn(built, tz, from), days = [0, 7, 14, 21].flatMap((n) => N.sevenDays(rows, hours, tz, from, undefined, [], n)), kinds = suitIds(rows), names = (date, s) => twoOf(days.find((d) => d.date === date).events, (e) => !s || suitOf(e) === s).map((e) => e.title);
+  assert.equal(kinds.length, 7);
+  for (const s of kinds) { const fits = (e) => suitOf(e) === s, up = days.filter((d) => d.events.some(fits)); assert.ok(up.length > 3, s); for (const d of up) { const two = twoOf(d.events, fits), n = d.events.filter(fits).length; assert.deepEqual(two.map(fits), [true, n > 1].slice(0, two.length), s + ' ' + d.date); } }
+  assert.deepEqual(names('2026-12-23', 'crown'), ['Commander Open Play', 'Pauper Night']); assert.deepEqual(names('2027-01-03', 'book'), ['Magic Academy: Learn to Play', 'Monthly cEDH Championship']); assert.deepEqual(names('2026-12-25', 'pack'), ['Draft FNM', 'EDH Open Play']);
+  assert.deepEqual(names('2026-12-25'), ['EDH Open Play', 'Draft FNM']); assert.deepEqual(names('2026-12-23'), ['Pauper Night', 'Standard Showdown'], 'what takes seats');
+  const busy = ['A', 'B', 'C', 'D'].map((t) => ev(t, { fee_cents: 500 })); assert.equal(twoOf([...busy, ev('EDH')], (e) => suitOf(e) === 'crown')[0].title, 'EDH', 'the fifth night of a day too');
+  assert.match(read('public/js/events.js'), /dayCards\(weeks\[wk\], min, 99\)/, 'so a card on Events is given all of them');
+});
+
+test('Events: every small sign of a day is on its card, the crown before the others; from the second week on a link leads back to this one', () => {
+  const js = read('public/js/events.js'), css = read('src/styles/events.css');
+  assert.doesNotMatch(css, /\.pips svg:nth-child\([^)]*\) \{ display: none/); assert.match(js, /q\('\.pips'\)\?\.replaceChildren\(\.\.\.signsOf\(d\.events, fits\)\.map\(icon\)\);/);
+  assert.match(read('src/pages/events.astro'), /<a class="all" id="this-week" href="\/events\/" hidden>Back to this week<\/a>/); assert.match(js, /\$\('#this-week'\)\.hidden = !wk;/); assert.match(js, /\$\('#this-week'\)\.onclick = \(ev\) => \{ ev\.preventDefault\(\); deal\(0\); slab\.focus\(\); \};/);
+  assert.match(js, /drawCards\(\); fit\(\); const now/, 'a filter changes how much a card says, so its drawing is measured again');
+});
+
+test('Events: with nine kinds of night on one day the six signs begin with the kind chosen and the crown', () => {
+  const day = ['Pokemon', 'One Piece', 'Riftbound', 'Hololive'].map((t) => ev(t, { game: t.toLowerCase().replace(' ', '-') })).concat(['Pauper', 'Standard Showdown', 'Draft', 'Pre-Modern', 'EDH'].map((t) => ev(t))), signs = (fits, of = day) => signsOf(of, fits), kind = (s) => (e) => suitOf(e) === s;
+  const all = signs(() => true); assert.equal(all.length, 6); assert.equal(all[0], 'crown'); assert.deepEqual(signs(kind('crown')), all);
+  for (const s of ['pack', 'mic', 'glass']) assert.deepEqual(signs(kind(s)).slice(0, 2), [s, 'crown']);
+  assert.deepEqual(signs((e) => e.game === 'pokemon').slice(0, 2), ['beast', 'crown'], 'a link that asks for a whole game'); assert.deepEqual(signs(() => true, [ev('Draft'), ev('Pauper')]), ['pack', 'coin'], 'no crown on a day without Commander');
+});
+
+test('Events on a phone: five and six signs stand in two rows, the drawing stands whole beside them, and the way back is beside the heading', () => {
+  const css = read('src/styles/events.css'), phone = css.match(/@container page \(max-width: 43\.99rem\) \{ (\.deal \.idx.*)\}/)[1];
+  assert.match(phone, /\.deal \.pips:has\(svg:nth-child\(5\)\) \{ display: grid; grid-template-columns: repeat\(3, 2\.2em\)/); assert.match(phone, /\.deal \.card:first-child \.idx \{ right: 50%; \}/); assert.match(css, /\.deal \.card:first-child \.art \{ width: min\(55%, 13\.5em\); left: auto; right: 0; height: auto; \}/);
+  assert.match(css, /@container page \(min-width: 22\.01rem\) and \(max-width: 43\.99rem\) \{ \.open-week h1, #this-week \{ grid-area: 1 \/ 1; \}/); assert.match(css, /#this-week \{ order: 1; [^}]*z-index: 3;/, 'over the pile, z-index 3 too and earlier in the page');
+});
+
 test('the first frame: seven backs with no day on them, the filter and one line in the page; the list keeps its place unseen', needsBuild, () => {
   for (const [f, box] of [['dist/index.html', 'hand'], ['dist/events/index.html', 'deal']]) {
     const h = read(f).split('<template')[0], ul = h.match(new RegExp('<(ul|ol)[^>]*class="' + box + '[ "][^>]*>([\\s\\S]*?)</\\1>'))[2]; assert.equal((ul.match(/class="card off/g) ?? []).length, 7, f);
@@ -130,4 +160,10 @@ test('no seat number before the live one, not in the page, its data or a place t
   assert.ok(seated.length && seated.every((e) => N.takesSeats(e) && N.seatText(e) === ''));
   N.own[seated[0].id] = [null, Date.now(), 2]; assert.equal(N.counted(rows).find((e) => e.id === seated[0].id).seats_left, null); assert.equal(N.counted([{ ...seated[0], seats: 28, seats_left: 9 }])[0].seats_left, 9, 'the live number stands where none was known'); delete N.own[seated[0].id];
   for (const f of ['dist/index.html', 'dist/events/index.html']) assert.doesNotMatch(read(f), /\d+ seats?\b|"cap":\d/, f);
+});
+test('Events: a ninth kind of night fits beside the slab, the way back keeps its ring off it, and with very large text the signs stand beside the date', () => {
+  const css = read('src/styles/events.css'), wide = css.slice(css.indexOf('@container page (min-width: 75rem) {'));
+  assert.match(wide, /\.suits:has\(button:nth-child\(9\)\) button \{[^}]*font-size: min\(1\.375rem, 1\.55cqi\); \} \.suits:has\(button:nth-child\(11\)\) button \{ font-size: min\(1\.375rem, 1\.35cqi\); \}/);
+  assert.match(wide, /\.draw \{[^}]*min-height: calc\(15\.5em \+ 3\.5rem\);[^}]*padding-top: 5\.2em; \}/, 'the link has 48px and its ring under the slab at every width');
+  const phone = css.indexOf('@container page (max-width: 43.99rem)'), large = css.indexOf('@container page (max-width: 19rem) { .deal .idx:has(svg) { display: flex;'); assert.ok(phone > 0 && large > phone, 'after the rule for phones, which it changes');
 });

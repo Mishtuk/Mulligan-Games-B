@@ -61,7 +61,7 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | The same on a card in the hand | `js/cards.js` | Hold one for me | Ask us to hold one | 33 in 1 line. Longest: 18 | Same |
 | The same on a shelf | `shop/index.html` | Hold one for me | Ask us to hold one | 18 in 1 line. Longest: 18 | Same |
 | Button on one box | `shop/mtg-star-trek/index.html` | Hold this one for me | Ask us to hold this one | 33 in 1 line. Longest: 23 | Same |
-| Heading of the form, a set chosen | `js/shop.js` |  for me | Ask us to hold ‹Star Trek› | 96 in 5 lines. Longest: 59 | Longest: Delta Reign’s Build & Battle Box, 60 letters |
+| Heading of the form, a set chosen | `js/shop.js` |  for me | Ask us to hold ‹Star Trek› | 96 in 5 lines. Longest: 59 | Longest: Delta Reign’s Build & Battle Box, 60 letters. The name stands in a smaller second line |
 | Button of the form, a set chosen | `shop/index.html` | Send my list | Ask us to hold it | 32 in 1 line. Longest: 17 | The button says what is sent |
 | Set link not known | `shop/index.html` | We could not tell which one you wanted held. | no change | not measured | Good |
 | Sent, heading | `js/shop.js` | We have your list | Not held yet | 34 in 2 lines. Longest: 12 | Ruling in the order |
@@ -140,7 +140,7 @@ All rows of this form are here; the email help is under "Shared: forms". Every l
 | At the counter now, line below | `shop/index.html` | Boxes, sleeves and dice come and go. Ask at the counter what is on the shelf today. | Things come and go. Ask at the counter what is on the shelf today. | 200 in 4 lines. Longest: 66 | No source says the shop sells sleeves and dice |
 | Group for other items | `js/shop.js` | Sleeves, dice and the rest | Everything else | 63 in 2 lines. Longest: 15 | Same. True for whatever a manager types in |
 | Nothing typed in, text | `js/shop.js` | Nothing is written up here yet. Come and look, or send us your list below and we will check. | Nothing is written up here yet. Come and look, or write down below what you are after. | 173 in 4 lines. Longest: 86 | No promise to check |
-| Want list, first lines | `shop/index.html` | A set, a box or one card. We look for it and write back if we have it. Nothing is paid online. | A set, a box or one card. Write it down and it is on the store’s own list. Nothing is paid online. | 199 in 4 lines. Longest: 98 | What the website does by itself |
+| Want list, first lines | `shop/index.html` | A set, a box or one card. We look for it and write back if we have it. Nothing is paid online. | A set, a box or one card. Write it down and it is on the store’s own list. Nothing is paid online. | 199 in 4 lines. Longest: 98 | What the website does by itself. With a set chosen only the last sentence shows |
 | Want list sent, first line | `js/shop.js` |  lines. We write to you at  | ‹2 lines›, with ‹sam@example.com›. | 71 in 4 lines. Longest: 56 | Shows a typing mistake in the address. One line: "1 line, with ..." |
 | Want list sent, second line | `js/shop.js` | Want to know today? Ask at the counter. | Nobody has checked the shelf yet. Want to know today? Ask at the counter. | 147 in 4 lines. Longest: 73 | Says where things stand |
 | Picture credits | `shop/index.html` | Product pictures: Wizards of the Coast. Star Trek is a trademark of CBS Studios / Paramount.; The Pokemon Company International; Riot Games; COVER Corp. / Bushiroad; Bandai / ONE PIECE CARD GAME. | Product pictures: Wizards of the Coast, The Pokemon Company International, Riot Games, COVER Corp. / Bushiroad, Bandai / ONE PIECE CARD GAME. Star Trek is a trademark of CBS Studios / Paramount. | not measured | ".;" in the middle. Same owners, same words |
@@ -309,6 +309,7 @@ The head and the button go by the lines in the box that start with "Hold one: ".
 | Slot | Place | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
 | What comes next | `product.js`, under the summary | (new) | Next in ‹Hololive›, ‹Jan 29›: ‹Bouncer Bound›. | 94 in 2 lines. Longest: 58 | The name is the link. "Next in" stays true on the page of a later set. None left, or scripts off: no line |
+| Above the card of another set | `product.js` | (new) | Next from ‹Magic› / Also from ‹Hololive› | 1 line at half a card. Longest: 19 | Says that the card is not this set. "Next" is the game's next release, "Also" any other |
 | A night for this set | `product.js`, `.linked` | Play it here. ‹title, when›. ‹Hold a seat›. | **Play it here.** ‹Nauctis Prerelease, Fri, Jan 29 at 6pm› | 94 in 2 lines. This one: 52 | Title and time are the link. No time typed in: the date alone |
 | No night for the set, one for its game | the same line | Look for ‹game› nights | **Play ‹Magic› here.** ‹Magic Academy: Deck Building, Thu, Dec 24 at 5pm› | 94 in 2 lines. Longest today: 65 | The next one that is on. None in the live list: no line |
 | The same, on a date with hours not confirmed | the same line | (new) | ... ‹Thu, Dec 24 at 5pm›. Check first. | 94 in 2 lines. Longest today: 79 | D30 |
@@ -442,6 +443,7 @@ These lines win over every older row for the same place. Letters are counted, no
 | 6. Before release, a night of that set; after release | the same line | Play it here. ‹...› / Play ‹Magic› here. ‹...› | no change | 94 in 2 lines |  |
 | 8. The question | Shop’s form, above the lines | (new) | Which one? | 30. This: 10 | The head above it names the set |
 | 8. First answer, already chosen | the same select | (new) | Not sure yet | 30. This: 12 | Then the products by name, as on the set page |
+| 8. The list and the game, out of sight | the same form, under the question | (new) | Add something else | 1 line. This: 18 | Opens both; our line is in the list already |
 | 8. Our line, not sure | the lines box, read by the store | Hold one: ‹Magic›, ‹Star Trek› | Hold one: ‹Magic›, ‹Star Trek›, not sure which one | Up to 100 a line. The new part: 20 | The store sees that somebody has to ask. The game’s name as today |
 | 8. Our line, one chosen | the same | Hold one: ‹Star Trek Bundle› | no change | Up to 100 a line | As from a box on the set page. Head and answer name what was chosen, as they do there |
 | 8. Picture credits | foot of Shop | Product pictures: ... Riot Games, COVER Corp. / Bushiroad, ... | Product pictures: Wizards of the Coast, The Pokemon Company International, Bandai / ONE PIECE CARD GAME. Star Trek is a trademark of CBS Studios / Paramount. | wraps | Riot Games and COVER have no picture on Shop |

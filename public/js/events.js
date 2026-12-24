@@ -1,7 +1,7 @@
 // Events: a deck that deals four weeks, seven cards at a time, a filter by suit or game, the list of the week shown, championships and the seat form.
 import { $, $$, at, fresh, goTo, holiday, min, read, today, tz, week7 } from './shell.js';
 import { SUITS, icon, inkFor, suitOf, suitOfGame } from './art.js';
-import { save, suitIds } from './calendar.js';
+import { save, signsOf, suitIds, twoOf } from './calendar.js';
 import { champCard, dateBacks, dayCards, el, fit, link, teach } from './cards.js';
 import { startForm } from './forms.js';
 import { GAMES, builtIn, champRows, counted, dateText, joins, money, own, sevenDays, state, takesSeats, unsure } from './nights.js';
@@ -20,13 +20,13 @@ function calButton(b, e) { b.replaceChildren(icon('cal'), el('span', 'vh', 'Add 
 const told = (e) => { const t = (e.notes ?? '').replace(/\s+/g, ' ').trim(); return t ? [el('small', 'told', t)] : []; };
 
 function drawCards() {
-  $('.deal').replaceChildren(...dayCards(weeks[wk], min).map((c, i) => {
-    const d = weeks[wk][i], rows = [...c.querySelectorAll('.ev > li')], q = (s) => c.querySelector(s), rank = (e) => !fits(e) * 2 + !(joins(e) && !e.cancelled), best = [...rows.keys()].sort((a, b) => rank(d.events[a]) - rank(d.events[b])).slice(0, 2); // the kind chosen first, then what takes seats
-    q('.pick')?.remove(); q('.sheen').remove(); rows.forEach((r, k) => { r.querySelector('.seat')?.remove(); if (!best.includes(k)) r.remove(); });
-    const more = d.events.length - Math.min(rows.length, 2); if (!d.shut) q('.foot')?.replaceChildren(more > 0 ? '+' + more + ' more' : d.doors.line);
+  $('.deal').replaceChildren(...dayCards(weeks[wk], min, 99).map((c, i) => {
+    const d = weeks[wk][i], rows = $$('.ev > li', c), q = (s) => $(s, c), two = twoOf(d.events, fits);
+    for (const n of $$('.pick, .sheen, .seat', c)) n.remove(); q('.ev')?.replaceChildren(...two.map((e) => { const r = rows[d.events.indexOf(e)]; r.classList.toggle('other', !fits(e)); return r; }));
+    const more = d.events.length - two.length; if (!d.shut) q('.foot')?.replaceChildren(more > 0 ? '+' + more + ' more' : d.doors.line);
     if (d.shut && !i) q('.idx').append(el('span', 'closed', 'Closed')); // on a phone in the place of the signs
     if (!q('.tag')) { const t = el('p', 'tag'); t.append(el('b', '', d.short + '\xa0' + d.dom), ' ', el('span', '', '')); q('.back').append(t); }
-    const sign = q('[href$="i-' + only + '"]')?.parentNode; sign?.parentNode.prepend(sign); // a card shows three signs at most
+    q('.pips')?.replaceChildren(...signsOf(d.events, fits).map(icon));
     const off = !!only && !d.events.some(fits); c.classList.toggle('off', off); q('.face').ariaHidden = off || null;
     if (!off) c.append(link('#day-' + d.date, d.name + ', ' + dateText(d), 'jump'));
     return c;
@@ -48,7 +48,7 @@ let busy = false, want = null, stale = false; // stale: something changed while 
 function nameWeek() {
   const next = weeks[(wk + 1) % 4], [{ short, mon, dom }] = next, say = [['Next week', 'See ' + span(next)], , , ['This week', 'See ' + span(next)]][wk] ?? [span(next), 'See the week after'];
   slab.querySelector('b').textContent = say[0]; slab.querySelector('b').className = wk % 3 ? 'dates' : ''; slab.querySelector('small').textContent = say[1]; deck.querySelector('.tag').replaceChildren(el('b', '', short), ' ', el('span', '', mon + ' ' + dom));
-  $('#week-h span').textContent = NAMES[wk]; $('#week-h small').textContent = span(weeks[wk]); box.setAttribute('aria-label', NAMES[wk] + ', one card a day'); drawSale(sales, today, weeks[wk][0].date);
+  $('#this-week').hidden = !wk; $('#week-h span').textContent = NAMES[wk]; $('#week-h small').textContent = span(weeks[wk]); box.setAttribute('aria-label', NAMES[wk] + ', one card a day'); drawSale(sales, today, weeks[wk][0].date);
 }
 // For whoever does not see the cards: which week was dealt, and what is in it. Nothing on arrival.
 function tell(first) {
@@ -70,6 +70,7 @@ async function deal(to, then) { // then: only for a press that has to wait, once
   busy = false; if (want) { const [next, go] = want; want = null; deal(next); go?.(); } else { if (stale) flip(); checkTheme(); }
 }
 slab.addEventListener('click', () => deal((wk + 1) % 4)); deck.addEventListener('click', () => slab.click());
+$('#this-week').onclick = (ev) => { ev.preventDefault(); deal(0); slab.focus(); }; // the link goes away, so the focus may not stay on it
 function drawSuits() {
   // Magic has many suits, so a link that asks for all of it gets a button of its own.
   const box = $('.suits'), had = $$('button', box).map((b) => b.dataset.suit), on = suitIds(weeks.flat().flatMap((d) => d.events)).filter((s) => SUITS[s] !== GAMES[game]), ids = ['', ...(game ? [game] : []), ...had.filter((s) => on.includes(s)), ...on.filter((s) => !had.includes(s))]; // a button keeps its place when the live week counts other nights
@@ -87,7 +88,7 @@ const inSight = (b) => b?.scrollIntoView({ block: 'nearest', inline: 'nearest' }
 function choose(s) { only = s; drawSuits(); inSight($('.suits [aria-pressed="true"]')); if (ready) flip(); drawList(); if (ready) drawNone(); tell(); checkTheme(); }
 $('.suits').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) choose(b.dataset.suit); }); $('.suits').addEventListener('focusin', (e) => inSight(e.target));
 // Cards without that game turn face down, the others stay. The first time every card in the page is a back, so all of them turn up.
-function flip() { if (busy) { stale = true; return; } const old = $$('.deal .card').map((c) => c.classList.contains('off')); drawCards(); const now = $$('.deal .card'), next = now.map((c) => c.classList.contains('off')); if (old.length !== now.length) return; now.forEach((c, i) => c.classList.toggle('off', old[i])); $('.deal').offsetWidth; now.forEach((c, i) => c.classList.toggle('off', next[i])); }
+function flip() { if (busy) { stale = true; return; } const old = $$('.deal .card').map((c) => c.classList.contains('off')); drawCards(); fit(); const now = $$('.deal .card'), next = now.map((c) => c.classList.contains('off')); if (old.length !== now.length) return; now.forEach((c, i) => c.classList.toggle('off', old[i])); $('.deal').offsetWidth; now.forEach((c, i) => c.classList.toggle('off', next[i])); }
 
 /* ---------- the seat form ---------- */
 const openNights = () => weeks.flat().flatMap((d, i) => d.events.filter((e) => takesSeats(e) && /free|full/.test(state(e, i === 0, min, d.doors))).map((e) => ({ e, d, week: Math.floor(i / 7) })));

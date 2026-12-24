@@ -104,7 +104,7 @@ test('sign-in: the local bypass works at localhost and 127.0.0.1 only, and only 
 test('/admin pages: guarded before the files are read; security headers and no-store on every reply, the same as public/_headers', async () => {
   let reads = 0;
   const env = newEnv({ ASSETS: { fetch: () => { reads++; return new Response('admin page', { headers: { 'Cache-Control': 'public, max-age=600' } }); } } });
-  const file = Object.fromEntries(read('public/_headers').split(/\r?\n/).filter((l) => /^\s+\S/.test(l)).map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
+  const file = Object.fromEntries(read('public/_headers').split(/\r?\n#/)[0].split(/\r?\n/).filter((l) => /^\s+\S/.test(l)).map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
   assert.deepEqual(HEADERS, file);
   for (const p of ['/admin', '/admin/', '/admin/events/', '/admin/js/core.js']) {
     assert.equal((await send(env, 'GET', p, undefined, { 'Cf-Access-Jwt-Assertion': null })).status, 403, p);

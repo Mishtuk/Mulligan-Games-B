@@ -80,9 +80,8 @@ test('Ways to play: the name up the side is one short word, and the card you hol
   assert.deepEqual(ways, ['Commander', 'Draft', 'Standard', 'Pauper', 'Premodern', 'Tabletop', 'Academy']); assert.match(js, /cls: 'way', ink, top: '', big: SUITS\[suit\]/);
 });
 
-test('Events: a card names the kind chosen first, in words and signs; a day asked for while the cards move is gone to when its list is there', () => {
-  const js = source('public/js/events.js'); assert.match(js, /rank = \(e\) => !fits\(e\) \* 2 \+ !\(joins\(e\) && !e\.cancelled\)/); assert.match(js, /q\('\[href\$="i-' \+ only \+ '"\]'\)\?\.parentNode; sign\?\.parentNode\.prepend\(sign\);/);
-  assert.match(js, /if \(busy\) \{ want = \[to, then\]; return; \}/); assert.match(js, /const \[next, go\] = want; want = null; deal\(next\); go\?\.\(\);/);
+test('Events: a day asked for while the cards move is gone to when its list is there', () => {
+  const js = source('public/js/events.js');  assert.match(js, /if \(busy\) \{ want = \[to, then\]; return; \}/); assert.match(js, /const \[next, go\] = want; want = null; deal\(next\); go\?\.\(\);/);
 });
 
 test('a night with a fee, with sign-up or a lesson invites nobody once it has begun', () => {
