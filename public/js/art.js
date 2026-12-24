@@ -23,11 +23,8 @@ export function suitsOf(events) {
   const rank = (e) => (/championship|cedh/i.test(e.title) ? 0 : suitOf(e) === 'crown' ? 3 : e.fee_cents > 0 ? 1 : 2);
   return [...new Set(events.filter((e) => !e.cancelled).sort((a, b) => rank(a) - rank(b)).map(suitOf))];
 }
-// The signs of a day, six at most: the kind chosen, then the crown, which Visit tells people to look for. Neither is the one left out.
-export function signsOf(events, fits = () => true) {
-  const rank = (s) => !events.some((e) => suitOf(e) === s && fits(e)) * 2 + (s !== 'crown');
-  return suitsOf(events).sort((a, b) => rank(a) - rank(b)).slice(0, 6);
-}
+// The signs of a day, six at most, first the crown, which Visit tells people to look for.
+export const signsOf = (events) => suitsOf(events).sort((a, b) => (b === 'crown') - (a === 'crown')).slice(0, 6);
 // One scene a card, for the first suit. n = cards of this week that show it already: crown and pack have a second drawing.
 export function scene(events, n = 0) {
   const [s] = suitsOf(events); if (!s) return [['s-open']];

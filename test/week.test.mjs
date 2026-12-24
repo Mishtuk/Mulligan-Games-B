@@ -175,19 +175,29 @@ test('Events, for every filter and four weeks: a card that lies face up names a 
   assert.match(read('public/js/events.js'), /dayCards\(weeks\[wk\], min, 99\)/, 'so a card on Events is given all of them');
 });
 
-test('Events: every small sign of a day is on its card, the crown before the others; from the second week on a link leads back to this one', () => {
+test('Events: every small sign of a day is on its card, the crown before the others, and with a filter only the kind chosen; from the second week on a link leads back to this one', () => {
   const js = read('public/js/events.js'), css = read('src/styles/events.css');
-  assert.doesNotMatch(css, /\.pips svg:nth-child\([^)]*\) \{ display: none/); assert.match(js, /q\('\.pips'\)\?\.replaceChildren\(\.\.\.signsOf\(d\.events, fits\)\.map\(icon\)\);/);
+  assert.doesNotMatch(css, /\.pips svg:nth-child\([^)]*\) \{ display: none/); assert.match(js, /q\('\.pips'\)\?\.replaceChildren\(\.\.\.signsOf\(d\.events\.filter\(fits\)\)\.map\(icon\)\);/); assert.match(css, /@container page \(max-width: 43\.99rem\) \{ \.deal \.idx \{[^}]*\} \.deal \.pips svg:only-child \{ width: 3\.4em;/, 'larger on a phone, where it stands for the whole answer');
   assert.match(read('src/pages/events.astro'), /<a class="all" id="this-week" href="\/events\/" hidden>Back to this week<\/a>/); assert.match(js, /\$\('#this-week'\)\.hidden = !wk;/); assert.match(js, /\$\('#this-week'\)\.onclick = \(ev\) => \{ ev\.preventDefault\(\); deal\(0\); slab\.focus\(\); \};/);
   assert.match(js, /drawCards\(\); fit\(\); const now/, 'a filter changes how much a card says, so its drawing is measured again');
 });
 
-test('Events: with nine kinds of night on one day the six signs begin with the kind chosen and the crown', () => {
-  const day = ['Pokemon', 'One Piece', 'Riftbound', 'Hololive'].map((t) => ev(t, { game: t.toLowerCase().replace(' ', '-') })).concat(['Pauper', 'Standard Showdown', 'Draft', 'Pre-Modern', 'EDH'].map((t) => ev(t))), signs = (fits, of = day) => signsOf(of, fits), kind = (s) => (e) => suitOf(e) === s;
-  const all = signs(() => true); assert.equal(all.length, 6); assert.equal(all[0], 'crown'); assert.deepEqual(signs(kind('crown')), all);
-  for (const s of ['pack', 'mic', 'glass']) assert.deepEqual(signs(kind(s)).slice(0, 2), [s, 'crown']);
-  assert.deepEqual(signs((e) => e.game === 'pokemon').slice(0, 2), ['beast', 'crown'], 'a link that asks for a whole game'); assert.deepEqual(signs(() => true, [ev('Draft'), ev('Pauper')]), ['pack', 'coin'], 'no crown on a day without Commander');
+test('Events: with nine kinds of night on one day the six signs begin with the crown, and a filter leaves the kind chosen alone', () => {
+  const day = ['Pokemon', 'One Piece', 'Riftbound', 'Hololive'].map((t) => ev(t, { game: t.toLowerCase().replace(' ', '-') })).concat(['Pauper', 'Standard Showdown', 'Draft', 'Pre-Modern', 'EDH'].map((t) => ev(t))), signs = (fits, of = day) => signsOf(of.filter(fits)), kind = (s) => (e) => suitOf(e) === s;
+  const all = signs(() => true); assert.equal(all.length, 6); assert.equal(all[0], 'crown');
+  for (const s of ['crown', 'pack', 'mic', 'glass']) assert.deepEqual(signs(kind(s)), [s]);
+  assert.deepEqual(signs((e) => e.game === 'magic'), ['crown', 'coin', 'banner', 'pack', 'glass'], 'a link that asks for a whole game'); assert.deepEqual(signs(() => true, [ev('Draft'), ev('Pauper')]), ['pack', 'coin'], 'no crown on a day without Commander');
   const cards = read('public/js/cards.js'); assert.match(cards, /suits: signsOf\(d\.events\)/, 'the same order on Home');
+});
+
+test('Events: a day card and "Hold a seat" are a step in the history; Back returns to the place and to the link, also after two of them', () => {
+  const js = read('public/js/events.js'), part = js.slice(js.indexOf('const from = [];'), js.indexOf("$('#every-night')")), on = {}, went = [], page = { y: 0 }, steps = [{ url: '/events/', state: null }]; let i = 0;
+  const history = { replaceState(s) { steps[i].state = s; }, pushState(s, _, a) { steps.splice(++i, 99, { url: String(a), state: s }); } }, link = (href, hash, search) => ({ hash, search, toString: () => href, closest: () => null, focus() { went.push('focus ' + href); } });
+  new Function('document', 'addEventListener', 'history', 'pickNight', 'goTo', 'requestAnimationFrame', 'scrollTo', 'page', '$', part.replaceAll('scrollY', 'page.y'))({ addEventListener: (k, f) => { on[k] = f; }, getElementById: (id) => id }, (k, f) => { on[k] = f; }, history, (id) => went.push(id), (id) => went.push(id), (f) => f(), ({ top }) => went.push(top), page, () => null);
+  const day = link('#day-2027-01-15', '#day-2027-01-15', ''), seat = link('/events/?night=fri#seat', '#seat', '?night=fri'), press = (a, y) => { page.y = y; on.click({ preventDefault() {}, target: { closest: (s) => (s.includes('night=') === (a === seat) ? a : null) } }); }, back = () => on.popstate({ state: steps[--i].state });
+  press(day, 120); press(seat, 900); assert.deepEqual(steps.map((s) => s.url), ['/events/', '#day-2027-01-15', '/events/?night=fri#seat']); assert.deepEqual(went.splice(0), ['day-2027-01-15', 'fri']);
+  back(); assert.deepEqual(went.splice(0), [900, 'focus /events/?night=fri#seat']); back(); assert.deepEqual(went.splice(0), [120, 'focus #day-2027-01-15']);
+  on.popstate({ state: null }); assert.deepEqual(went, [], 'any other step is the browser\'s own');
 });
 
 test('Events on a phone: five and six signs stand in two rows, the drawing stands whole beside them, and the way back is beside the heading', () => {

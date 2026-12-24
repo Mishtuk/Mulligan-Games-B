@@ -107,7 +107,7 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | Slot | File | Words now | New words | Most letters at 390 | Why |
 |---|---|---|---|---|---|
 | Count of a week | `js/events.js` |  nights | ‹14› events / 1 event | 32 in 1 line. Longest: 9 | 14 nights do not fit in one week. Count only the events that are on, not the cancelled ones |
-| Note under the list | `events/index.html` | No fee listed? Ask at the counter. Commander is four players with 100-card decks. | No fee listed? Ask at the counter or write to us. EDH and Commander are the same game. FNM is Friday Night Magic. | 187 in 4 lines. Longest: 113 | 15a: the plain line in the list says how many players and cards. FNM stands in a name and nothing explained it. R12: "write to us" is a link to the form on Visit, so a parent need not drive here to ask |
+| Note under the list | `events/index.html` | No fee listed? Ask at the counter. Commander is four players with 100-card decks. | No fee listed, another game, or bringing a child? Ask at the counter or write to us. EDH and Commander are the same game. FNM is Friday Night Magic. | 187 in 4 lines. Longest: 148 | 15a: the plain line in the list says how many players and cards. FNM stands in a name and nothing explained it. R12: "write to us" is a link to the form on Visit, so a parent need not drive here to ask |
 | Championships, first line | `js/events.js` |  at our own tables. Register ahead on TopDeck. | ‹Six› dates at our own tables. cEDH is Commander, played to win. Register ahead on TopDeck. | 170 in 4 lines. Longest: 89 | Says what cEDH is. Count only the dates that are still on |
 | Note under the name of an event (09) | `(09)` | (new) | ‹the store’s own note, as typed› | not measured. Up to 500 letters, so it wraps | D32: in full, also when the event is cancelled; only on Events, not on Home or the cards. No label of ours before it |
 
@@ -168,6 +168,7 @@ All rows of this form are here; the email help is under "Shared: forms". Every l
 |---|---|---|---|---|---|
 | Commander | `visit/index.html` | There is a Commander table every day we are open. | Look for the crown on this week’s cards. EDH is the same game. | 114 in 4 lines. Longest: 62 | False the day one night is cancelled. The crown is on the Events cards at every width |
 | Never played, scripts off | `visit/index.html` | Magic Academy teaches Magic on Sundays at 4. | Say so at the counter. Everybody started somewhere. | 109 in 4 lines. Longest: 68 | With scripts on: the "Who teaches" line |
+| Never played, with a child | `visit/index.html` | (new) | Bringing a child? Write to us first and tell us the age. | 109 in 4 lines. Longest: 56 | "Write to us" leads to the form on this page. No age, price or length until the store has said one |
 | Help under Your message | `visit/index.html` | (empty) | Giving up a seat? Say which night. | 104 in 2 lines. Longest: 34 | The seat panel sends people here |
 | Sent, first line | `js/visit.js` | We answer you at  | It is on the store’s list, with ‹sam@example.com›. | 105 in 4 lines. Longest: 73 | Heading "We have your message" stays. R12, lines 2 and 3: Nobody has read it yet. / Heard nothing? Message us on Instagram, or ask at the counter when we are open. |
 

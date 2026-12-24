@@ -34,6 +34,12 @@ function look() {
   return { n, out };
 }
 
+// Events: 16 pixels between the pile and the cards under it, its lower sheets included (1.54em), and on a phone between the card at the seat form and the words beside it.
+const APART = `(() => { const box = (e) => e.getBoundingClientRect(), pile = document.querySelector('.deck .back'), p = box(pile), out = [], far = (what, by) => { if (by < 16) out.push(what + ' only ' + Math.round(by) + 'px'); };
+  if (innerWidth > 1230) far('pile to cards', Math.min(...[...document.querySelectorAll('.deal .turn')].map(box).filter((c) => c.right > p.left).map((c) => c.top)) - p.bottom - 1.54 * parseFloat(getComputedStyle(pile).fontSize));
+  if (innerWidth < 960) { const c = box(document.querySelector('.your-night .turn')); for (const s of ['.seat-slip h2', '.lede']) { const r = document.createRange(); r.selectNodeContents(document.querySelector(s)); for (const q of r.getClientRects()) if (q.top < c.bottom + 16) far('card to ' + s, c.left - q.right); } }
+  return out; })()`;
+
 export async function covered(b, base) {
   const jobs = [...SIZES.flatMap((s) => PAGES.map((p) => [p, ...s])), ...TIGHT.flatMap((w) => ['/', '/events/'].map((p) => [p, w, 900, true])), ...PRESSED.map(([p, w, js, at]) => [p, w, 900, true, js, at]), ...DAYS], bad = [];
   const one = async ([p, w, h, first, js, at, by]) => {
@@ -41,6 +47,7 @@ export async function covered(b, base) {
     for (let i = 0; i < 100 && !await t.ev(`!('wait' in document.documentElement.dataset) && !document.querySelector('.bones') && document.fonts.status === 'loaded'`); i++) await sleep(50);
     await sleep(300); let from = 0; if (js) { await t.ev(js + '; 0'); await sleep(700); from = await t.ev(`document.querySelector('${at}').scrollIntoView({ block: 'center', behavior: 'instant' }); scrollY`); }
     for (let y = from, end; ; y += h * .66) { await t.ev(`scrollTo({ top: ${y}, behavior: 'instant' })`); await sleep(60); const r = await t.ev(`(${look})()`); n += r.n; r.out.forEach((x) => found.add(x)); end = await t.ev('document.documentElement.scrollHeight'); if (first || y + h >= end) break; }
+    if (p === '/events/' && !js) (await t.ev(APART)).forEach((x) => found.add(x));
     if (n < 10) found.add('only ' + n + ' words seen'); if (found.size) bad.push(`${p} ${w} x ${h}${js ? ', after ' + js : ''}${by ? ', in ' + by + ' days' : ''}: ${[...found].join('; ')}`); await t.close();
   };
   await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift()); ) await one(j); }));
