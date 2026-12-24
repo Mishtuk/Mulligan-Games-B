@@ -95,15 +95,16 @@ const NB = String.fromCharCode(160); // keeps "at 6" on one line
 const clock = (t) => (mins(t) >= 1020 ? 'tonight at' + NB + fmtTime(t).replace('pm', '') : 'today at' + NB + fmtTime(t));
 // { say, more, event, go } for the hero: a free table that is on (the last one to start), then the next thing you can still join. With no event left, go says the shop is open; after closing and on a closed day neither is there.
 export function tonight(week, min) {
-  const [day] = week, { doors, off } = day, stage = (e) => state(e, true, min, { ...doors, holiday: false }), on = day.events.findLast((e) => stateWord(e, stage(e), min) === 'On now'), next = day.events.find((e) => ['free', 'full'].includes(stage(e))), when = next?.time ? clock(next.time) : 'today', soon = next && next.title + ' ' + when;
+  const [day] = week, { doors, off } = day, stage = (e) => state(e, true, min, { ...doors, holiday: false }), isOn = (e) => stateWord(e, stage(e), min) === 'On now', on = day.events.findLast(isOn), next = day.events.find((e) => ['free', 'full'].includes(stage(e))), when = next?.time ? clock(next.time) : 'today', soon = next && next.title + ' ' + when;
   if (doors.holiday) return { event: null, say: 'Check today’s hours first', more: ['They are not confirmed.', next && 'Planned: ' + soon + '.', ...off].filter(Boolean).join(' ') };
   // a very long name goes last, so the time and "on now" are never the part that is cut
-  if (on) return { event: null, go: true, say: on.title.length > 34 ? 'On now: ' + on.title : on.title + ' is on now', more: ['Just come in.', next && soon + '.', ...off].filter(Boolean).join(' ') };
+  if (on) return { event: null, go: true, say: on.title.length > 34 ? 'On now: ' + on.title : on.title + ' is on now', more: ['Just come in.', ...day.events.filter((e) => e !== on && isOn(e)).map((e) => e.title + ' is on too.'), next && soon + '.', ...off].filter(Boolean).join(' ') };
   if (next) { const seats = seatText(next), facts = [money(next.fee_cents), seats === 'full' ? '' : seats].filter(Boolean).join(', ');
     return { event: next, say: next.time && next.title.length > 34 ? when[0].toUpperCase() + when.slice(1) + ': ' + next.title : soon, more: [facts && facts + '.', !next.time && 'Start time to be announced.', !joins(next) && 'Just come in.', seats === 'full' && 'Full, with a waitlist.', ...off].filter(Boolean).join(' ') }; }
   if (doors.over) return { event: null, say: closedFor(min), more: backOn(day) };
   if (day.shut) return { event: null, say: day.rest, more: [backOn(day), ...off].join(' ') };
-  return { event: null, go: true, say: 'Open ' + dayWord(min).toLowerCase(), more: [...off, (day.events.length ? 'Nothing else' : 'Nothing') + ' is booked. Come in anyway.'].join(' ') };
+  const began = day.events.filter((e) => !e.cancelled); // on a day opened only for a night nobody told us until when
+  return { event: null, go: true, say: 'Open ' + (began[0] && doors.close ? 'until ' + fmtTime(doors.close) : dayWord(min).toLowerCase()), more: [...off, began[0] ? began.map((e, i) => e.title + (i ? '' : ' started') + ' at ' + fmtTime(e.time)).join(', ') + '.' : (off[0] ? 'Nothing else' : 'Nothing') + ' is booked. Come in anyway.'].join(' ') };
 }
 export const dayOf = (e) => addDays(e.date, 0).day;
 export const ahead = (e, { date, min }) => e.date > date || (e.date === date && mins(e.time) > min);

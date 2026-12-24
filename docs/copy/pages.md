@@ -30,7 +30,8 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | More on a busy card | `js/cards.js` |  more tonight | +‹3› more today / +‹3› more tonight | 33 in 1 line. Longest: 16 | Same clock rule |
 | Foot of a card with several seats | `js/cards.js` | Hold a seat for the others | More seats in the list | 36 in 1 line. Longest: 22 | It read as holding seats for other people, and the form now does exactly that |
 | Hero, open and nothing booked | `js/nights.js` | Free play tonight | Open today / Open tonight | 60 in 2 lines. Longest: 13 | D32. Today or tonight by the clock |
-| Line under it | `js/nights.js` | Nothing is booked, so the tables are yours until  | Nothing is booked. Come in anyway. / Nothing else is booked. Come in anyway. | 95 in 2 lines. Longest: 39 | D32. "Nothing else" when an event that day is over or cancelled. The closing time stands in the header |
+| Line under it | `js/nights.js` | Nothing is booked, so the tables are yours until  | Nothing is booked. Come in anyway. / Nothing else is booked. Come in anyway. | 95 in 2 lines. Longest: 39 | D32. "Nothing else" when every event that day is cancelled |
+| Hero, all of the day's nights have begun | `js/nights.js`, `tonight` | Open tonight. Nothing else is booked. Come in anyway. | Open until ‹midnight›. ‹Commander Open Play› started at ‹2pm›, ‹Draft› at ‹6pm›. | 3 lines. Longest: 122 | It names what is there and claims neither that it still runs nor that one can join. No closing time known: Open tonight |
 | Card with no event, note | `js/cards.js` | Nothing is booked. Free play, so come in and use a table. | Nothing is booked. Come in anyway. | 88 in 3 lines. Longest: 34 | D32 |
 | The same card, hidden name | `js/cards.js` | 'free play' | Pick up ‹Thursday›, nothing booked | not measured (screen readers) | D32 |
 | Week list, open day with no event | `js/week.js` | Free play. Come in and use a table. | Nothing is booked. Come in anyway. | 88 in 2 lines. Longest: 34 | D32 |
@@ -49,7 +50,7 @@ Words for order 06. Read at commit `f774811` on Dec 22, 2026.
 | The same, scripts off | `index.html` | Ask at the counter and we will show you how. | Say so at the counter. Everybody started somewhere. | 155 in 3 lines | Same. Also in events/index.html |
 | Ways to play, foot of a card | `js/nights.js`, `wayFoot` | ‹5› of the next 7 days | Every open day. / Every open day. Check first this week. / ‹Fri 7pm and Sat 6pm›. Check first. | 2 lines at 390. Longest: 38 | A link to Events with that kind chosen. "Every open day" when each usual open day has one in the next four weeks; "Check first this week" with it when one of the next seven days has none (closed, cancelled) or is not confirmed. Any other kind: its days in the order of the week, "Check first" when the next date is not confirmed; no count, an unconfirmed day would be in it (D33.3). Championships are left out |
 | A night that has begun | `js/nights.js`, `stateWord` | On now / Started earlier | On now / Started at ‹7pm› | 11 in 1 line. Longest: 18 | "On now" invites, so only a free table says it, for four hours |
-| Hero, a free table is on | `js/nights.js`, `tonight` | ‹Commander Open Play› is on now. Come in and join. | ‹Commander Open Play› is on now. Just come in. ‹Avalon Hill Tabletop Open Play tonight at 5›. | 90 in 2 lines | Before anything that starts later. A name over 34 letters goes last: On now: ‹name›. |
+| Hero, a free table is on | `js/nights.js`, `tonight` | ‹Commander Open Play› is on now. Come in and join. | ‹Commander Open Play› is on now. Just come in. ‹Avalon Hill Tabletop Open Play tonight at 5›. | 90 in 2 lines | Before anything that starts later. A second one that is on comes next: ‹Commander Open Play› is on too. A name over 34 letters goes last: On now: ‹name›. |
 | Ways to play, three times | `js/nights.js` | .join(' and ') | ‹Wed 7pm›, ‹Fri 7pm› and ‹Sat 6pm› | 28 in 1 line. Longest: 28 | "A and B and C" |
 | Sale line | `js/week.js` | until  | ‹10% off sleeves.› Until ‹Jan 2›. | 140 in 3 lines | Orders 05e and 09. A full stop is added when the store typed none |
 
@@ -366,17 +367,17 @@ These lines win over every older row for the same place. "Room" and "New" as in 
 | Championship, link to the rest | the same | See the store on TopDeck | All championship dates | 35 in 1 line. Longest: 22 | To the championships on Events. It also stands with scripts off |
 | Mulligan, read aloud after the deal | status line | (new) | Dealt: ‹New and next›, ‹7› cards. / 1 card. | no limit | Also after a press on one of the three hand names |
 
-**One line for each open day.** On Home, scripts on. Today's says "Today", and "Closed for tonight" once that is so. A day that is closed as usual has none, today neither. 16 px, 48 px high, room for about 42 letters at 390; with doubled text it may take a second line. The whole line is the link to that day on Events.
+**One line for each open day.** On Home, scripts on. Today's says "Today", and "Closed for tonight" once that is so. A day that is closed as usual has none, today neither. 16 px, 48 px high, room for about 42 letters at 390; a longer row takes a second line, and a name stays with its time. The whole line is the link to that day on Events.
 
 - **The name** is the word on the filter's button for that night (`SUITS[suitOf(e)]`). Nothing the store typed stands here.
-- **What leaves first:** the night that comes last in the order the day's card already uses for its drawing (`suitsOf`): a night with a fee stays longest, Commander goes first, because it is on every open day. Of two equals the later one goes.
+- **None leaves.** Every kind of night is named with its time, in order of time, however long the row.
 
 | Day | Line | Letters | Why |
 |---|---|---|---|
 | Two nights that fit | Thu 14: Commander 5pm, Academy 7pm | 34 | The form: short day, date, colon, then each night in order of time |
 | Two of one kind | Sat 16: Commander 2pm and 7pm | 29 | The kind is said once |
-| Three or four that do not fit | Wed 13: Pauper 7pm, Standard 7pm, +2 | 36 | Whole nights leave, never part of a word. "+2" is how many left |
-| One is cancelled | Fri 15: Commander 5pm, Draft cancelled | 38 | The word takes the place of the time. It never leaves the line and is never in the "+" |
+| Three or four | Wed 13: Commander 2pm, Tabletop 5pm, Pauper 7pm, Standard 7pm | 60 | Two lines on a phone, three at 320 |
+| One is cancelled | Fri 15: Commander 5pm, Draft cancelled | 38 | The word takes the place of the time |
 | All are cancelled, the store is open | Fri 15: Both nights are cancelled. | 34 | Three or more: All ‹3› nights are cancelled. |
 | No time typed in | Sun 17: Commander (no time yet) | 31 | Stands last |
 | Closed against the usual hours | Thu 14: Closed | 14 | Nothing after it, also when nights were planned. The usual closed days have no line |

@@ -220,19 +220,19 @@ test('the stage: the old headline is gone before the new one comes', () => {
   const css = read('src/styles/home.css'), out = +css.match(/\.set \.words \{[^}]* opacity: 0; transition: opacity (\.\d+)s; \}/)[1], [, , wait] = css.match(/\.set\.on \.words \{ opacity: 1; transition: opacity (\.\d+)s (\.\d+)s; \}/);
   assert.ok(+wait >= out);
 });
-test('a day in one line: each kind once in order of time, the fee nights last to leave, what is cancelled never does, and the store\'s own words are not in it', (t) => {
+test('a day in one line: every kind of night once, with its time, in order of time, and the store\'s own words are not in it', (t) => {
   t.after(() => { delete globalThis.document; });
   globalThis.document = { createElement: () => ({ kids: [], append(...k) { this.kids.push(...k); }, set textContent(x) { this.kids = [x]; }, get textContent() { return this.kids.map((k) => k.textContent ?? k).join(''); } }) };
   const day = { date: '2027-01-14', short: 'Thu', name: 'Thursday', mon: 'Jan', dom: '14', shut: false, doors: {} };
   const line = (events, more) => { const a = dayLine({ ...day, events, ...more }).kids[0]; assert.equal(a.href, '/events/#day-2027-01-14'); return [a.kids[1].textContent, a.textContent.split('. ').at(-1)]; };
   const edh = ev('EDH Open Play', { time: '14:00' }), late = ev('Commander Night'), draft = ev('Draft FNM', { fee_cents: 2000 }), learn = ev('Magic Academy: Deck Building', { time: '17:00' }), off = { cancelled: 1 };
-  assert.deepEqual(line([edh, draft]), ['Commander 2pm, Draft 7pm', 'Thursday, Jan\xa014, both nights on Events']); assert.deepEqual(line([edh]), ['Commander 2pm', 'Thursday, Jan\xa014, on Events']);
-  assert.equal(line([edh, late])[0], 'Commander 2pm and 7pm'); assert.equal(line([edh, learn, draft])[0], 'Academy 5pm, Draft 7pm, +1');
-  assert.equal(line([{ ...edh, ...off }, draft])[0], 'Commander cancelled, Draft 7pm', 'the word takes the place of the time'); assert.equal(line([edh, learn, { ...draft, ...off }])[0], 'Academy 5pm, Draft cancelled, +1');
-  assert.equal(line([{ ...edh, ...off }, { ...draft, ...off }])[0], 'Both nights are cancelled.'); assert.equal(line([edh, learn, draft].map((e) => ({ ...e, ...off })))[0], 'All 3 nights are cancelled.'); assert.equal(line([{ ...edh, ...off }])[0], 'Commander cancelled');
-  assert.equal(line([ev('Commander <img src=x onerror=alert(1)>', { time: null })])[0], 'Commander (no time yet)'); assert.equal(line([])[0], 'Nothing booked. Come in anyway.');
+  assert.deepEqual(line([edh, draft]), ['Commander\xa02pm, Draft\xa07pm', 'Thursday, Jan\xa014, both nights on Events']); assert.deepEqual(line([edh]), ['Commander\xa02pm', 'Thursday, Jan\xa014, on Events']);
+  assert.equal(line([edh, late])[0], 'Commander\xa02pm and 7pm'); assert.equal(line([edh, learn, draft])[0], 'Commander\xa02pm, Academy\xa05pm, Draft\xa07pm', 'none is left out, however long the row');
+  assert.equal(line([{ ...edh, ...off }, draft])[0], 'Commander\xa0cancelled, Draft\xa07pm', 'the word takes the place of the time'); assert.equal(line([edh, learn, { ...draft, ...off }])[0], 'Commander\xa02pm, Academy\xa05pm, Draft\xa0cancelled');
+  assert.equal(line([{ ...edh, ...off }, { ...draft, ...off }])[0], 'Both nights are cancelled.'); assert.equal(line([edh, learn, draft].map((e) => ({ ...e, ...off })))[0], 'All 3 nights are cancelled.'); assert.equal(line([{ ...edh, ...off }])[0], 'Commander\xa0cancelled');
+  assert.equal(line([ev('Commander <img src=x onerror=alert(1)>', { time: null })])[0], 'Commander\xa0(no time yet)'); assert.equal(line([])[0], 'Nothing booked. Come in anyway.');
   const today = (doors) => dayLine({ ...day, i: 0, events: [edh, draft], doors }).kids[0].kids.slice(0, 2).map((k) => k.textContent);
-  assert.deepEqual([today({}), today({ over: true, line: 'Closed for tonight' })], [['Today: ', 'Commander 2pm, Draft 7pm'], ['Today: ', 'Closed for tonight']], 'R3: today is a line like the others');
+  assert.deepEqual([today({}), today({ over: true, line: 'Closed for tonight' })], [['Today: ', 'Commander\xa02pm, Draft\xa07pm'], ['Today: ', 'Closed for tonight']], 'R3: today is a line like the others');
   assert.deepEqual(line([edh, draft], { shut: true }), ['Closed', 'Thursday, Jan\xa014, on Events']); assert.deepEqual(line([edh, draft], { doors: { holiday: true } }), ['Hours not confirmed', 'Thursday, Jan\xa014, on Events']);
 });
 test('no seat number before the live one, not in the page, its data or a place this tab took', needsBuild, () => {

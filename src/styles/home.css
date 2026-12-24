@@ -6,7 +6,7 @@ html:not(.js) .stage { display: none !important; }
 
 /* ---------- A held hand ---------- */
 .hand { position: relative; height: calc(var(--ch) + var(--under)); perspective: 1700px; perspective-origin: 50% 40%; touch-action: pan-y; }
-.hand .card { position: absolute; left: 50%; top: 0; margin-left: calc(var(--cw) / -2); transform-style: preserve-3d; z-index: var(--i); --over: var(--i); --rise: -2.6em; rotate: none; /* a card in the fan comes up in its own layer, or it would hide the dates of the next ones */
+.hand .card { position: absolute; left: 50%; top: 0; margin-left: calc(var(--cw) / -2); transform-style: preserve-3d; z-index: var(--i); --over: var(--i); --rise: -1em; rotate: none; /* a card in the fan comes up in its own layer, or it would hide the dates of the next ones, and only as far as the last words of the card above it (covered.mjs) */
   transform: translate3d(var(--x, 0), var(--y, 60vh), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotateZ(var(--r, 0deg)) scale(var(--s, .7)); transition: transform var(--t, .75s) var(--spring) var(--wait, 0s), z-index .28s; }
 .hand .turn { transform-style: preserve-3d; transform: translateY(var(--lift, 0)) rotateX(var(--tx, 0deg)) rotateY(calc(var(--flip, 0deg) + var(--ty, 0deg))); transition: transform .5s var(--spring) var(--wait, 0s), var(--popping); }
 .hand :is(.face, .back) { backface-visibility: hidden; } .hand .back { transform: rotateY(180deg); }
@@ -110,7 +110,7 @@ html:not(.js) .stage { display: none !important; }
 @container page (min-width: 60rem) {
   .say h1 { font-size: min(6.2cqi, 18svh - 2.5rem, 9rem); } /* 'Stop in and stay' is one line */
   .say-now { font-size: clamp(1.75rem, min(2.5cqi, 4.2svh), 3rem); -webkit-line-clamp: 3; } .say-more { font-size: clamp(1.125rem, 1.25cqi, 1.5rem); display: inline; margin-right: 2rem; } .tonight:has(.map:not([hidden])) .say-more a { display: none; }
-  @media (max-height: 41rem) { .first:not(:has(a)) { font-size: 1rem; } } /* no lesson to name: a longer sentence, and on two lines it pushes Mulligan out of a low window */
+  @media (max-height: 41rem) { .say-more, .first:not(:has(a)) { font-size: 1rem; } } /* four nights that have begun, or no lesson to name: a longer sentence, and it pushes Mulligan out of a low window */
   .hands-row { justify-content: flex-start; gap: 0 1.2rem; padding: 0; margin: clamp(.4rem, 9svh - 3rem, 5rem) 0 0 -.6rem; } .hands-row button { font-size: 1.375rem; } .hands { grid-column: 2; grid-row: 1 / 4; }
   .redraw { background: none; clip-path: none; grid-row: 3; display: flex; align-items: center; align-self: start; gap: 1.6rem; padding: .6rem 0 1rem; } .redraw p { padding: 0; font-size: 1rem; line-height: 1.35; }
 
