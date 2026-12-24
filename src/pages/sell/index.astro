@@ -14,7 +14,7 @@ const WEAR = [['nm', 'Near mint', 'Straight from the pack, or close to it.'], ['
 <script is:inline slot="head" type="module" src="/js/sell.js"></script>
   <section class="dump" aria-labelledby="sell-h">
     <div class="spill" aria-hidden="true">{SPILL.map(([ink, scene]) => <div class:list={['loose', ink && 'ink-' + ink]}><svg viewBox="0 0 340 475">{scene ? <use href={'/img/art.svg#s-' + scene} width="475" height="475" x="-68"/> : <use href="/img/art.svg#back"/>}</svg></div>)}<svg class="longbox" viewBox="0 0 440 330"><use href="/img/art.svg#o-longbox"/></svg></div>
-    <div class="words"><h1 id="sell-h">Bring the whole closet.</h1>
+    <div class="words"><h1 id="sell-h">Bring <span>the whole</span> closet.</h1>
     <p>Singles, a binder, or the box nobody has opened since school. We buy cards. Ask at the counter what we pay.</p>
     <p><a class="btn dark needs-js" href="#list">Start my list</a> <a class="all" href="/visit/">Or bring it in</a></p></div>
   </section>
