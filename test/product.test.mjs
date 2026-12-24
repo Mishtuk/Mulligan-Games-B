@@ -142,6 +142,16 @@ function held(search) {
   const history = { scrollRestoration: 'auto' }, document = { documentElement: { classList: { add, toggle: (c, on) => (on ? add(c) : cls.delete(c)) } }, getElementById: (id) => (id === 'want-h' ? h : { textContent: JSON.stringify(setsData) }), createElement: (t) => (t === 'li' ? li : {}), querySelector: () => ({ cloneNode: () => card, append() {} }) };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'public/js/hold.js'), 'utf8'), { document, history, location: { search }, URLSearchParams, CSS: { escape: (s) => s } }); return { stay: history.scrollRestoration, head: h.now, was: h.dataset.was, cls: [...cls].sort().join(' '), photo: card.photo, card: card.className };
 }
+test('Shop on a large screen: the list stands beside game, name and email; a set asked for has no list and keeps one column', () => {
+  const css = fs.readFileSync(path.join(root, 'src/styles/shop.css'), 'utf8'), wide = css.slice(css.indexOf('(min-width: 94rem)')); assert.match(css, /\(min-width: 94rem\)/);
+  assert.match(wide, /html:not\(\.short\) \.pad \.needs-js \{ display: grid;/); assert.match(wide, /\.ruled \{ grid-area: 1 \/ 1 \/ 12;/);
+  assert.match(wide, /\.pad \.ruled textarea \{ field-sizing: fixed; max-height: none; resize: none; \}/, 'as tall as its row, so the help line stays right under it when a refusal makes the other column longer; no handle, or it hangs alone again');
+  assert.match(wide, /\.pad #which \{ grid-column: 1; \} \.which \.pad \.ruled \{ grid-row-start: 2; \}/, '"Which one?" stands over the list, as it does in the page: the Tab key goes down one column, then the other');
+});
+test('"Write another list" puts the cursor in the list: "Which one?" stands before it, out of sight and without a name', needsBuild, () => {
+  const form = html('shop/index.html').match(/<form[^>]*id="request"[\s\S]*?<\/form>/)[0]; assert.doesNotMatch(form.match(/<select id="f-which"[^>]*>/)[0], /name=/); assert.match(form.match(/<(?:input|select|textarea)[^>]* name="[^>]*>/)[0], /id="f-cards"/);
+  assert.match(fs.readFileSync(path.join(root, 'public/js/forms.js'), 'utf8'), /again\(\); form\.querySelector\('\.field \[name\]:not\(\[type=radio\]\)'\)\.focus\(\);/);
+});
 test('a set asked for: its name on a second line, only what we do not know is asked, and no photo of another box', () => {
   const was = 'Tell us what you are after', whole = 'card ink-blue boxcard wide';
   assert.deepEqual(held('?hold=mtg-star-trek'), { stay: 'manual', head: ['Ask us to hold ', 'Star Trek'], was, cls: 'short which', photo: true, card: whole });

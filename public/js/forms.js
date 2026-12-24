@@ -41,7 +41,7 @@ export function startForm(form, { done, reset = () => {} }) {
   // Start another. Also on leaving the page and on coming back to it: the next person at a shared phone finds an empty form, not what was sent.
   // On leaving, because a browser that loads the page again fills in the fields as they were left.
   const again = () => { form.reset(); reset(); sent.querySelector('.lines').replaceChildren(); form.hidden = false; sent.hidden = true; };
-  sent.querySelector('button.all')?.addEventListener('click', () => { again(); form.querySelector('.field :is(input:not([type=radio]), select, textarea)').focus(); });
+  sent.querySelector('button.all')?.addEventListener('click', () => { again(); form.querySelector('.field [name]:not([type=radio])').focus(); }); // a field without a name is a question that is out of sight again (Shop, "Which one?")
   for (const when of ['pagehide', 'pageshow']) addEventListener(when, () => { if (!sent.hidden) again(); });
   btn.disabled = false; // off in the page itself: without this script it would lead nowhere
   return { mark };

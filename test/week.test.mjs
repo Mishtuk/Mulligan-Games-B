@@ -47,7 +47,7 @@ test('a back without the logo is rays in a paper frame: the paper middle is part
   const css = read('src/styles/site.css'), back = read('design/art/back.svg'), loose = /\.loose:not\(\[class\*=ink\]\) \{ --g: var\(--stock\); border-color: var\(--bone\); \}/; assert.doesNotMatch(back, /7cc3ea|f4eee0/); assert.match(read('src/styles/loose.css'), loose, 'nothing below shows through');
   assert.doesNotMatch(css, /\.back::before/); assert.match(css, /\.back > img \{[^}]*background: var\(--bone\); clip-path: polygon/, 'hide the logo and its middle is gone too');
   assert.match(back, /preserveAspectRatio="xMidYMid slice"/); assert.match(read('src/pages/index.astro'), /<svg><use href="\/img\/art\.svg#back"/, 'a box of the drawing\'s own shape would leave a slit along the short sides'); assert.match(read('src/pages/sell/index.astro'), /<svg viewBox=\{scene && '0 0 340 475'\}>/);
-  for (const f of ['sell/index', 'shop/singles']) assert.match(read('src/pages/' + f + '.astro'), /<rect [^>]*fill="#f4eee0"[^>]*\/><use href="\/img\/art\.svg#back"/, f);
+  for (const f of ['sell/index', 'shop/singles']) assert.match(read('src/pages/' + f + '.astro'), /<rect x="3" y="3" width="356" height="491" rx="16" fill="#050504"\/><use href="\/img\/art\.svg#back" x="21" y="21" width="320" height="454"\/>/, f + ': a black edge, or white wear cannot be seen');
   assert.match(css.match(/^\.art \{[^}]*\}/m)[0], /overflow: visible/); assert.doesNotMatch(css.match(/^\.art \{[^}]*\}/m)[0], /clip-path/);
 });
 
@@ -91,13 +91,25 @@ test('what lay too close has air: two lines of a heading, the day on a closed ta
   const home = read('src/styles/home.css'), dmg = read('design/art/w-dmg.svg'); assert.match(read('src/styles/product.css'), /\.one \.title\.long \{[^}]*line-height: \.98; \}/); assert.match(home, /\.champs h2 \{ line-height: calc\(\.94em \+ 3px\); \}/);
   assert.match(home, /\.hand \.tag \{[^}]*padding: \.9em \.9em \.7em \.5em; \}/); assert.match(home, /\.way \.foot \{ margin-bottom: \.4rem;/); assert.match(read('src/styles/singles.css'), /\.picks button:hover \{ text-decoration-line: underline;/, 'the chosen line keeps its thickness under the pointer');
   assert.match(read('src/styles/events.css'), /\.deal \.card:first-child \.idx::before \{ width: auto; right: calc\(min\(10%, 12\.6em - 100%\) - 3\.4em\); clip-path: polygon\([^;]*100% 48%/, 'on a phone the ground beside the signs begins on a slope');
-  assert.match(read('design/art/o-crown.svg'), /viewBox="0 -22 200 200"/); assert.ok(dmg.indexOf('--tear') < dmg.indexOf('M362 326'), 'the band lies over the edge of the hole'); assert.match(read('src/pages/sell/index.astro'), /#w-' \+ id\} x="-5" y="-7" width="372" height="511"/);
+  assert.match(read('design/art/o-crown.svg'), /viewBox="0 -22 200 200"/); assert.ok(dmg.indexOf('--tear') < dmg.indexOf('M354 276'), 'the band lies over the edge of the hole'); assert.match(read('src/pages/sell/index.astro'), /#w-' \+ id\} x="-5" y="-7" width="372" height="511"/);
 });
 test('a worn card ends at its frame, and is laid on the same way on Sell and on Singles', () => {
   const lay = 'x="-5" y="-7" width="372" height="511"'; for (const p of ['sell/index', 'shop/singles']) assert.ok(read('src/pages/' + p + '.astro').includes(lay + '/>'), p);
   assert.match(read('src/styles/singles.css'), /\.wear \{[^}]*clip-path: inset\(0 -9px -9px\)/, 'no paper above the card, on the blue');
-  for (const [f, fill] of [['w-hp', 'n'], ['w-dmg', 'q']]) { const d = read('design/art/' + f + '.svg').match(new RegExp('var\\(--' + fill + '\\)" d="([^"]+)"'))[1], n = d.match(/\d+/g).map(Number); // the card is 356 x 491 from 3, 3
-    const x = f === 'w-hp' ? n.filter((v) => v > 200) : [n[0], ...n.filter((v) => v > 300)]; assert.ok(Math.max(...x) <= 356 && Math.min(...x) >= 6, f + ': ' + d); }
+  const area = {}; for (const w of ['nm', 'lp', 'mp', 'hp', 'dmg']) { area[w] = 0; for (const [, fill, d] of read('design/art/w-' + w + '.svg').matchAll(/var\(--(\w+)\)" d="([^"]+)"/g)) for (const one of d.split('M').slice(1)) {
+    const n = one.replace(/(-?\d+) (-?\d+)V(-?\d+)/g, '$1 $2 $1 $3').replace(/(-?\d+)H(-?\d+)z/, '$1 $2 $1').match(/-?\d+/g).map(Number), p = n.flatMap((v, i) => (i % 2 ? [] : [[v, n[i + 1]]])); // the card is 356 x 491 from 3, 3
+    if (/[nq]/.test(fill)) for (const [x, y] of p) assert.ok(x >= 6 && x <= 356 && y >= 8 && y <= 489, 'w-' + w + ': ' + x + ' ' + y);
+    area[w] += Math.abs(p.reduce((s, [x, y], i) => s + x * p.at(i - 1)[1] - y * p.at(i - 1)[0], 0) / 2); } }
+  assert.equal(area.nm, 0, 'near mint is whole'); assert.ok(area.lp > 356 * 491 * .03, 'light play can be told from it'); for (const [a, b] of [['lp', 'mp'], ['mp', 'hp'], ['hp', 'dmg']]) assert.ok(area[a] > 0 && area[b] > area[a] * 1.2, b + ' is plainly more worn than ' + a + ': ' + JSON.stringify(area));
+  assert.match(read('src/styles/singles.css'), /\.open \.wear \{[^}]*margin-top: -\.3rem;/, 'on a phone the worn corners lie on the paper, not on the blue');
+});
+test('things stand: the torn pack has its seam and foot on the card, the coins a shadow and the edge of a table, the figure on Legacy no loose strips', () => {
+  const paths = (id) => [...read('design/art/' + id + '.svg').matchAll(/fill="var\(--(\w+)\)"[^>]* d="([^"]+)"/g)].map(([, fill, d]) => ({ fill, d, y: d.match(/-?[\d.]+/g).map(Number).filter((_, i) => i % 2) }));
+  const foot = paths('s-pack').find(({ fill, y }) => fill === 'q' && Math.min(...y) > 240); assert.ok(foot && foot.d.split(' ').length > 30 && Math.max(...foot.y) <= 270, 'a zigzag seam over the paper, and over the line in the list on Events');
+  assert.match(read('src/styles/events.css'), /#week \.day:has\(\.card\) \{ min-height: 11\.6rem; \}/, 'room for that foot beside two nights: 285 of the drawing\'s 340');
+  assert.match(read('design/art/s-coin.svg'), /<path fill="var\(--k\)" fill-opacity="\.35" d="M141 258/, 'a shadow under the stack'); assert.match(read('design/art/s-coin.svg'), /<path fill="var\(--edge,none\)" fill-opacity="\.35" d="M-700 390[^>]*>\n<path fill="var\(--edge,none\)" d="M-700 420 344 402V500H-700z"\/>\n<\/svg>/, 'the tall card for tonight does not end in plain green');
+  assert.match(read('src/styles/events.css'), /\.rows > \.card \{[^}]*--edge: var\(--k\); \}/); for (const f of ['site', 'home', 'visit', 'shared']) assert.doesNotMatch(read('src/styles/' + f + '.css'), /--edge/, 'on a day card a wedge of it showed over the paper');
+  const rift = read('design/art/s-rift.svg'); assert.doesNotMatch(rift.slice(rift.indexOf('</g>')), /--p\)/);
 });
 test('what was sent: one count that adds up, a waitlist that promises no seat, and Instagram as a link of our own in a tab of its own', () => {
   const ev = read('public/js/events.js'), forms = read('public/js/forms.js'), css = read('src/styles/shared.css');

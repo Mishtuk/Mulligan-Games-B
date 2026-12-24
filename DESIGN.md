@@ -102,7 +102,7 @@ Protest Strike has one weight. Never bold it, stretch it, track it out or set it
 | `o-` | 200 | one object, clear at 90px, and large on a busy day |
 | `g-` | 340 | ground behind a product picture; one is left, `g-rays` |
 | `s-` | 340 | full scene for a card with one suit |
-| `w-` | 362 by 497 | wear that lies over a card back: `w-nm w-lp w-mp w-hp w-dmg`; `--tear` is the colour behind a torn corner |
+| `w-` | 362 by 497 | wear that lies over a card back: `w-nm w-lp w-mp w-hp w-dmg`; `--tear` is the colour behind a torn corner. The card under it has a black edge, or cream wear cannot be seen on cream paper; a worn edge is `--q`, so the card keeps its shape. Each step is plainly more than the one before |
 
 Two more: `i-cal` (Add to calendar) and `o-longbox` (440 by 330, the tipped box on Sell). A set gets a drawing of its own when its game's stands beside it or does not fit (no witch's hat on Star Trek), named in `SCENE` in `js/releases.js`: `s-planet`, `s-decks`, `s-isle`, `s-ship-b`, `s-mic-b`, or one large `o-` object on rays. That file is the one place for the scene of a set (its ink is in `js/art.js`), for the scripts and for the build.
 
@@ -112,7 +112,7 @@ Titles pick the suit for Magic nights: crown Commander and cEDH, pack Draft and 
 
 A card shows one full scene, that of the first suit in `suitsOf`: a championship or cEDH, then a night with a fee, then the others, plain Commander last. So the crown is large only on a night that has nothing else. No suit is the empty table (`s-open`). A championship puts the crown on the cup (`s-crown-champ`, `s-coin-champ`). The second crown or pack night of a week takes the second drawing (`-b`). The small signs under the date still name every suit, six at most. The crown comes first, on Home too, because Visit tells people to look for it (`signsOf` in `js/art.js`), so it is never the one left out. With a filter on, a day on Events shows the sign of the kind chosen alone, larger on a phone, or the press seems to do nothing. On a phone four signs shrink into one row, five and six stand in two, and the first card's drawing stands whole beside them. With very large text (19rem and under) a card is low and as wide as the page: its signs stand beside the date, and under 16rem the first card has no drawing.
 
-The paper never cuts the scene: `fit()` in `js/cards.js` measures the free height and sets `--art`, the scale from the top right corner. Cards in the fan show it at full size. It also keeps clear of a date on one line. It measures the set you hold up too. When the scene would be under .7, the day you hold up shows one large `o-` object instead (the lamp when nothing is on), whole and lying on the paper. Events keeps the scene however small, so two draft nights never show the same pack. `.art` overflows and the card's face cuts it, so a small scene's ground runs on to the edge. Each scene ends in a flat strip of its floor colour from y 338 to 500 (the pack on `s-pack` and the man on `s-head` run on down there themselves), over its foot, where every shape is cut a little differently: the card is taller than the scene.
+The paper never cuts the scene: `fit()` in `js/cards.js` measures the free height and sets `--art`, the scale from the top right corner. Cards in the fan show it at full size. It also keeps clear of a date on one line. It measures the set you hold up too. When the scene would be under .7, the day you hold up shows one large `o-` object instead (the lamp when nothing is on), whole and lying on the paper. Events keeps the scene however small, so two draft nights never show the same pack. `.art` overflows and the card's face cuts it, so a small scene's ground runs on to the edge. Each scene ends in a flat strip of its floor colour from y 338 to 500 (the man on `s-head` runs on down there himself, and the coins stand on a table whose edge is at y 380, painted only on the tall card beside Tonight, which sets `--edge`), over its foot, where every shape is cut a little differently: the card is taller than the scene.
 
 ### Make or change a drawing
 
@@ -128,7 +128,7 @@ A new suit needs `i-name`, `o-name` and `s-name`. The owner likes the cut paper 
 - Grounds run from x -700 to 344, because a busy day scales the scene towards the top right, on Events to half its size. Only grounds: a small thing at the foot stays behind as a crumb over the paper, and a star half behind a box as one over the box.
 
 1. Write `design/art/<id>.svg` with straight cuts, 5 to 9 points a shape, nothing on a perfect grid. Run `node tools/art.mjs`.
-2. Fill only with variables: `--k` black, `--n` lifted black, `--p` paper, `--q` paper in shade, `--g --d --l` ground, `--a --b` partners. Then it works in every ink. Two things keep one colour in every ink: skin (`#f58b4c`) and the sea (`#7cc3ea`); do not give those suits that colour as an ink. Black lies on black only at Visit: there the crown's band, the pack's body and the book's cover take `--cover` and `--fold` (`visit.css`). Both are unset everywhere else, and then they are `--k` and `--n`.
+2. Fill only with variables: `--k` black, `--n` lifted black, `--p` paper, `--q` paper in shade, `--g --d --l` ground, `--a --b` partners. Then it works in every ink. Two things keep one colour in every ink: skin (`#f58b4c`) and the sea (`#7cc3ea`); do not give those suits that colour as an ink. A shadow on ground that is already `--d` is `--k` with `fill-opacity=".35"`. Black lies on black only at Visit: there the crown's band, the pack's body and the book's cover take `--cover` and `--fold` (`visit.css`). Both are unset everywhere else, and then they are `--k` and `--n`.
 3. Light comes from the top left. Give each big shape one shaded side, not a gradient.
 4. Keep the top left 110 by 130 of a scene free: the date sits there. The bottom 90 may be covered by paper.
 5. Fill the frame. The subject is at least 60% of the width and runs behind the paper, never floats in the middle.
@@ -160,7 +160,7 @@ A new suit needs `i-name`, `o-name` and `s-name`. The owner likes the cut paper 
 
 **Words on a day card are 16px or more, in full ink.** The size is `max(em, 1rem)`, so a small card gets relatively larger words, not a larger card. Only the narrow full cards on Events (under 86rem) go down to 14px. With a filter on, a night of another kind is in `--paper-dim`. Today's card on Home does not repeat the hours: they stand in the header and in tonight's line. "+2 more" stays.
 
-**A back is paint, a face has its ink.** `.back` is CSS alone (D45): paper frame, seven orange rays on black. The paper middle belongs to the blue logo (it is the ground of the `img`): a back that hides its logo shows rays only, never an empty shape. It is the one card without a black edge, so the pile and the closed days stand off the table; its focus ring is black between two light lines, the other way round than elsewhere. `.face` has `--g` as its own ground, so a card is a card while `art.svg` is on its way or does not come. The drawing `#back` is the same card without the logo, so rays alone, for those lying about (Home and Sell, `.loose` without an ink gets the paper frame and a black ground, and the drawing fills it) and for the wear, where a line goes round the frame because it lies on paper.
+**A back is paint, a face has its ink.** `.back` is CSS alone (D45): paper frame, seven orange rays on black. The paper middle belongs to the blue logo (it is the ground of the `img`): a back that hides its logo shows rays only, never an empty shape. It is the one card without a black edge, so the pile and the closed days stand off the table; its focus ring is black between two light lines, the other way round than elsewhere. `.face` has `--g` as its own ground, so a card is a card while `art.svg` is on its way or does not come. The drawing `#back` is the same card without the logo, so rays alone, for those lying about (Home and Sell, `.loose` without an ink gets the paper frame and a black ground, and the drawing fills it) and for the wear, where it has a black edge in place of the paper frame.
 
 **A tag is never the colour of what it lies on.** A date on a back is yellow, with a straight left edge along the frame; on the pile it is lime, like the slab that deals it. "Closed" is never green: green says "Open now".
 
@@ -251,7 +251,7 @@ Theme button `.theme`: bottom right. Facts leave its corner free (`padding-right
 
 ## Forms and messages
 
-Always on `.paper`, one column on a phone. From 60rem the short fields stand in pairs on one outer width (Events, Sell, the postcard on Visit), `.field` around each label and input. Label above, help under it in `small`. White input, 2px ink border, square corners, 3.25rem high.
+Always on `.paper`, one column on a phone. From 60rem the short fields stand in pairs on one outer width (Events, Sell, the postcard on Visit), and on Shop from 94rem the list stands beside game, name and email, so the form is as low as the heading next to it; `.field` around each label and input. Label above, help under it in `small`. White input, 2px ink border, square corners, 3.25rem high.
 
 - Wrong answer: `.field.bad`, `aria-invalid`, and `small` says how to fix it.
 - `.msg.ink-lime` ok, `.msg.ink-red` error, `.msg.ink-yellow` waiting. Each starts with a bold line, so colour is never the only sign.
@@ -273,7 +273,7 @@ Always on `.paper`, one column on a phone. From 60rem the short fields stand in 
 | spam check blocked | `.shut-out.msg.ink-yellow` | takes the place of the button, the typed text stays | `blocked` |
 | scripts off | `.no-js.msg.ink-yellow` | takes the place of all fields and the button | |
 
-`.field.pick-one` is a select with its own arrow. `.field.tick` is a row of answers of which one is ticked: cash or credit, and `.people`, how many seats, 1 to 4. `.field.ruled` is the pad for a list, one card or set on a line; it grows to 70% of the screen, then scrolls.
+`.field.pick-one` is a select with its own arrow. `.field.tick` is a row of answers of which one is ticked: cash or credit, and `.people`, how many seats, 1 to 4. `.field.ruled` is a list, one card or set on a line: white with the black edge of every field, the writing lines inside it (the message on Visit has the same rule, in `shared.css`); it grows to 70% of the screen, then scrolls. On Shop from 94rem it is as tall as the fields beside it and scrolls there; "Which one?" stands over it.
 
 More seats than are left: the line under `.people` says how many there are and the button says "Join the waitlist", before anything is sent (`two`). A full night only changes the button. `.sent` has room for one link between its lines and "Hold another seat". `.hp` is the trap field for robots.
 

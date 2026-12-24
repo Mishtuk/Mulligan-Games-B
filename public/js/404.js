@@ -9,8 +9,8 @@ const bare = (c) => { for (const x of c.querySelectorAll('a, .pick, .sheen, .foo
 let busy = false;
 const deck = [ // made when it is dealt: [card, words, address, name for whoever only hears it]
   ...shownReleases(read('releases-data'), today).map((r) => () => [releaseCard(r, today, '', false), 'See this set', '/shop/' + encodeURIComponent(r.id) + '/', ', ' + r.headline]),
-  () => [card({ ink: 'lime', top: 'Sell us', big: 'cards', art: [['s-coin']], lead: 'Bring the whole closet', note: 'We buy singles, binders and forgotten boxes.' }), 'Sell your cards', '/sell/'],
-  () => [card({ ink: 'yellow', top: '445', big: 'York Rd', art: [['s-open']], lead: $('.open-now').textContent, note: 'Warminster, PA 18974.' }), 'Hours and directions', '/visit/'],
+  () => [card({ cls: 'says', ink: 'lime', top: 'Sell us', big: 'cards', art: [['s-coin']], lead: 'Bring the whole closet', note: 'We buy singles, binders and forgotten boxes.' }), 'Sell your cards', '/sell/'],
+  () => [card({ cls: 'says', ink: 'yellow', top: '445', big: 'York Rd', art: [['s-open']], lead: $('.open-now').textContent, note: 'Warminster, PA 18974.' }), 'Hours and directions', '/visit/'],
 ].map((x) => [Math.random(), x]).sort(([a], [b]) => a - b).map(([, x]) => x);
 fresh.then(({ ok, data }) => { if (ok) deck.unshift(() => [dayCards(sevenDays(data.events, week7, tz, at, holiday, data.days), min)[0], 'See this week', '/events/']); }); // tonight is the next card once it is known
 
