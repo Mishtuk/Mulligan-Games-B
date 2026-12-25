@@ -18,6 +18,7 @@ Every order is in `docs/orders/`, every ruling with its reason in `DECISIONS.md`
 | Hand-over: README, launch guide, page for managers, questions, restore drill | 16 | D44 |
 | After the owner saw the preview: nothing covers text, box colours, cards that come up; the drawings cut anew; a jury that gives orders | 17 | D45 to D49 |
 | Second jury: 51 points, eight orders (raised cards, card backs, list fields, words for tonight, filter and Back, four drawings, managers' warnings, distances) | 18 | D50 |
+| Third jury, 8 to 9 of 10: case closed with five small last orders | 19 | D51 |
 
 **The jury's mark was not met:** 4.05, 4.09 and 4.09 of 5, the mark was 4.5 (`docs/jury/loop-3-verdict.md`). The judge expects about 4.3 once the owner has answered; photos of the room and the answer about children count most.
 
@@ -35,9 +36,9 @@ Everything is in `docs/questions.md`: 54 questions, most useful first, and at th
 
 ## Good to know before changing something
 - On a phone a day card shows four nights. With a fifth night and several long names its paper can cover part of the date; "Today" and the list below still say it. A normal day with one more night fits.
-- Home has 44 bytes left, Events 59. The limits are in `test/budget.test.mjs` and rise only for more sets, four at most (D44); D45 raised Home's once more, for what the owner asked after seeing the preview.
+- Home has 45 bytes left, Events 65. The limits are in `test/budget.test.mjs` and rise only for more sets, four at most (D44); D45 raised Home's once more, for what the owner asked after seeing the preview.
 - A page with a form never reloads itself; only Home does (D27).
 - "Take one off" does not remember that a card was taken, and two managers in the same second count down from one number (D42.9). Both need a column and a check in the Worker. Build it if the store asks.
 - No fault is logged, because a log would keep visitors' internet addresses and Privacy says we do not (`observability` in `wrangler.jsonc`). Change Privacy first.
 - The security reports are in `.work/14`, `14b` and `14c` on this computer, not in git, because the repo is public. Keep them out.
-- Both dockets are in: twelve orders (D49) and eight (D50, `docs/orders/18-docket.md`), live on the preview since 2026-12-24. A third, smaller jury was asked to close the case; its orders, if any, become `docs/orders/19-docket.md`. All worktrees `V:/MulliganGamesB-*` are merged and can go once that round is over. The managers' browser scripts are saved in `.work/12/`.
+- All three dockets are in: twelve orders (D49), eight (D50) and five (D51, `docs/orders/19-docket.md`), live on the preview since 2026-12-24. The jury closed the case: no further round, only a tester after a change. All worktrees `V:/MulliganGamesB-*` are merged and can go. The managers' browser scripts are saved in `.work/12/`.
