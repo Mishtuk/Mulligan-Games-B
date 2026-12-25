@@ -4,7 +4,7 @@ import { SUITS, icon, inkFor, signsOf, suitOf, suitOfGame } from './art.js';
 import { save, suitIds, twoOf } from './calendar.js';
 import { champCard, dateBacks, dayCards, el, fit, link, teach } from './cards.js';
 import { startForm } from './forms.js';
-import { GAMES, backOn, builtIn, champRows, counted, dateText, dayWord, joins, kindLine, money, own, seatHref, seatText, seatWord, sevenDays, state, stateWord, takesSeats, unsure, whenText } from './nights.js';
+import { GAMES, ahead, backOn, builtIn, champRows, counted, dateText, dayWord, joins, kindLine, money, own, seatHref, seatText, seatWord, sevenDays, state, stateWord, takesSeats, unsure, whenText } from './nights.js';
 import { checkTheme } from './theme.js';
 import { drawSale, showWeek } from './week.js';
 import { fmtTime } from './hours.js';
@@ -23,7 +23,7 @@ function drawCards() {
   $('.deal').replaceChildren(...dayCards(weeks[wk], min, 99).map((c, i) => {
     const d = weeks[wk][i], rows = $$('.ev > li', c), q = (s) => $(s, c), two = twoOf(d.events, fits);
     for (const n of $$('.pick, .sheen, .seat', c)) n.remove(); q('.ev')?.replaceChildren(...two.map((e) => { const r = rows[d.events.indexOf(e)]; r.classList.toggle('other', !fits(e)); return r; }));
-    const more = d.events.length - two.length, first = d.events.find((e) => !two.includes(e) && !e.cancelled)?.time; if (!d.shut) q('.foot')?.replaceChildren(more ? '+' + more + ' more' + (two.every((e) => e.time > first) ? ' from ' + fmtTime(first) : '') : d.doors.line); // the nights come by time, so first is the earliest one left out
+    const more = d.events.length - two.length, rest = d.events.filter((e) => !two.includes(e) && !e.cancelled), first = rest.some((e) => ahead(e, { date: today, min })) && rest[0].time; if (!d.shut) q('.foot')?.replaceChildren(more ? '+' + more + ' more' + (two.every((e) => e.time > first) ? ' from ' + fmtTime(first) : '') : d.doors.line); // the nights come by time, so the first is the earliest one left out; once all of those have begun, its hour sends nobody to anything
     if (d.shut && !i) q('.idx').append(el('span', 'closed', 'Closed')); // on a phone in the place of the signs
     if (!q('.tag')) { const t = el('p', 'tag'); t.append(el('b', '', d.short + '\xa0' + d.dom), ' ', el('span', '', '')); q('.back').append(t); }
     q('.pips')?.replaceChildren(...signsOf(d.events.filter(fits)).map(icon));

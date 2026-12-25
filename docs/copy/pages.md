@@ -460,7 +460,7 @@ These lines win over every older row for the same place. Letters are counted, no
 | Above the boxes, one product | `[id].astro` | Open one to see what is in it. | (goes) | | It is open already. Two products or more: no change |
 | Volume Vortex, counts | `product.js` | Set of 125 standard types (OSR 7, RR 12, ...) and 130 parallel types (SEC 4, ...) / includes a total of 25 holomem | **125** card types in the whole set / **130** parallel versions / **25** holomem in the whole set | wraps | Nobody new knows the codes, and nobody may read it as one pack |
 | Bouncer Bound, EB-06, OP-19, counts | `product.js` | includes a total of 24 holomem / Set of ‹67+1› card types | **24** holomem in the whole set / **‹67+1›** card types in the whole set | wraps | The same |
-| A day card, a night it leaves out is the first of the day | `events.js` | +2 more | +2 more from ‹2pm› | not shown there | The two named begin at 7pm, and the afternoon looked empty |
+| A day card, a night it leaves out is the first of the day | `events.js` | +2 more | +2 more from ‹2pm›; +2 more once all it leaves out have begun | not shown there | The two named begin at 7pm, and the afternoon looked empty |
 
 ## Set pages: title, description, summary
 

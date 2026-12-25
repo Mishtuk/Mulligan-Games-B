@@ -16,7 +16,7 @@
 .deal .card:first-child { grid-column: span 2; } .deal .card:not(:first-child) .art, .deal .txt, .deal .back > img { display: none; } .deal .card:first-child .art { width: min(55%, 13.5em); left: auto; right: 0; height: auto; } /* whole, beside the signs */
 .deal .idx { left: .9em; top: .9em; } .deal .idx h3 { font-size: 3.6em; } .deal .pips { display: flex; margin-top: .7em; gap: .4em; } .deal .pips svg { width: 2.7em; height: 2.7em; } .deal .other { color: var(--paper-dim); }
 .deck .tag { width: max-content; background: #8bc53f; /* as the slab that deals it; a closed day's is yellow: green says "Open now" */ } .deck .tag b { font-size: max(4em, 1rem); } .deal .tag { left: .5em; top: 1.2em; padding: .8em .5em .6em; } .deal .tag b { font-size: 2.5em; margin: 0; white-space: nowrap; } .deal .tag span { font-size: 2.3em; line-height: 1.2; } .deal .tag span:empty { display: none; }
-.jump { position: absolute; inset: 0; z-index: 2; border-radius: 1.75em; color: transparent; overflow: hidden; } .deal .card:hover { --over: auto; /* behind the next one, or its edge cuts that one's words */ }
+.jump { z-index: 2; color: transparent; } .jump, .jump::before { position: absolute; inset: 0; } .jump::before { content: ""; /* goes up with the card, as on a set's page */ }
 .deal .shut:not(:first-child) .turn { transform: rotateY(180deg); } 
 .deal .closed { font: 400 max(2.6em, 1rem)/1 var(--display); }
 .deal .card:first-child .tag { width: max-content; max-width: calc(100% - 1.6em); }
@@ -78,8 +78,7 @@
   .deal .closed { display: none; } .deal .shut:not(.off) .turn { transform: none; } .deal .shut + .shut:not(.off) .turn { transform: rotateY(180deg); }
   #this-week { justify-self: end; margin-top: .5rem; }
   .deal, .draw { grid-row: 4 / 5; } .draw { position: absolute; z-index: 3; left: calc(50cqi + 31.3em); bottom: 1.2em; font-size: calc(25.5cqi / 34); width: 34em; height: 47.5em; min-height: 0; margin: 0; align-items: end; } .deal { padding-left: calc(50cqi - .483 * 100cqi) !important; } .deck.deck { --cw: 25.5cqi; right: 0; top: .5em; --lean: 3deg; --rise: -.2em; /* words stand right above it */ } .draw .mull { position: absolute; z-index: 3; top: 64%; /* under the logo, however small the card */ left: 0; width: 100%; padding: .9rem .5rem .75rem 1.4rem; font-size: clamp(1.75rem, 4.4cqi, 2.9rem); }
-  .deal .card:nth-child(1) { --lean: -1.6deg; } .deal .card:nth-child(2) { --lean: .9deg; translate: 0 .5rem; } .deal .card:nth-child(3) { --lean: -.7deg; } .deal .card:nth-child(4) { --lean: 1.8deg; translate: 0 .8rem; } .deal .card:nth-child(5) { --lean: -1.2deg; translate: 0 -.2rem; } .deal .card:nth-child(6) { --lean: .6deg; translate: 0 .6rem; } .deal .card:nth-child(7) { --lean: 2.1deg; }
-  .deal:has(> :last-child:is(:hover, :focus-within)) { z-index: 4; } /* the last one comes up over the pile too */
+  .deal .card { --over: auto; /* behind the next one, or its edge cuts that one's words; on a phone they lie apart */ } .deal .card:nth-child(1) { --lean: -1.6deg; } .deal .card:nth-child(2) { --lean: .9deg; translate: 0 .5rem; } .deal .card:nth-child(3) { --lean: -.7deg; } .deal .card:nth-child(4) { --lean: 1.8deg; translate: 0 .8rem; } .deal .card:nth-child(5) { --lean: -1.2deg; translate: 0 -.2rem; } .deal .card:nth-child(6) { --lean: .6deg; translate: 0 .6rem; } .deal .card:nth-child(7) { --lean: 2.1deg; }
 }
 /* a championship's dates while scripts are off (Dates.astro) */
 .plain-date { display: grid; grid-template-columns: 4.5rem 1fr; padding: .7rem 0; border-top: 1px solid var(--rule); } .plain-date b { font: 400 1.25rem/1.2 var(--display); } @container page (max-width: 17rem) { .plain-date { grid-template-columns: minmax(0, 1fr); } }

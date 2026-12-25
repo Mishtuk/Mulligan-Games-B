@@ -125,7 +125,12 @@ test('the day of the lesson shows the focus as a filled box, off the words besid
   assert.doesNotMatch(css, /\.teach a \{[^}]*margin: 0 \.25rem/, 'one space, not two');
 });
 test('a card that comes up between others stays behind its right neighbour, or it hides that one\'s date and name: Other sets and Events', () => {
-  assert.match(read('src/styles/product.css'), /\.small-fan \.card:hover \{ --over: auto;/); assert.match(read('src/styles/events.css'), /\.deal \.card:hover \{ --over: auto;/);
+  assert.match(read('src/styles/product.css'), /\.small-fan \.card \{ --over: auto;/, 'by keyboard too'); const ev = read('src/styles/events.css'); assert.match(ev, /\.deal \.card \{ --over: auto;/); assert.doesNotMatch(ev, /\.deal:has\(> :last-child/, 'the last one comes up behind the pile, or it cuts the day on it');
+});
+test('the link on such a card goes up with it, or its upper end takes no press; and Home keeps room for the card under the names of the hands', () => {
+  const site = read('src/styles/site.css'); assert.match(site, /\.turn, \.jump::before \{ translate: 0 calc\(var\(--pop\)/); assert.match(site, /reduce\) \{ \.turn, \.jump::before \{ translate: none;/, 'and stays with it under reduced motion');
+  for (const f of ['product', 'events']) { const css = read('src/styles/' + f + '.css'); assert.match(css, /\.jump, \.jump::before \{ position: absolute; inset: 0; \} \.jump::before \{ content: "";/, f); assert.doesNotMatch(css, /\.jump \{[^}]*overflow/, f + ': nothing cuts it'); }
+  assert.match(read('src/styles/home.css'), /@media \(hover: hover\) \{ \.hands-row \{ margin-bottom: 1\.5rem; \} \}/);
 });
 test('nothing stands half beside: the words on Shop, the fan of a set, the sun on Singles, "Get directions" on Events', () => {
   assert.match(read('src/styles/shop.css'), /@container page \(max-width: 79\.99rem\) \{ \.picks \{ grid-column: 1 \/ -1;/); assert.match(read('src/styles/product.css'), /\.small-fan \{ --cw: 19cqi; padding: 2rem 0 max\(3rem, 3\.6cqi\); \}/);
@@ -192,9 +197,10 @@ test('Events, for every filter and four weeks: a card that lies face up names a 
 });
 
 test('T5: a day card says from when the other nights are, if one of them starts before both that are named', () => {
-  const [, sum, words] = read('public/js/events.js').match(/(const more = .*?;) if \(!d\.shut\) q\('\.foot'\)\?\.replaceChildren\((.*?)\);/), foot = new Function('d', 'two', 'fmtTime', sum + ' return ' + words); // the two lines as the page has them
-  const at = new Date('2027-01-13T17:00:00Z'), rows = N.builtIn(built, tz, at), days = N.sevenDays(rows, hours, tz, at), all = () => true, line = (d, fits = all) => foot(d, twoOf(d.events, fits), fmtTime);
+  const [, sum, words] = read('public/js/events.js').match(/(const more = .*?;) if \(!d\.shut\) q\('\.foot'\)\?\.replaceChildren\((.*?)\);/), foot = new Function('d', 'two', 'fmtTime', 'ahead', 'today', 'min', sum + ' return ' + words); // the two lines as the page has them
+  const at = new Date('2027-01-13T17:00:00Z'), rows = N.builtIn(built, tz, at), days = N.sevenDays(rows, hours, tz, at), all = () => true, line = (d, fits = all, min = 720) => foot(d, twoOf(d.events, fits), fmtTime, N.ahead, '2027-01-13', min);
   assert.equal(line(days[0]), '+2 more from 2pm'); assert.equal(line(days[1]), '+1 more'); assert.equal(line(days[2]), days[2].doors.line);
+  assert.equal(line(days[0], all, 16 * 60), '+2 more from 2pm', 'at 4pm the one at 5pm is still to come'); assert.equal(line(days[0], all, 20 * 60 + 30), '+2 more', 'at 8:30pm both have begun'); assert.equal(line({ ...days[0], events: days[0].events.map((e) => ({ ...e, date: '2027-01-20' })) }, all, 20 * 60 + 30), '+2 more from 2pm', 'but not on another Wednesday');
   for (const s of suitIds(rows)) for (const d of days.filter((d) => d.events.length > 2)) { const fits = (e) => suitOf(e) === s, two = twoOf(d.events, fits), rest = d.events.filter((e) => !two.includes(e)), early = rest[0].time < two[0].time && rest[0].time < two[1].time; assert.equal(line(d, fits), '+' + rest.length + ' more' + (early ? ' from ' + fmtTime(rest[0].time) : ''), s + ' ' + d.date); }
   const day = (...events) => ({ events, doors: { line: 'Open' } }), seats = [ev('A', { fee_cents: 500 }), ev('B', { fee_cents: 500 })];
   assert.equal(line(day(ev('EDH', { time: '14:00', cancelled: 1 }), ev('EDH', { time: '17:00' }), ...seats)), '+2 more from 5pm', 'not the hour of a cancelled one');

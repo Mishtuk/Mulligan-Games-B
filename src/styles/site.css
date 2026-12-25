@@ -137,9 +137,9 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 
 /* Pop-up: the card you point at, or reach with Tab, rises, straightens, grows and lies on top. The outer card stays and keeps the pointer, or it would shake at its edge; .turn inside it moves.
    --pop: 1 around a card lifts it too. --lean: how it lies. --rise: how far it comes up; as it is, the lower edge stays where it was. --over: its layer meanwhile. */
-.turn { translate: 0 calc(var(--pop) * var(--rise, -1.4em)); rotate: calc(var(--pop) * -1 * var(--lean)); scale: calc(1 + var(--pop) * .06); box-shadow: 0 2em 3.4em rgb(0 0 0 / calc(var(--pop) * .6)); transition: var(--popping); }
+.turn, .jump::before { translate: 0 calc(var(--pop) * var(--rise, -1.4em)); rotate: calc(var(--pop) * -1 * var(--lean)); scale: calc(1 + var(--pop) * .06); transition: var(--popping); } .turn { box-shadow: 0 2em 3.4em rgb(0 0 0 / calc(var(--pop) * .6)); }
 @media (hover: hover) { .card.card:is(:hover, :has(:focus-visible)):not(.hand > .off) { --pop: 1; z-index: var(--over, 9); } }
-@media (prefers-reduced-motion: reduce) { .turn { translate: none; rotate: none; scale: none; } :is(.face, .back) { outline: calc(var(--pop) * 3px) solid var(--text); outline-offset: 3px; } }
+@media (prefers-reduced-motion: reduce) { .turn, .jump::before { translate: none; rotate: none; scale: none; } :is(.face, .back) { outline: calc(var(--pop) * 3px) solid var(--text); outline-offset: 3px; } }
 
 /* ---------- Paper sheets ---------- */
 .sheet { position: relative; z-index: 30; }

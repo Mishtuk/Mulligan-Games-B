@@ -42,6 +42,7 @@ html:not(.js) .stage { display: none !important; }
 .hands-row { display: flex; flex-wrap: wrap; justify-content: space-between; padding: .1rem calc(var(--gut) - .6rem); position: relative; z-index: 22; }
 .hands-row button { min-height: 3rem; padding: 0 .6rem; border: 0; background: none; font: 400 1.125rem/1 var(--display); color: var(--dim); } .hands-row button:hover { color: var(--text); }
 .hands-row button[aria-pressed="true"] { color: var(--text); text-decoration: underline; text-decoration-thickness: .2em; text-underline-offset: .35em; text-decoration-color: var(--second); }
+@media (hover: hover) { .hands-row { margin-bottom: 1.5rem; } } /* the card below comes up as far as these words */
 .redraw { position: relative; z-index: 21; background: var(--table); clip-path: polygon(0 .7rem, 40% 0, 100% .6rem, 100% 100%, 0 100%); padding: .4rem 0 calc(2.4cqi + .7rem); } .redraw p { padding: 1.1rem var(--gut) .9rem; color: var(--dim); text-wrap: balance; }
 .hand-wrap:not([data-now]), .newest { display: none; }
 .up:is(.n3, .n4) .pips { display: none; } /* a full evening: the paper needs the room, and each kind stands on it in words */ .n4 .lead { font-size: 2.7em; } .n4 .ev { font-size: max(1.75em, 1rem); column-gap: .45em; } .n4 .ev b { font-size: 1em; line-height: 1.15; } .n4 .txt { padding: 2.8em 1.6em 1em; } .n4 .ev li { padding: .08em 0; } .n4 .foot { margin: -.2rem 0 -.4rem; }
