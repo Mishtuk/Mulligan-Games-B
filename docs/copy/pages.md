@@ -452,6 +452,16 @@ These lines win over every older row for the same place. Letters are counted, no
 | 8. Picture credits | foot of Shop | Product pictures: ... Riot Games, COVER Corp. / Bushiroad, ... | Product pictures: Wizards of the Coast, The Pokemon Company International, Bandai / ONE PIECE CARD GAME. Star Trek is a trademark of CBS Studios / Paramount. | wraps | Riot Games and COVER have no picture on Shop |
 | 10d. A day with two nights, read aloud | Home, the day’s one line, hidden end | . ‹Thursday, Jan 14›, all 2 nights on Events | . ‹Thursday, Jan 14›, both nights on Events | no limit | Three or more: all ‹3› nights on Events. Fewer than two: no change |
 
+## Sets that are not out yet, and a full day (T4, T5)
+
+| Slot | Place | Words now | New words | Most letters at 390 | Why |
+|---|---|---|---|---|---|
+| Under the button, before release | `[id].astro`, `.shelf-line` | You pay at the counter. Ask there what is on the shelf. | You pay at the counter, once it is out. | 1 line. This: 39 | There is no shelf to ask about yet. On the day the last words go. Items of the set in the list: ‹See what is here now›, as today. A set that is out: no change |
+| Above the boxes, one product | `[id].astro` | Open one to see what is in it. | (goes) | | It is open already. Two products or more: no change |
+| Volume Vortex, counts | `product.js` | Set of 125 standard types (OSR 7, RR 12, ...) and 130 parallel types (SEC 4, ...) / includes a total of 25 holomem | **125** card types in the whole set / **130** parallel versions / **25** holomem in the whole set | wraps | Nobody new knows the codes, and nobody may read it as one pack |
+| Bouncer Bound, EB-06, OP-19, counts | `product.js` | includes a total of 24 holomem / Set of ‹67+1› card types | **24** holomem in the whole set / **‹67+1›** card types in the whole set | wraps | The same |
+| A day card, a night it leaves out is the first of the day | `events.js` | +2 more | +2 more from ‹2pm› | not shown there | The two named begin at 7pm, and the afternoon looked empty |
+
 ## Set pages: title, description, summary
 
 File: `src/lib/product.js` (`COPY`). The heading stays, and so does "Contents not announced yet". Titles hold 60 letters, descriptions 155; all fit. No line says we have a set, only when it came out, so none goes stale on release day. Facts: `src/data/product-contents.json` and `src/data/releases.json`; the four Nauctis decks: `docs/research/refresh-2026-12-21.md`.

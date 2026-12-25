@@ -23,7 +23,7 @@ function drawCards() {
   $('.deal').replaceChildren(...dayCards(weeks[wk], min, 99).map((c, i) => {
     const d = weeks[wk][i], rows = $$('.ev > li', c), q = (s) => $(s, c), two = twoOf(d.events, fits);
     for (const n of $$('.pick, .sheen, .seat', c)) n.remove(); q('.ev')?.replaceChildren(...two.map((e) => { const r = rows[d.events.indexOf(e)]; r.classList.toggle('other', !fits(e)); return r; }));
-    const more = d.events.length - two.length; if (!d.shut) q('.foot')?.replaceChildren(more > 0 ? '+' + more + ' more' : d.doors.line);
+    const more = d.events.length - two.length, first = d.events.find((e) => !two.includes(e) && !e.cancelled)?.time; if (!d.shut) q('.foot')?.replaceChildren(more ? '+' + more + ' more' + (two.every((e) => e.time > first) ? ' from ' + fmtTime(first) : '') : d.doors.line); // the nights come by time, so first is the earliest one left out
     if (d.shut && !i) q('.idx').append(el('span', 'closed', 'Closed')); // on a phone in the place of the signs
     if (!q('.tag')) { const t = el('p', 'tag'); t.append(el('b', '', d.short + '\xa0' + d.dom), ' ', el('span', '', '')); q('.back').append(t); }
     q('.pips')?.replaceChildren(...signsOf(d.events.filter(fits)).map(icon));
@@ -83,7 +83,7 @@ function nameWeek() {
 // For whoever does not see the cards: which week was dealt, and what is in it. Nothing on arrival.
 function tell(first) {
   const out = $('.dealt'), n = weeks[wk].flatMap((d) => d.events).filter((e) => !e.cancelled && fits(e)).length, name = SUITS[only] ?? GAMES[only]; if (!first && !out.textContent) return;
-  const text = 'Dealt: ' + NAMES[wk].toLowerCase() + ', ' + span(weeks[wk]) + '. ' + (!ready ? 'Getting the nights.' : only ? (n ? n + ' with ' : 'No ') + name + '.' : !n ? 'Nothing booked yet.' : n + (n === 1 ? ' event.' : ' events.')); if (out.textContent !== text) out.textContent = text;
+  const text = 'Dealt: ' + NAMES[wk].toLowerCase() + ', ' + span(weeks[wk]) + '. ' + (!ready ? 'Getting the nights.' : only ? (n ? n + ' with ' : 'No ') + name + '.' : !n ? 'Nothing booked yet.' : n + (n > 1 ? ' events.' : ' event.')); if (out.textContent !== text) out.textContent = text;
 }
 function toDeck() { // where the deck lies, seen from each card
   const at = (n) => { const b = n.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, [x, y] = at(deck);
@@ -104,7 +104,7 @@ $('#this-week').onclick = (ev) => { ev.preventDefault(); deal(0); slab.focus(); 
 function drawSuits() {
   // Magic has many suits, so a link that asks for all of it gets a button of its own.
   const box = $('.suits'), had = $$('button', box).map((b) => b.dataset.suit), on = suitIds(weeks.flat().flatMap((d) => d.events)).filter((s) => SUITS[s] !== GAMES[game]), ids = ['', ...(game ? [game] : []), ...had.filter((s) => on.includes(s)), ...on.filter((s) => !had.includes(s))]; // a button keeps its place when the live week counts other nights
-  if (had.join() !== ids.join()) box.replaceChildren(...ids.map((s) => { const b = el('button'); b.type = 'button'; b.dataset.suit = s; b.append(icon(!s ? 'fan' : GAMES[s] ? suitOfGame(s) : s), el('span', '', !s ? 'Every night' : GAMES[s] ?? SUITS[s])); return b; }));
+  if (had.join() !== ids.join()) box.replaceChildren(...ids.map((s) => { const b = el('button'); b.dataset.suit = s; b.append(icon(!s ? 'fan' : GAMES[s] ? suitOfGame(s) : s), el('span', '', !s ? 'Every night' : GAMES[s] ?? SUITS[s])); return b; }));
   for (const b of $$('button', box)) b.ariaPressed = b.dataset.suit === only;
 }
 function drawNone() {
@@ -135,8 +135,8 @@ function drawMine() {
 // A party that does not fit is told before it sends: how many are left, and that the button now joins the waitlist.
 const people = () => +$('[name=people]:checked').value;
 function sayParty() {
-  const n = people(), left = night()?.e.seats_left ?? Infinity, over = n > left, took = own[select.value]?.[2], had = took ? 'You took ' + took + (took === 1 ? ' seat' : ' seats') + ' for this night. ' : '';
-  $('.people small').textContent = (had + (!over ? had && 'This takes ' + n + ' more.' : !left ? '' : (left === 1 ? '1 seat left. Choose 1' : left + ' seats left. Choose ' + left) + ', or join the waitlist for ' + (n === 2 ? 'both' : 'all ' + n) + '.')).trim();
+  const n = people(), left = night()?.e.seats_left ?? Infinity, over = n > left, took = own[select.value]?.[2], had = took ? 'You took ' + took + (took > 1 ? ' seats' : ' seat') + ' for this night. ' : '';
+  $('.people small').textContent = (had + (!over ? had && 'This takes ' + n + ' more.' : !left ? '' : left + (left > 1 ? ' seats' : ' seat') + ' left. Choose ' + left + ', or join the waitlist for ' + (n === 2 ? 'both' : 'all ' + n) + '.')).trim();
   $('#signup [type=submit]').textContent = over ? 'Join the waitlist' : n > 1 ? 'Hold my seats' : 'Hold my seat';
 }
 for (const r of $$('[name=people]')) r.addEventListener('change', sayParty);
@@ -167,7 +167,7 @@ function draw(...now) {
   drawSuits(); nameWeek(); if (ready) { flip(); drawNone(); tell(); } else dateBacks(box, weeks[wk]);
   drawList(); drawNights();
   $('.titles').hidden = !titles.length; let left = ''; $('.titles .spread').replaceChildren(...[...new Set(titles.map((e) => e.title))].map((title) => champCard(titles.filter((e) => e.title === title), { ink: left = inkFor(suitOf({ game: 'magic', title }), [left]), check })));
-  $('.titles .words p').hidden = !n; $('.titles .words p').textContent = (n === 1 ? 'One date' : (['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n - 2] ?? n) + ' dates') + ' at our own tables. cEDH is Commander, played to win.'; fit();
+  $('.titles .words p').hidden = !n; $('.titles .words p').textContent = (['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n - 1] ?? n) + (n > 1 ? ' dates' : ' date') + ' at our own tables. cEDH is Commander, played to win.'; fit();
 }
 const ours = builtIn(events, tz, at), asked = url.get('night') ?? '';
 // A line on Home leads to a day, also in a later week: that week is dealt before anybody looks. Not on Back, which has a place of its own.
@@ -177,10 +177,10 @@ if (day) history.replaceState(null, '', location.pathname + location.search); //
 function still(change) { const n = document.activeElement?.closest('.field, #seat'), top = () => n?.getBoundingClientRect().top, was = top(); change(); if (n?.id === 'seat' && was > innerHeight / 4) n.scrollIntoView(); /* still on the way there: any other scroll would end the trip */ else if (n) scrollBy({ top: top() - was, behavior: 'instant' }); }
 still(() => draw(ours)); if (only) inSight($('.suits [aria-pressed="true"]')); if (asked) { drawNights(asked); $('#not-that').hidden = !!select.value || !/-\d{4}-\d\d-\d\d$/.test(asked); } // a weekly night that is over or not open: the message has its place at once, unseen until the live list is in
 const found = () => document.documentElement.classList.remove('asks'); if (!asked || select.value) found(); // until then the field says that the night is on its way
-const toDay = () => { history.replaceState(null, '', '#day-' + day); const n = document.getElementById('day-' + day); if (n) { n.scrollIntoView({ behavior: 'instant' }); goTo(n); } }; if (day || location.hash.startsWith('#day-')) delete mine.dataset.card; if (day) requestAnimationFrame(() => setTimeout(toDay)); // once the list has its length on the screen, or the form below it counts as moved. Who came for a day brought no card for the form, so none goes back with them
+const toDay = () => { history.replaceState(null, '', '#day-' + day); const n = $('#day-' + day); if (n) { n.scrollIntoView({ behavior: 'instant' }); goTo(n); } }; if (day || location.hash.startsWith('#day-')) delete mine.dataset.card; if (day) requestAnimationFrame(() => setTimeout(toDay)); // once the list has its length on the screen, or the form below it counts as moved. Who came for a day brought no card for the form, so none goes back with them
 new ResizeObserver(fit).observe($('.deal')); // also when the letters have loaded
 fresh.then(({ ok, data }) => {
-  const near = day && Math.abs(document.getElementById('day-' + day)?.getBoundingClientRect().top) < innerHeight / 2; // who came for one day and did not scroll on stays there; only now can it take the focus
+  const near = day && Math.abs($('#day-' + day)?.getBoundingClientRect().top) < innerHeight / 2; // who came for one day and did not scroll on stays there; only now can it take the focus
   ready = true; still(() => showWeek(ok, () => { if (ok) { ({ sales } = data); draw(data.events, data.days, true); } else draw(ours, [], false); })); checkTheme(); if (near) toDay();
   found(); if (!asked) return;
   if (!select.value) drawNights(asked); $('#not-that').hidden = !!select.value;

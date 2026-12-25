@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import eventsData from '../src/data/events.json' with { type: 'json' };
 import store from '../src/data/store.json' with { type: 'json' };
+import { fmtTime } from '../public/js/hours.js';
 import { gameId } from '../src/lib/events.js';
 import { SUITS, inkFor, scene, signsOf, suitOf, suitsOf } from '../public/js/art.js';
 import { suitIds, twoOf } from '../public/js/calendar.js';
@@ -188,6 +189,21 @@ test('Events, for every filter and four weeks: a card that lies face up names a 
   assert.deepEqual(names('2026-12-25'), ['EDH Open Play', 'Draft FNM']); assert.deepEqual(names('2026-12-23'), ['Pauper Night', 'Standard Showdown'], 'what takes seats');
   const busy = ['A', 'B', 'C', 'D'].map((t) => ev(t, { fee_cents: 500 })); assert.equal(twoOf([...busy, ev('EDH')], (e) => suitOf(e) === 'crown')[0].title, 'EDH', 'the fifth night of a day too');
   assert.match(read('public/js/events.js'), /dayCards\(weeks\[wk\], min, 99\)/, 'so a card on Events is given all of them');
+});
+
+test('T5: a day card says from when the other nights are, if one of them starts before both that are named', () => {
+  const [, sum, words] = read('public/js/events.js').match(/(const more = .*?;) if \(!d\.shut\) q\('\.foot'\)\?\.replaceChildren\((.*?)\);/), foot = new Function('d', 'two', 'fmtTime', sum + ' return ' + words); // the two lines as the page has them
+  const at = new Date('2027-01-13T17:00:00Z'), rows = N.builtIn(built, tz, at), days = N.sevenDays(rows, hours, tz, at), all = () => true, line = (d, fits = all) => foot(d, twoOf(d.events, fits), fmtTime);
+  assert.equal(line(days[0]), '+2 more from 2pm'); assert.equal(line(days[1]), '+1 more'); assert.equal(line(days[2]), days[2].doors.line);
+  for (const s of suitIds(rows)) for (const d of days.filter((d) => d.events.length > 2)) { const fits = (e) => suitOf(e) === s, two = twoOf(d.events, fits), rest = d.events.filter((e) => !two.includes(e)), early = rest[0].time < two[0].time && rest[0].time < two[1].time; assert.equal(line(d, fits), '+' + rest.length + ' more' + (early ? ' from ' + fmtTime(rest[0].time) : ''), s + ' ' + d.date); }
+  const day = (...events) => ({ events, doors: { line: 'Open' } }), seats = [ev('A', { fee_cents: 500 }), ev('B', { fee_cents: 500 })];
+  assert.equal(line(day(ev('EDH', { time: '14:00', cancelled: 1 }), ev('EDH', { time: '17:00' }), ...seats)), '+2 more from 5pm', 'not the hour of a cancelled one');
+  assert.equal(line(day(...seats, ev('EDH', { time: null }))), '+1 more', 'no hour is known'); assert.equal(line(day(ev('EDH', { time: '14:00', cancelled: 1 }), ...seats)), '+1 more'); assert.equal(line(day(ev('EDH'), ...seats)), '+1 more', 'at the same hour');
+});
+
+test('T5: the floor under the large set on Home runs down behind the cut edge, so no straight line shows', () => {
+  const css = read('src/styles/home.css'), pad = +css.match(/\.stage \{[^}]*padding: calc\([^)]*\) 0 ([\d.]+)cqi;/)[1], down = +css.match(/\.floor \{[^}]*bottom: -([\d.]+)cqi;/)?.[1];
+  assert.ok(down > pad, down + ' below, the edge is ' + pad); assert.match(css, /\.set \{[^}]*overflow-x: clip;/, 'the set cuts nothing off below'); assert.doesNotMatch(css, /\.floor \{[^}]*height:/);
 });
 
 test('Events: every small sign of a day is on its card, the crown before the others, and with a filter only the kind chosen; from the second week on a link leads back to this one', () => {

@@ -135,10 +135,10 @@ test('a want list says at once what is in Shop items, before anything is put asi
   fresh.button('Put aside until').onclick(); assert.deepEqual(seen, ['nearest']); assert.equal(focus, until);
 });
 
-test('a card put aside of which none is left is sold out on the website, and nobody is sent to take it off', async () => {
+test('put aside and none is left: a single is no longer on the website, anything else is sold out there, and nobody is sent to take it off', async () => {
   const item = (name, qty) => ({ id: name, kind: 'single', game: 'magic', name, set_name: '', cond: 'NM', foil: 0, price_cents: null, qty, hidden: 0 });
-  lists = { items: [item('Sol Ring', 0), item('Opt', 1)], requests: [{ id: 1, name: 'Ann', email: 'ann@example.com', game: 'magic', cards: 'Sol Ring\nOpt', until: day(3), done: 0, created: '2026-12-01 10:00:00' }] }; await import('../public/js/admin/inbox.js?gone'); await wait();
-  assert.match(page.querySelector('#aside .lines').textContent, /Sol RingSold out on the website\. In Shop items: 0OptThe website may still list this\. Find it in Shop items/);
+  lists = { items: [item('Sol Ring', 0), item('Opt', 1), { ...item('Star Trek Bundle', 0), kind: 'sealed', cond: '' }], requests: [{ id: 1, name: 'Ann', email: 'ann@example.com', game: 'magic', cards: 'Sol Ring\nOpt\nHold one: Star Trek Bundle', until: day(3), done: 0, created: '2026-12-01 10:00:00' }] }; await import('../public/js/admin/inbox.js?gone'); await wait();
+  assert.match(page.querySelector('#aside .lines').textContent, /Sol RingNo longer on the website\. In Shop items: 0OptThe website may still list this\. Find it in Shop itemsHold one: Star Trek BundleSold out on the website\. In Shop items: 0/);
 });
 
 test('a start outside the hours of its weekday is asked about while it is typed, and saves all the same; a date with its own hours has only the warning it had', async (t) => {

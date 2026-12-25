@@ -12,7 +12,7 @@ import { checkTheme } from './theme.js';
 const rows = read('releases-data'), one = $('.one'), me = rows.find((r) => r.id === one.dataset.set), say = (date) => dateText(dayParts(date));
 const out = isOut(me.releaseDate, today), pre = preOf(me, today);
 $('.ledge .date').replaceChildren(el('b', '', out ? 'Out now' : 'Out ' + say(me.releaseDate)), ' ', el('span', '', out ? 'since ' + say(me.releaseDate) : pre ? 'prerelease from ' + say(pre) : ''));
-if (out) for (const n of $$('[data-soon]')) n.remove(); // "not announced yet" and the line on its prerelease, from the day the set is out
+if (out) for (const n of $$('[data-soon]')) n.remove(); // "not announced yet", "once it is out" and the line on its prerelease, from the day the set is out
 const page = (r) => '/shop/' + encodeURIComponent(r.id) + '/', shown = shownReleases(rows, today), kin = rows.filter((r) => r !== me && r.gameId === me.gameId).sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));
 const next = kin.find((r) => !isOut(r.releaseDate, today)); // the game's next set after today, also on the page of a later one
 $('.next').hidden = !next; if (next) $('.next').replaceChildren('Next in ' + GAMES[me.gameId] + ', ' + say(next.releaseDate) + ': ', link(page(next), next.short), '.');

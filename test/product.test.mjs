@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import releases from '../src/data/releases.json' with { type: 'json' };
 import contents from '../src/data/product-contents.json' with { type: 'json' };
-import { boxLine, boxName, copyFor, D4, productReleases, productsFor, setsData, splitLine } from '../src/lib/product.js';
+import { boxLines, boxName, copyFor, D4, productReleases, productsFor, setsData, splitLine } from '../src/lib/product.js';
 import { zoned } from '../src/lib/hours.js';
 import { GAMES } from '../src/lib/nights.js';
 import { holdHref } from '../src/lib/shop.js';
@@ -42,15 +42,31 @@ test('every confirmed release has a page, none takes the address of the singles 
 test('contents: every line is split whole, no part holds half a bracket, a remark for ourselves is cut', () => {
   const lines = Object.values(contents).flatMap((x) => (x.products ?? []).flatMap((p) => p.contents)), shown = ids.flatMap(productsFor).flatMap((b) => b.lines);
   assert.ok(lines.length >= 104, lines.length + ' lines');
-  for (const l of lines) {
-    const s = splitLine(boxLine(l)), parts = [s.n, s.text, s.small].filter(Boolean), words = (x) => x.replace(/[()\s]/g, '');
+  for (const l of lines.flatMap(boxLines)) {
+    const s = splitLine(l), parts = [s.n, s.text, s.small].filter(Boolean), words = (x) => x.replace(/[()\s]/g, '');
     for (const x of parts) assert.equal(x.split('(').length, x.split(')').length, l);
-    assert.equal(words(parts.join('')), words(boxLine(l)), l);
+    assert.equal(words(parts.join('')), words(l), l);
   }
   for (const l of shown) assert.doesNotMatch(l, /publisher:|not stated/i);
   assert.deepEqual(splitLine('15 basic lands (5 full art)'), { n: '15', text: 'basic lands', small: '5 full art' });
   assert.deepEqual(splitLine('2 packs (a) and a coin (b) each'), { n: '2', text: 'packs (a) and a coin (b) each', small: undefined });
   assert.deepEqual(splitLine('Federation Fleet'), { text: 'Federation Fleet' });
+});
+
+test('T4: the counts of a whole set are numbers with "in the whole set", no rarity codes, and "Open one" stands only over more than one product', { skip }, () => {
+  const says = { 'hololive-volume-vortex': ['125 card types in the whole set', '130 parallel versions', '25 holomem in the whole set', 'Packs per box and cards per pack: not announced yet'], 'hololive-bouncer-bound': ['24 holomem in the whole set'], 'one-piece-eb06': ['67+1 card types in the whole set'], 'one-piece-op19': ['126+1 card types in the whole set'] };
+  for (const [id, lines] of Object.entries(says)) assert.deepEqual(productsFor(id).flatMap((b) => b.lines), lines, id);
+  assert.deepEqual(splitLine('126+1 card types in the whole set'), { n: '126+1', text: 'card types in the whole set', small: undefined });
+  for (const id of ids) { const h = read(`shop/${id}/index.html`); assert.equal(h.includes('Open one to see what is in it.'), productsFor(id).length > 1, id); assert.doesNotMatch(h, /\b(?:OSR|OUR|RR|SEC|parallel types|a total of)\b/, id); }
+  assert.match(fs.readFileSync(path.join(root, 'src/styles/product.css'), 'utf8'), /\.count \[data-soon\] \{ min-width: 100%;/, 'what is not announced has a line of its own');
+});
+
+test('T4: before the release the line under the button says "once it is out", and those words go by themselves on the day', { skip }, () => {
+  const day = zoned('America/New_York').date;
+  for (const r of productReleases()) {
+    const line = read(`shop/${r.id}/index.html`).match(/<p class="shelf-line">(.*?)<\/p>/)[1];
+    assert.equal(line, r.releaseDate > day ? 'You pay at the counter<span data-soon>, once it is out</span>.' : 'You pay at the counter. Ask there what is on the shelf.', r.id);
+  }
 });
 
 test('contents lists: confirmed boxes only, as the publisher has them; no prerelease kit, welcome deck or Pokemon Center item, here or in what a hold can name', { skip }, () => {
