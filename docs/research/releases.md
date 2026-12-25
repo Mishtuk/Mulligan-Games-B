@@ -20,17 +20,17 @@ Sources: publisher pages only for dates and images. Fetch tools summarise pages,
 | One Piece | Booster Pack OP-19: Come In, World | 2027-03-05 (02-26) | https://en.onepiece-cardgame.com/products/op19.html | Confirmed |
 
 ## Large pictures (order 04; the ones `releases.json` names)
-Same publisher source and credit as the small one, enlarged with Real-ESRGAN (DECISIONS D18). WebP only, in `public/media/releases/`. Tiny legal text on boxes is not legible: swap in publisher originals once the owner OKs the downloads.
+Same publisher source and credit as the small one, cut with `tools/pictures.mjs` and never enlarged (DECISIONS D52). WebP only, in `public/media/releases/`. The files we have are our own small copies, in git at tag `v1-first-build` (the Delta Reign box had the floor shadow in its left 26 pixels cleared first); the last column is what the publisher shows (looked up 2026-12-25, not downloaded: question 12).
 
-| Picture | Sizes | Publisher source |
-|---|---|---|
-| star-trek-art | 640x283, 1280x567, 1920x850 | TRK-1030 (Star Trek row above) |
-| delta-reign-art | 640x360, 1280x720, 1920x1080 | me06-169-en.png (Delta Reign row above) |
-| riftbound-art | 640x360, 1280x720, 1920x1080 | the publisher's roadmap picture, not Legacy box art (Legacy row above) |
-| hololive-art | 640x360, 1280x720, 1920x1080 | img_volume-voltex_main.jpg (Volume Vortex row above; that set only) |
-| star-trek-bundle | 400x219, 800x439, 1400x768 | Bundle_548x432.png (product shot below) |
-| delta-reign-box | 400x381, 800x763, 1300x1240 | elite-trainer-box-en.png (product shot below) |
-| one-piece-st37 | 300x557, 600x1114 | products/st37.html (product shot below) |
+| Picture | Sizes | Publisher source | Publisher's own size |
+|---|---|---|---|
+| star-trek-art | 640x283, 960x425 | TRK-1030 (Star Trek row above) | 2200x975, 342 KB |
+| delta-reign-art | none, taken off the site (D52) | me06-169-en.png (Delta Reign row above) | 578 wide; a larger one not seen |
+| riftbound-art | 640x360, 960x540 | the publisher's roadmap picture, not Legacy box art (Legacy row above) | 1920x1080, 160 KB |
+| hololive-art | 640x360, 960x540 | img_volume-voltex_main.jpg (Volume Vortex row above; that set only) | 1.3 MB, pixels not seen |
+| star-trek-bundle | 300x164, 448x245 | Bundle_548x432.png (product shot below) | 548x432, the box in it 510 wide |
+| delta-reign-box | 334x319 | elite-trainer-box-en.png (product shot below) | not seen, the page is closed to our tools |
+| one-piece-st37 | 160x297 | products/st37.html, img_item01.webp (product shot below) | 670x670, the box in it 360 wide at most |
 
 ## Product shot (loop 67)
 | Game | Product | Image | Source | Credit | Used on site |
@@ -40,7 +40,7 @@ Same publisher source and credit as the small one, enlarged with Real-ESRGAN (DE
 | Pokemon | Mega Evolution: Delta Reign Elite Trainer Box | pokemon-delta-reign-box-240.webp 240x212 (16 KB), -360.webp 360x319 (29 KB), -360.jpg (25 KB); backdrop keyed out, trimmed | https://www.pokemon.com/us/news/pokemon-tcg-mega-evolution-delta-reign-product-showcase (elite-trainer-box-en.png on mcdn.pokemon.com) | Image: The Pokemon Company International | Shop Sealed pocket |
 | One Piece | Starter Deck ST-37 (ST-38 sold alongside, same release) | one-piece-st37-box-100.webp 100x186 (7 KB), -160.webp 160x297 (17 KB), -160.jpg (13 KB); trimmed | https://en.onepiece-cardgame.com/products/st37.html ("Product image of STARTER DECK ... [ST-37]") | Image: Bandai / ONE PIECE CARD GAME | Shop Preorders pocket |
 
-Choice: the Play Booster box, Commander decks, Arena store pack and Beam Me Up Bundle shots all print character portraits on the packaging; the Bundle shows the smallest, stylised figures, so it was taken (no actor likeness reads at 320 px). Riftbound Legacy: loop 77 checked playriftbound.com, no Legacy product shot published, drawn pack kept. Hololive Volume Vortex: the publisher page has only the key art (already used on Home), no pack/box shot, drawn pack kept. One Piece ST-38 shot exists (hNJ01Pw6KQ8KZ7X3) but one pocket covers both decks. Raw originals in downloads/media/releases/p67/ and p77/ (script .work/convert77.mjs) (not committed).
+Choice: the Play Booster box, Commander decks, Arena store pack and Beam Me Up Bundle shots all print character portraits on the packaging; the Bundle shows the smallest, stylised figures, so it was taken (no actor likeness reads at 320 px). Riftbound Legacy: loop 77 checked playriftbound.com, no Legacy product shot published, drawn pack kept. Hololive Volume Vortex: the publisher page has only the key art (already used on Home), no pack/box shot, drawn pack kept. One Piece ST-38 shot exists (hNJ01Pw6KQ8KZ7X3) but one pocket covers both decks. The raw originals are lost (D42.2).
 
 ## No image taken (dates only)
 - One Piece (en.onepiece-cardgame.com/products/): ST-37 and ST-38 Starter Decks 2026-12-18 (ST-37 box shot taken loop 77); EB-06 East Blue 2027-01-29; OP-19 Come In, World 2027-03-05; PEB-01 2027-04-23; EB-05 2026-10-30 (out). ST-37/ST-38 pages carry real box shots (loop 77); other product pages still placeholders. Confirmed. OP-18 date not confirmed.
@@ -49,6 +49,6 @@ Choice: the Play Booster box, Commander decks, Arena store pack and Beam Me Up B
 
 ## Notes
 - Blocked: none. pokemon.com expansions list URL 404ed. WebSearch returned no official Pokemon date pages, hence Likely.
-- Pokemon sources are only 578 px wide, so the small set has no 960 version (the large pictures above are enlarged).
-- Star Trek alternate: trk-hero-captains.png (2000x1674) shows likenesses of real actors; not used (licensing/likeness risk, and house rule on people imagery). Raw originals in downloads/media/releases/ (not committed).
-- All files under 150 KB; script at .work/convert.mjs.
+- Pokemon sources are only 578 px wide, so the small set has no 960 version (nor do the large pictures above).
+- Star Trek alternate: trk-hero-captains.png (2000x1674) shows likenesses of real actors; not used (licensing/likeness risk, and house rule on people imagery). The raw originals are lost (D42.2).
+- All files under 150 KB.

@@ -73,7 +73,7 @@ html:not(.js) .stage { display: none !important; }
 .set .words h3 { font-size: clamp(min(2.4rem, 12cqi), 6cqi, 6.5rem); margin: .3rem 0 .6rem; }
 .window { position: absolute; left: 0; right: 0; top: 0; height: 66cqi; clip-path: polygon(0 3%, 58% 0, 100% 5%, 100% 93%, 40% 100%, 0 95%); background: var(--d); } .window svg { --d: var(--g); }
 .window :is(img, svg) { width: 100%; height: 100%; object-fit: cover; object-position: 22% 40%; display: block; } .window img { position: absolute; }
-:is([data-set$="legacy"], [data-set$="reign"]) .window img { left: -68%; width: 168%; max-width: none; object-position: 0 66%; } /* the cat looks past the card; the two logos are out of the picture */
+[data-set$="legacy"] .window img { left: -68%; width: 168%; max-width: none; object-position: 0 66%; } /* the cat looks past the card */
 [data-set$="vortex"] { grid-template-rows: 68cqi auto; } [data-set$="vortex"] .window { height: 55cqi; } [data-set$="vortex"] .window img { height: 165%; object-position: 52% 0; } [data-set$="vortex"] .stand { --cw: 30cqi; justify-self: end; margin: 0 3cqi -20cqi; z-index: 3; } [data-set$="vortex"] h3 { max-width: 8em; } /* above the lettering, a word is whole or not there; the card stands under a chin, all three faces are free, and the words come up beside it */
 :is(.box, .card-only) .window { z-index: -1; } /* rays stand behind the floor, a picture before it */
 .floor { position: absolute; left: 0; right: 0; top: 60cqi; bottom: -3cqi; /* down behind the cut edge of the stage */ background: var(--l); clip-path: polygon(0 1.4rem, 46% .2rem, 100% 1.8rem, 100% 100%, 0 100%); }
@@ -119,9 +119,9 @@ html:not(.js) .stage { display: none !important; }
   .day-line a { grid-template-columns: clamp(5rem, 6.6cqi, 6.4rem) minmax(0, 1fr) .6rem; min-height: 4rem; font-size: clamp(1.0625rem, 1.4cqi, 1.375rem); } .day-line b { font-size: clamp(1.375rem, 1.8cqi, 1.75rem); }
 
   .tabs { width: auto; margin-left: auto; }
-  .set { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: auto; min-height: clamp(32rem, 47cqi, min(52rem, 930px)); }
+  .set { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: auto; min-height: clamp(32rem, 47cqi, min(52rem, 930px)); } /* px: no picture larger than its file */
   .window { left: 36%; height: 74%; clip-path: polygon(4% 2%, 60% 0, 100% 3%, 100% 96%, 44% 100%, 0 94%); }
-  [data-set$="legacy"] .window img { left: -20%; width: 120%; } [data-set$="legacy"] .stand { justify-self: end; } [data-set$="reign"] .window { left: max(38%, 100% - 1152px); } /* no picture larger than its file, so px, here and in the height of .set */ [data-set$="reign"] .stand { justify-self: start; } [data-set$="vortex"] .window { height: 70%; } [data-set$="vortex"] .stand { --cw: min(14.6cqi, 16rem, 286px); justify-self: start; margin: 0 0 1cqi 4cqi; }
+  [data-set$="legacy"] .window img { left: -20%; width: 120%; } [data-set$="legacy"] .stand { justify-self: end; } [data-set$="vortex"] .window { height: 70%; } [data-set$="vortex"] .stand { --cw: min(14.6cqi, 16rem, 286px); justify-self: start; margin: 0 0 1cqi 4cqi; }
   .floor { top: 66%; clip-path: polygon(0 13%, 46% 0, 100% 17%, 100% 100%, 0 100%); }
   .stand { grid-column: 2; margin: 0 var(--gut) 5cqi 0; --cw: min(26cqi, 25rem); }
   .set .words { grid-column: 1; grid-row: 1; align-self: center; padding: 1rem 3.6cqi 3rem var(--gut); } .view .date, .card-only .date { font-size: clamp(3rem, 6.4cqi, 7rem); } .set .words h3 { font-size: clamp(3rem, 5.9cqi, 7rem); } .view .words h3, .card-only .words h3 { font-size: clamp(2.4rem, 3.7cqi, 4.4rem); }

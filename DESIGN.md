@@ -182,7 +182,7 @@ One object wherever a set stands: a card in an ink its ground does not have, wit
 - **Rays** in `--d` and `--l`; `--g` is for the corner under the date. Behind a tall box on a card without paper they start lower and reach the card's lower left corner. A plain corner of `--g` lies under date and mark, and neither the box nor a ray comes into it.
 - **A tall box in Other sets stands on the highest point of the paper,** a little smaller, or the paper cuts its foot.
 - **The left edge of the card stays whole,** so the box never makes it another shape. Star Trek's box is as wide as the card allows: its shuttle looks past the left edge, low down.
-- **No box wider than in its publisher's file.** Star Trek 510px (`max-width` in `product.css` and `shop.css`; on the stage it never gets that wide). The card on Star Trek's own page stops growing at 544px for it, or the box is lost on a card that grows on alone. A new picture: measure the box in the file, not the file.
+- **No box wider than in its publisher's file.** Delta Reign and ST-37 still are, until larger files come (D52). Star Trek 510px (`max-width` in `product.css` and `shop.css`; on the stage it never gets that wide). The card on Star Trek's own page stops growing at 544px for it, or the box is lost on a card that grows on alone. A new picture: measure the box in the file, not the file.
 - **No soft shadow, no blur, no floor.** A picture with ragged edges gets a `clip-path` by its `data-set`.
 - A scene without paper fills the whole card, and under its lower quarter the card is black, or a line of ink shows where a black ground meets the frame. It starts lower than under a paper, and the floor closes it.
 - It has to be the same thing at 90, 200 and 480px. Look at all three before you change a number.
@@ -232,7 +232,7 @@ One test decides the last column everywhere, `takesSeats` in `js/nights.js`: a s
 
 Naming an approved picture in the data is the whole change. Six sets at most: pictures first, then the nearest date. The rest go in `.later`, a dated list that leads to Shop. Every set has **Ask us to hold one**. The set's own card stands in front of the window, and it is what travels to the set's page. That link is for the pointer: hidden from screen readers and off the Tab key, because "More" goes to the same page.
 
-`.window` is a cut in the sheet, never a card. The game's rays are always in it and the key art lies over them, so it is not empty while the picture is on its way. The crop is set by `data-set` in `home.css` where a face would be cut or stand behind the card, and so is the card's own place: Legacy's cat looks past it, Delta Reign's logos are left out and the card stands at the seam, Volume Vortex shows three whole faces above its lettering and a smaller card under a chin: Lamy's from 60rem, Noel's below that, with the words beside it. A picture stands before `.floor`, bare rays behind it. No picture is drawn larger than its file at 2560. The names in `.tabs` are the sets, never the games. Who chooses one stops the turning, and the button says Play. The pointer stops it anywhere on the stage but on that button, or Play would do nothing.
+`.window` is a cut in the sheet, never a card. The game's rays are always in it and the key art lies over them, so it is not empty while the picture is on its way. The crop is set by `data-set` in `home.css` where a face would be cut or stand behind the card, and so is the card's own place: Legacy's cat looks past it, Volume Vortex shows three whole faces above its lettering and a smaller card under a chin: Lamy's from 60rem, Noel's below that, with the words beside it. A picture stands before `.floor`, bare rays behind it. No picture is drawn larger than the publisher's file at 2560; our own 960px copies are, up to twice, until those files come (D52). One that is far too small stays out: Delta Reign has its box on rays. The names in `.tabs` are the sets, never the games. Who chooses one stops the turning, and the button says Play. The pointer stops it anywhere on the stage but on that button, or Play would do nothing.
 
 ## Buttons and links
 
@@ -299,12 +299,12 @@ Nights have the states of the card table above. On Events a filter that matches 
 
 | Slot | Shape | Notes |
 |---|---|---|
-| `.window` | wide, cut on all sides, right edge off the page | key art, at least 1600px wide |
+| `.window` | wide, cut on all sides, right edge off the page | key art, the publisher's largest file; at least 1600px wide, or it is soft |
 | `.stand > img` | free, on the floor | transparent box picture; `--ar` is its width over height |
 | `.photo .pic` | top of a card | same key art, focus left of centre |
 | `.boxcard .pic` | inside a card | same box picture |
 
-Credit line in `.credit` under every publisher picture. Real shop photos follow the `.window` cut. No generated people, no stretched small pictures.
+Credit line in `.credit` under every publisher picture. Real shop photos follow the `.window` cut. No generated people, no stretched small pictures, no AI enlarger (D52): cut them with `tools/pictures.mjs`, and look at the faces and the small print beside the publisher's file.
 
 ## Motion
 

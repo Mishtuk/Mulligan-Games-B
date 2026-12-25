@@ -67,6 +67,7 @@ test('releases.json: only Confirmed rows (an ad states its date as fact, so a Li
       if (!p) continue;
       assert.match(from.credit, /^Image: /, r.id); assert.match(from.sourceUrl, /^https:\/\//, r.id);
       assert.ok(p.webp.length, r.id);
+      assert.ok(p.width <= p.fileWidth, `${r.id}: ${p.width}px wide, but the picture is ${p.fileWidth}px in the file we were given. Never enlarge one (D52): get a larger file`);
       let big = { width: 0 };
       for (const [f, w] of p.webp) {
         const m = await sharp(path.join(root, 'public', f)).metadata(); // throws when the file is missing
