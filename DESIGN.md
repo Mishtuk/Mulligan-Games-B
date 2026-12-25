@@ -182,7 +182,7 @@ One object wherever a set stands: a card in an ink its ground does not have, wit
 - **Rays** in `--d` and `--l`; `--g` is for the corner under the date. Behind a tall box on a card without paper they start lower and reach the card's lower left corner. A plain corner of `--g` lies under date and mark, and neither the box nor a ray comes into it.
 - **A tall box in Other sets stands on the highest point of the paper,** a little smaller, or the paper cuts its foot.
 - **The left edge of the card stays whole,** so the box never makes it another shape. Star Trek's box is as wide as the card allows: its shuttle looks past the left edge, low down.
-- **No box wider than in its publisher's file.** Delta Reign and ST-37 still are, until larger files come (D52). Star Trek 510px (`max-width` in `product.css` and `shop.css`; on the stage it never gets that wide). The card on Star Trek's own page stops growing at 544px for it, or the box is lost on a card that grows on alone. A new picture: measure the box in the file, not the file.
+- **A box is only drawn wider than in its publisher's file when `tools/enlarge.py` made the larger one** (D53): Delta Reign up to 1002px, ST-37 664, Star Trek 1020. Star Trek still stops at 510px (`max-width` in `product.css` and `shop.css`). The card on Star Trek's own page stops growing at 544px for it, or the box is lost on a card that grows on alone. A new picture: measure the box in the file, not the file.
 - **No soft shadow, no blur, no floor.** A picture with ragged edges gets a `clip-path` by its `data-set`.
 - A scene without paper fills the whole card, and under its lower quarter the card is black, or a line of ink shows where a black ground meets the frame. It starts lower than under a paper, and the floor closes it.
 - It has to be the same thing at 90, 200 and 480px. Look at all three before you change a number.
@@ -304,7 +304,7 @@ Nights have the states of the card table above. On Events a filter that matches 
 | `.photo .pic` | top of a card | same key art, focus left of centre |
 | `.boxcard .pic` | inside a card | same box picture |
 
-Credit line in `.credit` under every publisher picture. Real shop photos follow the `.window` cut. No generated people, no stretched small pictures, no AI enlarger (D52): cut them with `tools/pictures.mjs`, and look at the faces and the small print beside the publisher's file.
+Credit line in `.credit` under every publisher picture. Real shop photos follow the `.window` cut. No generated people, no stretched small pictures, no AI enlarger on its own (D52): cut them with `tools/pictures.mjs`; too small and no larger file to be had, `tools/enlarge.py` first (D53). Look at the faces and the small print beside the publisher's file.
 
 ## Motion
 

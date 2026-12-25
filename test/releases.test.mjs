@@ -57,6 +57,13 @@ test('status: "today" is the New York day, not UTC', () => {
   assert.equal(isOut('2026-11-14', zoned(TZ, new Date('2026-11-14T05:00:00Z')).date), true);
 });
 
+// How near a large picture is to a small one once it is as small: dB, higher is nearer.
+const alike = async (sharp, large, small, grey) => {
+  const at = (f) => sharp(path.join(root, 'public', f)), { width, height } = await at(small).metadata();
+  const [a, b] = await Promise.all([large, small].map((f) => at(f).resize({ width, height, fit: 'fill', kernel: 'cubic', fastShrinkOnLoad: false }).flatten({ background: '#808080' }).greyscale(grey).raw().toBuffer()));
+  return 10 * Math.log10(255 ** 2 / (a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0) / a.length));
+};
+
 test('releases.json: only Confirmed rows (an ad states its date as fact, so a Likely date never ships); every picture is a real file of the stated size with a credit and source; no picture is fine', async () => {
   const { default: sharp } = await import('sharp');
   assert.ok(rel.length >= 4);
@@ -67,12 +74,14 @@ test('releases.json: only Confirmed rows (an ad states its date as fact, so a Li
       if (!p) continue;
       assert.match(from.credit, /^Image: /, r.id); assert.match(from.sourceUrl, /^https:\/\//, r.id);
       assert.ok(p.webp.length, r.id);
-      assert.ok(p.width <= p.fileWidth, `${r.id}: ${p.width}px wide, but the picture is ${p.fileWidth}px in the file we were given. Never enlarge one (D52): get a larger file`);
+      // Wider than the file we were given: only when it shrinks back to that same picture (tools/enlarge.py, D53). The AI-redrawn boxes the owner turned down measured 20 to 26 without colour, ours 36 and more. It cannot see small things drawn in between: look at the faces and the print.
+      const own = p.webp.find(([, w]) => w === p.fileWidth)?.[0]; assert.ok(own || p.width < p.fileWidth, r.id + ': the picture as wide as in the file we were given is missing');
       let big = { width: 0 };
       for (const [f, w] of p.webp) {
         const m = await sharp(path.join(root, 'public', f)).metadata(); // throws when the file is missing
         assert.equal(m.width, w, f);
         if (m.width > big.width) big = m;
+        if (w > p.fileWidth) assert.ok(await alike(sharp, f, own, true) > 34 && await alike(sharp, f, own, false) > 30, f + ' is not the same picture as ' + own);
       }
       assert.deepEqual([p.width, p.height], [big.width, big.height], r.id);
     }

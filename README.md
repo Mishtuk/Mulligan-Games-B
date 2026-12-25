@@ -34,8 +34,9 @@ Nights, hours, cards and sales are typed in at `/admin`. New sets are not: they 
 1. Copy a row and change `id` (it becomes the page's address), `game`, `gameId` and `theme` (as in another set of that game), `short`, `name`,
    `headline` ("Game: Set"; the button on Home says the part after the colon, or `tab` if there is one), `line`, `types`, `releaseDate`, `prereleaseDate` (or `null`) and `sourceUrl`, the publisher's page. `certainty` stays "Confirmed": a date nobody confirmed is not shown.
 2. No picture? `"image": null, "product": null, "credit": ""`: it gets our own drawing. A picture comes from the publisher only, as WebP in
-   `public/media/releases/`, with its real sizes and its credit. Never one from another set, never one enlarged by AI. Take the publisher's largest file, then
+   `public/media/releases/`, with its real sizes and its credit. Never one from another set, never one that an AI enlarger redrew. Take the publisher's largest file, then
    `node tools/pictures.mjs <file> <name> 640 1280 1920` cuts it and prints the lines for the row.
+   A box that is small even there: `tools/enlarge.py` makes it larger without changing it (its first lines say how); then look at every face and letter next to the original.
 3. `npm run build`, `npm test`, look at it, then "Next change to the site" in [docs/launch.md](docs/launch.md).
 
 90 days after its release a set is no longer shown as new; its row stays. Home has room for four more than the ten of today; after that a test fails and says to take the oldest out, with its pictures. Never write a price or a stock number there.

@@ -82,6 +82,8 @@ Kit: `Mishtuk/Base-Website-Design-Template` (local `V:\BaseWebsiteTemplate`).
   task, a coder and designer subagent that get orders from the boss, and advisor subagents to mediate." Opus 5.6 for all of them. (PLAN.md)
 - (2026-12-25, with a photo of the ST-37 box) "Look how ai generated the faces look, make sure to do a check on these kind of mistakes and try your
   best to only enhance resolution so it can scale better with size and not just use ai to generate." (D52: plain resizing from the largest real file.)
+- (2026-12-25, after that) "Work on upscaling it using methods you can do research on so it makes the image clear when it is enlarged while not making the image look worse,
+  judge the upscaled image against the original image and get it 1 to 1 with the original image." (D53: `tools/enlarge.py`, only where no larger real file is to be had.)
 
 **Still standing from the notes above:** dark by default and black, never purple; one sun/moon button bottom right; no motion on/off button; new
 releases advertised high on Home and rotating with a pause; every release has its own page with what is in the box; store's own Instagram flyers may be
@@ -95,7 +97,7 @@ used, credited; managers can sign in and run events, stock and sales, and see a 
    under `prefers-reduced-motion`. **Owner override (2026-11-20):** no visible Motion on/off switch; the OS
    reduced-motion setting is the switch.
 3. Accessibility: 4.5:1 text contrast, keyboard use, visible focus, labels, alt text, 48px targets, 200% text without sideways scroll.
-4. Real photos only. No stock people, no AI-generated picture and no AI-enlarged one, of people or of anything else (owner, 2026-12-25). Until the owner sends photos, use
+4. Real photos only. No stock people, no AI-generated picture, of people or of anything else, and none that an AI enlarger redrew (owner, 2026-12-25): one to one with the original, or a smaller picture (D52, D53). Until the owner sends photos, use
    clearly marked placeholders (kit `patterns/ph.md`).
 5. No client personal data, pricing or contract terms in a public repo. Store phone and email stay placeholders
    until the owner confirms what to publish.

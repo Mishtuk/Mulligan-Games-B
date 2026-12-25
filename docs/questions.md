@@ -48,8 +48,8 @@ The website can go live without most of them. Answer these four before that, bec
 
 **Pictures**
 
-12. May we download the publishers' larger product pictures?  
-    *Until then:* the smaller ones, and drawings where we have none.
+12. Can you get us the large product pictures for stores: from your Pokemon and Bandai distributors, and from Wizards as a WPN store?  
+    *Until then:* the publishers' own small pictures, enlarged without changing them, and drawings where we have none.
 
 ## Hours and dates
 
@@ -164,4 +164,4 @@ Nothing here happens until you say so.
 - **A web address,** kept at Cloudflare, the company that would run the site. It costs money every year.
 - **Cloudflare's plan:** Free, or Paid at $5 a month. We suggest Paid before going live. Free stops for the rest of the day once its daily limit is used up.
 - **Downloading Cloudflare's own tool,** to test the managers' sign-in as it will really run.
-- **The publishers' larger pictures,** question 12.
+- **Larger pictures of new sets** from the publishers' sites, each named before we fetch it (question 12).

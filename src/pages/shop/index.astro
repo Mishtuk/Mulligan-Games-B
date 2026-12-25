@@ -16,7 +16,7 @@ import { jsonBlock } from '../../lib/site.js';
 // The shelves in the order of the day this was built; public/js/shop.js puts them in today's. A game without a set keeps its shelf, unseen: the layout counts them.
 const sets = shownReleases(productReleases(), today), big = Object.keys(INK).flatMap((g) => sets.filter((r) => r.gameId === g)).find((r) => r.product);
 // How wide the box is drawn (site.css, .cut-out; shop.css, --cw).
-const wide = (r) => r.product && r.product.width / r.product.height > 1.5, sizes = (r) => (wide(r) ? '(min-width: 60rem) 26vw, (min-width: 40rem) 31vw, 71vw' : '(min-width: 60rem) 19vw, (min-width: 40rem) 27vw, 200px');
+const shape = (r) => r.product && r.product.width / r.product.height, wide = (r) => shape(r) > 1.5, sizes = (r) => (wide(r) ? '(min-width: 60rem) 26vw, (min-width: 40rem) 31vw, 71vw' : shape(r) < .8 ? '(min-width: 60rem) 10vw, (min-width: 40rem) 15vw, 24vw' : '(min-width: 60rem) 19vw, (min-width: 40rem) 27vw, 200px');
 ---
 <Base wait title="New sets, singles and want lists | Mulligan Games" description="New Magic, Pokemon, One Piece, Riftbound and Hololive sets at Mulligan Games in Warminster. Ask us to hold one, and pay at the counter." skip={['#shelves', 'Skip to the shelves']}>
 <script is:inline slot="head" src="/js/asks.js"></script>

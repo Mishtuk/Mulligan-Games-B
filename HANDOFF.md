@@ -19,13 +19,13 @@ Every order is in `docs/orders/`, every ruling with its reason in `DECISIONS.md`
 | After the owner saw the preview: nothing covers text, box colours, cards that come up; the drawings cut anew; a jury that gives orders | 17 | D45 to D49 |
 | Second jury: 51 points, eight orders (raised cards, card backs, list fields, words for tonight, filter and Back, four drawings, managers' warnings, distances) | 18 | D50 |
 | Third jury, 8 to 9 of 10: case closed with five small last orders | 19 | D51 |
-| After the owner saw redrawn faces on a box: no AI enlarger any more, all set pictures and the logo made again | none | D52 |
+| After the owner saw redrawn faces on a box: all set pictures and the logo made again; the publishers' larger files for five; three small boxes enlarged one to one with the original | none | D52, D53 |
 
 **The jury's mark was not met:** 4.05, 4.09 and 4.09 of 5, the mark was 4.5 (`docs/jury/loop-3-verdict.md`). The judge expects about 4.3 once the owner has answered; photos of the room and the answer about children count most.
 
 ## Waiting for the owner
 Everything is in `docs/questions.md`: 54 questions, most useful first, and at the end what needs a yes. The four to answer before going live stand at its top.
-- **Pictures for the new sets (order 07)** is the only order not started: it needs question 12. The same yes brings sharper pictures for the sets we have: fetch the publisher's files (addresses in `docs/research/releases.md`), then `tools/pictures.mjs`.
+- **Pictures for the new sets (order 07)** is the only order not started: it needs question 12. The sets we have were done on 2026-12-25 (D53); larger real files of the three boxes, best from the store's distributors, would still beat them (`docs/research/releases.md`).
 - **The Sunday flyer** (`ig-series`) says cEDH at 2pm. Do not show it before question 15 is answered.
 
 ## How to go on

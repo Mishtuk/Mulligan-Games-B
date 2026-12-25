@@ -20,17 +20,22 @@ Sources: publisher pages only for dates and images. Fetch tools summarise pages,
 | One Piece | Booster Pack OP-19: Come In, World | 2027-03-05 (02-26) | https://en.onepiece-cardgame.com/products/op19.html | Confirmed |
 
 ## Large pictures (order 04; the ones `releases.json` names)
-Same publisher source and credit as the small one, cut with `tools/pictures.mjs` and never enlarged (DECISIONS D52). WebP only, in `public/media/releases/`. The files we have are our own small copies, in git at tag `v1-first-build` (the Delta Reign box had the floor shadow in its left 26 pixels cleared first); the last column is what the publisher shows (looked up 2026-12-25, not downloaded: question 12).
+Same publisher source and credit as the small one, cut with `tools/pictures.mjs`. WebP only, in `public/media/releases/`. The publishers' files were fetched on 2026-12-25 with the owner's yes; they are in `downloads/media/releases/` on the owner's computer, never in git.
 
-| Picture | Sizes | Publisher source | Publisher's own size |
+| Picture | Widths | Publisher source | Publisher's own size |
 |---|---|---|---|
-| star-trek-art | 640x283, 960x425 | TRK-1030 (Star Trek row above) | 2200x975, 342 KB |
+| star-trek-art | 640, 1280, 1760, 2200 | TRK-1030 (Star Trek row above) | 2200x975 |
 | delta-reign-art | none, taken off the site (D52) | me06-169-en.png (Delta Reign row above) | 578 wide; a larger one not seen |
-| riftbound-art | 640x360, 960x540 | the publisher's roadmap picture, not Legacy box art (Legacy row above) | 1920x1080, 160 KB |
-| hololive-art | 640x360, 960x540 | img_volume-voltex_main.jpg (Volume Vortex row above; that set only) | 1.3 MB, pixels not seen |
-| star-trek-bundle | 300x164, 448x245 | Bundle_548x432.png (product shot below) | 548x432, the box in it 510 wide |
-| delta-reign-box | 334x319 | elite-trainer-box-en.png (product shot below) | not seen, the page is closed to our tools |
-| one-piece-st37 | 160x297 | products/st37.html, img_item01.webp (product shot below) | 670x670, the box in it 360 wide at most |
+| riftbound-art | 640, 1280, 1920 | the publisher's roadmap picture, not Legacy box art (Legacy row above) | 1920x1080 |
+| hololive-art | 640, 1280, 2000 | img_volume-voltex_main.jpg (Volume Vortex row above; that set only) | 2000x1125 |
+| star-trek-bundle | 300, 510; 765 and 1020 enlarged (D53) | Bundle_548x432.png (product shot below) | the box in it 510x279 |
+| delta-reign-box | 334; 668 and 1002 enlarged (D53) | elite-trainer-box-en.png (product shot below) | not seen, the page is closed to our tools; ours is a copy, its floor shadow cleared |
+| one-piece-st37 | 180, 332; 664 enlarged (D53) | products/st37.html, img_item01.webp (product shot below) | the box in it 332x616 |
+
+### Larger real files of the three boxes (looked for on 2026-12-25; found, not fetched)
+- **Star Trek Bundle:** Wizards' own product shots for stores, `trk_pds_en.zip` (257 MB) on wpn.wizards.com/en/products/star-trek; the policy there lets WPN stores use them, unaltered. Or one picture of the outer box, `en_DKlAvQn2Kf.webp` (852 KB, about 2000 wide), in the article "Collecting Star Trek" on magic.wizards.com. Applies when the store says it is a WPN store.
+- **Delta Reign box:** the press picture is called `p11222_me06_3d_etb_outersleeve_left_en` (2711x2584): the file name to ask the store's Pokemon distributor for. The press site's terms are for news only, not for a shop.
+- **ST-37:** nothing larger on any Bandai page. Ask the store's Bandai distributor. Large copies at some shops look redrawn: compare every letter.
 
 ## Product shot (loop 67)
 | Game | Product | Image | Source | Credit | Used on site |
