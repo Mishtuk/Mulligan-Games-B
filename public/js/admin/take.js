@@ -18,7 +18,7 @@ export function nameIn(line) {
   return name.replace(COUNT, '').replace(/\s[([].*/, '');
 }
 
-// What we have of a line in Shop items, for somebody who decides; nothing is counted down on it. { qty, name: what to look for there }, or null = nothing by that name.
+// What we have of a line in Shop items, for somebody who decides; nothing is counted down on it. { qty, name: what to look for there, left: only singles and none left, so the website lists them no more }, or null = nothing by that name.
 // A line Singles or Shop wrote is its own item. Else an item fits when its name, set, condition and foil explain every word, with a comma or without: "Sheoldred foil" is our foil "Sheoldred, the Apocalypse", and "Jace, the Mind Sculptor" is not any Jace.
 // When none does, qty is null, maybe, and a person has to look: the first word of the line that does not only tell versions apart is one of our name, whatever comes after it ("Sheoldred, cheapest", "OP05 Luffy"), or the whole name is there with other words.
 // "Sample:" is on every row of the demo, and the, a and an are in front of any card, so they are no words of a name. Phones leave out the apostrophe, so "Teferi's" is there as Teferis too.
@@ -28,7 +28,7 @@ export function stockOf(line, items) {
   const text = bare(line).replace(COUNT, '').replace(/, not sure which one$/, ''), said = words(text); // that end is Shop's own
   // In brackets, with a number in it (OP05, sv3), or as a set is shortened (DMU), it is a version too. A line all in capitals says nothing about the last.
   const codes = [...said.filter((w) => /\d/.test(w)), ...words((text.match(/[([][^)\]]*/g) ?? []).join(' ')), ...words((/\p{Ll}/u.test(text) && text.match(/\b[A-Z]{3,5}\b/g) || []).join(' '))];
-  const sum = (found) => ({ qty: found.reduce((n, i) => n + i.qty, 0), name: found.every((i) => i.name === found[0].name) ? found[0].name : nameIn(line).split(/\s+/).filter((x) => words(x).length && found.every((i) => all(words(x), named(i)))).join(' ') || nameIn(line) });
+  const sum = (found) => ({ ...(found.every((i) => i.kind === 'single' && !i.qty) && { left: true }), qty: found.reduce((n, i) => n + i.qty, 0), name: found.every((i) => i.name === found[0].name) ? found[0].name : nameIn(line).split(/\s+/).filter((x) => words(x).length && found.every((i) => all(words(x), named(i)))).join(' ') || nameIn(line) });
   const own = items.filter((i) => writes(line, i)); if (own.length) return sum(own);
   const near = items.map((i) => ({ i, has: named(i) })).filter(({ has }) => has.some((w) => said.includes(w))).map(({ i, has }) => {
     const facts = words([GAMES[i.game], i.kind === 'sealed' && 'sealed', i.set_name, i.cond, WEAR[i.cond], i.foil && 'foil'].filter(Boolean).join(' '));

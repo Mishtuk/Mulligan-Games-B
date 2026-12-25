@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import eventsData from '../src/data/events.json' with { type: 'json' };
 import store from '../src/data/store.json' with { type: 'json' };
+import { fmtTime } from '../public/js/hours.js';
 import { gameId } from '../src/lib/events.js';
 import { SUITS, inkFor, scene, signsOf, suitOf, suitsOf } from '../public/js/art.js';
 import { suitIds, twoOf } from '../public/js/calendar.js';
@@ -68,7 +69,7 @@ test('the date and its signs have a place of their own, and a moved scene still 
   assert.doesNotMatch(site, /(?:^|[},]) *\.big[ ,{]/m, 'a .big for the whole page had a margin that pushed the sign into the drawing');
   assert.doesNotMatch(shop, /\.pitch p \{/, 'the held card stands in .pitch, and its date is a p'); assert.doesNotMatch(shop, /\.idx::before/, 'one corner for a set\'s card wherever it stands, or Shop and the set\'s page show two pictures');
   for (const part of [/\.titles \.idx \{ display: flex/, /\.deal \.idx:has\(\.pips\) \{ display: flex/]) assert.match(events, part, 'signs beside the date, above the ground of a small scene');
-  for (const [css, re] of [[site, /\.tall \.art > \* \{ transform: translateX\((-?[\d.]+)px\) scale\(([\d.]+)\)/], [set, /transform: scale\(([\d.]+)\) translate\((-?[\d.]+)px/]]) { const [, a, b] = css.match(re).map(Number), [x, k] = b > 0 ? [344 * b + a, b] : [(344 + b) * a, a]; assert.ok(x >= 340 && k < 1.4, 'grounds end at 344, the card at 340: ' + x); }
+  const [, x, y, k] = set.match(/\.tall [^{]*\{ transform: translate\((-?[\d.]+)px, ([\d.]+)px\) scale\(([\d.]+)\)/).map(Number); assert.ok(340 * k + x >= 315 && 340 * k + y >= 451, 'rays are 340 square, the card shows them to 315 and 451 (RAYS)');
   assert.match(read('design/art/s-crown.svg'), /M-700 316H86V264H64V250H344V344H-700z/, 'the table runs out of the picture');
 });
 
@@ -122,6 +123,14 @@ test('what was sent: one count that adds up, a waitlist that promises no seat, a
 test('the day of the lesson shows the focus as a filled box, off the words beside it, and its press leaves "Get directions" whole', () => {
   const css = read('src/styles/site.css'); assert.match(css, /\.teach a \{ display: inline-block; position: relative; margin-top: \.25em; padding-bottom: \.1em; line-height: 1; \} :root \.teach a:focus-visible \{ outline: 1px solid var\(--text\); outline-offset: 0; box-shadow: none; background: var\(--text\); color: var\(--table\); text-decoration: none; \}/); assert.match(css, /\.first \{ margin-top: \.8rem;/);
   assert.doesNotMatch(css, /\.teach a \{[^}]*margin: 0 \.25rem/, 'one space, not two');
+});
+test('a card that comes up between others stays behind its right neighbour, or it hides that one\'s date and name: Other sets and Events', () => {
+  assert.match(read('src/styles/product.css'), /\.small-fan \.card \{ --over: auto;/, 'by keyboard too'); const ev = read('src/styles/events.css'); assert.match(ev, /\.deal \.card \{ --over: auto;/); assert.doesNotMatch(ev, /\.deal:has\(> :last-child/, 'the last one comes up behind the pile, or it cuts the day on it');
+});
+test('the link on such a card goes up with it, or its upper end takes no press; and Home keeps room for the card under the names of the hands', () => {
+  const site = read('src/styles/site.css'); assert.match(site, /\.turn, \.jump::before \{ translate: 0 calc\(var\(--pop\)/); assert.match(site, /reduce\) \{ \.turn, \.jump::before \{ translate: none;/, 'and stays with it under reduced motion');
+  for (const f of ['product', 'events']) { const css = read('src/styles/' + f + '.css'); assert.match(css, /\.jump, \.jump::before \{ position: absolute; inset: 0; \} \.jump::before \{ content: "";/, f); assert.doesNotMatch(css, /\.jump \{[^}]*overflow/, f + ': nothing cuts it'); }
+  assert.match(read('src/styles/home.css'), /@media \(hover: hover\) \{ \.hands-row \{ margin-bottom: 1\.5rem; \} \}/);
 });
 test('nothing stands half beside: the words on Shop, the fan of a set, the sun on Singles, "Get directions" on Events', () => {
   assert.match(read('src/styles/shop.css'), /@container page \(max-width: 79\.99rem\) \{ \.picks \{ grid-column: 1 \/ -1;/); assert.match(read('src/styles/product.css'), /\.small-fan \{ --cw: 19cqi; padding: 2rem 0 max\(3rem, 3\.6cqi\); \}/);
@@ -185,6 +194,22 @@ test('Events, for every filter and four weeks: a card that lies face up names a 
   assert.deepEqual(names('2026-12-25'), ['EDH Open Play', 'Draft FNM']); assert.deepEqual(names('2026-12-23'), ['Pauper Night', 'Standard Showdown'], 'what takes seats');
   const busy = ['A', 'B', 'C', 'D'].map((t) => ev(t, { fee_cents: 500 })); assert.equal(twoOf([...busy, ev('EDH')], (e) => suitOf(e) === 'crown')[0].title, 'EDH', 'the fifth night of a day too');
   assert.match(read('public/js/events.js'), /dayCards\(weeks\[wk\], min, 99\)/, 'so a card on Events is given all of them');
+});
+
+test('T5: a day card says from when the other nights are, if one of them starts before both that are named', () => {
+  const [, sum, words] = read('public/js/events.js').match(/(const more = .*?;) if \(!d\.shut\) q\('\.foot'\)\?\.replaceChildren\((.*?)\);/), foot = new Function('d', 'two', 'fmtTime', 'ahead', 'today', 'min', sum + ' return ' + words); // the two lines as the page has them
+  const at = new Date('2027-01-13T17:00:00Z'), rows = N.builtIn(built, tz, at), days = N.sevenDays(rows, hours, tz, at), all = () => true, line = (d, fits = all, min = 720) => foot(d, twoOf(d.events, fits), fmtTime, N.ahead, '2027-01-13', min);
+  assert.equal(line(days[0]), '+2 more from 2pm'); assert.equal(line(days[1]), '+1 more'); assert.equal(line(days[2]), days[2].doors.line);
+  assert.equal(line(days[0], all, 16 * 60), '+2 more from 2pm', 'at 4pm the one at 5pm is still to come'); assert.equal(line(days[0], all, 20 * 60 + 30), '+2 more', 'at 8:30pm both have begun'); assert.equal(line({ ...days[0], events: days[0].events.map((e) => ({ ...e, date: '2027-01-20' })) }, all, 20 * 60 + 30), '+2 more from 2pm', 'but not on another Wednesday');
+  for (const s of suitIds(rows)) for (const d of days.filter((d) => d.events.length > 2)) { const fits = (e) => suitOf(e) === s, two = twoOf(d.events, fits), rest = d.events.filter((e) => !two.includes(e)), early = rest[0].time < two[0].time && rest[0].time < two[1].time; assert.equal(line(d, fits), '+' + rest.length + ' more' + (early ? ' from ' + fmtTime(rest[0].time) : ''), s + ' ' + d.date); }
+  const day = (...events) => ({ events, doors: { line: 'Open' } }), seats = [ev('A', { fee_cents: 500 }), ev('B', { fee_cents: 500 })];
+  assert.equal(line(day(ev('EDH', { time: '14:00', cancelled: 1 }), ev('EDH', { time: '17:00' }), ...seats)), '+2 more from 5pm', 'not the hour of a cancelled one');
+  assert.equal(line(day(...seats, ev('EDH', { time: null }))), '+1 more', 'no hour is known'); assert.equal(line(day(ev('EDH', { time: '14:00', cancelled: 1 }), ...seats)), '+1 more'); assert.equal(line(day(ev('EDH'), ...seats)), '+1 more', 'at the same hour');
+});
+
+test('T5: the floor under the large set on Home runs down behind the cut edge, so no straight line shows', () => {
+  const css = read('src/styles/home.css'), pad = +css.match(/\.stage \{[^}]*padding: calc\([^)]*\) 0 ([\d.]+)cqi;/)[1], down = +css.match(/\.floor \{[^}]*bottom: -([\d.]+)cqi;/)?.[1];
+  assert.ok(down > pad, down + ' below, the edge is ' + pad); assert.match(css, /\.set \{[^}]*overflow-x: clip;/, 'the set cuts nothing off below'); assert.doesNotMatch(css, /\.floor \{[^}]*height:/);
 });
 
 test('Events: every small sign of a day is on its card, the crown before the others, and with a filter only the kind chosen; from the second week on a link leads back to this one', () => {

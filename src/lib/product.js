@@ -3,6 +3,7 @@
 import releases from '../data/releases.json' with { type: 'json' };
 import contents from '../data/product-contents.json' with { type: 'json' };
 import { fmtDate } from './releases.js';
+import { releaseArt } from '../../public/js/releases.js';
 
 // One page per confirmed release. "singles" is reserved for the singles search (D13) and is never emitted.
 export const productReleases = () => releases.filter((r) => /^Confirmed/.test(r.certainty) && r.id !== 'singles');
@@ -31,29 +32,30 @@ export function copyFor(r) {
   return { title: `${clip(name, 43)} | Mulligan Games`, description: clip(`${name}, ${r.game}. ${date} Mulligan Games, Warminster.`, 155), h1: name, summary: `${name}, ${r.game}. ${date}`, ...COPY[r.id] };
 }
 
-// D4 is only for a set that is not out yet. The two "not stated" lines have the writer's words; a remark for ourselves is cut; the rest is printed as the publisher has it.
+// D4 is only for a set that is not out yet. The two "not stated" lines and the publisher's counts of a whole set have the writer's words, so nobody reads those as one pack; a remark for ourselves is cut; the rest is printed as the publisher has it.
 export const D4 = 'Contents not announced yet';
 const LINE_REWRITE = {
   'packs per box and cards per pack not stated on the page': 'Packs per box and cards per pack: not announced yet',
   'Pack and display counts not stated': 'Pack and display counts: not announced yet',
+  'Set of 125 standard types (OSR 7, RR 12, R 24, U 31, C 51) and 130 parallel types (SEC 4, OUR 7, HR 6, UR 12, SR 37, S 58, SY 6)': ['125 card types in the whole set', '130 parallel versions'],
 };
-export const boxLine = (s) => LINE_REWRITE[s] ?? s.replace(/ \(publisher: .*\)$/, '');
-// "9 Play Boosters" is a number and a thing. One bracket at the end, or "incl. ...", goes small under it; brackets anywhere else stay in the line. A line without a number is a note.
+export const boxLines = (s) => LINE_REWRITE[s] ?? s.replace(/ \(publisher: .*\)$/, '').replace(/^Set of (\S+ card types)$|^includes a total of (\d+ holomem)$/, '$1$2 in the whole set');
+// "9 Play Boosters" is a number and a thing, "67+1" is one too. One bracket at the end, or "incl. ...", goes small under it; brackets anywhere else stay in the line. A line without a number is a note.
 export function splitLine(s) {
-  const m = s.match(/^(\d+) ([^()]*?) (?:\(([^()]*)\)|(?=incl\. )(.*))$/) ?? s.match(/^(\d+) (.*)$/);
+  const m = s.match(/^(\d+(?:\+\d+)?) ([^()]*?) (?:\(([^()]*)\)|(?=incl\. )(.*))$/) ?? s.match(/^(\d+(?:\+\d+)?) (.*)$/);
   return m ? { n: m[1], text: m[2], small: m[3] ?? m[4] } : { text: s };
 }
 export const boxName = (p) => p.name.replace(/\s*\(.*?\)/g, '').replace(/^Starter Deck -(.*?)- \[(.*?)\]$/, 'Starter Deck $2: $1');
 
 // The boxes of a set somebody can ask the store for: confirmed, and not handed out at an event, given away or sold only by the publisher.
 export const productsFor = (id) => (contents[id]?.products ?? []).filter((p) => p.certainty === 'Confirmed' && !/prerelease kit|Pokemon Center/i.test(p.type) && !/welcome deck/i.test(p.name))
-  .map((p) => ({ id: p.id, name: boxName(p), kinds: p.name.match(/\(([^()]*)\)$/)?.[1].replace(/^single pack$/, 'one pack'), alt: p.name, lines: p.contents.map(boxLine),
+  .map((p) => ({ id: p.id, name: boxName(p), kinds: p.name.match(/\(([^()]*)\)$/)?.[1].replace(/^single pack$/, 'one pack'), alt: p.name, lines: p.contents.flatMap(boxLines),
     perPack: p.cardsPerPack && /box/.test(p.type) && !p.contents.join().includes('cards each') ? p.cardsPerPack : null }));
 
 // The one box the picture of a set shows; with another one chosen the form on Shop leaves the picture out. The starter deck's words name it by its number.
 export const photoOf = (r) => productsFor(r.id).find((b) => [b.alt, b.name.split(':')[0] + ' box'].some((s) => r.product?.alt.includes(s)))?.id;
 
-// The two data blocks the scripts read: what a card or a picture of a set needs, and the names a hold is written with.
+// The two data blocks the scripts read: what a card or a picture of a set needs, and the names a hold is written with. art: the drawing that stands there without the photo.
 export const releasesData = productReleases().map(({ id, name, gameId, headline, line, releaseDate, prereleaseDate, image, product }) => ({ id, name, gameId, headline, line, releaseDate, prereleaseDate, image,
   product: product && { webp: product.webp, width: product.width, height: product.height } }));
-export const setsData = Object.fromEntries(productReleases().map((r) => [r.id, { name: shortSet(r), photo: photoOf(r), boxes: Object.fromEntries(productsFor(r.id).map((p) => [p.id, p.name.replace(/-(?=\d)/g, '‑')])) }]));
+export const setsData = Object.fromEntries(productReleases().map((r) => [r.id, { name: shortSet(r), photo: photoOf(r), art: r.product ? releaseArt({ ...r, product: null }) : undefined, boxes: Object.fromEntries(productsFor(r.id).map((p) => [p.id, p.name.replace(/-(?=\d)/g, '‑')])) }]));

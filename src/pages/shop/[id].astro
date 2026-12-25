@@ -37,7 +37,7 @@ const lines = (b) => b.lines.map((s) => ({ ...splitLine(s), soon: /not announced
       <p class="date">{day}</p>
       <div class="tell"><p class="line">{summary.replace(DASH, '$1‑')}</p>{!out && r.prereleaseDate && <p class="asks" data-soon>Prerelease here? Ask at the counter.</p>}{!out && !boxes.length && <p data-soon>{D4}</p>}</div>
       <p class="act"><a class="btn dark needs-js" href={holdHref(r.id)}>Ask us to hold one<span class="vh">, {name}</span></a></p>
-      <p class="shelf-line">You pay at the counter. Ask there what is on the shelf.</p>
+      <p class="shelf-line">You pay at the counter{out ? '. Ask there what is on the shelf' : <span data-soon>, once it is out</span>}.</p>
       <p class="next" hidden={!next}>{next && <Fragment>Next in {game}, {dateText(dayParts(next.releaseDate))}: <a href={`/shop/${next.id}/`}>{shortSet(next)}</a>.</Fragment>}</p>
       <p class="linked" hidden></p>
       {credit && <p class="credit">{credit}</p>}
@@ -48,7 +48,7 @@ const lines = (b) => b.lines.map((s) => ({ ...splitLine(s), soon: /not announced
 
   {boxes.length > 0 && <section class="sheet inside" aria-labelledby="in-h"><div class="paper">
     <h2 id="in-h">What is inside</h2>
-    <p class="lede">Open one to see what is in it.</p>
+    {boxes.length > 1 && <p class="lede">Open one to see what is in it.</p>}
     <div class="boxes">
       {boxes.map((b, i) => <details name="box" open={i === open}><summary><h3>{own(b)}</h3>{b.kinds && <span class="kinds">{b.kinds}</span>}<span class="gist">{b.lines[0].replace(/ (\(|incl\.).*/, '')}</span></summary>
         <ul class="count">{lines(b).map((x) => <li class={x.n ? undefined : 'aside'} data-soon={x.soon ? '' : undefined}>{x.n && <b>{x.n}</b>}<span>{x.text}{x.small && <small>{x.small}</small>}</span></li>)}{b.perPack && <li><b>{b.perPack}</b><span>cards in each pack</span></li>}</ul>

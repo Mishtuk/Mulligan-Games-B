@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import releases from '../src/data/releases.json' with { type: 'json' };
 import contents from '../src/data/product-contents.json' with { type: 'json' };
-import { boxLine, boxName, copyFor, D4, productReleases, productsFor, setsData, splitLine } from '../src/lib/product.js';
+import { boxLines, boxName, copyFor, D4, productReleases, productsFor, setsData, splitLine } from '../src/lib/product.js';
 import { zoned } from '../src/lib/hours.js';
 import { GAMES } from '../src/lib/nights.js';
 import { holdHref } from '../src/lib/shop.js';
@@ -42,15 +42,31 @@ test('every confirmed release has a page, none takes the address of the singles 
 test('contents: every line is split whole, no part holds half a bracket, a remark for ourselves is cut', () => {
   const lines = Object.values(contents).flatMap((x) => (x.products ?? []).flatMap((p) => p.contents)), shown = ids.flatMap(productsFor).flatMap((b) => b.lines);
   assert.ok(lines.length >= 104, lines.length + ' lines');
-  for (const l of lines) {
-    const s = splitLine(boxLine(l)), parts = [s.n, s.text, s.small].filter(Boolean), words = (x) => x.replace(/[()\s]/g, '');
+  for (const l of lines.flatMap(boxLines)) {
+    const s = splitLine(l), parts = [s.n, s.text, s.small].filter(Boolean), words = (x) => x.replace(/[()\s]/g, '');
     for (const x of parts) assert.equal(x.split('(').length, x.split(')').length, l);
-    assert.equal(words(parts.join('')), words(boxLine(l)), l);
+    assert.equal(words(parts.join('')), words(l), l);
   }
   for (const l of shown) assert.doesNotMatch(l, /publisher:|not stated/i);
   assert.deepEqual(splitLine('15 basic lands (5 full art)'), { n: '15', text: 'basic lands', small: '5 full art' });
   assert.deepEqual(splitLine('2 packs (a) and a coin (b) each'), { n: '2', text: 'packs (a) and a coin (b) each', small: undefined });
   assert.deepEqual(splitLine('Federation Fleet'), { text: 'Federation Fleet' });
+});
+
+test('T4: the counts of a whole set are numbers with "in the whole set", no rarity codes, and "Open one" stands only over more than one product', { skip }, () => {
+  const says = { 'hololive-volume-vortex': ['125 card types in the whole set', '130 parallel versions', '25 holomem in the whole set', 'Packs per box and cards per pack: not announced yet'], 'hololive-bouncer-bound': ['24 holomem in the whole set'], 'one-piece-eb06': ['67+1 card types in the whole set'], 'one-piece-op19': ['126+1 card types in the whole set'] };
+  for (const [id, lines] of Object.entries(says)) assert.deepEqual(productsFor(id).flatMap((b) => b.lines), lines, id);
+  assert.deepEqual(splitLine('126+1 card types in the whole set'), { n: '126+1', text: 'card types in the whole set', small: undefined });
+  for (const id of ids) { const h = read(`shop/${id}/index.html`); assert.equal(h.includes('Open one to see what is in it.'), productsFor(id).length > 1, id); assert.doesNotMatch(h, /\b(?:OSR|OUR|RR|SEC|parallel types|a total of)\b/, id); }
+  assert.match(fs.readFileSync(path.join(root, 'src/styles/product.css'), 'utf8'), /\.count \[data-soon\] \{ min-width: 100%;/, 'what is not announced has a line of its own');
+});
+
+test('T4: before the release the line under the button says "once it is out", and those words go by themselves on the day', { skip }, () => {
+  const day = zoned('America/New_York').date;
+  for (const r of productReleases()) {
+    const line = read(`shop/${r.id}/index.html`).match(/<p class="shelf-line">(.*?)<\/p>/)[1];
+    assert.equal(line, r.releaseDate > day ? 'You pay at the counter<span data-soon>, once it is out</span>.' : 'You pay at the counter. Ask there what is on the shelf.', r.id);
+  }
 });
 
 test('contents lists: confirmed boxes only, as the publisher has them; no prerelease kit, welcome deck or Pokemon Center item, here or in what a hold can name', { skip }, () => {
@@ -137,10 +153,10 @@ test('the one box a photo shows is known, so another one is not asked for under 
 
 // hold.js on a page of nothing but what it touches.
 function held(search) {
-  const cls = new Set(), add = (c) => cls.add(c), photo = { remove() { card.photo = false; } }, card = { photo: true, className: 'card ink-blue boxcard wide', dataset: { card: 'x' }, cloneNode() { return card; }, querySelector: () => (card.photo ? photo : null) };
+  const cls = new Set(), add = (c) => cls.add(c), photo = { remove() { card.photo = false; } }, card = { photo: true, className: 'card ink-blue boxcard wide', dataset: { card: 'x' }, cloneNode() { return card; }, querySelector: (s) => (s !== '.cut-out' ? { setAttribute(k, v) { card[k] = v; } } : card.photo ? photo : null) };
   const h = { textContent: 'Tell us what you are after', dataset: {}, replaceChildren(...n) { h.now = n.map((x) => x.textContent ?? x); } }, li = { dataset: {}, append() {} };
   const history = { scrollRestoration: 'auto' }, document = { documentElement: { classList: { add, toggle: (c, on) => (on ? add(c) : cls.delete(c)) } }, getElementById: (id) => (id === 'want-h' ? h : { textContent: JSON.stringify(setsData) }), createElement: (t) => (t === 'li' ? li : {}), querySelector: () => ({ cloneNode: () => card, append() {} }) };
-  vm.runInNewContext(fs.readFileSync(path.join(root, 'public/js/hold.js'), 'utf8'), { document, history, location: { search }, URLSearchParams, CSS: { escape: (s) => s } }); return { stay: history.scrollRestoration, head: h.now, was: h.dataset.was, cls: [...cls].sort().join(' '), photo: card.photo, card: card.className };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'public/js/hold.js'), 'utf8'), { document, history, location: { search }, URLSearchParams, CSS: { escape: (s) => s } }); return { stay: history.scrollRestoration, head: h.now, was: h.dataset.was, cls: [...cls].sort().join(' '), photo: card.photo, card: card.className, ...(card.href && { art: card.viewBox + card.href }) };
 }
 test('Shop on a large screen: the list stands beside game, name and email; a set asked for has no list and keeps one column', () => {
   const css = fs.readFileSync(path.join(root, 'src/styles/shop.css'), 'utf8'), wide = css.slice(css.indexOf('(min-width: 94rem)')); assert.match(css, /\(min-width: 94rem\)/);
@@ -156,7 +172,8 @@ test('a set asked for: its name on a second line, only what we do not know is as
   const was = 'Tell us what you are after', whole = 'card ink-blue boxcard wide';
   assert.deepEqual(held('?hold=mtg-star-trek'), { stay: 'manual', head: ['Ask us to hold ', 'Star Trek'], was, cls: 'short which', photo: true, card: whole });
   assert.deepEqual(held('?hold=mtg-star-trek&box=trk-bundle'), { stay: 'manual', head: ['Ask us to hold ', 'Star Trek Bundle'], was, cls: 'short', photo: true, card: whole });
-  assert.deepEqual(held('?hold=mtg-star-trek&box=trk-collector-booster-box'), { stay: 'manual', head: ['Ask us to hold ', 'Star Trek Collector Booster Box'], was, cls: 'short', photo: false, card: 'card ink-blue nopic unboxed' });
+  assert.deepEqual(held('?hold=mtg-star-trek&box=trk-collector-booster-box'), { stay: 'manual', head: ['Ask us to hold ', 'Star Trek Collector Booster Box'], was, cls: 'short', photo: false, card: 'card ink-blue nopic unboxed', art: '0 0 340 490/img/art.svg#s-planet' });
+  assert.equal(held('?hold=one-piece-st37-38&box=st-38').art, '0 0 340 490/img/art.svg#s-decks', 'both drawn boxes, not the rays that stand behind the photo'); assert.equal(held('?hold=one-piece-st37-38&box=st-37').art, undefined);
   for (const q of ['', '?hold=nothing', '?hold=constructor']) assert.deepEqual(held(q), { stay: 'auto', head: undefined, was: undefined, cls: '', photo: true, card: whole }, q);
 });
 
@@ -175,7 +192,7 @@ function shop(at = '/shop/', entries = [{ url: 'https://x' + at, state: null }],
   const node = () => ({ value: '', hidden: false, dataset: {}, options: [{}], on: {}, addEventListener(t, f) { (this.on[t] ??= []).push(f); }, dispatchEvent(e) { for (const f of this.on[e.type] ?? []) f(e); }, replaceChildren(...kids) { this.kids = kids; }, setSelectionRange() {}, focus() {}, setAttribute() {} });
   const nodes = {}, $ = (s) => (s.startsWith('.shelves') ? null : (nodes[s] ??= node())), cls = new Set(), page = { classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c), toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)) } }, listen = {}, doc = {}, location = { get href() { return entries[i].url; }, get search() { return new URL(entries[i].url).search; } };
   const history = { get state() { return entries[i].state; }, replaceState(s) { entries[i].state = s; }, pushState(s, _, u) { entries.splice(++i, 99, { url: u, state: s }); } }, link = (id) => ({ href: 'https://x' + holdHref(id), focus() {}, getBoundingClientRect: () => ({ top: 300 }) }), sent = {}, moves = [], frames = [];
-  const world = { $, $$: () => ids.map(link), page, inUse: () => false, land() { world.aim = (how) => moves.push('form ' + how); }, el: (tag, cls, textContent) => ({ ...node(), textContent }), HOLD: 'Hold one: ', GAMES, rows: releases, sets: setsData, releaseArt() {}, startForm(f, o) { sent.reset = o.reset; }, url: new URLSearchParams(location.search), location, history, CSS: { escape: String }, URL, URLSearchParams, Event: class { constructor(type) { this.type = type; } }, document: { addEventListener(t, f) { doc[t] = f; } }, addEventListener(t, f) { listen[t] = f; }, requestAnimationFrame(f) { frames.push(f); }, scrollY: 0, scrollTo() { moves.push('shelf'); }, scrollBy() { moves.push('aside'); }, aim: null };
+  const world = { $, $$: () => ids.map(link), page, inUse: () => false, land() { world.aim = (how) => moves.push('form ' + how); }, el: (tag, cls, textContent) => ({ ...node(), textContent }), HOLD: 'Hold one: ', GAMES, rows: releases, sets: setsData, startForm(f, o) { sent.reset = o.reset; }, url: new URLSearchParams(location.search), location, history, CSS: { escape: String }, URL, URLSearchParams, Event: class { constructor(type) { this.type = type; } }, document: { addEventListener(t, f) { doc[t] = f; } }, addEventListener(t, f) { listen[t] = f; }, requestAnimationFrame(f) { frames.push(f); }, scrollY: 0, scrollTo() { moves.push('shelf'); }, scrollBy() { moves.push('aside'); }, aim: null };
   vm.runInNewContext(code, world);
   const [lines, game, which] = ['#f-cards', '#f-game', '#f-which'].map($);
   return { lines, game, get name() { return $('#want-h').kids?.at(-1).textContent; }, press(id) { const a = link(id); doc.click({ target: { closest: () => a }, preventDefault() {} }); }, go(n) { i += n; listen.popstate({ state: entries[i].state }); }, pick(b) { which.value = b; which.dispatchEvent({ type: 'change' }); }, send() { $('#request').hidden = true; $('#request-sent').hidden = false; }, another() { $('#request').hidden = false; $('#request-sent').hidden = true; lines.value = game.value = ''; sent.reset(); },

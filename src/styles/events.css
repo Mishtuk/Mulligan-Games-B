@@ -16,7 +16,7 @@
 .deal .card:first-child { grid-column: span 2; } .deal .card:not(:first-child) .art, .deal .txt, .deal .back > img { display: none; } .deal .card:first-child .art { width: min(55%, 13.5em); left: auto; right: 0; height: auto; } /* whole, beside the signs */
 .deal .idx { left: .9em; top: .9em; } .deal .idx h3 { font-size: 3.6em; } .deal .pips { display: flex; margin-top: .7em; gap: .4em; } .deal .pips svg { width: 2.7em; height: 2.7em; } .deal .other { color: var(--paper-dim); }
 .deck .tag { width: max-content; background: #8bc53f; /* as the slab that deals it; a closed day's is yellow: green says "Open now" */ } .deck .tag b { font-size: max(4em, 1rem); } .deal .tag { left: .5em; top: 1.2em; padding: .8em .5em .6em; } .deal .tag b { font-size: 2.5em; margin: 0; white-space: nowrap; } .deal .tag span { font-size: 2.3em; line-height: 1.2; } .deal .tag span:empty { display: none; }
-.jump { position: absolute; inset: 0; z-index: 2; border-radius: 1.75em; color: transparent; overflow: hidden; }
+.jump { z-index: 2; color: transparent; } .jump, .jump::before { position: absolute; inset: 0; } .jump::before { content: ""; /* goes up with the card, as on a set's page */ }
 .deal .shut:not(:first-child) .turn { transform: rotateY(180deg); } 
 .deal .closed { font: 400 max(2.6em, 1rem)/1 var(--display); }
 .deal .card:first-child .tag { width: max-content; max-width: calc(100% - 1.6em); }
@@ -38,7 +38,7 @@
 
 /* ---------- Week list: one night a line, both things you can do beside it ---------- */
 /* The large day. Home has none (its today is a line), so this is not in site.css */
-.today .dow { font-size: min(2.5rem, 15cqi); line-height: 1; } .today .time, .today .fee { font-size: 1.6rem; } .today .name { font-size: 1.25rem; line-height: 1.15; } .today .row { padding: .6rem 0; }
+.today .dow { font-size: min(2.5rem, 15cqi); line-height: 1; } .today .time, .today .fee { font-size: 1.6rem; } .today .name { font-size: 1.25rem; line-height: 1.15; }
 .today .time.none { font-size: .875rem; } @container page (max-width: 22rem) { .today .name { font-size: 1rem; } }
 #week .rows { grid-template-columns: minmax(3.4rem, auto) minmax(0, 1fr) auto; }
 #week .row { row-gap: 0; padding: .55rem 0 0; } #week .row .time, #week .row .what { grid-row: 1; } #week .row .time { align-self: start; padding-top: .12rem; } #week .fee { align-self: start; }
@@ -78,8 +78,7 @@
   .deal .closed { display: none; } .deal .shut:not(.off) .turn { transform: none; } .deal .shut + .shut:not(.off) .turn { transform: rotateY(180deg); }
   #this-week { justify-self: end; margin-top: .5rem; }
   .deal, .draw { grid-row: 4 / 5; } .draw { position: absolute; z-index: 3; left: calc(50cqi + 31.3em); bottom: 1.2em; font-size: calc(25.5cqi / 34); width: 34em; height: 47.5em; min-height: 0; margin: 0; align-items: end; } .deal { padding-left: calc(50cqi - .483 * 100cqi) !important; } .deck.deck { --cw: 25.5cqi; right: 0; top: .5em; --lean: 3deg; --rise: -.2em; /* words stand right above it */ } .draw .mull { position: absolute; z-index: 3; top: 64%; /* under the logo, however small the card */ left: 0; width: 100%; padding: .9rem .5rem .75rem 1.4rem; font-size: clamp(1.75rem, 4.4cqi, 2.9rem); }
-  .deal .card:nth-child(1) { --lean: -1.6deg; } .deal .card:nth-child(2) { --lean: .9deg; translate: 0 .5rem; } .deal .card:nth-child(3) { --lean: -.7deg; } .deal .card:nth-child(4) { --lean: 1.8deg; translate: 0 .8rem; } .deal .card:nth-child(5) { --lean: -1.2deg; translate: 0 -.2rem; } .deal .card:nth-child(6) { --lean: .6deg; translate: 0 .6rem; } .deal .card:nth-child(7) { --lean: 2.1deg; }
-  .deal:has(> :last-child:is(:hover, :focus-within)) { z-index: 4; } /* the last one comes up over the pile too */
+  .deal .card { --over: auto; /* behind the next one, or its edge cuts that one's words; on a phone they lie apart */ } .deal .card:nth-child(1) { --lean: -1.6deg; } .deal .card:nth-child(2) { --lean: .9deg; translate: 0 .5rem; } .deal .card:nth-child(3) { --lean: -.7deg; } .deal .card:nth-child(4) { --lean: 1.8deg; translate: 0 .8rem; } .deal .card:nth-child(5) { --lean: -1.2deg; translate: 0 -.2rem; } .deal .card:nth-child(6) { --lean: .6deg; translate: 0 .6rem; } .deal .card:nth-child(7) { --lean: 2.1deg; }
 }
 /* a championship's dates while scripts are off (Dates.astro) */
 .plain-date { display: grid; grid-template-columns: 4.5rem 1fr; padding: .7rem 0; border-top: 1px solid var(--rule); } .plain-date b { font: 400 1.25rem/1.2 var(--display); } @container page (max-width: 17rem) { .plain-date { grid-template-columns: minmax(0, 1fr); } }
@@ -96,7 +95,7 @@
   #week .day { display: grid; grid-template-columns: minmax(22cqi, 1fr) minmax(0, 63.5rem); /* no wider, or a night and its price lose each other */ padding: .9rem 0; } #week .day h3 { font-size: 2.6rem; padding: .2rem 0 0; } #week .day h3 .when, #week .day.today .open { display: block; max-width: 18.5rem; /* from 115rem on the card may begin there */ font-size: 1.125rem; } #week .day h3 .when { margin: .3rem 0 0; } #week .day.today .dow { font-size: min(5.5rem, 6.4cqi); } #week .day.today h3 { padding: 0; }  #week .day > .rest:has(~ h3) { grid-column: 1 / -1; } /* the closed days above the large one, which then has a longer name: Tomorrow, Wednesday */
   #week .day.today:has(> .rest ~ h3) .dow { font-size: min(5.5rem, 4.3cqi); }
   #week .rows { grid-template-columns: minmax(6rem, auto) minmax(0, 1fr) 4.5rem minmax(9.6rem, auto) 3rem; column-gap: 1.6rem; } #week .row :is(.time.time, .fee.fee) { font-size: 1.6rem; } #week .row .time.none.none { font-size: 1rem; } #week .name.name { font-size: 1.3rem; } #week .row.row { padding: .5rem 0; } #week .today :is(.time.time, .fee.fee) { font-size: 2.4rem; } #week .today .name.name { font-size: 1.75rem; } #week .today .row.row { padding: .7rem 0; } #week .plain { font-size: clamp(1.0625rem, .875cqi, 1.125rem); text-wrap: balance; }
-  #week .day.shut { align-items: baseline; padding: .5rem 0; } #week .day.shut h3 { font-size: 1.75rem; padding: 0; } #week .shut h3 .when { display: inline; margin-left: .6rem; } #week .notes { margin-top: 1.4rem; border-top: 2px solid var(--on-paper); padding-top: 1rem; }
+  #week .day.shut { padding: .5rem 0; } #week .day.shut h3 { font-size: 1.75rem; padding: 0; } #week .shut h3 .when { display: inline; margin-left: .6rem; } #week .notes { margin-top: 1.4rem; border-top: 2px solid var(--on-paper); padding-top: 1rem; }
   #week-h small { font-size: 1.5rem; margin-left: .6rem; } .deck.deck { --cw: 22cqi; top: 6em; }
 
   .seat-slip { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); padding: 4.5rem var(--gut) 5rem; } .seat-slip .paper { grid-column: 2; padding: 2.8rem 3.4cqi 2rem; } .your-night { --cw: min(25cqi, 30rem); right: auto; left: calc(var(--gut) + 2cqi); top: 7rem; rotate: -5deg; }
@@ -129,8 +128,7 @@
   #this-week { grid-area: 1 / 2 / 4; place-self: end start; margin: 0 calc(.5 * var(--u)); } #this-week:not([hidden]) ~ .deal { --rise: 0em; } /* the link stands right above the cards */  .deck.deck { --cw: 12em; /* a little smaller than the cards, so it stands clear of the last one */ right: 14.6em; top: -1.3em; --lean: 7deg; --rise: -1.4em; }  .deal { flex-wrap: nowrap; justify-content: center; padding-left: 0 !important; --cw: calc(14.4 * var(--u)); } .deal .card, .deal .card:first-child { margin: 0 -1em; } .deal .card:first-child { margin-top: -1.2em; }
   /* the words keep off both edges: the next card lies on the right one, a card that comes up beside it on the left one */
   .deal .idx { left: 2.3em; } .deal .idx::before { left: -2.3em; width: 11.4em; } .deal .txt { padding-left: 2.2em; } .deal .ev { column-gap: .4em; }
-  .titles { display: grid; grid-template-columns: minmax(0, 3.2fr) minmax(0, 8fr); gap: 2cqi; align-items: center; } .titles .words { display: block; } .titles .spread { position: relative; gap: 1.2cqi; } .titles .spread .card:nth-child(n) { --cw: 20.4cqi; }
-  .titles .spread { padding-top: 0; }
+  .titles { display: grid; grid-template-columns: minmax(0, 3.2fr) minmax(0, 8fr); gap: 2cqi; align-items: center; } .titles .words { display: block; } .titles .spread { position: relative; gap: 1.2cqi; padding-top: 0; } .titles .spread .card:nth-child(n) { --cw: 20.4cqi; }
   html:not(.js) .titles::before { display: none; } /* the plain dates have no ledge: no words on the dark ink */
   .titles::before { content: ""; position: absolute; left: 29cqi; right: 0; bottom: 0; height: 12cqi; background: var(--d); clip-path: polygon(0 1.2cqi, 46% 0, 100% 1.5cqi, 100% 100%, 1.4cqi 100%); } /* the ledge they stand on */
 }

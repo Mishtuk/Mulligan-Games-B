@@ -100,7 +100,7 @@ The website can go live without most of them. Answer these four before that, bec
 ## Buying and selling
 
 33. Which of the new sets on the website do you stock?  
-    *Until then:* all ten are shown, with "Ask there what is on the shelf."
+    *Until then:* all ten are shown. A set that is out says "Ask there what is on the shelf.", one that is not says "You pay at the counter, once it is out."
 34. Who will add new sets to the website?  
     *Until then:* the list ends in March. It takes a change in the site's files, not in the manager screens.
 35. Which prereleases do you run?  

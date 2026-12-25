@@ -257,7 +257,7 @@ test('D45: a card comes up only under a real pointer, and under reduced motion i
     while ((m = /@media \(hover: hover\)[^{]*\{/.exec(css))) { let end = m.index + m[0].length, open = 1; for (; open; end++) open += { '{': 1, '}': -1 }[css[end]] ?? 0; css = css.slice(0, m.index) + css.slice(end); }
     assert.doesNotMatch(css, lifts, f); if (f !== 'site.css') assert.doesNotMatch(css, /\.turn[^{},]*\{[^}]*\b(?:translate|rotate|scale):/, f + ': only site.css moves .turn, or the line under reduced motion does not reach it');
   }
-  const site = read('src/styles/site.css'), up = site.indexOf('@media (hover: hover) { .card.card:is(:hover'), still = site.indexOf('@media (prefers-reduced-motion: reduce) { .turn { translate: none; rotate: none; scale: none; }');
+  const site = read('src/styles/site.css'), up = site.indexOf('@media (hover: hover) { .card.card:is(:hover'), still = site.indexOf('@media (prefers-reduced-motion: reduce) { .turn, .jump::before { translate: none; rotate: none; scale: none; }');
   assert.ok(up > 0 && still > up, 'the pop-up, and after it the line that stops it');
 });
 
