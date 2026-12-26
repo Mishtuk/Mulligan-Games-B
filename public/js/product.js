@@ -7,7 +7,7 @@ import { GAMES, dateText, dayParts, seatHref, takesSeats, unsure } from './night
 import { nightFor } from './play.js';
 import { isOut, preOf, releaseCard, shownReleases } from './releases.js';
 import { $, $$, fresh, holiday, min, read, today } from './shell.js';
-import { checkTheme } from './theme.js';
+import { checkTheme, news } from './theme.js';
 
 const rows = read('releases-data'), one = $('.one'), me = rows.find((r) => r.id === one.dataset.set), say = (date) => dateText(dayParts(date));
 const out = isOut(me.releaseDate, today), pre = preOf(me, today);
@@ -36,6 +36,6 @@ fresh.then(({ ok, data }) => { const hit = ok && nightFor(me, out, data.events, 
   const { night: e, own } = hit, check = unsure(e.date, holiday, data.days), when = DAY_SHORT[new Date(e.date + 'T12:00:00Z').getUTCDay()] + ', ' + say(e.date) + (e.time ? ' at ' + fmtTime(e.time) : '');
   p.append(el('b', '', own ? 'Play it here. ' : 'Play ' + GAMES[me.gameId] + ' here. '), link(!check && takesSeats(e) ? seatHref(e) : '/events/', e.title + ', ' + when), check ? '. Check first.' : ''); p.hidden = false; if (own && /pre-?release/i.test(e.title)) for (const asks of $$('.asks')) asks.remove(); }).then(checkTheme); // the new line may lie where the button rests
 // Nothing typed in, still loading or not reachable all read the same: ask at the counter.
-stock().then(({ ok, data }) => { const mine = ok ? data.items.filter((i) => i.release_id === me.id) : []; if (!mine.length) return;
-  $('.here .lot').replaceChildren(...mine.sort((a, b) => (b.qty > 0) - (a.qty > 0)).map(itemRow)); $('.here').hidden = false; $('.shelf-line').replaceChildren('You pay at the counter. ', link('#here', 'See what is here now', 'all')); checkTheme(); });
+stock().then(({ ok, data }) => { const mine = ok ? data.items.filter((i) => i.release_id === me.id) : []; if (!mine.length) return; news(() => {
+  $('.here .lot').replaceChildren(...mine.sort((a, b) => (b.qty > 0) - (a.qty > 0)).map(itemRow)); $('.here').hidden = false; $('.shelf-line').replaceChildren('You pay at the counter. ', link('#here', 'See what is here now', 'all')); checkTheme(); }); });
 delete document.documentElement.dataset.wait; // last line: everything above worked, see theme-init.js

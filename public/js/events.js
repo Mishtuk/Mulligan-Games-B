@@ -5,7 +5,7 @@ import { save, suitIds, twoOf } from './calendar.js';
 import { champCard, dateBacks, dayCards, el, fit, link, teach } from './cards.js';
 import { startForm } from './forms.js';
 import { GAMES, ahead, backOn, builtIn, champRows, counted, dateText, dayWord, joins, kindLine, money, own, seatHref, seatText, seatWord, sevenDays, state, stateWord, takesSeats, unsure, whenText } from './nights.js';
-import { checkTheme } from './theme.js';
+import { checkTheme, swap } from './theme.js';
 import { drawSale, showWeek } from './week.js';
 import { fmtTime } from './hours.js';
 
@@ -93,11 +93,11 @@ function toDeck() { // where the deck lies, seen from each card
 async function deal(to, then) { // then: only for a press that has to wait, once its list is there
   if (busy) { want = [to, then]; return; } // a press during the deal is kept, and dealt next
   if (to === wk) return; const still = calm.matches; busy = true;
-  wk = to; nameWeek(); drawList(); if (ready) drawNone(); tell(true);
+  wk = to; await swap(() => { nameWeek(); drawList(); if (ready) drawNone(); tell(true); });
   if (!still) { toDeck(); box.classList.add('away'); await wait(460); }
   stale = false; if (ready) drawCards(); else dateBacks(box, weeks[wk]); fit();
   if (!still) { box.classList.add('at-once', 'away'); toDeck(); box.offsetWidth; box.classList.remove('at-once', 'away'); box.classList.add('comes'); await wait(1000); box.classList.remove('comes'); }
-  busy = false; if (want) { const [next, go] = want; want = null; deal(next); go?.(); } else { if (stale) flip(); checkTheme(); }
+  busy = false; if (want) { const [next, go] = want; want = null; deal(next); if (go) swap(go); } else { if (stale) flip(); checkTheme(); }
 }
 slab.addEventListener('click', () => deal((wk + 1) % 4)); deck.addEventListener('click', () => slab.click());
 $('#this-week').onclick = (ev) => { ev.preventDefault(); deal(0); slab.focus(); }; // the link goes away, so the focus may not stay on it
@@ -115,10 +115,11 @@ function drawNone() {
   none.querySelector('p').textContent = d ? 'There is one on ' + d.name + ', ' + dateText(d) + '.' : 'None in these four weeks. Tell us at the counter that you want one.';
 }
 const inSight = (b) => b?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // on a phone nine games are wider than the page
-function choose(s) { only = s; drawSuits(); inSight($('.suits [aria-pressed="true"]')); if (ready) flip(); drawList(); if (ready) drawNone(); tell(); checkTheme(); }
+function choose(s) { only = s; swap(() => { drawSuits(); inSight($('.suits [aria-pressed="true"]')); if (ready) flip(); drawList(); if (ready) drawNone(); tell(); checkTheme(); }); }
 $('.suits').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) choose(b.dataset.suit); }); $('.suits').addEventListener('focusin', (e) => inSight(e.target));
 // Cards without that game turn face down, the others stay. The first time every card in the page is a back, so all of them turn up.
-function flip() { if (busy) { stale = true; return; } const old = $$('.deal .card').map((c) => c.classList.contains('off')); drawCards(); fit(); const now = $$('.deal .card'), next = now.map((c) => c.classList.contains('off')); if (old.length !== now.length) return; now.forEach((c, i) => c.classList.toggle('off', old[i])); $('.deal').offsetWidth; now.forEach((c, i) => c.classList.toggle('off', next[i])); }
+function flip() { if (busy) { stale = true; return; } const old = $$('.deal .card').map((c) => c.classList.contains('off')); drawCards(); const now = $$('.deal .card'), next = now.map((c) => c.classList.contains('off')), same = old.length === now.length;
+  if (same) now.forEach((c, i) => c.classList.toggle('off', old[i])); fit(); /* it measures, so the old side lies on the table before the turn */ if (same) now.forEach((c, i) => c.classList.toggle('off', next[i])); }
 
 /* ---------- the seat form ---------- */
 const openNights = () => weeks.flat().flatMap((d, i) => d.events.filter((e) => takesSeats(e) && /free|full/.test(state(e, i === 0, min, d.doors))).map((e) => ({ e, d, week: Math.floor(i / 7) })));
@@ -127,10 +128,12 @@ function drawNights(id = select.value) {
   select.replaceChildren(select.options[0], ...groups.filter((g) => g.children.length)); select.value = list.some(({ e }) => e.id === id) ? id : ''; drawMine();
 }
 function drawMine() {
-  const hit = night(), old = mine.firstElementChild; sayParty(); if (!ready) return;
+  const hit = night(), old = mine.firstElementChild; sayParty(); if (!ready && !asked) return;
   const c = dayCards([{ ...(hit?.d ?? { ...weeks[0][0], doors: {} }), i: hit?.d === weeks[0][0] ? 0 : 2, shut: false, events: hit ? [hit.e] : [] }], min)[0];
   for (const n of $$('.pick, .sheen, .foot, .tag, .seat', c)) n.remove(); c.dataset.id = select.value;
-  const same = old.dataset.id === select.value; mine.replaceChildren(c); c.classList.toggle('off', !hit || !same); if (hit && !same) { mine.offsetWidth; c.classList.remove('off'); } fit(); // the same night with a new count does not turn again
+  const same = !ready || old.dataset.id === select.value, was = !same && !old.classList.contains('off') && $('.face', old); // the night before lies on the other side, so one turn shows both
+  if (was) { was.ariaHidden = true; if (hit) was.style.transform = 'rotateY(180deg)'; $(hit ? '.back' : '.face', c).replaceWith(was); }
+  c.classList.toggle('off', same ? !hit : !!hit || !was); mine.replaceChildren(c); fit(); c.classList.toggle('off', !hit); // the same night with a new count does not turn again
 }
 // A party that does not fit is told before it sends: how many are left, and that the button now joins the waitlist.
 const people = () => +$('[name=people]:checked').value;
@@ -156,7 +159,7 @@ document.addEventListener('click', (ev) => {
   if (a) return pickNight(new URLSearchParams(a.search).get('night'));
   const id = day.hash.slice(1), go = () => goTo(document.getElementById(id) ?? $('#week-h'));
   if (day.closest('.teach')) { const w = weekOf(id.slice(4)); choose(''); if (NAMES[w]) deal(w, w === wk ? null : go); } // the lesson may be in another week, or not of the game chosen
-  go(); // a press while the cards move is dealt after them
+  day.closest('.teach') ? swap(go) : go(); // with the new list, not with the one that is about to go. A press while the cards move is dealt after them
 });
 $('#every-night').addEventListener('click', () => { choose(''); $('.suits button').focus(); });
 

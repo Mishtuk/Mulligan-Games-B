@@ -2,7 +2,7 @@
 import { fmtTime } from '../hours.js';
 import { takesSeats } from '../nights.js';
 import { NOT_SURE, later, shows } from './hours.js';
-import { $, BEFORE, act, all, api, ask, chip, copyBtn, closePane, drop, h, load, openPane, problem, quiet, revive, slab, tell, useForm } from './ui.js';
+import { $, BEFORE, act, all, api, ask, chip, copyBtn, closePane, drop, h, load, openPane, problem, line, quiet, revive, slab, swap, tell, useForm } from './ui.js';
 import { andLater, chips, dollars, list, mailTo, md, n, sayDay, sayWhen, taken, twice } from './words.js';
 
 // Everybody on these nights, oldest first: { ok, data: [rows, rows...] }
@@ -16,7 +16,7 @@ export const nightRow = (e, site, open, on, line) => h('li', {},
   h('button', { type: 'button', class: 'strip', id: 'night-' + e.id, onclick: () => open(e.id) },
     h('b', { class: e.time ? 'at' : 'at none' }, e.time ? fmtTime(e.time) : 'No time yet'), h('span', { class: 'info' }, h('span', { class: 'title' }, e.title), ' ', h('span', { class: 'sub' }, (on && !e.cancelled && !e.shut && !e.hidden ? site + '. ' : '') + taken(e))), h('span', { class: 'chips' }, chips(e, site).map(chip))), line);
 
-// o: { night(id), word(e) (what the website says for it), refresh() (gives what did not load), edit: href or function, hours: href or function, weekly(id) }
+// o: { night(id), word(e) (what the website says for it), refresh(also, then) (the lists again. also: what else has to be here first; then(also, what did not load) runs in the same change), edit: href or function, hours: href or function, weekly(id) }
 export function nightPane(pane, o) {
   const box = $('.body', pane), title = $('h2', pane), form = $('#walkin'), f = form.elements; let people = [];
   async function send(btn, word, method, path, body, id, message) {
@@ -28,8 +28,9 @@ export function nightPane(pane, o) {
   }
   // After a change: the night and its people as they are now, and what was done.
   async function again(id, message) {
-    const [res, bad] = await Promise.all([everybody(id), o.refresh()]), old = res.ok ? bad : res; if (res.ok) people = res.data[0]; if (!o.night(id)) return closePane();
-    draw(id, message()); if (old) $('.said', box).append(problem(old, () => again(id, message), 'Not loaded')); tell($('.said', box).textContent);
+    await o.refresh(everybody(id), (res, bad) => { const old = res.ok ? bad : res; if (res.ok) people = res.data[0]; if (!o.night(id)) return;
+      draw(id, message()); if (old) $('.said', box).append(problem(old, () => again(id, message), 'Not loaded')); tell($('.said', box).textContent); });
+    if (!o.night(id)) return closePane();
   }
   const set = (e, btn, word, body, message) => send(btn, word, 'PATCH', 'events/' + e.id, body, e.id, message);
   const undo = (e, body, head) => quiet('Undo', (ev) => set(e, ev.currentTarget, 'Undoing', body, () => slab('lime', head, 'The website is back to how it was.')));
@@ -54,7 +55,7 @@ export function nightPane(pane, o) {
     const first = () => { const el = $('#seated', box); el?.scrollIntoView({ block: 'start' }); $('#seated + .lines button', box)?.focus({ preventScroll: true }); };
     const up = async (p, btn) => { const makes = e.seated + p.people, over = e.seats !== null && makes > e.seats;
       const yes = await ask({ title: 'Move ' + p.name + ' up?', ink: 'blue', body: [h('p', {}, (over ? 'This makes ' + makes + ' of ' + n(e.seats, 'seat') + '. ' : '') + p.name + ' gets ' + (p.people > 1 ? p.people + ' seats' : 'a seat') + '. It cannot be undone, and nobody is emailed.')], yes: 'Move up', other: over && seated.length ? 'Make room first' : '', no: 'Leave them waiting' });
-      if (yes === 'other') return first();
+      if (yes === 'other') return swap(first); // with the question gone, or it keeps the focus
       if (yes) send(btn, 'Moving', 'PATCH', 'inbox/signups/' + p.id, { waitlist: 0 }, e.id, () => slab('lime', 'Moved up', h('span', {}, p.name + ' has ' + (p.people > 1 ? p.people + ' seats' : 'a seat') + '. Nobody was emailed. '), copyBtn([p.email]))); };
     const free = () => { const left = o.night(e.id); return left.waiting && left.seated < left.seats ? ' A seat is free: move somebody up from Waiting.' : ''; };
     const remove = async (p, btn) => {
@@ -70,7 +71,7 @@ export function nightPane(pane, o) {
       return h('li', { class: 'person' }, name,
         p.waitlist ? quiet('Move up', (ev) => up(p, ev.currentTarget), { 'aria-label': 'Move up ' + p.name }) : null, more); };
     const part = (id, head, rows) => (rows.length ? [h('h3', { id }, head + ' ', h('span', { class: 'sub' }, String(seats(rows)))), h('ul', { class: 'lines' }, rows.map(person))] : []);
-    const add = h('button', { type: 'button', class: 'btn dark', id: 'add-person', hidden: typing, onclick: () => walkin(e) }, 'Add a person');
+    const add = h('button', { type: 'button', class: 'btn dark', id: 'add-person', hidden: typing, onclick: () => swap(() => walkin(e)) }, 'Add a person');
     box.replaceChildren(
       h('p', { class: 'facts' }, h('b', {}, sayWhen(e), h('span', { class: 'chips' }, chips(e, word).map(chip))), h('span', {}, [taken(e), e.waiting ? e.waiting + ' waiting' : '', e.fee_cents !== null ? dollars(e.fee_cents) : 'no fee shown'].filter(Boolean).join(', ') + '.')),
       h('div', { class: 'said' }, message ?? []),
@@ -87,18 +88,18 @@ export function nightPane(pane, o) {
 
   // ---- add a person who is at the counter or on the phone: seated at once, also over the seats ----
   function walkin(e, kept) {
-    $('.said', box).replaceChildren(); form.reset(); f.event_id.value = e.id; f.people.value = '1'; form.hidden = false; const button = $('#add-person'); if (button) button.hidden = true;
+    $('.said', box).replaceChildren(); form.reset(); f.event_id.value = e.id; f.people.value = '1'; form.hidden = form.inert = false; const button = $('#add-person'); if (button) button.hidden = true;
     useForm(form, { area: 'walkin', path: 'inbox/signups', list: 'inbox/signups?event=' + encodeURIComponent(e.id), row: null, rows: () => people, plus: { email: null }, found: () => again(e.id, () => ''),
-      live() { const { seated, seats } = o.night(e.id) ?? e, makes = seated + (Number(f.people.value) || 1); $('#over').textContent = seats !== null && makes > seats ? 'This makes ' + makes + ' of ' + seats + '. You can still add them.' : ''; },
-      done: (p, by, sent) => { form.hidden = true; return again(e.id, () => slab('lime', 'Added', p.name + ' has ' + (p.people > 1 ? p.people + ' seats' : 'a seat') + '. ' + taken(o.night(e.id)) + '.' + (sent === 'before' ? ' ' + BEFORE : ''))); } }); // hidden at once: a second tap would add them twice
+      live() { const { seated, seats } = o.night(e.id) ?? e, makes = seated + (Number(f.people.value) || 1); line($('#over'), seats !== null && makes > seats ? 'This makes ' + makes + ' of ' + seats + '. You can still add them.' : ''); },
+      done: (p, by, sent) => { form.inert = true; return again(e.id, () => slab('lime', 'Added', p.name + ' has ' + (p.people > 1 ? p.people + ' seats' : 'a seat') + '. ' + taken(o.night(e.id)) + '.' + (sent === 'before' ? ' ' + BEFORE : ''))); } }); // out of reach at once: a second tap would add them twice. It goes with the new list
     if (kept) revive(form, kept); else f.name.focus();
   }
-  $('#no-walkin').onclick = () => { if (form.busy || !drop(form)) return; form.hidden = true; $('#add-person').hidden = false; $('#add-person').focus(); };
+  $('#no-walkin').onclick = () => { if (form.busy || !drop(form)) return; swap(() => { form.hidden = true; $('#add-person').hidden = false; $('#add-person').focus(); }); };
 
   // kept = a half-typed person from before a reload
   async function open(id, kept) {
     if (!o.night(id) || !(await openPane(pane, 'night-' + id))) return;
-    title.textContent = o.night(id).title; box.after(form); form.hidden = true; people = [];
+    title.textContent = o.night(id).title; box.after(form); form.hidden = true; people = []; box.replaceChildren(); // never the last night's people under this one's name
     await load(box, 'this night', () => everybody(id), ([rows]) => { people = rows; draw(id); if (kept) walkin(o.night(id), kept); });
   }
   return { open };

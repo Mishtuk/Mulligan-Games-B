@@ -6,7 +6,7 @@ import { HOLD, bones, go, itemRow, none, oneLine } from './items.js';
 import { dateText, dayParts } from './nights.js';
 import { isOut, shownReleases } from './releases.js';
 import { $, $$, fresh, read, today } from './shell.js';
-import { checkTheme } from './theme.js';
+import { checkTheme, news, swap } from './theme.js';
 import { drawSale } from './week.js';
 
 const rows = read('releases-data'), sets = read('sets-data'), shown = shownReleases(rows, today), url = new URLSearchParams(location.search);
@@ -25,14 +25,14 @@ for (const shelf of $$('.shelf')) {
 const box = $('#now');
 async function drawStock() {
   box.replaceChildren(el('p', '', 'Getting the list.'), bones()); box.ariaBusy = 'true';
-  const { ok, data } = await stock(); box.ariaBusy = null;
+  const { ok, data } = await stock(); box.ariaBusy = null; news(() => {
   if (!ok) { box.replaceChildren(none('The list did not load', 'Try once more, or ask at the counter.', go('btn dark', 'Try again', drawStock))); return; }
   const items = data.items.filter((i) => i.kind !== 'single'), singles = data.items.length - items.length, find = go('all', singles ? 'See ' + singles + (singles === 1 ? ' single' : ' singles') : 'Search singles', '/shop/singles/');
   if (!items.length) { box.replaceChildren(none('Ask what is on the shelf', 'Nothing is written up here yet. Come and look, or write down below what you are after.', go('btn dark', 'Write a list', '#want'), ...(singles ? [find] : []))); return; }
   const groups = new Map([...Object.values(GAMES), 'Everything else'].map((name) => [name, []])); // in the order of the shelves, the rest last
   for (const i of items.sort((a, b) => (b.qty > 0) - (a.qty > 0))) groups.get(i.kind === 'other' ? 'Everything else' : GAMES[i.game]).push(i);
   box.replaceChildren(...[...groups].filter(([, list]) => list.length).map(([name, list]) => { const s = el('section', 'lot'), ul = el('ul'); s.append(el('h3', '', name), ul); ul.append(...list.map(itemRow)); return s; }), find);
-  checkTheme();
+  checkTheme(); });
 }
 
 /* ---------- want list, and asking for a set or for cards from Singles ---------- */
@@ -44,7 +44,7 @@ function land(n, block = 'start') {
   // Somebody who came for the form has it on the screen already, and maybe in use: the shelves come in below it, so it stays where it is.
   if (early) { $('#want').after(...$$('.shop-top, .shelves, .counter')); page.classList.remove('asks'); }
   if (!inUse()) n.focus({ preventScroll: true }); if (early) return;
-  aim = (behavior) => n.scrollIntoView({ block, behavior }); aim(first);
+  aim = (behavior) => n.scrollIntoView({ block, behavior }); aim('instant');
 }
 const page = document.documentElement, inUse = () => first === 'instant' && form.contains(document.activeElement); // somebody was faster than this script: what they typed and where they are stays, and our lines go above it
 function add(text) { if (inUse() && document.activeElement === lines) lines.setRangeText(text + '\n', 0, 0, 'preserve'); else { const old = lines.value.trimEnd(); lines.value = (old ? old + '\n' : '') + text; } }
@@ -65,10 +65,10 @@ function title() {
   send.textContent = !all ? WORDS[1] : holds === 1 ? 'Ask us to hold it' : 'Ask us to hold them';
 }
 lines.addEventListener('input', title);
-which.addEventListener('change', () => { // only the line we wrote follows. Changed or gone, it is the visitor's, and a new one is added
+which.addEventListener('change', () => swap(() => { // only the line we wrote follows. Changed or gone, it is the visitor's, and a new one is added
   const { name, boxes, line } = mine, b = boxes[which.value], next = b ? sure(b) : mine.open, all = lines.value.split('\n'), i = all.indexOf(line);
   asked.set(next, b ?? name); mine.line = next; mine.pick = which.value; picture(mine.r, which.value); if (i < 0) add(next); else { all[i] = next; lines.value = all.join('\n'); } lines.dispatchEvent(new Event('input', { bubbles: true }));
-});
+}));
 startForm(form, { reset() { asked.clear(); steps.length = 0; question(null); title(); }, done({ data }) {
   const { n, holds, sets, cards } = count(data.get('cards')), rest = n - holds;
   $('#request-sent button').textContent = holds ? 'Ask for another' : WORDS[2];
@@ -85,7 +85,7 @@ function picture(r, b) {
   delete c.dataset.card; li.dataset.set = r.id; li.append(c);
 }
 // What we know already is out of sight, until the visitor wants to add to it.
-$('.add button').addEventListener('click', () => { page.classList.remove('short'); lines.focus(); lines.setSelectionRange(lines.value.length, lines.value.length); });
+$('.add button').addEventListener('click', () => swap(() => { page.classList.remove('short'); lines.focus(); lines.setSelectionRange(lines.value.length, lines.value.length); }));
 // Each press is a step in the browser's history: where we are among them, and what each one asked for, { r, name, boxes, line, open, pick }, with the game before (was) and after it (game).
 let step = history.state?.n ?? 0; const steps = [];
 // Only a set we know fills the box, also one that has left the shelves. Its words come from our own data, never from the address.
@@ -106,11 +106,11 @@ function undo(s, n) {
   if (!s || steps.indexOf(s) < n) return; const all = lines.value.split('\n'); s.kept = !all.includes(s.line); if (s.kept) return;
   lines.value = all.filter((l) => l !== s.line).join('\n'); if (game.value === s.game) game.value = s.was;
 }
-document.addEventListener('click', (e) => { const a = e.target.closest('a[href*="/shop/?hold="]'); if (a) { e.preventDefault(); history.replaceState({ n: step, at: a.href, y: a.getBoundingClientRect().top }, ''); steps.length = ++step; history.pushState({ n: step }, '', a.href); holdFrom(a); } });
+document.addEventListener('click', (e) => { const a = e.target.closest('a[href*="/shop/?hold="]'); if (a) { e.preventDefault(); history.replaceState({ n: step, at: a.href, y: a.getBoundingClientRect().top }, ''); steps.length = ++step; history.pushState({ n: step }, '', a.href); swap(() => holdFrom(a)); } });
 const holdFrom = (a, stay) => { const q = new URL(a.href).searchParams; hold(q.get('hold'), q.get('box'), stay); };
 // Back takes a request out again and leaves the form as the one before it had it, and returns to the shelf, also while the page still glides, with the focus on the link that was pressed. Forward asks again. A link to a part of the page has no state.
-addEventListener('popstate', ({ state }) => {
-  aim = null; if (!state) return; const { n } = state, from = step, a = n < from && $$('.shelf .all').find((x) => x.href === state.at);
+addEventListener('popstate', ({ state }) => { if (!state) { aim = null; return; } swap(() => {
+  aim = null; const { n } = state, from = step, a = n < from && $$('.shelf .all').find((x) => x.href === state.at);
   while (step < n) { const s = steps[++step]; if (s?.kept && lines.value.trim()) land(head); else { if (step === n) holdFrom(location); else if (s) hold(s.r.id, s.open ? '' : s.pick, true); if (s?.open && s.pick) { which.value = s.pick; which.dispatchEvent(new Event('change')); } } }
   const left = steps.slice(n + 1, from + 1).filter(Boolean); while (step > n) { if (!form.hidden) undo(steps[step], step); step--; }
   if (left.length && !form.hidden && !left.some((s) => s.kept)) { // after "Ask for another" nothing of ours is left, and what was sent is not asked for again
@@ -119,7 +119,7 @@ addEventListener('popstate', ({ state }) => {
   }
   if (a) requestAnimationFrame(() => { a.focus({ preventScroll: true }); scrollTo({ top: scrollY + a.getBoundingClientRect().top - state.y, behavior: 'instant' }); }); // after the browser has gone to the old place, where the shelf no longer is once the page was read again, and to the #part in the address, which takes the focus away
   else if (aim) requestAnimationFrame(() => { scrollBy({ top: -1, behavior: 'instant' }); aim?.('instant'); }); // Forward: the browser glides to the old place too, and that was the shelf. Who stands at the form already does not stop it without the step aside
-});
+}); });
 
 drawStock(); fresh.then(({ ok, data }) => { if (ok) drawSale(data.sales, today); checkTheme(); });
 // Words from an address only fill the box, up to a full hand of them, and pick a game we know.

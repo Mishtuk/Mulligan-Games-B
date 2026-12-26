@@ -8,7 +8,7 @@ html:not(.js) .stage { display: none !important; }
 .hand { position: relative; height: calc(var(--ch) + var(--under)); perspective: 1700px; perspective-origin: 50% 40%; touch-action: pan-y; }
 .hand .card { position: absolute; left: 50%; top: 0; margin-left: calc(var(--cw) / -2); transform-style: preserve-3d; z-index: var(--i); --over: var(--i); --rise: -1em; rotate: none; /* a card in the fan comes up in its own layer, or it would hide the dates of the next ones, and only as far as the last words of the card above it (covered.mjs) */
   transform: translate3d(var(--x, 0), var(--y, 60vh), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotateZ(var(--r, 0deg)) scale(var(--s, .7)); transition: transform var(--t, .75s) var(--spring) var(--wait, 0s), z-index .28s; }
-.hand .turn { transform-style: preserve-3d; transform: translateY(var(--lift, 0)) rotateX(var(--tx, 0deg)) rotateY(calc(var(--flip, 0deg) + var(--ty, 0deg))); transition: transform .5s var(--spring) var(--wait, 0s), var(--popping); }
+.hand .turn { transform-style: preserve-3d; transform: translateY(var(--lift, 0)) rotateX(var(--tx, 0deg)) rotateY(calc(var(--flip, 0deg) + var(--ty, 0deg))); transition: transform .5s var(--spring) calc(var(--wait, 0s) + var(--hold)), var(--popping); }
 .hand :is(.face, .back) { backface-visibility: hidden; } .hand .back { transform: rotateY(180deg); }
 .hand .shut:not(.up), .stack .card, .hand .off { --flip: 180deg; }
 /* The seven backs in the page, where fan() in hand.js will put the cards */
@@ -17,10 +17,10 @@ html:not(.js) .stage { display: none !important; }
 .hand .card:has(:focus-visible) { --over: 9; } /* by keyboard on top, or the next card cuts the ring */ .hand .card.card:not(.up):has(.pick:focus-visible) :is(.face, .back) { --px: calc(1px / var(--seat, 1)); outline-width: calc(3 * var(--px)); outline-offset: calc(2 * var(--px)); box-shadow: 0 0 0 calc(7 * var(--px)) var(--line, var(--ink)); } .hand .back { --line: var(--bone); } /* the card is made smaller, its ring is not */
 .hand .card.up { z-index: 0; --over: 0; --rise: -1.4em; --lean: var(--r, 0deg); transform-style: flat; perspective: 1700px; } /* the hand is nearer to you than the card you put down. Flat: tipped in one space with its own frame, its lower half sank behind that and no link took a press */
 .hand .card.up .pick, .hand .art { pointer-events: none; }
-.hand .card:not(.up) .txt { transform: translateY(104%); } .hand .card:not(.up) .txt a { visibility: hidden; }
+.hand .card:not(.up) .txt { transform: translateY(104%); } .hand .card:not(.up) .txt a { visibility: hidden; transition: visibility 0s .45s; }
 .hand:has(.thumb) .card:not(.up, .thumb) { --lift: 3.5em; } /* the others make way: there is no room above it, only words */ .hand .card:not(.up) .idx { left: .6em; } /* clear of the next card's edge */ .hand .tag { left: 0; padding: .9em .9em .7em .5em; } .hand :is(.tag b, .night:not(.up) h3) { font-size: 3.7em; }
 .up.rays:not(.boxcard) .art > :last-child { transform: translateY(-70px); } /* the large object looks out over the paper with its whole head */
-.hand .shut:not(.up) .back > img { visibility: hidden; } /* in the fan the next card would cut the logo in two */
+.hand :is(.tag, .back > img) { transition: opacity .15s; } .hand-wrap:not(.stack) .shut:not(.up) .back > img { opacity: 0; } /* in the fan the next card would cut the logo in two */
 .hand .card.live .turn { transition: transform .12s linear, var(--popping); } .hand .card.live .sheen { opacity: 1; }
 /* Ways to play: the name runs down the side, where a rank would be, before its sign: the sign may go under the table's edge, a name never */
 .way .idx::before { top: -1.6em; width: 6em; height: 34em; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); } .way .top { display: none; } .way .idx { top: .5em; display: flex; flex-direction: column; gap: 1em; width: auto; } .way .pips { margin: 0; display: block; }
@@ -40,8 +40,8 @@ html:not(.js) .stage { display: none !important; }
 .say-now { font: 400 1.5rem/1.1 var(--display); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-wrap: balance; padding-bottom: .1em; margin-bottom: -.1em; }
 .say-more { line-height: 1.35; font-size: 1rem; margin-top: .1rem; } .say-more a { padding: .9rem 0; font-weight: 700; white-space: nowrap; }
 .hands-row { display: flex; flex-wrap: wrap; justify-content: space-between; padding: .1rem calc(var(--gut) - .6rem); position: relative; z-index: 22; }
-.hands-row button { min-height: 3rem; padding: 0 .6rem; border: 0; background: none; font: 400 1.125rem/1 var(--display); color: var(--dim); } .hands-row button:hover { color: var(--text); }
-.hands-row button[aria-pressed="true"] { color: var(--text); text-decoration: underline; text-decoration-thickness: .2em; text-underline-offset: .35em; text-decoration-color: var(--second); }
+.hands-row button { min-height: 3rem; padding: 0 .6rem; border: 0; background: none; font: 400 1.125rem/1 var(--display); color: var(--dim); text-underline-offset: .35em; transition: color .15s, text-decoration-color .15s, text-decoration-thickness .15s; } .hands-row button:hover { color: var(--text); }
+.hands-row button[aria-pressed="true"] { color: var(--text); text-decoration: underline; text-decoration-thickness: .2em; text-decoration-color: var(--second); }
 @media (hover: hover) { .hands-row { margin-bottom: 1.5rem; } } /* the card below comes up as far as these words */
 .redraw { position: relative; z-index: 21; background: var(--table); clip-path: polygon(0 .7rem, 40% 0, 100% .6rem, 100% 100%, 0 100%); padding: .4rem 0 calc(2.4cqi + .7rem); } .redraw p { padding: 1.1rem var(--gut) .9rem; color: var(--dim); text-wrap: balance; }
 .hand-wrap:not([data-now]), .newest { display: none; }
@@ -53,7 +53,7 @@ html:not(.js) .stage { display: none !important; }
 
 /* ---------- One line for each day; the whole line is the link ---------- */
 .day-line { border-top: 1px solid var(--paper-rule); break-inside: avoid; } .day-line a { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr) .5rem; align-items: center; min-height: 3rem; padding: .3rem 0; font-size: 1rem; line-height: 1.25; text-decoration: none; } .week .day-line a { color: var(--on-paper); }
-.day-line b { font: 400 1.25rem/1 var(--display); white-space: nowrap; } .day-line .nights { overflow-wrap: anywhere; } .day-line a::after { content: ""; width: .5rem; height: .8rem; background: var(--paper-link); clip-path: polygon(0 0, 100% 50%, 0 100%); } .day-line a:hover .nights { text-decoration: underline; }
+.day-line b { font: 400 1.25rem/1 var(--display); white-space: nowrap; } .day-line .nights { overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: #0000; transition: text-decoration-color .15s; } .day-line a::after { content: ""; width: .5rem; height: .8rem; background: var(--paper-link); clip-path: polygon(0 0, 100% 50%, 0 100%); } .day-line a:hover .nights { text-decoration-color: currentColor; }
 /* as on Events: how to join stands under the night, so its name has the whole width */
 @container page (min-width: 19.01rem) and (max-width: 39.99rem) { .week .day .row:has(> .fee:empty) > .what { grid-column: 2 / 4; } .week .day .fee:empty + .word { grid-area: 3 / 2 / auto / 4 !important; justify-self: start; max-width: none; text-align: left; } }
 
@@ -64,12 +64,12 @@ html:not(.js) .stage { display: none !important; }
 .tabs button { position: relative; isolation: isolate; min-height: 3rem; padding: .2rem .5rem; border: 0; background: none; font: 400 clamp(1.125rem, 1.1cqi, 1.5rem)/1 var(--display); text-align: left; }
 .tabs button::before { content: ""; position: absolute; inset: .2rem 0; z-index: -1; clip-path: polygon(0 6%, 99% 0, 100% 94%, 2% 100%); }
 .tabs button[aria-selected="true"] { color: var(--bone); } .tabs button[aria-selected="true"]::before { background: var(--ink); }
-.tabs button:hover:not([aria-selected="true"]), .pause:is(:hover, :focus-visible) { text-decoration-line: underline; }
+.tabs button:hover:not([aria-selected="true"]), .pause:is(:hover, :focus-visible) { text-decoration-line: underline; text-decoration-color: currentColor; }
 .pause { display: inline-flex; align-items: center; gap: .5rem; min-width: 4.8rem; min-height: 3rem; padding: 0 .2rem; border: 0; background: none; font-weight: 700; }
 .pause i { width: .8rem; height: 1rem; background: linear-gradient(90deg, currentColor 34%, transparent 34% 66%, currentColor 66%); } .pause.is-off i { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .slides { display: grid; grid-template-columns: minmax(0, 1fr); }
 .set { grid-area: 1 / 1; position: relative; display: grid; grid-template-rows: 78cqi auto; visibility: hidden; overflow-x: clip; } .set.on { visibility: visible; }
-.set .words { grid-row: 2; position: relative; z-index: 2; padding: 1.2rem var(--gut) 2.4rem; opacity: 0; transition: opacity .15s; } .set.on .words { opacity: 1; transition: opacity .3s .3s; } /* one headline is gone before the next one comes */
+.set .words { grid-row: 2; position: relative; z-index: 2; padding: 1.2rem var(--gut) 2.4rem; opacity: 0; transition: opacity .15s; } .set.on .words { opacity: 1; transition: opacity .25s .36s; } /* one headline is gone before the next one comes */
 .set .words h3 { font-size: clamp(min(2.4rem, 12cqi), 6cqi, 6.5rem); margin: .3rem 0 .6rem; }
 .window { position: absolute; left: 0; right: 0; top: 0; height: 66cqi; clip-path: polygon(0 3%, 58% 0, 100% 5%, 100% 93%, 40% 100%, 0 95%); background: var(--d); } .window svg { --d: var(--g); }
 .window :is(img, svg) { width: 100%; height: 100%; object-fit: cover; object-position: 22% 40%; display: block; } .window img { position: absolute; }
@@ -80,12 +80,13 @@ html:not(.js) .stage { display: none !important; }
 /* The card stands a little to the left when a box steps out of it on the right. */
 .stand { --cw: 47cqi; grid-row: 1; position: relative; z-index: 1; align-self: end; justify-self: center; margin-bottom: 1rem; } .stand .card { left: -3em; list-style: none; } .stand .wide { left: -1em; } .stand .nopic { left: 0; }
 .stand .boxcard:not(.wide, .tall) .cut-out { width: 42em; height: 40em; right: -15.6em; }
-/* It deals: the old set is swept off to the left, the next one slides in and its card lands on it. Without motion they change places at once */
+/* It deals: the old set is swept off to the left, the next one slides in and its card lands on it. Transitions, so a second press goes on from where everything is. Without motion they change places at once */
 @media (prefers-reduced-motion: no-preference) {
-  .was { z-index: 1; animation: stay .42s; } .was :is(.floor, .words) { visibility: hidden; } .was .window { animation: swept .4s cubic-bezier(.5,0,.8,.5) both; } .was .stand { animation: tossed .36s cubic-bezier(.5,0,.8,.5) both; }
-  .slides:has(.was) .on .window { animation: slid .45s cubic-bezier(.2,.7,.3,1) .16s both; } .slides:has(.was) .on .stand { animation: dealt .6s var(--spring) .26s both; }
+  .stage { transition: background-color .3s; } .set:not(.on, .was) .window { translate: 110cqi; } .set:not(.on, .was) .stand { translate: 80cqi -10cqi; rotate: 20deg; }
+  .was { z-index: 1; transition: visibility 0s .42s; } .was .floor { opacity: 0; transition: opacity .3s; } .set.was .words { transition: opacity .1s; }
+  .was .window { translate: -110cqi; transition: translate .36s cubic-bezier(.5,0,.8,.5); } .was .stand { translate: -100cqi 6cqi; rotate: -22deg; transition: translate .34s cubic-bezier(.5,0,.8,.5), rotate .34s; }
+  .on .window { transition: translate .45s cubic-bezier(.2,.7,.3,1) .16s; } .on .stand { transition: translate .6s var(--spring) .26s, rotate .6s var(--spring) .26s; }
 }
-@keyframes stay { from, 99% { visibility: visible; } } @keyframes swept { to { translate: -110cqi; } } @keyframes tossed { to { translate: -100cqi 6cqi; rotate: -22deg; } } @keyframes slid { from { translate: 110cqi; } } @keyframes dealt { from { translate: 80cqi -10cqi; rotate: 20deg; } }
 .later { padding: 2.5rem var(--gut) 0; } .later h2 { font-size: 1.75rem; margin-bottom: .6rem; }
 .later li { display: grid; grid-template-columns: 5.2rem 1fr; align-items: center; border-top: 1px solid var(--rule); } .later li b { font: 400 1.25rem/1 var(--display); } .later li a { display: flex; align-items: center; min-height: 3rem; min-width: 3rem; }
 
@@ -139,6 +140,6 @@ html:not(.js) .stage { display: none !important; }
   .hours th { width: 38%; }
   .hands { position: relative; } .newest { --room: min((.538 * (100cqi - var(--gut) - 2rem) - var(--cw)) / 2, var(--cw)); display: block; position: absolute; left: 0; top: 2.5rem; } .newest .card { --cw: min(18rem, var(--room) - 2.25rem); --lean: 2.5deg; }
   .newest .note { font: 400 max(2.8em, 1.125rem)/1.2 var(--display); color: var(--paper-link); } .newest .lead { font-size: max(3.4em, 1.125rem); line-height: 1.2; } .newest .tall .cut-out { width: 15em; height: 27em; } .newest .wide .cut-out { width: 30em; height: 17em; } /* no larger than the box: the date stays clear of the picture's empty part */
-  .hand-wrap:nth-child(2)[data-now] ~ .newest { visibility: hidden; } /* there the same card is the first one */
+  .newest { transition: opacity .2s, scale .2s, visibility .2s; } .hand-wrap:nth-child(2)[data-now] ~ .newest { visibility: hidden; opacity: 0; scale: .9; } /* there the same card is the first one */
   .newest .lead a::after { content: ""; position: absolute; inset: -34em 0 0; } .newest .face { overflow: clip; } /* the link reaches a little below the card, and hidden would scroll there on focus */
 }

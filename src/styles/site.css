@@ -62,7 +62,9 @@ html:not(.js) .needs-js { display: none !important; } /* a page's own rule for t
 /* Quiet links that still give a thumb 48px */
 .all, .more, .seat { display: inline-flex; align-items: center; min-height: 3rem; min-width: 3rem; font-weight: 700; }
 /* What is quiet answers too: a thicker line under the pointer or the focus, and a short way down under a press. The strip above it (::before) still takes that press. A .seat only gets a border: moved, it would shrink its ::after, the whole row */
-a, button { transition: text-decoration-thickness .15s, translate .15s; }
+a, button { transition: text-decoration-color .15s, text-decoration-thickness .15s, translate .15s; } /* never the colour of the words or of what they lie on: half way they could not be read */
+/* a line that is only switched on jumps, so it is always there, clear as glass, and takes its colour */
+:where(.bar nav a, .foot-bar nav:first-child a, .hands-row button, .tabs button, .pause, .picks a) { text-decoration: underline; text-decoration-color: #0000; } @media (forced-colors: active) { :where(.bar nav a, .foot-bar nav:first-child a, .hands-row button, .tabs button, .pause, .picks a) { text-decoration-line: none; } }
 @media (hover: hover) { :root :is(a, button):is(:hover, :focus-visible) { text-decoration-thickness: .16em; } .theme:hover { outline: 3px solid var(--main); } } /* or on a phone the last one tapped keeps it */
 @media (prefers-reduced-motion: no-preference) { .seat:active { border-top: 4px solid #0000; } :is(.all, .more, .foot-bar a, .pause, .cal, .theme):active { translate: 0 2px; } :is(.all, .more, .foot-bar a, .pause, .cal, .theme):active::before { content: ""; position: absolute; inset: -2px 0 0; } }
 
@@ -71,7 +73,7 @@ a, button { transition: text-decoration-thickness .15s, translate .15s; }
 .logo { padding: .4rem 0; } .logo img { width: 8.25rem; }
 .bar .open-now { margin-left: auto; min-width: 8rem; font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }.open-now.is-open::before { content: ""; display: inline-block; width: .7em; height: .7em; margin-right: .5em; background: var(--good); clip-path: polygon(50% 0, 100% 40%, 78% 100%, 14% 92%, 0 32%); }
 .bar nav { display: flex; flex-wrap: wrap; justify-content: space-between; width: calc(100% + 1.2rem); margin: 0 -.6rem; }
-.bar nav a { display: flex; align-items: center; min-height: 3rem; padding: 0 .6rem; font: 400 1.25rem/1 var(--display); text-decoration: none; }
+.bar nav a { display: flex; align-items: center; min-height: 3rem; padding: 0 .6rem; font: 400 1.25rem/1 var(--display); }
 :is(.bar nav a, .foot-bar nav:first-child a):hover { text-decoration-line: underline; text-decoration-color: var(--main); }
 
 /* ---------- Hero: the table and the hand ---------- */
@@ -192,7 +194,7 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 .foot-bar { position: relative; z-index: 30; margin-top: -2.2cqi; padding: calc(2.2cqi + 1.8rem) var(--gut) 5.5rem; background: var(--lamp); clip-path: polygon(0 1.4cqi, 41% 0, 100% 2.2cqi, 100% 100%, 0 100%); } .foot-bar img { width: 13rem; margin-bottom: 1.2rem; }
 .foot-bar :is(.at, .open-now) { font: 400 1.5rem/1.1 var(--display); } .at span { display: inline-block; }
 .foot-bar nav { display: flex; flex-wrap: wrap; margin: 0 -1rem .8rem -.6rem; } .foot-bar .all { margin: .4rem 0; } .foot-bar nav a { display: flex; align-items: center; min-height: 3rem; padding: 0 1.6rem 0 .6rem; } /* the gaps are in the links: equal, and also the X is wide enough for a thumb; little on the left, or the focus frame leaves the screen */
-.foot-bar nav:first-child { margin-top: 1.4rem; } .foot-bar nav:first-child a { flex: 1 1 max(40%, 9rem); font: 400 min(3rem, 13cqi)/1.2 var(--display); text-decoration: none; }
+.foot-bar nav:first-child { margin-top: 1.4rem; } .foot-bar nav:first-child a { flex: 1 1 max(40%, 9rem); font: 400 min(3rem, 13cqi)/1.2 var(--display); }
 .foot-bar nav + p { max-width: 46rem; color: var(--dim); font-size: 1rem; }
 .theme { position: fixed; z-index: 40; right: .5rem; bottom: .6rem; width: 48px; height: 48px; padding: 6px; border: 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1px rgb(255 255 255 / .22), 0 .5rem 1.2rem rgb(0 0 0 / .4); transition: transform .3s; }
 .theme.away:not(:focus-visible) { transform: translateY(150%); } /* not visibility: hidden, or Tab passes it by */ .theme svg { display: block; }
@@ -239,10 +241,20 @@ h1 { font-size: clamp(min(2.2rem, 13cqi), 9.8cqi, 9rem); }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
 
+/* ---------- One page, or one part of it, becomes another ----------
+   swap() in theme.js and the page transition in travel.js: the look before is a sheet of paper that comes off, downwards, with one cut edge. The page itself is live under it. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: off .32s cubic-bezier(.3,.6,.4,1) both; }
+@keyframes off { from { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } to { clip-path: polygon(0 104%, 100% 110%, 100% 110%, 0 110%); } }
+:root:active-view-transition-type(fade)::view-transition-old(root) { animation-name: go; } /* the theme: the same words in other colours */
+@keyframes go { to { opacity: 0; } }
+:root { --hold: 0s; } :root:active-view-transition { --hold: .1s; } /* a card that turns does it once the sheet is off it */
+
 /* ---------- One card travels to the next page ----------
    travel.js switches the page transition on and names the card; without it these rules do nothing. The card lifts, tips to the left and lands: it scales and turns, never stretches. */
-:root { view-transition-name: none; } ::view-transition { pointer-events: none; }
 ::view-transition-group(card) { z-index: 9; animation-duration: .38s; animation-timing-function: cubic-bezier(.4,.1,.15,1); } ::view-transition-image-pair(card) { animation: tip .38s cubic-bezier(.4,.1,.15,1); } @keyframes tip { 40% { rotate: -5deg; scale: 1.06; } }
-::view-transition-old(card), ::view-transition-new(card) { animation: none; height: 100%; object-fit: cover; object-position: 50% 100%; overflow: visible; } ::view-transition-old(card), :root:active-view-transition-type(late)::view-transition-new(card) { display: none; }
+::view-transition-old(card), ::view-transition-new(card) { animation: none; height: 100%; object-fit: cover; object-position: 50% 100%; overflow: visible; }
+/* the new face is laid over the old one from the top down, with the same cut: two texts never show through each other */
+::view-transition-new(card) { animation: lay .2s .18s both; } @keyframes lay { from { clip-path: inset(-35% -35% 135%); } to { clip-path: inset(-35%); } } ::view-transition-old(card) { animation: go .01s .38s both; } ::view-transition-old(card):only-child { animation: off .2s both; } /* the new page has no place for it: it goes with its page */
 :root:active-view-transition-type(cut)::view-transition-image-pair(card) { clip-path: inset(0); animation: tip .38s cubic-bezier(.4,.1,.15,1), open .38s; } @keyframes open { to { clip-path: inset(-35%); } } /* cut: the other end has another shape. It crops the card, and lets go as it lands */
-:root:active-view-transition-type(late)::view-transition-old(card) { display: block; } :root:active-view-transition-type(late)::view-transition-image-pair(card) { animation-name: tip; } /* late: the new picture is not here yet, the old card makes the trip and stays cropped */
+:root:active-view-transition-type(late)::view-transition-old(card) { animation: none; } :root:active-view-transition-type(late)::view-transition-new(card) { animation: none; opacity: 0; } :root:active-view-transition-type(late)::view-transition-image-pair(card) { animation-name: tip; } /* late: the new picture is not here yet, the old card makes the trip and stays cropped */

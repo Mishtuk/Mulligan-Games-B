@@ -11,8 +11,8 @@
 /* Phone: a card shrinks to its corner. Tonight is two wide and keeps its drawing. */
 .deal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; padding: 0 var(--gut); }
 .deal .card { width: auto; height: 6.6rem; font-size: .4375rem; perspective: 1200px; }
-.deal .turn { transform-style: preserve-3d; transition: transform .55s var(--spring) var(--late), var(--popping); } .deal :is(.face, .back) { backface-visibility: hidden; border-width: .7em; } .deal .back, .your-night .back { transform: rotateY(180deg); }
-.deal .card.off .turn { transform: rotateY(180deg); }
+.deal .turn { transform-style: preserve-3d; transition: transform .55s var(--spring) calc(var(--late) + var(--hold)), var(--popping); } .deal :is(.face, .back) { backface-visibility: hidden; border-width: .7em; } .deal .back, .your-night .back { transform: rotateY(180deg); }
+.deal .card.off .turn { transform: rotateY(180deg); } :is(.deal, .your-night, .spread) .art { transition: none; } /* a new card has its size from the start */
 .deal .card:first-child { grid-column: span 2; } .deal .card:not(:first-child) .art, .deal .txt, .deal .back > img { display: none; } .deal .card:first-child .art { width: min(55%, 13.5em); left: auto; right: 0; height: auto; } /* whole, beside the signs */
 .deal .idx { left: .9em; top: .9em; } .deal .idx h3 { font-size: 3.6em; } .deal .pips { display: flex; margin-top: .7em; gap: .4em; } .deal .pips svg { width: 2.7em; height: 2.7em; } .deal .other { color: var(--paper-dim); }
 .deck .tag { width: max-content; background: #8bc53f; /* as the slab that deals it; a closed day's is yellow: green says "Open now" */ } .deck .tag b { font-size: max(4em, 1rem); } .deal .tag { left: .5em; top: 1.2em; padding: .8em .5em .6em; } .deal .tag b { font-size: 2.5em; margin: 0; white-space: nowrap; } .deal .tag span { font-size: 2.3em; line-height: 1.2; } .deal .tag span:empty { display: none; }
@@ -34,7 +34,7 @@
 /* .away: the seven lie on the deck, face down (--dx, --dy: the way there, from the script). .at-once: without a trip. .comes: dealt one after another */
 .deal { position: relative; z-index: 2; } .deal .card { --n: 0; --lag: .02s; --late: calc(var(--n) * var(--lag)); --trip: .4s; transition: translate var(--trip) cubic-bezier(.5,0,.3,1), rotate var(--trip), z-index .28s; transition-delay: var(--late), var(--late), 0s; }
 .deal .card:nth-child(2) { --n: 1; } .deal .card:nth-child(3) { --n: 2; } .deal .card:nth-child(4) { --n: 3; } .deal .card:nth-child(5) { --n: 4; } .deal .card:nth-child(6) { --n: 5; } .deal .card:nth-child(7) { --n: 6; }
-.deal.away { z-index: 0; } .deal:is(.away, .comes) { pointer-events: none; /* or the last card stays up: it flew out from under the pointer */ } .deal.away .card.card { z-index: calc(9 - var(--n)); /* the first one dealt lay on top */ translate: var(--dx) var(--dy); rotate: 9deg; } .deal.away .card .turn.turn { transform: rotateY(180deg); } .deal.comes .card { --trip: .55s; --lag: .07s; } .deal.at-once :is(.card, .turn) { transition: none; }
+.open-week { isolation: isolate; } .deal:is(.away, .comes) { z-index: -1; /* they fly under every word */ } .deal:is(.away, .comes) { pointer-events: none; /* or the last card stays up: it flew out from under the pointer */ } .deal.away .card.card { z-index: calc(9 - var(--n)); /* the first one dealt lay on top */ translate: var(--dx) var(--dy); rotate: 9deg; } .deal.away .card .turn.turn { transform: rotateY(180deg); } .deal.comes .card { --trip: .55s; --lag: .07s; } .deal.at-once :is(.card, .turn) { transition: none; }
 
 /* ---------- Week list: one night a line, both things you can do beside it ---------- */
 /* The large day. Home has none (its today is a line), so this is not in site.css */
@@ -57,7 +57,7 @@
 
 /* ---------- Seat form: a paper slip on the table, and the night you pick turns over on its corner ---------- */
 .seat-slip { position: relative; padding: 3rem .5rem 3.5rem; } .seat-slip .paper { padding: 2.2rem calc(var(--gut) - .5rem) 2.2rem; clip-path: polygon(0 .7rem, 34% 0, 100% 1.1rem, 99% 100%, .8% calc(100% - .8rem)); }
-.your-night { --cw: 7.8rem; position: absolute; z-index: 1; right: 1.1rem; top: 1.6rem; width: var(--cw); perspective: 1500px; rotate: 4deg; } .your-night .turn { transform-style: preserve-3d; transition: transform .7s var(--spring), var(--popping); } .your-night :is(.face, .back) { backface-visibility: hidden; } .your-night .off .turn { transform: rotateY(180deg); }
+.your-night { --cw: 7.8rem; position: absolute; z-index: 1; right: 1.1rem; top: 1.6rem; width: var(--cw); perspective: 1500px; rotate: 4deg; } .your-night .turn { transform-style: preserve-3d; transition: transform .5s var(--spring) var(--hold), var(--popping); } .your-night :is(.face, .back) { backface-visibility: hidden; } .your-night .off .turn { transform: rotateY(180deg); }
 @container page (max-width: 59.99rem) { .seat-slip :is(h2, .lede) { padding-right: 9.3rem; } .your-night .txt { display: none; } } /* so small, the card keeps its date and drawing; the list beside it says the rest */
 .lede { margin-top: .8rem; max-width: 34rem; } .where { margin-top: 1.6rem; } .where a { color: var(--paper-link); } /* The card here is replaced when the live list comes: the page must not hold on to it, or the form jumps */
 .your-night { overflow-anchor: none; }

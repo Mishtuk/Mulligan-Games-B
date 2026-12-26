@@ -216,7 +216,7 @@ test('Events: every small sign of a day is on its card, the crown before the oth
   const js = read('public/js/events.js'), css = read('src/styles/events.css');
   assert.doesNotMatch(css, /\.pips svg:nth-child\([^)]*\) \{ display: none/); assert.match(js, /q\('\.pips'\)\?\.replaceChildren\(\.\.\.signsOf\(d\.events\.filter\(fits\)\)\.map\(icon\)\);/); assert.match(css, /@container page \(max-width: 43\.99rem\) \{ \.deal \.idx \{[^}]*\} \.deal \.pips svg:only-child \{ width: 3\.4em;/, 'larger on a phone, where it stands for the whole answer');
   assert.match(read('src/pages/events.astro'), /<a class="all" id="this-week" href="\/events\/" hidden>Back to this week<\/a>/); assert.match(js, /\$\('#this-week'\)\.hidden = !wk;/); assert.match(js, /\$\('#this-week'\)\.onclick = \(ev\) => \{ ev\.preventDefault\(\); deal\(0\); slab\.focus\(\); \};/);
-  assert.match(js, /drawCards\(\); fit\(\); const now/, 'a filter changes how much a card says, so its drawing is measured again');
+  assert.match(js, /drawCards\(\); const now[^\n]*\n[^\n]*fit\(\);/, 'a filter changes how much a card says, so its drawing is measured again');
 });
 
 test('Events: with nine kinds of night on one day the six signs begin with the crown, and a filter leaves the kind chosen alone', () => {

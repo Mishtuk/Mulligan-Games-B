@@ -19,7 +19,8 @@ $('.mull').addEventListener('click', async () => {
   if (busy) return; busy = true; const next = deck.shift(), [c, text, href, which] = next(), old = table.firstElementChild, pic = c.querySelector('img.pic'); deck.push(next); bare(c);
   if (pic) { pic.loading = 'eager'; pic.src = pic.src; await Promise.race([pic.decode().catch(() => {}), new Promise((go) => { setTimeout(go, 1200); })]); } // a photo card waits for its photo, not for ever; src again, or a lazy picture outside the page never starts
   if (old.classList.contains('shown')) { old.classList.remove('shown'); await later(380); }
-  table.replaceChildren(c); void c.offsetWidth; c.classList.add('shown'); const a = link(href, text, 'btn'); if (which) a.append(el('span', 'vh', which));
+  table.replaceChildren(c); table.style.minHeight = Math.max(parseFloat(table.style.minHeight) || 0, table.offsetHeight) + 'px'; /* the place never gets smaller, so nothing under it moves back; and measured, the card lies there before it turns */ c.classList.add('shown'); const a = link(href, text, 'btn'); if (which) a.append(el('span', 'vh', which));
   $('.drew').replaceChildren(a); $('.mull small').textContent = 'Deal me another'; await later(380); busy = false;
 });
+addEventListener('resize', () => { table.style.minHeight = ''; }); // a card is as high as the page is wide
 delete document.documentElement.dataset.wait; // last line: everything above worked, see theme-init.js

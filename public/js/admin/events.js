@@ -2,7 +2,7 @@
 import { DAYS, fmtTime, zoned } from '../hours.js';
 import { joins, money, outside as elsewhere, seatText, seatWord, state } from '../nights.js';
 import { RULES } from '../rules.js';
-import { $, $$, BEFORE, TZ, act, all, api, ask, asked, chip, closePane, counts, did, draft, fill, h, isWide, keep, land, load, now, openPane, problem, quiet, read, revive, tell, today, useForm } from './ui.js';
+import { $, $$, BEFORE, TZ, act, all, api, ask, asked, chip, closePane, counts, did, draft, fill, h, isWide, keep, land, line as warn, load, news, now, openPane, problem, quiet, read, revive, swap, tell, today, useForm } from './ui.js';
 import { NOT_SURE, doorsOf, hoursPane, oddTime, outside, shows, typed, wordOf } from './hours.js';
 import { everybody, names, nightPane, nightRow, reach } from './night.js';
 import { asLive, dayOf, dollars, list, md, n, plus, sayDay, siteWord, span } from './words.js';
@@ -11,15 +11,16 @@ let events = [], weekly = [], days = [], flash = null; const word = (e) => wordO
 const T = today(), W = plus(T, -((dayOf(T) + 6) % 7)), form = $('#form form'), f = form.elements, get = () => all('events', 'weekly', 'days');
 const take = ([e, w, d]) => { events = e.rows; weekly = w.rows.sort((a, b) => (a.day + 6) % 7 - (b.day + 6) % 7); days = d.rows; draw(); hours.draw(); };
 // After a save. Without the new lists the page draws what it knows and says so.
-async function refresh() {
-  const res = await get(); if (res.ok) { take(res.data); return null; }
-  draw(); hours.draw(); $('#coming').prepend(problem(res, refresh, 'Not loaded')); return res;
+// also: what else has to be here first; then(also, what did not load) runs in the same change.
+async function refresh(also, then) {
+  const [res, more] = await Promise.all([get(), also]), bad = res.ok ? null : res;
+  await news(() => { if (res.ok) take(res.data); else { draw(); hours.draw(); $('#coming').prepend(problem(res, () => refresh(), 'Not loaded')); } then?.(more, bad); }); return bad;
 }
 const night = nightPane($('#night'), { night: (id) => events.find((e) => e.id === id), word, refresh, edit: (id) => edit('events', id), hours: (date) => openHours(date),
   weekly: (id) => { const w = weekly.find((x) => x.id === id); return w && h('p', { class: 'from' }, 'One date of ' + w.title + ', every ' + DAYS[w.day] + '. ', quiet('Change every ' + DAYS[w.day], () => edit('weekly', id))); } });
 
 const hours = hoursPane({ days: () => days, events: () => events, night: (id) => night.open(id), refresh }), own = (date) => days.find((d) => d.date === date && !d.hidden);
-const openHours = async (date) => { if (!(await closePane())) return; pick('own-hours'); hours.open(date); };
+const openHours = async (date) => { if (!(await closePane())) return; swap(() => { pick('own-hours'); hours.open(date); }); };
 
 // ---- lists: weeks run Monday to Sunday; past the four weeks that fill in by themselves they are all "Later" ----
 const weekOf = (date) => { const m = plus(date, -((dayOf(date) + 6) % 7)); return m > plus(W, 27) ? 'later' : m; };
@@ -52,9 +53,9 @@ function live() {
   $('.name', site).textContent = v.title || 'Title'; $('.plain', site).textContent = s === 'free' && e.seats ? seatText(e) + '.' : ''; $('.fee', site).textContent = errors.fee_cents || s === 'off' ? '' : money(v.fee_cents);
   last.textContent = siteWord(e, isToday, min, doors); last.className = 'last ' + (joins(e) && open ? 'seat' : 'word');
   $('#why').textContent = s === 'check' ? NOT_SURE : !open ? '' : away ? 'It has its own sign-up link, so this website takes no sign-ups for it.' : joins(e) ? 'Players can sign up here, because it has a seat count or a fee.' : 'No seat count and no fee, so there is no sign-up. Players walk in.';
-  $('#past').textContent = !w && v.date && v.date < T ? md(v.date) + ' is over. The website never lists a past date.' : shut && outside(shut, v) ? typed(shut) + ' on ' + md(v.date) + ', so the website will show this night as Cancelled.'
-    : shut || e.cancelled || !v.time || errors.time || !(w || doors) ? '' : oddTime(w ? v.day : dayOf(v.date), v.time, (w ? weekly.filter((x) => x.day === v.day) : events.filter((x) => x.date === v.date)).filter((x) => x.id !== row?.id && !x.hidden), doors?.holiday || !!row?.hidden);
-  const here = away && row && !w ? row.seated + row.waiting : 0; $('#linked').textContent = here ? n(here, 'seat is', 'seats are') + ' taken or waiting here. They stay on this list, not on the other site.' : '';
+  warn($('#past'), !w && v.date && v.date < T ? md(v.date) + ' is over. The website never lists a past date.' : shut && outside(shut, v) ? typed(shut) + ' on ' + md(v.date) + ', so the website will show this night as Cancelled.'
+    : shut || e.cancelled || !v.time || errors.time || !(w || doors) ? '' : oddTime(w ? v.day : dayOf(v.date), v.time, (w ? weekly.filter((x) => x.day === v.day) : events.filter((x) => x.date === v.date)).filter((x) => x.id !== row?.id && !x.hidden), doors?.holiday || !!row?.hidden));
+  const here = away && row && !w ? row.seated + row.waiting : 0; warn($('#linked'), here ? n(here, 'seat is', 'seats are') + ' taken or waiting here. They stay on this list, not on the other site.' : '');
   const on = w ? coming().filter((x) => x.seated + x.waiting) : []; $('#reach').textContent = !w || !row ? '' : on.length ? 'Seats taken on coming dates: ' + list(on.map((x) => x.seated + ' on ' + md(x.date) + (x.waiting ? ' with ' + x.waiting + ' waiting' : ''))) + '.' : 'Nobody has signed up on a coming date.';
 }
 async function sure(v, changed) {
@@ -75,7 +76,7 @@ async function edit(kind, id, from) {
   $('#hide').replaceChildren(...(w && row ? hiding() : []));
   useForm(form, { area, row, rows: () => (w ? weekly : events), found: refresh, live, sure, async done(saved, by, sent) {
     await closePane(true); flash = { id: saved.id, text: (!sent ? 'Nothing was changed.' : next ? 'Saved.' : w ? 'Added. Its dates are in the list.' : saved.date < T ? 'Saved, but its date is over.' : 'Added. ' + shows(saved)) + (sent === 'before' ? ' ' + BEFORE : '') };
-    keep(w ? weekly : events, w || next ? saved : { seated: 0, waiting: 0, ...saved }); if (w) pick('weekly'); else pick('coming'); await refresh(); const week = document.getElementById('night-' + saved.id)?.closest('details'); if (week) week.open = true; land('night-' + saved.id); tell(flash.text);
+    keep(w ? weekly : events, w || next ? saved : { seated: 0, waiting: 0, ...saved }); await refresh(null, () => { pick(w ? 'weekly' : 'coming'); const week = document.getElementById('night-' + saved.id)?.closest('details'); if (week) week.open = true; }); land('night-' + saved.id); tell(flash.text);
   } });
   if (!row) f.title.focus(); return true;
 }
@@ -103,7 +104,7 @@ const ADD = { coming: ['Add an event', () => edit('events', null, 'add')], weekl
 const adds = () => ADD[(!isWide() && $('.desk').dataset.list) || 'coming'], label = () => { $('#add').textContent = adds()[0]; };
 new ResizeObserver(label).observe($('.desk'));
 function pick(which) { $('.desk').dataset.list = which; label(); for (const b of $$('.pick-list button')) b.setAttribute('aria-pressed', String(b.dataset.list === which)); }
-for (const b of $$('.pick-list button')) b.onclick = () => pick(b.dataset.list);
+for (const b of $$('.pick-list button')) b.onclick = () => swap(() => pick(b.dataset.list));
 $('#add').onclick = () => adds()[1](); $('#add-weekly').onclick = () => edit('weekly', null, 'add-weekly');
 counts();
 load($('#coming'), 'events', get, async (data) => {

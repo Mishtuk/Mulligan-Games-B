@@ -75,8 +75,9 @@ test('fault 3: Home carries the mark, and clears it on the last line of its scri
 
 test('fault 4: nothing newer than Safari 16.4; the spring has a plain fallback; no leaning cards on touch screens', () => {
   for (const f of ['404', 'api', 'art', 'calendar', 'cards', 'events', 'form-state', 'forms', 'hand', 'home', 'items', 'outcome', 'product', 'sell', 'shop', 'singles', 'visit', 'rules', 'hours', 'nights', 'releases', 'shell', 'stage', 'theme', 'theme-init', 'week']) {
-    assert.doesNotMatch(read(`public/js/${f}.js`), /\bgroupBy\(|withResolvers|Promise\.try|\.(?:union|intersection|difference|isSubsetOf)\(|RegExp\.escape|\burl\.size|Iterator\.|startViewTransition\(/, f);
+    assert.doesNotMatch(read(`public/js/${f}.js`), /\bgroupBy\(|withResolvers|Promise\.try|\.(?:union|intersection|difference|isSubsetOf)\(|RegExp\.escape|\burl\.size|Iterator\./, f); if (f !== 'theme') assert.doesNotMatch(read(`public/js/${f}.js`), /startViewTransition/, f);
   }
+  assert.match(read('public/js/theme.js'), /const can = !!document\.startViewTransition && CSS\.supports\('selector\(:active-view-transition\)'\);.*\n(?:.*\n){2}.*if \(mid \|\| calm\.matches \|\| !can\) return f\(\);/, 'an older browser changes at once');
   const css = read('src/styles/site.css'), i = css.indexOf('linear(');
   assert.match(css, /--spring: cubic-bezier\(\.2,1\.3,\.4,1\);/);
   assert.ok(css.lastIndexOf('@supports', i) > css.lastIndexOf('--spring: cubic-bezier', i) && css.replace(/@supports[^\n]*/g, '').indexOf('linear(0') < 0, 'linear() only inside @supports');
@@ -274,7 +275,7 @@ test('R1: the words above the hand answer at once, Mulligan riffles once, and a 
 
 test('R1: quiet links answer the pointer, the focus and a press; under reduced motion only their line or colour changes', () => {
   const site = read('src/styles/site.css'), shared = read('src/styles/shared.css');
-  assert.match(site, /\n@media \(hover: hover\) \{ :root :is\(a, button\):is\(:hover, :focus-visible\) \{ text-decoration-thickness: \.16em; \}/); assert.match(site, /\.theme:hover \{ outline:/); assert.match(read('src/styles/home.css'), /\.pause:is\(:hover, :focus-visible\) \{ text-decoration-line: underline; \}/);
+  assert.match(site, /\n@media \(hover: hover\) \{ :root :is\(a, button\):is\(:hover, :focus-visible\) \{ text-decoration-thickness: \.16em; \}/); assert.match(site, /\.theme:hover \{ outline:/); assert.match(read('src/styles/home.css'), /\.pause:is\(:hover, :focus-visible\) \{ text-decoration-line: underline; text-decoration-color: currentColor; \}/);
   assert.match(shared, /\.cal:is\(:hover, :focus-visible\) svg \{ fill:/); assert.ok(shared.indexOf('.tick label:hover span { background:') > 0 && shared.indexOf('.tick label:hover span {') < shared.indexOf('.tick input:checked + span {'), 'the tint gives way to the answer that is ticked');
   const still = '@media (prefers-reduced-motion: no-preference) {';
   for (const [css, press] of [[site, '.seat:active {'], [site, ':is(.all, .more, .foot-bar a, .pause, .cal, .theme):active {'], [shared, '.tick label:active span {']]) { const i = css.indexOf(press), line = css.slice(css.lastIndexOf('\n', i), i); assert.ok(i > 0 && line.includes(still), press); }
@@ -299,5 +300,5 @@ test('R1, R3, after the testers: what stands beside the words and the cards on H
   assert.match(home, /--room: min\(.*, var\(--cw\)\); display: block;/, 'the newest set is never as tall as the card beside it, or it lies on the dates in a low window');
   assert.match(home, /\.newest \.face \{ overflow: clip; \}/, 'the link reaches a few pixels below the card: hidden would scroll them in on focus, and the paper stays up');
   assert.match(read('public/js/home.js'), /\.querySelector\('\.lead a'\)\.className = 'jump'/, 'its focus ring goes round the card, not through "Out now"');
-  assert.match(read('src/styles/sell.css'), /@media \(hover: hover\) \{ \.guide summary:is\(:hover, :focus-visible\) h2 \{ text-decoration: underline;.*@media \(prefers-reduced-motion: no-preference\) \{ \.guide summary:active h2 \{ translate:/, 'a line that opens answers like a quiet link');
+  assert.match(read('src/styles/sell.css'), /@media \(hover: hover\) \{ \.guide summary:is\(:hover, :focus-visible\) h2 \{ text-decoration-color: currentColor;.*@media \(prefers-reduced-motion: no-preference\) \{ \.guide summary:active h2 \{ translate:/, 'a line that opens answers like a quiet link');
 });

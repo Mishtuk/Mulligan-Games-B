@@ -53,7 +53,10 @@ async function deal(to, riffle) {
 export function setHand(i, cards) {
   if (busy) { setTimeout(() => setHand(i, cards), 200); return; }
   const at = Math.max(0, cardsOf(i).findIndex((c) => c.classList.contains('up'))), down = !!hands[i].querySelector('.off');
-  speed(i, '0s'); hands[i].classList.toggle('stack', down && i === now); hands[i].querySelector('.hand').replaceChildren(...cards); raise(i, cards[Math.min(at, cards.length - 1)]);
+  const dates = cardsOf(i).map((c) => c.querySelector('.back .tag'));
+  speed(i, '0s'); hands[i].classList.toggle('stack', down && i === now); hands[i].querySelector('.hand').replaceChildren(...cards);
+  if (down) cards.forEach((c, k) => { const t = dates[k]; if (t && !c.querySelector('.tag')) { c.querySelector('.back').append(t); setTimeout(() => t.remove(), 1500); } }); // the date on a back stays until the card has turned
+  raise(i, cards[Math.min(at, cards.length - 1)]);
   if (i !== now) return;
   fan(i); hands[i].offsetWidth; if (down) cards.forEach((c, k) => c.style.setProperty('--wait', k * .05 + 's')); // placed first, then only the turn waits
   hands[i].classList.remove('stack');

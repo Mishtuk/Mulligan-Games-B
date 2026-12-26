@@ -1,6 +1,6 @@
 // Hours on one date: the usual ones, others, or closed. A date typed here wins over the usual week, and a night outside its hours shows as Cancelled.
 import { DAYS, doors, doorsOn, fmtTime, hoursText, toWeek, zoned } from '../hours.js';
-import { $, BEFORE, TZ, act, api, ask, closePane, copyBtn, did, fill, h, keep, land, mark, now, openPane, problem, quiet, revive, slab, tell, today, useForm } from './ui.js';
+import { $, BEFORE, TZ, act, api, ask, closePane, copyBtn, did, fill, h, keep, land, mark, news, now, openPane, problem, quiet, revive, slab, tell, today, useForm } from './ui.js';
 import { everybody } from './night.js';
 import { asLive, dayForm, dayOf, md, n, plus, sayDay, siteWord, spans, unsureDates } from './words.js';
 
@@ -57,7 +57,7 @@ export function hoursPane(o) {
       const got = await look(date, v), res = !got.ok || got.other ? got : await (got.now ? api('PATCH', 'days/' + got.now.id, v) : api('POST', 'days', { date, ...v }));
       if (res.other) { flash = { date, text: 'Not saved: somebody else has just changed this date.' }; await o.refresh(); land('day-' + date); return tell(flash.text); }
       if (res.ok) return saved(res.data.row, was ? result(res.data.row) : 'Put back.', was);
-      flash = { date, res, again: (ev) => set(date, v, ev.currentTarget, was) }; draw();
+      flash = { date, res, again: (ev) => set(date, v, ev.currentTarget, was) }; await news(draw);
     });
   }
   // Before a save: the date as it is now, and what somebody else has set since this page loaded. When that is just what we want (or our own try without an answer had saved), there is nothing to say.
@@ -89,7 +89,7 @@ export function hoursPane(o) {
       was = chosen; $('#times').hidden = chosen !== 'other'; f.hidden.value = plan().hidden; $('[type="submit"]', form).textContent = plan().button;
       $('#day-about').textContent = !at ? '' : [!fixed && d && 'It has its own hours already: ' + typed(d).toLowerCase() + '. Saving changes them.', !fixed && sayDay(at) + '.', !u && 'Usually closed.', !d && unsure(at) && NOT_SURE].filter(Boolean).join(' ');
       const off = at && chosen ? nights({ date: at, open: f.open.value, close: f.close.value, hidden: plan().hidden }) : [];
-      $('#outside').replaceChildren(...(off.length ? [h('p', { class: 'warn' }, 'The website will show ' + (off.length > 1 ? 'these nights' : 'this night') + ' as Cancelled. Nobody is emailed.'), h('ul', { class: 'off' }, off.map((e) => h('li', {}, label(e))))] : []));
+      $('#outside').hidden = !off.length; if (off.length) $('#outside').replaceChildren(h('p', { class: 'warn' }, 'The website will show ' + (off.length > 1 ? 'these nights' : 'this night') + ' as Cancelled. Nobody is emailed.'), h('ul', { class: 'off' }, off.map((e) => h('li', {}, label(e)))));
     }
     async function sure(v) {
       if (v.date < T) { mark(form, 'date', 'Pick today or later'); f.date.focus(); return false; }

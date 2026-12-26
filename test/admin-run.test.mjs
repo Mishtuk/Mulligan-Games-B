@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import store from '../src/data/store.json' with { type: 'json' };
 import { doorsOn, toWeek } from '../public/js/hours.js';
+import { askLine } from '../public/js/items.js';
 import * as words from '../public/js/admin/words.js';
 import { read } from './built.mjs';
 
@@ -15,15 +16,16 @@ class El {
   querySelector(s) { return (this.found[s] ??= new El(s)); } querySelectorAll() { return []; } addEventListener(n, f) { this.on[n] = f; } matches() { return !!this.modal; } closest(s) { return s.split(', ').includes(this.tag) ? this : null; } contains(e) { return e === this || this.all.includes(e); }
   show() { this.open = true; } showModal() { this.open = this.modal = true; } close(v = '') { this.open = this.modal = false; this.returnValue = v; this.onclose?.(); } reset() {} focus() { focus = this; } scrollIntoView() {} remove() {} after() {}
 }
-const T = words.plus(new Intl.DateTimeFormat('en-CA', { timeZone: store.timezone }).format(new Date()), 0), day = (n) => words.plus(T, n), page = new El('page'), sent = [], on = {}, wait = () => new Promise((r) => setTimeout(r, 5));
+const T = words.plus(new Intl.DateTimeFormat('en-CA', { timeZone: store.timezone }).format(new Date()), 0), day = (n) => words.plus(T, n), page = new El('page'), sent = [], on = {}, wait = () => new Promise((r) => setTimeout(r, globalThis.late ? 40 : 5));
 let wide = false, focus = null, asks = [], steps = [null], at = 0;
 const panes = ['#night', '#day'].map((s) => page.querySelector(s)), made = (tag) => { const e = new El(tag); if (tag === 'dialog') asks.push(e); return e; };
 page.querySelector('#hours-data').textContent = JSON.stringify({ hours: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ day: d, open: '14:00', close: '22:00' })), holiday: { from: day(1), until: day(3) }, listed: [] });
-Object.assign(globalThis, { ResizeObserver: class { observe() {} }, addEventListener: (n, f, o) => (on[n] ??= []).push({ f, once: o?.once }), getComputedStyle: () => ({ getPropertyValue: () => (wide ? '1' : '0'), bottom: '0' }), location: { pathname: '/admin/events/', search: '', hash: '' }, innerHeight: 600, scrollY: 0,
+Object.assign(globalThis, { matchMedia: () => ({ matches: false, addEventListener() {} }), ResizeObserver: class { observe() {} }, addEventListener: (n, f, o) => (on[n] ??= []).push({ f, once: o?.once }), getComputedStyle: () => ({ getPropertyValue: () => (wide ? '1' : '0'), bottom: '0' }), location: { pathname: '/admin/events/', search: '', hash: '' }, innerHeight: 600, scrollY: 0,
   document: { documentElement: Object.assign(new El('html'), { scrollHeight: 0 }), forms: [], createElement: made, getElementById: (id) => page.all.find((e) => e.attrs.id === id) ?? page.querySelector('#days').all.find((e) => e.attrs.id === id), querySelectorAll: () => [],
     querySelector: (s) => (s === '.pane[open]' ? panes.find((p) => p.open) : s === '.ask[open]' ? asks.find((a) => a.open) : page.querySelector(s)) },
   history: { get state() { return steps[at]; }, pushState(s) { steps = [...steps.slice(0, ++at), s]; }, replaceState(s) { steps[at] = s; }, back() { setTimeout(() => { at--; for (const l of [...on.popstate]) { if (l.once) on.popstate.splice(on.popstate.indexOf(l), 1); l.f(); } }); } },
   fetch: async (url, { method, body }) => { if (method === 'GET') { await gate; return Response.json({ rows: { events, days, ...lists }[url.split('/').pop()] ?? [], email: 'x', counts: {} }); } gate = lock; sent.push([method, url.replace('/admin/api/', ''), JSON.parse(body)]); return Response.json({ row: { id: 'd' + sent.length, ...[...days, ...events, ...(lists.items ?? []), ...(lists.sales ?? [])].find((d) => url.endsWith('/' + d.id)), ...JSON.parse(body) } }); } });
+if (globalThis.late) { globalThis.CSS = { supports: () => true }; document.documentElement.style = {}; document.startViewTransition = (f) => { const later = (ms, g) => new Promise((r) => setTimeout(() => r(g?.()), ms)); return { types: new Set(), ready: Promise.resolve(), finished: later(3), updateCallbackDone: later(2, f) }; }; } // late.test.mjs: the page changes a moment after the press, as in Chrome
 let days = [], events = [], hours, lists = {}, lock, gate; // lock: what every list waits for once something is saved
 const { openPane, closePane } = await import('../public/js/admin/ui.js'), { hoursPane } = await import('../public/js/admin/hours.js');
 const form = panes[1].querySelector('form'), list = page.querySelector('#days'), start = (rows = [], nights = []) => { days = rows; events = nights; sent.length = 0; hours = hoursPane({ days: () => days, events: () => events, night() {}, refresh: async () => { await gate; days = lists.days ?? days; hours.draw(); } }); hours.draw(); };
@@ -90,7 +92,7 @@ test('on a phone an open night is a step in the history: Back closes it, and ask
   await openPane(night, 'x'); assert.deepEqual([at, night.open], [1, true]); await back(); assert.deepEqual([at, night.open], [0, false]);
   await openPane(night, 'x'); await openPane(panes[1], 'x'); assert.deepEqual([at, night.open, panes[1].open], [1, false, true], 'the next pane takes over the step'); await closePane(); assert.deepEqual([at, panes[1].open], [0, false], 'closed on the page: the step goes too');
   await openPane(night, 'x'); typed.dirty = true; await back(); assert.deepEqual([at, night.open, asks.length], [1, true, 1]); await back(); assert.deepEqual([at, night.open, asks[0].open], [1, true, false], 'a second Back is "Keep typing"');
-  await back(); asks[1].close('yes'); await wait(); assert.deepEqual([at, night.open], [0, false], 'thrown away');
+  await back(); asks[1].button('Throw it away').onclick(); await wait(); assert.deepEqual([at, night.open], [0, false], 'thrown away');
   wide = true; await openPane(night, 'x'); assert.equal(at, 0, 'beside the list it covers nothing'); await closePane(); wide = false;
 });
 
@@ -123,7 +125,7 @@ test('a single saved without a condition is asked for one, also after Sealed and
   cond[0].checked = true; kind.value = 'sealed'; f.oninput({ target: kind }); kind.value = 'single'; f.oninput({ target: kind }); await save(); assert.deepEqual(sent, [], 'a condition from before is gone');
   cond[1].checked = true; await save(); assert.equal(sent[0][1], 'items'); assert.equal(sent[0][2].cond, ''); assert.equal(sent[0][2].name, 'Card one'); assert.ok(cond[1].checked); assert.ok(!cond[0].checked);
   const last = page.querySelector('#last'), hint = f.found['[data-f="name"] small'] = f.querySelector('[data-f="name"]').querySelector('small'); Object.assign(name, { name: 'name', value: 'W'.repeat(100) }); f.elements.qty.value = '4'; f.oninput({ target: name }); assert.equal(hint.textContent, '100 of 100 characters'); await save();
-  assert.equal(hint.textContent, '', 'no count of the last name'); assert.equal(last.textContent, '2 added. Last: 4 × ' + 'W'.repeat(100) + ', no price.'); assert.match(read('src/styles/admin.css'), /\.one-line \{ display: flex; white-space: pre; \}[^\n]*\.one-line b \+ span \{ [^}]*overflow: hidden; text-overflow: ellipsis; \}/, 'one line, however long the name'); await closePane(true); await wait();
+  assert.ok(hint.hidden, 'no count of the last name'); assert.equal(last.textContent, '2 added. Last: 4 × ' + 'W'.repeat(100) + ', no price.'); assert.match(read('src/styles/admin.css'), /\.one-line \{ display: flex; white-space: pre; \}[^\n]*\.one-line b \+ span \{ [^}]*overflow: hidden; text-overflow: ellipsis; \}/, 'one line, however long the name'); await closePane(true); await wait();
 });
 
 test('a want list says at once what is in Shop items, before anything is put aside; the date form comes into view whole', async () => {
@@ -132,7 +134,7 @@ test('a want list says at once what is in Shop items, before anything is put asi
   const fresh = page.querySelector('#new'), aside = page.querySelector('#aside .lines'); assert.match(fresh.textContent, /anyIn Shop items: 2Black LotusNot in Shop itemsSol Ring foilMaybe in Shop items: Sol RingPut aside until\.\.\./); assert.doesNotMatch(fresh.textContent, /Take one off|The website/);
   assert.match(aside.textContent, /anyThe website may still list this\. Find it in Shop itemsBlack LotusNot in Shop itemsSol Ring foilMaybe in Shop items: Sol RingPut aside until /, 'maybe another card: its name stays in sight');
   assert.deepEqual(fresh.all.filter((e) => e.tag === 'a' && /Shop/.test(e.textContent)).map((e) => e.attrs.href), ['/admin/shop/#find=Sol+Ring', '/admin/shop/#find=Black+Lotus', '/admin/shop/#find=Sol+Ring']);
-  fresh.button('Put aside until').onclick(); assert.deepEqual(seen, ['nearest']); assert.equal(focus, until);
+  fresh.button('Put aside until').onclick(); await wait(); assert.deepEqual(seen, ['nearest']); assert.equal(focus, until);
 });
 
 test('put aside and none is left: a single is no longer on the website, anything else is sold out there, and nobody is sent to take it off', async () => {
@@ -141,9 +143,19 @@ test('put aside and none is left: a single is no longer on the website, anything
   assert.match(page.querySelector('#aside .lines').textContent, /Sol RingNo longer on the website\. In Shop items: 0OptThe website may still list this\. Find it in Shop itemsHold one: Star Trek BundleSold out on the website\. In Shop items: 0/);
 });
 
+test('pressed again and again until the page has changed: one card, one off the stock, one tick', async () => {
+  const f = page.querySelector('#form form'), again = async (press, on = () => true) => { sent.length = 0; for (let i = 0; i < 30; i++) { if (on()) press(); await new Promise((r) => setTimeout(r)); } await wait(); return sent.map(([m, url, body]) => [m, url, m === 'POST' ? body.name : body.qty ?? body.done]); };
+  const button = (root, text) => { const btn = root().button(text); assert.ok(btn, text); return again(() => btn.onclick({ currentTarget: btn }), () => root().all.includes(btn)); };
+  lists = { items: [] }; page.querySelector('#add').onclick(); await wait(); f.elements.kind.value = 'single'; f.elements.cond[0].checked = true; f.elements.name.value = 'Opt'; const last = page.querySelector('#last'), before = last.textContent;
+  assert.deepEqual(await again(() => f.onsubmit({ preventDefault() {}, submitter: page.querySelector('#again') }), () => last.textContent === before), [['POST', 'items', 'Opt']]); await closePane(true); await wait();
+  const want = (id, until) => ({ id, name: 'Ann', email: 'ann@example.com', game: 'magic', cards: askLine(ring), until, done: 0, created: '2026-12-01 10:00:00' }), ring = { id: 'i', kind: 'single', game: 'magic', name: 'Sol Ring', set_name: '', cond: 'NM', foil: 0, price_cents: null, qty: 5, hidden: 0 };
+  lists = { items: [ring], requests: [want(1, null), want(2, day(3))] }; await import('../public/js/admin/inbox.js?again'); await wait();
+  assert.deepEqual(await button(() => page.querySelector('#aside .lines'), 'Take one off'), [['PATCH', 'items/i', 4]]); assert.deepEqual(await button(() => page.querySelector('#new'), 'Mark done'), [['PATCH', 'inbox/requests/1', 1]]);
+});
+
 test('a start outside the hours of its weekday is asked about while it is typed, and saves all the same; a date with its own hours has only the warning it had', async (t) => {
   const f = page.querySelector('#form form'), was = f.elements, past = page.querySelector('#past'), v = f.elements = Object.fromEntries(['title', 'day', 'date', 'time', 'game', 'fee_cents', 'seats', 'notes', 'signup_url'].map((k) => [k, { value: '', focus() {} }])); t.after(() => { f.elements = was; days = []; });
-  const type = (more) => { for (const [k, x] of Object.entries(more)) v[k].value = x; f.oninput({ target: v.time }); return past.textContent; }, name = (d) => words.sayDay(d).split(',')[0] + 's'; lists = {}; events = []; days = [{ id: 'own', date: day(9), open: '16:00', close: '20:00', hidden: 0 }];
+  const type = (more) => { for (const [k, x] of Object.entries(more)) v[k].value = x; f.oninput({ target: v.time }); return past.hidden ? '' : past.textContent; }, name = (d) => words.sayDay(d).split(',')[0] + 's'; lists = {}; events = []; days = [{ id: 'own', date: day(9), open: '16:00', close: '20:00', hidden: 0 }];
   await import('../public/js/admin/events.js?time'); await wait(); page.querySelector('#add-weekly').onclick(); await wait(); assert.equal(past.textContent, '', 'nothing before a time is typed');
   assert.equal(type({ day: '6', time: '19:00' }), ''); assert.equal(type({ time: '14:00' }), ''); assert.equal(type({ time: '22:00' }), 'The shop closes at 10pm on Saturdays. Is 10pm right?'); assert.equal(type({ title: 'League', time: '07:00' }), 'The shop opens at 2pm on Saturdays. Is 7am right?');
   sent.length = 0; await f.onsubmit({ preventDefault() {}, submitter: new El('button') }); await wait(); assert.deepEqual([sent[0][1], sent[0][2].time], ['weekly', '07:00'], 'a notice, not a lock');
@@ -156,7 +168,7 @@ test('a start outside the hours of its weekday is asked about while it is typed,
 
 test('two sales at once: only the one the website shows is running, the other waits with its day or the word that it is never shown; the form names the one a new sale hides', async (t) => {
   const f = page.querySelector('#form form'), was = f.elements, v = f.elements = Object.fromEntries(['title', 'details', 'starts_on', 'ends_on'].map((k) => [k, { value: '', focus() {} }])), state = page.querySelector('#state'), clash = page.querySelector('#clash'); t.after(() => { f.elements = was; });
-  const sale = (id, from, to, hidden = 0) => ({ id, title: 'Sale ' + id, details: '', starts_on: day(from), ends_on: day(to), hidden }), one = ' The website shows one sale at a time: the one that ends first.', type = (from, to) => { v.title.value = 'New'; v.starts_on.value = day(from); v.ends_on.value = day(to); f.oninput({ target: v.title }); return [state.textContent, clash.textContent]; };
+  const sale = (id, from, to, hidden = 0) => ({ id, title: 'Sale ' + id, details: '', starts_on: day(from), ends_on: day(to), hidden }), one = ' The website shows one sale at a time: the one that ends first.', type = (from, to) => { v.title.value = 'New'; v.starts_on.value = day(from); v.ends_on.value = day(to); f.oninput({ target: v.title }); return [state.textContent, clash.hidden ? '' : clash.textContent]; };
   const parts = () => page.querySelector('#list').all.filter((e) => e.tag === 'section').map((e) => e.kids[0].textContent + ': ' + e.all.filter((x) => /^sale( |$)/.test(x.attrs.class) || /website (?:until|will)/.test(x.kids[0])).map((x) => (x.attrs.class === 'sub' ? x.textContent : x.all[0].textContent)).join('|'));
   lists = { sales: [sale('long', -1, 9), sale('short', 0, 3), sale('tie', 0, 3), sale('off', 0, 1, 1), sale('next', 2, 6), sale('later', 12, 14)] }; await import('../public/js/admin/sales.js?two'); await wait();
   assert.deepEqual(parts(), ['Running now: Sale short', 'Waiting: Sale long|Not on the website until ' + words.md(day(7)) + '.' + one + '|Sale tie|The website will not show it, because another sale is there until ' + words.md(day(3)) + '.', 'Coming: Sale next|Not on the website until ' + words.md(day(4)) + '.' + one + '|Sale later', 'Off the website: Sale off']);
@@ -181,5 +193,5 @@ test('a second tap while the list loads again after a save does nothing: a sale 
   lists = {}; start(); assert.equal((await twice(list, 'Usual hours')).length, 1); list.button('Undo').onclick({ currentTarget: list.button('Undo') }); await wait(); assert.deepEqual(sent[1], ['PATCH', 'days/d1', { hidden: 1 }], 'Undo has something to take back');
   days = []; events = [{ id: 'n', date: day(5), time: '17:00', title: 'Draft', game: 'magic', seats: null, fee_cents: null, signup_url: '', seated: 0, waiting: 0, cancelled: 0, hidden: 0 }]; const walkin = page.querySelector('#walkin'); walkin.elements = Object.fromEntries(['event_id', 'name', 'people'].map((k) => [k, { value: '', focus() {} }]));
   await import('../public/js/admin/events.js?twice'); await wait(); page.querySelector('#coming').button('5pm').onclick(); await wait(); assert.deepEqual(await twice(box, 'Take off the website'), [['PATCH', 'events/n', { hidden: 1 }]]);
-  box.button('Add a person').onclick(); walkin.elements.name.value = 'Ann'; let free; lock = new Promise((done) => { free = done; }); walkin.onsubmit({ preventDefault() {}, submitter: new El('button') }); await wait(); assert.equal(sent.at(-1)[1], 'inbox/signups'); assert.equal(walkin.hidden, true, 'the form is gone at once'); lock = gate = null; free(); await wait(); await closePane(true);
+  box.button('Add a person').onclick(); await wait(); walkin.elements.name.value = 'Ann'; let free; lock = new Promise((done) => { free = done; }); walkin.onsubmit({ preventDefault() {}, submitter: new El('button') }); await wait(); assert.equal(sent.at(-1)[1], 'inbox/signups'); assert.equal(walkin.inert, true, 'the form takes no second tap'); lock = gate = null; free(); await wait(); await closePane(true);
 });

@@ -1,6 +1,7 @@
 // The four forms. Field rules come from rules.js; the words for each mistake are on the field (data-empty, data-bad).
 import { send } from './api.js';
 import { check } from './rules.js';
+import { swap } from './theme.js';
 
 const WHY = { 0: ['No connection', 'Everything you typed is still here. Check your internet, then send it again.'],
   403: ['That was not accepted', 'What you typed is still here. Copy it, reload the page and send it again, or ask at the counter.'],
@@ -12,7 +13,7 @@ export function startForm(form, { done, reset = () => {} }) {
   const box = (f) => f.closest('.field'), help = (f) => box(f).querySelector('small'), spam = spamCheck(form, btn);
   for (const f of form.querySelectorAll('.field :is(input, select, textarea)')) if (help(f)) helps.set(box(f), help(f).textContent);
   function mark(f, words) {
-    const b = box(f), s = help(f); b.classList.toggle('bad', !!words); s.textContent = words || helps.get(b); s.hidden = !s.textContent;
+    const b = box(f), s = help(f), say = words || helps.get(b); b.classList.toggle('bad', !!words); s.style.minHeight = words ? s.offsetHeight + 'px' : ''; /* a short mistake in the place of a longer help line: nothing under it moves up */ if (say) s.textContent = say; else setTimeout(() => { if (s.hidden) s.textContent = ''; }, 200); s.hidden = !say; // the words stay while their line folds away
     for (const x of b.querySelectorAll('input, select, textarea')) if (words) x.setAttribute('aria-invalid', 'true'); else x.removeAttribute('aria-invalid');
     if (words) wrong.add(f); else wrong.delete(f);
   }
@@ -30,18 +31,18 @@ export function startForm(form, { done, reset = () => {} }) {
     const bad = mistakes(); for (const f of [...wrong]) mark(f, ''); said.hidden = true;
     if (bad.length) { for (const [f, words] of bad) mark(f, words); const [[first]] = bad; first.focus(); box(first).scrollIntoView({ block: 'nearest' }); return; } // a field that already has the focus is not scrolled to by focus()
     const label = btn.textContent; btn.ariaDisabled = 'true'; btn.textContent = 'Sending';
-    await spam.token(); const data = values(), r = await send(rule, data); btn.ariaDisabled = null; btn.textContent = label; spam.reset();
-    if (!r.ok) { show(WHY[r.status] ?? ['That did not go through', form.dataset.refused]); said.focus(); return; }
-    const { waitlist } = r.data, [title, ...lines] = done({ waitlist, data }); sent.classList.toggle('ink-yellow', waitlist); sent.classList.toggle('ink-lime', !waitlist);
+    await spam.token(); const data = values(), r = await send(rule, data), free = () => { btn.ariaDisabled = null; btn.textContent = label; }; spam.reset();
+    if (!r.ok) { free(); show(WHY[r.status] ?? ['That did not go through', form.dataset.refused]); said.focus(); return; }
+    swap(() => { free(); /* not before: until this runs the filled-in form is still there, and would send twice */ const { waitlist } = r.data, [title, ...lines] = done({ waitlist, data }); sent.classList.toggle('ink-yellow', waitlist); sent.classList.toggle('ink-lime', !waitlist);
     sent.querySelector('b').textContent = title; sent.querySelector('.lines').replaceChildren(...lines.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
     const way = document.querySelector('.foot-bar [href*=instagram]')?.cloneNode(true), last = sent.querySelector('.lines').lastChild, [before, after] = last.textContent.split('Instagram');
     if (way && after) { way.target = '_blank'; last.replaceChildren(before, way, after); } // the way there is in the sentence. In a tab of its own: this page forgets what was sent when you leave it
-    form.hidden = true; sent.hidden = false; sent.focus();
+    form.hidden = true; sent.hidden = false; sent.focus(); });
   });
   // Start another. Also on leaving the page and on coming back to it: the next person at a shared phone finds an empty form, not what was sent.
   // On leaving, because a browser that loads the page again fills in the fields as they were left.
   const again = () => { form.reset(); reset(); sent.querySelector('.lines').replaceChildren(); form.hidden = false; sent.hidden = true; };
-  sent.querySelector('button.all')?.addEventListener('click', () => { again(); form.querySelector('.field [name]:not([type=radio])').focus(); }); // a field without a name is a question that is out of sight again (Shop, "Which one?")
+  sent.querySelector('button.all')?.addEventListener('click', () => swap(() => { again(); form.querySelector('.field [name]:not([type=radio])').focus(); })); // a field without a name is a question that is out of sight again (Shop, "Which one?")
   for (const when of ['pagehide', 'pageshow']) addEventListener(when, () => { if (!sent.hidden) again(); });
   btn.disabled = false; // off in the page itself: without this script it would lead nowhere
   return { mark };

@@ -3,7 +3,7 @@
 import { live } from './api.js';
 import { addDays, doorsOn, openState, toWeek, zoned } from './hours.js';
 import { dayParts } from './nights.js';
-import './theme.js';
+import { news } from './theme.js';
 
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const read = (id) => JSON.parse(document.getElementById(id).textContent);
@@ -21,7 +21,6 @@ function paint(rows = data.dated, days = []) {
   $('#notice')?.toggleAttribute('hidden', !next.some((d) => d.doors.holiday));
 }
 paint();
-export const fresh = live();
-fresh.then(({ ok, data: d }) => { if (ok) paint(d.events, d.days); });
+export const fresh = new Promise((go) => { live().then((r) => news(() => { go(r); if (r.ok) paint(r.data.events, r.data.days); })); }); // the page's own .then runs in the same change, so all of the answer comes in one
 // Scroll there and say where you are.
 export function goTo(n) { n.scrollIntoView({ block: 'start' }); if (!n.matches('a, button, input, select, textarea')) n.tabIndex = -1; n.focus({ preventScroll: true }); }

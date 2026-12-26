@@ -20,6 +20,7 @@ Every order is in `docs/orders/`, every ruling with its reason in `DECISIONS.md`
 | Second jury: 51 points, eight orders (raised cards, card backs, list fields, words for tonight, filter and Back, four drawings, managers' warnings, distances) | 18 | D50 |
 | Third jury, 8 to 9 of 10: case closed with five small last orders | 19 | D51 |
 | After the owner saw redrawn faces on a box: all set pictures and the logo made again; the publishers' larger files for five; three small boxes enlarged one to one with the original | none | D52, D53 |
+| After the owner asked that nothing snaps: every change filmed, and one sheet of paper for all of them, public and managers | none | D54 |
 
 **The jury's mark was not met:** 4.05, 4.09 and 4.09 of 5, the mark was 4.5 (`docs/jury/loop-3-verdict.md`). The judge expects about 4.3 once the owner has answered; photos of the room and the answer about children count most.
 
@@ -37,7 +38,8 @@ Everything is in `docs/questions.md`: 54 questions, most useful first, and at th
 
 ## Good to know before changing something
 - On a phone a day card shows four nights. With a fifth night and several long names its paper can cover part of the date; "Today" and the list below still say it. A normal day with one more night fits.
-- Home has 45 bytes left, Events 65. The limits are in `test/budget.test.mjs` and rise only for more sets, four at most (D44); D45 raised Home's once more, for what the owner asked after seeing the preview.
+- Home has about 70 bytes left, Events about 40. The limits are in `test/budget.test.mjs` and rise only for more sets, four at most (D44); D45 and D54 raised them for what the owner asked after seeing the preview.
+- Something new that appears or goes: a press through `swap()`, an answer from the store through `news()` (`js/theme.js`; DESIGN.md, Motion). Never a cross-fade of two texts. The page changes a moment after the press, so a button that saves stays busy until the change is there (`act()` around the `news()`), or a second tap counts twice; `test/late.test.mjs` presses in between.
 - A page with a form never reloads itself; only Home does (D27).
 - "Take one off" does not remember that a card was taken, and two managers in the same second count down from one number (D42.9). Both need a column and a check in the Worker. Build it if the store asks.
 - No fault is logged, because a log would keep visitors' internet addresses and Privacy says we do not (`observability` in `wrangler.jsonc`). Change Privacy first.

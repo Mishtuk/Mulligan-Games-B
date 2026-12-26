@@ -4,5 +4,14 @@
 .field { display: grid; gap: .3rem; margin-top: 1.2rem; max-width: 30rem; } .field label { font-weight: 700; } .field small { font-size: 1rem; line-height: 1.35; color: var(--paper-dim); }
 .field :is(input, select, textarea) { width: 100%; min-height: 3.25rem; padding: .6rem .8rem; font: inherit; color: var(--on-paper); background: #fff; border: 2px solid var(--on-paper); border-radius: 0; } .field textarea { min-height: 8rem; resize: vertical; }
 .field.bad :is(input, select, textarea) { border-color: #a8240f; box-shadow: inset 0 0 0 1px #a8240f; } .field.bad small { color: #a8240f; font-weight: 700; }
-.getting { display: none; } .js.asks .getting { display: flex; align-items: center; grid-area: 2 / 1; min-height: 3.25rem; padding: 0 .8rem; border: 2px solid; background: #fff; } .js.asks .getting + select { visibility: hidden; } /* the night somebody chose, until the script has it: asks.js, events.js */
+/* One line, one message, one fold-out: it makes its own room and takes it away again, .2s, and nothing below jumps. A browser that cannot measure "auto" shows it at once, as before. Not while the page still waits for its script */
+.field { scroll-margin-bottom: 3rem; } .said { scroll-margin-bottom: 9rem; }
+@supports (interpolate-size: allow-keywords) { @media (prefers-reduced-motion: no-preference) {
+  :root { interpolate-size: allow-keywords; } .field :is(input, select, textarea) { transition: border-color .15s, box-shadow .15s; }
+  :root:not([data-wait]) :is(.field small, .said, #not-that, .mine .note) { overflow: clip; transition: height .2s, opacity .2s, margin .2s, padding .2s, color .15s, display .2s allow-discrete; }
+  :is(.field small, .said, #not-that, .mine .note)[hidden] { height: 0; opacity: 0; margin-block: 0; padding-block: 0; } .field small[hidden] { margin-top: -.3rem; }
+  @starting-style { :is(.field small, .said, #not-that, .mine .note) { height: 0; opacity: 0; margin-block: 0; padding-block: 0; } .field small { margin-top: -.3rem; } }
+  :root:not([data-wait]) details::details-content { height: 0; opacity: 0; overflow: clip; overflow-clip-margin: 10px; transition: height .24s, opacity .24s, content-visibility .24s allow-discrete; } :root:not([data-wait]) details[open]::details-content { height: auto; opacity: 1; }
+} }
+.field .getting { display: none; } .js.asks .field .getting { display: flex; align-items: center; grid-area: 2 / 1; min-height: 3.25rem; padding: 0 .8rem; border: 2px solid; background: #fff; } .js.asks .getting + select { visibility: hidden; } /* the night somebody chose, until the script has it: asks.js, events.js */
 .msg { margin-top: 1.2rem; max-width: 34rem; padding: 1.1rem 1.4rem 1rem; line-height: 1.4; color: var(--ink); background: var(--g); clip-path: polygon(0 min(5%, 1rem), 99.4% 0, 100% calc(100% - min(5%, 1rem)), .8% 100%); /* never higher than the room under the last line, however tall the box */ } .msg b { display: block; font: 400 1.5rem/1.15 var(--display); } /* .ink-lime ok, .ink-red error, .ink-yellow waiting */

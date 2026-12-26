@@ -1,6 +1,6 @@
 // Inbox: what players sent. Everything is open in the list, so an answer is one tap: put a card aside, copy the email, or mark it done.
 import { fmtTime } from '../hours.js';
-import { $, $$, act, all, api, ask, asked, chip, copyBtn, counts, did, h, isWide, load, now, problem, quiet, tell, today } from './ui.js';
+import { $, $$, act, all, api, ask, asked, chip, copyBtn, counts, did, h, isWide, load, news, now, problem, quiet, swap, tell, today } from './ui.js';
 import { say } from './late.js';
 import { again, itemOf, nameIn, step, stockOf } from './take.js';
 import { AREA, GAME, ago, at, mailTo, n, plus, sayDay, shortDay } from './words.js';
@@ -23,19 +23,20 @@ function spot(r, i, line) {
   }
   async function move(it, by, btn, note) {
     if (btn.getAttribute('aria-disabled')) return; still = true;
-    const res = await act(btn, by < 0 ? 'Taking off' : 'Saving', () => (turn = turn.then(async () => { const got = await (note ? again(note, items, api) : step(items.find((x) => x.id === it.id) ?? it, by, line, api)); items = got.rows ?? items; return got; })));
+    await act(btn, by < 0 ? 'Taking off' : 'Saving', async () => { const res = await (turn = turn.then(async () => { const got = await (note ? again(note, items, api) : step(items.find((x) => x.id === it.id) ?? it, by, line, api)); items = got.rows ?? items; return got; })); // busy until it is drawn: a second tap before that would take off one more
+    await news(() => {
     if (res.bad) return show(problem(res.bad, (e) => move(it, by, e.currentTarget, res.note)));
     const { row, unsure } = res; still = !!unsure || (!!row && by < 0); first = row ? 'Put back. ' : 'Nothing was changed. ';
     if (unsure) show(h('span', {}, 'One change may not have saved: ' + say(unsure) + '. '), h('a', { class: 'more', href: '/admin/shop/?item=' + encodeURIComponent(it.id) }, 'Check it.'));
     else if (still) show(did('Taken off. ' + (row.qty ? row.qty + ' left on the website.' : row.kind === 'single' ? 'That was the last one, so it left the website.' : 'The website says Sold out.'), (e) => move(it, 1, e.currentTarget)));
-    for (const s of spots.values()) s.paint(); tell($('span', box).textContent); ($('button, a', box) ?? $('#' + key(r) + ' h3'))?.focus({ preventScroll: true });
+    for (const s of spots.values()) s.paint(); tell($('span', box).textContent); ($('button, a', box) ?? $('#' + key(r) + ' h3'))?.focus({ preventScroll: true }); }); });
   }
   spots.set(k, { box, paint }); paint(); return box;
 }
 // Cards as they were typed, one per line.
 function lines(text, more) {
   const all = text.split('\n').filter(Boolean).map((c, i) => h('li', { hidden: i > 5 }, c, more && more(i, c)));
-  return [h('ul', { class: 'wants' }, all), all.length > 6 ? quiet('Show all ' + all.length + ' lines', (e) => { for (const li of all) li.hidden = false; e.currentTarget.remove(); }) : null];
+  return [h('ul', { class: 'wants' }, all), all.length > 6 ? quiet('Show all ' + all.length + ' lines', ({ currentTarget: b }) => swap(() => { for (const li of all) li.hidden = false; b.remove(); })) : null];
 }
 function body(r) {
   if (r.kind === 'contacts') return h('p', { class: 'says' }, r.message);
@@ -51,9 +52,9 @@ function acts(r, one) {
     hold && r.until ? quiet('Change the date', () => pickDate({ r, date: r.until })) : null, copyBtn([r.email]), quiet('Delete', (e) => remove(r, one, e.currentTarget), { 'aria-label': 'Delete ' + r.name }));
 }
 // The whole form comes into view, also the button that finishes it.
-function pickDate(next) { dating = next; last = null; draw(); const input = $('#until'); input.focus({ preventScroll: true }); input.form.scrollIntoView({ block: 'nearest' }); }
+function pickDate(next) { dating = next; last = null; swap(() => { draw(); const input = $('#until'); input.focus({ preventScroll: true }); input.form.scrollIntoView({ block: 'nearest' }); }); }
 function dateForm(r) {
-  const input = h('input', { type: 'date', id: 'until', value: dating.date, 'aria-describedby': 'until-s', ...(dating.wrong && { 'aria-invalid': 'true' }), oninput: () => { dating.date = input.value; } }), stop = () => { dating = null; draw(); $('#' + key(r) + ' h3').focus({ preventScroll: true }); };
+  const input = h('input', { type: 'date', id: 'until', value: dating.date, 'aria-describedby': 'until-s', ...(dating.wrong && { 'aria-invalid': 'true' }), oninput: () => { dating.date = input.value; } }), stop = () => { dating = null; swap(() => { draw(); $('#' + key(r) + ' h3').focus({ preventScroll: true }); }); };
   return h('form', { class: 'dating', noValidate: true, onkeydown: (e) => { if (e.key === 'Escape') stop(); }, onsubmit: (e) => {
     e.preventDefault(); const date = input.value, wrong = date ? date < T && 'Pick today or later' : !r.until && 'Pick a date';
     if (wrong) return pickDate({ r, date, wrong });
@@ -69,18 +70,20 @@ const entry = (from) => (r) => {
 };
 // One change to one row: { done } or { until }. back = this is the Undo.
 async function change(r, body, btn, text, back, email) {
-  const from = place(r), was = Object.fromEntries(Object.keys(body).map((k) => [k, r[k] ?? ''])), res = await act(btn, 'Saving', () => api('PATCH', 'inbox/' + r.kind + '/' + r.id, body));
-  if (!res) return;
-  if (!res.ok) { last = { r, res, again: (e) => change(r, body, e.currentTarget, text, back, email) }; return draw(); }
+  const from = place(r), was = Object.fromEntries(Object.keys(body).map((k) => [k, r[k] ?? '']));
+  await act(btn, 'Saving', async () => { // busy until the list is drawn again: a second tap before that would turn it back
+  const res = await api('PATCH', 'inbox/' + r.kind + '/' + r.id, body);
+  if (!res.ok) { last = { r, res, again: (e) => change(r, body, e.currentTarget, text, back, email) }; return news(draw); }
   Object.assign(r, res.data.row); dating = null; last = back ? null : { r, from, text, email, undo: (e) => change(r, was, e.currentTarget, 'Put back.', true) };
-  draw(); counts(); tell(text); const at = back ? $('#' + key(r) + ' h3') : $('.moved button'); at?.focus({ preventScroll: true }); at?.scrollIntoView({ block: 'nearest' }); // the row above got shorter, and what is next stands in it
+  await news(draw); counts(); tell(text); const at = back ? $('#' + key(r) + ' h3') : $('.moved button'); at?.focus({ preventScroll: true }); at?.scrollIntoView({ block: 'nearest' }); // the row above got shorter, and what is next stands in it
+  });
 }
 async function remove(r, one, btn) {
   if (!(await ask({ title: 'Delete this ' + one + '?', body: [h('p', {}, h('b', {}, r.name + '.'), ' It is gone for good, with the name and email. It cannot be undone. The log keeps its number only.')], yes: 'Delete for good' }))) return;
   const res = await act(btn, 'Deleting', () => api('DELETE', 'inbox/' + r.kind + '/' + r.id));
   if (!res) return;
-  if (!res.ok && res.status !== 404) { last = { r, res, again: () => remove(r, one, btn) }; return draw(); }
-  last = { r, from: place(r), text: 'Deleted for good.' }; r.gone = true; draw(); counts(); tell('Deleted for good.');
+  if (!res.ok && res.status !== 404) { last = { r, res, again: () => remove(r, one, btn) }; return news(draw); }
+  last = { r, from: place(r), text: 'Deleted for good.' }; r.gone = true; await news(draw); counts(); tell('Deleted for good.');
 }
 // gaps: kinds with more open rows than the list holds ({ kind, left, id: the last of the oldest ones }). A line stands where they are left out.
 function withGaps(fresh) {
@@ -107,7 +110,7 @@ function drawSignups() {
       h('div', { class: 'acts' }, h('a', { class: 'more', href: '/admin/events/?night=' + encodeURIComponent(e.event_id) }, 'Open this night'), some ? h('span', { class: 'sub bcc' }, 'Not everybody is in this list. Open the night for all of them.') : copyBtn(rs.map((r) => r.email))),
       h('ul', { class: 'lines' }, rs.map((r) => h('li', { class: 'person' }, h('span', { class: 'info' }, h('b', {}, r.name), r.email ? h('a', { href: mailTo(r.email) }, r.email) : h('span', { class: 'sub' }, 'Added here'), h('span', { class: 'sub' }, [r.people > 1 && n(r.people, 'seat'), r.players_note, ago(r.created, now())].filter(Boolean).join('. '))), r.waitlist ? chip(['Waiting', 'blue']) : null)))); }) : [h('p', { class: 'wait' }, 'Nobody has signed up yet.')]));
 }
-for (const b of $$('.filter button')) b.onclick = () => { show = b.dataset.show; last = dating = null; draw(); };
+for (const b of $$('.filter button')) b.onclick = () => { show = b.dataset.show; last = dating = null; swap(draw); };
 const q = asked('show'); if (KIND[q.show] || q.show === 'signups') show = q.show;
 $('#done').open = isWide(); counts();
 // Without the list of items the inbox is whole, only nothing can be taken off here.

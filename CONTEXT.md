@@ -84,6 +84,8 @@ Kit: `Mishtuk/Base-Website-Design-Template` (local `V:\BaseWebsiteTemplate`).
   best to only enhance resolution so it can scale better with size and not just use ai to generate." (D52: plain resizing from the largest real file.)
 - (2026-12-25, after that) "Work on upscaling it using methods you can do research on so it makes the image clear when it is enlarged while not making the image look worse,
   judge the upscaled image against the original image and get it 1 to 1 with the original image." (D53: `tools/enlarge.py`, only where no larger real file is to be had.)
+- (2026-12-25, after that) "Look over the website and if anything snaps or is just disappearing instead of having an appear and disappear animation then make sure it flows
+  naturally." (D54: one sheet of paper for every change, `swap()` and `news()`.)
 
 **Still standing from the notes above:** dark by default and black, never purple; one sun/moon button bottom right; no motion on/off button; new
 releases advertised high on Home and rotating with a pause; every release has its own page with what is in the box; store's own Instagram flyers may be

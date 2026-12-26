@@ -22,7 +22,7 @@ export function pickStage(rows, today) {
 
 export function startStage(rows, today) {
   const stage = document.getElementById('new'), box = stage.querySelector('.slides'), bar = stage.querySelector('.tabs'), pause = stage.querySelector('.pause'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const { sets, rest, open } = pickStage(rows, today); let now = open, paused = false, hover = false, focus = false, seen = false, timer = 0;
+  const { sets, rest, open } = pickStage(rows, today); let now = open, paused = false, hover = false, focus = false, seen = false, timer = 0, gone = 0;
   if (!sets.length) { stage.hidden = true; return { sets, rest }; }
   const inks = sets.map((r) => gameInk(r.gameId));
   const slides = sets.map((r, i) => {
@@ -47,7 +47,9 @@ export function startStage(rows, today) {
   };
   const tabs = sets.map((r, i) => { const b = el('button', '', r.tab ?? r.headline.split(': ').pop()); b.type = 'button'; b.id = 'tab-' + i; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'set-' + i); b.addEventListener('click', () => { paused = true; show(i); }); return b; });
   function show(i) {
-    const old = now; now = i; slides.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('was', k === old && k !== i); s.inert = k !== i; }); tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
+    const old = now; now = i; slides.forEach((s, k) => { s.classList.toggle('on', k === i); if (k === i) s.classList.remove('was'); else if (k === old) s.classList.add('was'); s.inert = k !== i; });
+    clearTimeout(gone); gone = setTimeout(() => slides.forEach((s) => s.classList.remove('was')), 500); // out of sight by then, and back to the right for its next turn
+    tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
     stage.dataset.ink = inks[i]; stage.className = 'stage ink-' + inks[i]; load(i); again();
   }
   function again() {

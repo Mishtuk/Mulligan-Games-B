@@ -9,11 +9,13 @@ import { dist, html, needsBuild, pages, ranOn, read, root, walk } from './built.
 const bytes = (f) => fs.readFileSync(path.join(dist, f));
 // The most a page may weigh (HTML, CSS and scripts gzipped; raw adds the fonts): Home and Events (a page with a form, D36) as measured on 2026-12-22 plus 5%,
 // less what the comments and spaces weighed that no longer ship (D41.10: 5,362 and 6,945 bytes gzipped). That room is speed for visitors: trim before raising a limit.
-const PLAIN = { raw: 143015, gzip: 35499 }, FORM = { raw: 165146, gzip: 44261 };
+// The one sheet for every change (DESIGN.md, Motion): Events 1,239 zipped more, 45,500 at most.
+const PLAIN = { raw: 143015, gzip: 35499 }, FORM = { raw: 165146, gzip: 45500 };
 // Home alone: what it measures with the deal on the stage, a line for each day of the week and one style sheet (D42.10, once: 38,900 gzipped and 149,000 raw at most). Out went the built dates, the other days' full rows,
 // the second and third championship card, the stage's fades, two small modules and the form rules.
 // D45: 550 more zipped and 699 raw (38,302 and 146,912 measured), for cards that come up under the pointer and whose links take a press, a pile that lies on no words and a card back painted in CSS. First the hand's rules left site.css, so the other pages weigh less than before.
-const HOME = { raw: 146920, gzip: 38310 };
+// Then the one sheet for every change: 990 zipped and 2,980 raw more, for a page where nothing is suddenly there or gone.
+const HOME = { raw: 149900, gzip: 39300 };
 // That was with 10 sets in Home's data. Each set more brings its own bytes (850 raw measured on 2026-12-22, with pictures), so whoever adds one stays green; after four more an old one has to go.
 const SETS = 10, MORE = 4, SET = { raw: 850, gzip: 250 };
 function homeLimit(h) {

@@ -89,7 +89,7 @@ test('Ways to play: the name up the side is one short word, and the card you hol
 });
 
 test('Events: a day asked for while the cards move is gone to when its list is there', () => {
-  const js = source('public/js/events.js');  assert.match(js, /if \(busy\) \{ want = \[to, then\]; return; \}/); assert.match(js, /const \[next, go\] = want; want = null; deal\(next\); go\?\.\(\);/);
+  const js = source('public/js/events.js');  assert.match(js, /if \(busy\) \{ want = \[to, then\]; return; \}/); assert.match(js, /const \[next, go\] = want; want = null; deal\(next\); if \(go\) swap\(go\);/);
 });
 
 test('a night with a fee, with sign-up or a lesson invites nobody once it has begun', () => {

@@ -1,5 +1,6 @@
 // Parts every managers' screen uses: page building, the back end, messages, questions, panes and forms. All text goes in as text, never as HTML.
-import '../theme.js';
+import { news, swap } from '../theme.js';
+export { news, swap };
 import * as back from '../api.js'; // whole: only the preview's stand-in has a reset, and asking the live one for it by name breaks the page
 import { zoned } from '../hours.js';
 import { isOld } from '../nights.js';
@@ -45,8 +46,8 @@ export async function all(...paths) { const got = await Promise.all(paths.map((p
 export async function counts() {
   const { ok, data } = await api('GET', 'me'); if (!ok) return null;
   const c = data.counts, sum = c.requests + c.buylists + c.contacts;
-  for (const el of $$('[data-count]')) { el.textContent = sum || ''; el.hidden = !sum; }
-  $('#me').replaceChildren('Signed in as ' + data.email, ...(DEMO || data.email === 'dev@localhost' ? [] : [' ', h('a', { class: 'more', href: '/cdn-cgi/access/logout', onclick: () => late.forget() }, 'Sign out')])); return c;
+  await news(() => { for (const el of $$('[data-count]')) { el.textContent = sum || ''; el.hidden = !sum; }
+  $('#me').replaceChildren('Signed in as ' + data.email, ...(DEMO || data.email === 'dev@localhost' ? [] : [' ', h('a', { class: 'more', href: '/cdn-cgi/access/logout', onclick: () => late.forget() }, 'Sign out')])); }); return c;
 }
 
 // ---- messages: a slab with a word first ----
@@ -59,9 +60,9 @@ export function problem(res, again, head = 'Not saved', kept = '') {
   el.setAttribute('role', 'alert'); return el;
 }
 export async function load(box, what, get, draw) {
-  box.replaceChildren(h('p', { class: 'wait', role: 'status' }, 'Loading ' + what));
-  const res = await get();
-  if (res.ok) draw(res.data); else box.replaceChildren(problem(res, () => load(box, what, get, draw), 'Not loaded'));
+  const slow = setTimeout(() => swap(() => box.replaceChildren(h('p', { class: 'wait', role: 'status' }, 'Loading ' + what))), 300); // most answers are quicker than that, and what is there stays until then
+  const res = await get(); clearTimeout(slow);
+  await news(() => { if (res.ok) draw(res.data); else box.replaceChildren(problem(res, () => load(box, what, get, draw), 'Not loaded')); });
 }
 export async function act(btn, word, job) {
   if (btn.getAttribute('aria-disabled')) return;
@@ -79,10 +80,11 @@ addEventListener('click', (e) => {
 // ---- a question first. Focus starts on the answer that changes nothing. other = a third answer; then this gives 'other' ----
 export function ask({ title, body = [], yes, no = 'Keep it', other, ink = 'red' }) {
   return new Promise((done) => {
+    const answer = (v) => { swap(() => { d.onclose = null; d.close(); d.remove(); }); done(v); }; // answered at once, so what it sets off, a pane that closes, is part of the same change
     const d = h('dialog', { class: 'ask paper' }, h('h2', { id: 'ask-h' }, title), ...body, h('div', { class: 'acts' },
-      h('button', { type: 'button', class: 'btn on-ink ink-' + ink, onclick: () => d.close('yes') }, yes), other ? quiet(other, () => d.close('other')) : null, h('button', { type: 'button', class: 'more', autofocus: true, onclick: () => d.close() }, no)));
-    d.setAttribute('aria-labelledby', 'ask-h'); d.onclose = () => { d.remove(); done(d.returnValue === 'other' ? 'other' : d.returnValue === 'yes'); };
-    $('.page').append(d); d.showModal();
+      h('button', { type: 'button', class: 'btn on-ink ink-' + ink, onclick: () => answer(true) }, yes), other ? quiet(other, () => answer('other')) : null, h('button', { type: 'button', class: 'more', autofocus: true, onclick: () => answer(false) }, no)));
+    d.setAttribute('aria-labelledby', 'ask-h'); d.oncancel = (e) => { e.preventDefault(); answer(false); }; d.onclose = () => { d.remove(); done(false); }; // from outside: Back on a phone
+    $('.page').append(d); swap(() => d.showModal());
   });
 }
 
@@ -94,14 +96,14 @@ let opener = '';
 export const isWide = wide;
 export async function openPane(pane, from = '') {
   if (!(await closePane(false, true))) return false;
-  opener = from; place(pane); pane.scrollTop = 0; $('h2', pane).focus({ preventScroll: true }); return true;
+  opener = from; await swap(() => { $('.pane[open]')?.close(); place(pane); pane.scrollTop = 0; $('h2', pane).focus({ preventScroll: true }); }); return true;
 }
-// Asks first when something is half typed. sure = already saved, or already asked. What is on its way can no longer be thrown away, so the pane waits for it. next = another pane follows and takes over the step.
+// Asks first when something is half typed. sure = already saved, or already asked. What is on its way can no longer be thrown away, so the pane waits for it. next = another pane follows, takes over the step and closes this one in the same change.
 export async function closePane(sure, next) {
   const p = $('.pane[open]'), f = p && $('form', p); if (!p) return true; if (f?.busy && !sure) return false;
   if (f?.dirty && !sure && !(await ask({ title: 'Leave without saving?', body: [h('p', {}, 'What you typed is not saved yet.')], yes: 'Throw it away', no: 'Keep typing' }))) return false;
   if (f && !drop(f)) return false;
-  p.close(); if (step() && !next) await new Promise((done) => { addEventListener('popstate', done, { once: true }); history.back(); }); // waited for: Back also puts the scroll place back
+  if (next) return true; await swap(() => p.close()); if (step()) await new Promise((done) => { addEventListener('popstate', done, { once: true }); history.back(); }); // waited for: Back also puts the scroll place back
   (document.getElementById(opener) ?? $('#add'))?.focus({ preventScroll: true }); return true;
 }
 for (const p of $$('.pane')) { p.addEventListener('cancel', (e) => { e.preventDefault(); closePane(); }); $('.close', p).onclick = () => closePane(); }
@@ -109,7 +111,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('dialog:modal'
 // Back on a phone. Where a question is due, or one is open, the step comes back first, so a second Back does not leave the page.
 addEventListener('popstate', () => {
   const p = $('.pane[open]'), q = $('.ask[open]'), f = p && $('form', p); if (!p?.matches(':modal') || step()) return;
-  if (q || f?.dirty || f?.busy) history.pushState({ pane: 1 }, ''); if (q) q.close(); else closePane();
+  if (q || f?.dirty || f?.busy) history.pushState({ pane: 1 }, ''); if (q) swap(() => q.close()); else closePane();
 });
 new ResizeObserver(() => { const p = $('.pane[open]'); if (p && p.matches(':modal') === wide()) { const on = document.activeElement; p.close(); place(p); on?.focus({ preventScroll: true }); } }).observe($('.desk'));
 
@@ -138,9 +140,11 @@ export function read(form, area, row = {}) {
   for (const k of MONEY) if (k in body) { const c = (k === 'price_cents' ? itemCents : cents)(body[k]); if (c === undefined) odd[k] = MONEY_HELP; else if (c > RULES[area][k].max) odd[k] = 'Up to ' + dollars(RULES[area][k].max); body[k] = odd[k] ? null : c; }
   const { errors, v } = check(area, { ...row, ...body }); return { errors: { ...errors, ...odd }, v, changed: Object.keys(body).filter((k) => v[k] !== (row[k] ?? (row.id ? null : undefined))) };
 }
+// A line that comes and goes: its words stay while it folds away (admin.css), and go then, or a screen reader still reads them with the field.
+export const line = (el, text) => { if (text) el.textContent = text; else setTimeout(() => { if (el.hidden) el.textContent = ''; }, 200); el.hidden = !text; };
 export function mark(form, k, text) { // text = what is wrong; '' = back to the help line
   const box = $('[data-f="' + k + '"]', form); if (!box) return false;
-  const small = $('small', box); if (!small) return false; if (text) box.hidden = false; small.dataset.help ??= small.textContent; small.textContent = text || small.dataset.help; box.classList.toggle('bad', !!text);
+  const small = $('small', box); if (!small) return false; if (text) box.hidden = false; small.dataset.help ??= small.textContent; line(small, text || small.dataset.help); box.classList.toggle('bad', !!text);
   for (const el of $$('input, select, textarea', box)) text ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid'); return true;
 }
 // An add without an answer may have saved. sent = what went out, and the rows just like it that were there before: one more of them is ours.
@@ -154,8 +158,8 @@ export function useForm(form, o) {
   const note = () => { form.dirty = true; put(KEEP, JSON.stringify({ area, id: o.row?.id ?? null, values: { ...raw(form, area), ...o.more?.() }, sent: form.sent })); };
   form.oninput = ({ target: el }) => {
     const k = el.name, max = RULES[area][k]?.max, long = RULES[area][k]?.type !== 'int' && el.value.length > max * .8;
-    if (k) { mark(form, k, ''); if (long) { $('[data-f="' + k + '"] small', form).textContent = el.value.length + ' of ' + max + ' characters'; } }
-    o.live?.(); note(); // after live(), which can change other fields
+    if (k) { mark(form, k, ''); if (long) line($('[data-f="' + k + '"] small', form), el.value.length + ' of ' + max + ' characters'); }
+    const go = () => { o.live?.(); note(); }; el.type === 'radio' ? swap(go) : go(); // note() after live(), which can change other fields. A choice can bring whole fields
   };
   const say = (...slabs) => { said.replaceChildren(...slabs); said.scrollIntoView({ block: 'end' }); };
   const show = (errors) => {
@@ -184,10 +188,11 @@ export function useForm(form, o) {
     if (res.status >= 400 && res.status < 500 && res.status !== 401) { form.sent = null; note(); } // refused, so surely not saved; api.js also gives 401 for a page that is not ours
     return () => (Object.keys(res.data.fields ?? {}).length ? show(res.data.fields) : failed(res, by));
   }
+  let ending = false; // saved, and the form is still there until the page changes: a second Enter would save it twice
   form.onsubmit = async (e) => {
-    e.preventDefault(); if (form.busy) return; let next;
+    e.preventDefault(); if (form.busy || ending) return; let next;
     form.busy = true; try { next = await save(e.submitter ?? $('button[type="submit"]', form)); } finally { form.busy = false; }
-    await next?.();
+    ending = true; try { await next?.(); } finally { ending = false; }
   };
   // A half-typed form from before a reload, with the list just loaded: put it back and say so.
   form.revive = (kept) => {
@@ -202,7 +207,7 @@ export const revive = (form, kept) => form.revive(kept);
 
 async function copy(btn, text, done) {
   try { await navigator.clipboard.writeText(text); btn.textContent = done; tell(done); }
-  catch { const box = h('textarea', { readOnly: true, rows: 3, 'aria-label': 'Text to copy' }); box.value = text; btn.after(box); box.focus(); box.select(); }
+  catch { const box = h('textarea', { readOnly: true, rows: 3, 'aria-label': 'Text to copy' }); box.value = text; swap(() => { btn.after(box); box.focus(); box.select(); }); }
 }
 // Copy the emails, and with more than one the warning that goes with it. message = a ready text to send them. No emails, no button.
 export function copyBtn(emails, message) {
@@ -225,7 +230,7 @@ async function chase(note, old) {
   const again = (e) => act(e.currentTarget, 'Saving', () => chase(note, line)), line = bad ? slab('red', out ? 'Signed out' : 'Not saved', h('span', {}, 'One change ' + (sent ? 'did not save: ' : 'may not have saved: ') + it), out ? quiet('Reload', reload) : quiet('Try again', again))
     : done ? old && slab('lime', 'Saved', it) : slab('yellow', 'Not sure', h('span', {}, 'One change may not have saved: ' + it), h('a', { class: 'more', href: '/admin/shop/?item=' + encodeURIComponent(note.id) }, 'Check it.'));
   if (!line) return; line.setAttribute('role', bad ? 'alert' : 'status');
-  if (old) old.replaceWith(line); else list.append(line); if (!list.isConnected) $('main').prepend(list);
+  await news(() => { if (old) old.replaceWith(line); else list.append(line); if (!list.isConnected) $('main').prepend(list); });
 }
 export const settled = (async () => { for (const note of late.all()) await chase(note); })();
 

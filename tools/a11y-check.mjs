@@ -176,15 +176,15 @@ try {
     const t = await b.page({ w: 390, h: 844 }); await themed(t, 'dark'); await t.go(base + '/'); await t.cdp('Page.addScriptToEvaluateOnNewDocument', { source: '0' }); // storage starts empty
     const th = () => t.ev(`document.documentElement.dataset.theme + '|' + document.querySelector('.theme').getAttribute('aria-label') + '|' + (localStorage.getItem('theme') || '-')`);
     ok(await th() === 'dark|Switch to light theme|-', 'theme: default dark with empty storage, nothing saved yet');
-    await t.ev(`document.querySelector('.theme').click()`); ok(await th() === 'light|Switch to dark theme|light', 'theme: click saves light ' + await th());
+    await t.ev(`document.querySelector('.theme').click(); document.activeViewTransition?.updateCallbackDone`); ok(await th() === 'light|Switch to dark theme|light', 'theme: click saves light ' + await th());
     await t.close();
     const u = await b.page({ w: 390, h: 844 }); await u.go(base + '/'); const g = () => u.ev(`document.documentElement.dataset.theme + '|' + document.querySelector('.theme').getAttribute('aria-label')`);
     ok(await g() === 'light|Switch to dark theme', 'theme: light survives a reload (and a new tab, same storage) ' + await g());
-    await u.ev(`document.querySelector('.theme').click()`); await u.go(base + '/'); ok(await g() === 'dark|Switch to light theme', 'theme: back to dark survives a reload ' + await g());
+    await u.ev(`document.querySelector('.theme').click(); document.activeViewTransition?.updateCallbackDone`); await u.go(base + '/'); ok(await g() === 'dark|Switch to light theme', 'theme: back to dark survives a reload ' + await g());
     // storage that throws: the page still renders dark and the button still works for this visit
     await u.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } })" }); await u.go(base + '/');
     ok(await g() === 'dark|Switch to light theme', 'theme: blocked storage stays dark ' + await g());
-    await u.ev(`document.querySelector('.theme').click()`); ok(await g() === 'light|Switch to dark theme', 'theme: blocked storage, click still flips for this visit');
+    await u.ev(`document.querySelector('.theme').click(); document.activeViewTransition?.updateCallbackDone`); ok(await g() === 'light|Switch to dark theme', 'theme: blocked storage, click still flips for this visit');
     await u.close();
   }
   // 1i. at rest it is on no fact, at any place on the page
@@ -387,13 +387,13 @@ try {
   // 6c. a set with more than one product: the question which one, "not sure" chosen, and an answer that changes only our own line
   {
     const t = await b.page({ w: 390, h: 844 }), S = `(() => { const q = document.getElementById('f-which'), on = q.getClientRects().length > 0; return { n: on ? q.options.length - 1 : 0, now: on ? q.selectedOptions[0].textContent : '', lines: document.getElementById('f-cards').value.split('\\n') }; })()`;
-    const pick = (i) => t.ev(`(() => { const q = document.getElementById('f-which'); q.selectedIndex = ${i}; q.dispatchEvent(new Event('change', { bubbles: true })); return q.selectedOptions[0].textContent.replaceAll('‑', '-'); })()`), open = async (u) => { await t.go(base + u); await until(t, `!('wait' in document.documentElement.dataset)`); return t.ev(S); }, is = (what, s, n, ...lines) => ok(s.n === n && s.lines.join('|') === lines.join('|') && (!n || s.now), `which one, ${what}: ${JSON.stringify(s)}`);
+    const pick = (i) => t.ev(`(async () => { const q = document.getElementById('f-which'); q.selectedIndex = ${i}; q.dispatchEvent(new Event('change', { bubbles: true })); await document.activeViewTransition?.updateCallbackDone; return q.selectedOptions[0].textContent.replaceAll('‑', '-'); })()`), open = async (u) => { await t.go(base + u); await until(t, `!('wait' in document.documentElement.dataset)`); return t.ev(S); }, is = (what, s, n, ...lines) => ok(s.n === n && s.lines.join('|') === lines.join('|') && (!n || s.now), `which one, ${what}: ${JSON.stringify(s)}`);
     is('two decks', await open('/shop/?hold=one-piece-st37-38'), 2, 'Hold one: One Piece, Starter Decks ST-37 and ST-38, not sure which one');
     is('one product', await open('/shop/?hold=hololive-volume-vortex'), 0, 'Hold one: Hololive, Volume Vortex');
     const TREK = 'Hold one: Magic, Star Trek, not sure which one'; let s = await open('/shop/?hold=mtg-star-trek'); is('ten products', s, 10, TREK); ok(s.now === 'Not sure yet', 'which one: not sure is chosen');
     const one = await pick(2); is('chosen', await t.ev(S), 10, 'Hold one: ' + one); await pick(0); is('not sure again', await t.ev(S), 10, TREK);
     await t.ev(`document.getElementById('f-cards').value = '2x Sol Ring\\nmy own words'`); const two = await pick(3); is('our line is gone', await t.ev(S), 10, '2x Sol Ring', 'my own words', 'Hold one: ' + two);
-    await t.ev(`document.querySelector('[data-set="one-piece-st37-38"] a[href*="?hold="]').click()`); const deck = await pick(1); is('a second set', await t.ev(S), 2, '2x Sol Ring', 'my own words', 'Hold one: ' + two, 'Hold one: ' + deck);
+    await t.ev(`document.querySelector('[data-set="one-piece-st37-38"] a[href*="?hold="]').click(); document.activeViewTransition?.updateCallbackDone`); const deck = await pick(1); is('a second set', await t.ev(S), 2, '2x Sol Ring', 'my own words', 'Hold one: ' + two, 'Hold one: ' + deck);
     await t.go(base + '/shop/mtg-star-trek/'); const box = await t.ev(`(() => { const a = document.querySelector('a[href*="box="]'); return a.pathname + a.search; })()`); s = await open(box); ok(!s.n && s.lines.length === 1 && /^Hold one: Star Trek /.test(s.lines[0]), 'which one, chosen on the page of the set: ' + JSON.stringify(s)); await t.close();
   }
   // 6b. pictures: the file the browser picked is at most twice what is drawn (a picture that fills a frame is drawn wider than the frame). Where the smallest file we have is still too large it is a note: that needs a new file, not a new page.

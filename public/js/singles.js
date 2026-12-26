@@ -4,7 +4,7 @@ import { gameInk, icon, suitOfGame } from './art.js';
 import { el, link } from './cards.js';
 import { WEAR, askHref, bones, go, left, none, oneLine, price } from './items.js';
 import { $, $$ } from './shell.js';
-import { checkTheme } from './theme.js';
+import { checkTheme, swap } from './theme.js';
 
 const STEP = 50, MOST = 7, ART = '/img/art.svg#';
 const look = $('#look'), box = $('#cards'), q = $('#q'), tally = $('#tally'), url = new URLSearchParams(location.search), buttons = $$('.picks button');
@@ -12,7 +12,7 @@ const look = $('#look'), box = $('#cards'), q = $('#q'), tally = $('#tally'), ur
 const plain = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’‘]/g, "'").toLowerCase();
 let all = null, show = STEP, game = buttons.some((b) => b.dataset.game === url.get('game')) ? url.get('game') : '', timer = 0;
 if (!q.value) q.value = oneLine(url.get('q')); look.method = 'get'; // typed before this file was here: that stays. "get": // the preview takes it off every form
-for (const b of buttons) { b.ariaPressed = b.dataset.game === game; b.addEventListener('click', () => { game = b.dataset.game; for (const x of buttons) x.ariaPressed = x === b; show = STEP; draw(); }); }
+for (const b of buttons) { b.ariaPressed = b.dataset.game === game; b.addEventListener('click', () => { game = b.dataset.game; show = STEP; swap(() => { for (const x of buttons) x.ariaPressed = x === b; draw(); }); }); }
 q.addEventListener('input', () => { show = STEP; draw(); });
 look.addEventListener('submit', (e) => { if (look.className === 'bare') return; e.preventDefault(); $('#found').scrollIntoView(); });
 // With no singles on the list a search finds nothing, so the same field writes on the want list instead.
@@ -33,14 +33,14 @@ function facts(i, inRow) {
   const f = copy('#facts-t'), back = $('.put-back', f);
   if (WEAR[i.cond]) $('.worn', f).setAttribute('href', ART + 'w-' + i.cond.toLowerCase()); else $('.wear', f).remove();
   tell($('.from', f), i.set_name); tell($('.cond', f), WEAR[i.cond] && 'Wear: ' + WEAR[i.cond]); tell($('.how-many', f), [inRow && i.foil && 'Foil', left(i)].filter(Boolean).join(', ')); // the card has a star for the foil
-  back.ariaLabel = 'Put ' + i.name + ' back'; back.addEventListener('click', (e) => putBack(i, e)); return f;
+  back.ariaLabel = 'Put ' + i.name + ' back'; back.addEventListener('click', (e) => swap(() => putBack(i, e))); return f;
 }
 function card(i, how) {
   const c = copy('#picked-t').firstElementChild, suit = suitOfGame(i.game), b = $('.pick', c); c.className = 'card ink-' + inkOf(i) + ' ' + how;
   $('.suit use', c).setAttribute('href', ART + 'i-' + suit); $('.pips', c).append(icon(suit)); cost($('.price', c), i); if (!i.price_cents) $('.price', c).replaceChildren('Ask', el('span', '', ' at the counter')); // tucked, the strip has room for "Ask"
   $('.name', c).append(el('span', '', i.name.replace(/\.(?=\p{Lu})/gu, '.' + String.fromCharCode(8203)))); // "Monkey.D.Luffy" may break after a point
   if (!i.foil) $('.foil', c).remove(); $('.txt', c).append(facts(i)); b.textContent = 'Show ' + i.name + ', ' + price(i);
-  b.addEventListener('click', () => { const was = open; hand.push(...hand.splice(hand.indexOf(i), 1)); open = i; c.classList.remove('drawn', 'turned'); fan.append(c); mark(was); mark(i); update(); $('.put-back', c).focus({ preventScroll: true }); });
+  b.addEventListener('click', () => swap(() => { const was = open; hand.push(...hand.splice(hand.indexOf(i), 1)); open = i; c.classList.remove('drawn', 'turned'); fan.append(c); mark(was); mark(i); update(); $('.put-back', c).focus({ preventScroll: true }); }));
   return c;
 }
 // A row says whether its card is in the hand. The link after it is for the keyboard: from a picked card straight to the button, not past the rest of the list.
@@ -54,7 +54,7 @@ function mark(i) {
 function update(full) {
   const n = hand.length, note = $('.note', mine), first = !n && !!$('tbody', box);
   for (const x of [$('.how-to'), $('.first-pick', start), $('.up-to')]) x.hidden = !first;
-  note.textContent = full ? 'Seven is a full hand. Put one back to pick another.' : ''; note.hidden = !full;
+  if (full) note.textContent = 'Seven is a full hand. Put one back to pick another.'; note.hidden = !full; /* the words stay while it folds away */
   $('.count', mine).textContent = n + (n === 1 ? ' card' : ' cards'); ask.hidden = !n;
   if (n) { ask.textContent = 'Ask us to hold ' + (n > 1 ? 'them' : 'it'); ask.href = askHref(hand); }
   fit(); checkTheme();
@@ -67,9 +67,10 @@ const say = (i, what) => { $('#said').textContent = i.name + ' ' + what + ', ' +
 function pick(i) {
   if (hand.length === MOST) { update(true); $('#said').textContent = $('.note', mine).textContent; return; }
   steady(i, () => { const was = open; hand.push(i); open = i; i.card = card(i, hand.length > 1 ? 'drawn' : 'turned'); if (hand.length > 1) fan.append(i.card); else start.replaceWith(i.card); mark(was); mark(i); update(); });
-  say(i, 'picked'); if ($('.opened', i.row).offsetHeight) i.row.scrollIntoView({ block: 'nearest' });
+  say(i, 'picked'); if ($('.opened', i.row).offsetHeight) i.row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 }
 function putBack(i, e) {
+  if (!hand.includes(i)) return; // pressed twice before the page changed
   steady(i, () => { hand.splice(hand.indexOf(i), 1); if (open === i) open = null; if (hand.length) i.card.remove(); else i.card.replaceWith(start); mark(i); update(); });
   say(i, 'put back'); if (!hand.length) $('#said').textContent = 'Your hand is empty.';
   (i.row.isConnected ? $('.take', i.row) : hand.length ? ask : q).focus({ preventScroll: e.detail > 0 }); // its row, unless a search has it out of the list; a mouse does not move the list
@@ -80,7 +81,7 @@ function row(i) {
   const r = i.row = copy('#single-t').firstElementChild, take = $('.take', r), from = [i.set_name, WEAR[i.cond], i.foil && 'foil'].filter(Boolean).join(', ');
   r.className = 'ink-' + inkOf(i) + (i.foil ? ' is-foil' : ''); $('.mini', r).append(icon(suitOfGame(i.game))); $('.name', r).textContent = i.name; tell($('.from', r), from && from[0].toUpperCase() + from.slice(1));
   cost($('.cost', r), i); $('.left', r).textContent = left(i); take.classList.toggle('long', i.name.length > 24); mark(i);
-  r.addEventListener('click', (e) => { if (!e.target.closest('.opened, .to-hand')) hand.includes(i) ? putBack(i, e) : pick(i); }); return r; // the whole row takes the card; the keyboard has the button in it
+  r.addEventListener('click', (e) => { if (!e.target.closest('.opened, .to-hand')) swap(() => (hand.includes(i) ? putBack(i, e) : pick(i))); }); return r; // the whole row takes the card; the keyboard has the button in it
 }
 function table(rows) {
   const t = el('table', 'singles'), b = el('tbody'), h = el('thead'), hr = el('tr'); t.role = 'table'; b.role = h.role = 'rowgroup'; hr.role = 'row';
@@ -99,13 +100,13 @@ function draw() {
   clearTimeout(timer); timer = setTimeout(note, 400, typed);
   tally.textContent = hits.length === 1 ? '1 card' : hits.length + ' cards' + (hits.length > show ? ', first ' + show + ' shown' : '');
   if (!hits.length) box.replaceChildren(none(typed ? 'No “' + typed + '” on the list' : 'No ' + name + ' singles on the list', 'It may be here and not typed in yet. Ask at the counter, or put it on your want list.', want(typed), go('all', 'Show every card', () => { q.value = ''; buttons[0].click(); q.focus(); })));
-  else box.replaceChildren(table(hits.slice(0, show)), ...(hits.length > show ? [go('btn dark', 'Show ' + Math.min(STEP, hits.length - show) + ' more', () => { const at = show; show += STEP; draw(); const next = box.querySelectorAll('tbody tr')[at]; next.tabIndex = -1; next.focus({ preventScroll: true }); })] : []));
+  else box.replaceChildren(table(hits.slice(0, show)), ...(hits.length > show ? [go('btn dark', 'Show ' + Math.min(STEP, hits.length - show) + ' more', () => swap(() => { const at = show; show += STEP; draw(); const next = box.querySelectorAll('tbody tr')[at]; next.tabIndex = -1; next.focus({ preventScroll: true }); }))] : []));
   update();
 }
 async function load() {
-  tally.textContent = 'Getting the list.'; box.replaceChildren(bones(8)); const { ok, data } = await stock(); mine.hidden = true;
+  tally.textContent = 'Getting the list.'; box.replaceChildren(bones(8)); const { ok, data } = await stock(); swap(() => { mine.hidden = true;
   if (!ok) { look.className = ''; tally.textContent = ''; box.replaceChildren(none('The list did not load', 'What you typed is still there. Try once more, or ask at the counter.', go('btn dark', 'Try again', load))); return; }
-  all = data.items.filter((i) => i.kind === 'single').map((i) => ({ ...i, find: plain(i.name + ' ' + i.set_name) })); if (!all.length) return bare(); look.className = ''; mine.hidden = false; draw();
+  all = data.items.filter((i) => i.kind === 'single').map((i) => ({ ...i, find: plain(i.name + ' ' + i.set_name) })); if (!all.length) return bare(); look.className = ''; mine.hidden = false; draw(); });
 }
 load();
 delete document.documentElement.dataset.wait; // last line: everything above worked, see theme-init.js

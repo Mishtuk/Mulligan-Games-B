@@ -315,25 +315,38 @@ Credit line in `.credit` under every publisher picture. Real shop photos follow 
 | one of the three words above the hand: gather, deal | about .8s; the line under the word moves at once | new hand at once |
 | Mulligan: gather, one riffle, deal | about 1.8s | new hand at once |
 | a press during a deal: another hand, or a card of the new one | ends it; the last choice is dealt, without a riffle | |
-| Home and Events: backs turn when the week is in | .5s and .55s spring, once | instant |
-| stage changes set and ink | .5s and .9s fade; the old words are gone (.15s) before the new ones come (after .3s) | instant, by hand only |
+| **a part of the page becomes another**: a filter, a list, a form that is sent, an answer from the store, a pane or a question of the managers, the next page | the look before comes off like a sheet, .32s | instant |
+| **the theme** | the look before fades, .32s | instant |
+| a line, a message or a fold-out comes or goes | makes its own room, .2s and .24s | instant |
+| Home and Events: backs turn when the week is in | .5s and .55s spring, once; the date stays on the back until it has turned | instant |
+| stage deals: the old set is swept off to the left, the next one slides in and its card lands | .36s and .45s, the card .6s spring; the old words are gone (.1s) before the new ones come (after .36s) | instant, by hand only |
 | stage turns by itself | every 8s while seen | never, and no Pause button |
 | button hover | .18s | none |
-| quiet link or small button (`site.css`, Quiet links; `.tick` and `.cal` in `shared.css`, the wear guide's line in `sell.css`): thicker line, tint or ring on hover and focus, 2px down on a press | .15s | line and colour only |
+| quiet link or small button (`site.css`, Quiet links; `.tick` and `.cal` in `shared.css`, the wear guide's line in `sell.css`): line, thicker line, tint or ring on hover and focus, 2px down on a press. A line under a word is always there, clear as glass, and takes its colour | .15s | line and colour only |
 | card comes up | .28s, `--spring` | a line round it |
 | Events: a filter turns the other days face down | .55s spring | instant |
-| Seat form: the picked night turns over | .7s spring | instant |
+| Seat form: the picked night turns over; the night before is its other side | .5s spring | instant |
 | Singles: the first card turns up, later ones are drawn | .6s, .5s spring | instant |
-| 404: the card turns | .38s twice | instant |
+| 404: the card turns | .38s twice; its link comes after it, .2s | instant |
 | a card travels to the next page | .38s, once | plain change of page |
 
 Anything that moves by itself has a visible Pause and stops on hover and focus. Nothing flashes. Things move because a hand moved them, so there are no entrance fades on scroll.
 
-**One card travels.** Tap a card that leads to a set or to the seat form, and that card goes along; Back brings it home the same way. The next page stands there at once, nothing fades, and only the card moves, over everything.
+**One sheet.** Nothing on the site is suddenly there or suddenly gone. When a part of the page becomes another, the look before is a sheet of paper with one cut edge that comes off downwards in .32s, and the new one lies under it from the first frame.
 
-- It goes straight from its old place and size to the new one, tips 5 degrees to the left and grows 6% on the way (`tip`, highest at 40%), and lands in .38s: quick off the hand, soft at the end (`cubic-bezier(.4,.1,.15,1)`). Its own tilt at both ends turns with it.
+- `swap(f)` in `js/theme.js`, around whatever a press changes: `swap(() => { ... })`. `news(f)` for what the store answers: it lets a sheet that is still coming off finish (.4s at most), and writes at once while somebody scrolls. Both give back a promise: the change is in the page.
+- Only the old look is a picture, and it lets every press, hover and wheel through. The page is live, so nobody waits for a motion. Two changes in one frame are one sheet, and what a change sets off by itself belongs to it.
+- Never two texts through each other: a cut edge, no cross-fade. The one exception is the theme, where it is the same words in other colours.
+- What has a motion of its own keeps it: cards that are dealt, picked, turned or drawn, the stage, a card that travels. A card that turns under a sheet waits `--hold`, .1s.
+- At once stays: typing and what follows from it, the first paint, focus rings, a radio or a tick, numbers counted up and down, "Sending" on a button.
+- An older browser changes at once, as with reduced motion.
+
+**One card travels.** Tap a card that leads to a set or to the seat form, and that card goes along; Back brings it home the same way. The next page lies under the sheet, and the card moves over everything.
+
+- It goes straight from its old place and size to the new one, tips 5 degrees to the left and grows 6% on the way (`tip`, highest at 40%), and lands in .38s: quick off the hand, soft at the end (`cubic-bezier(.4,.1,.15,1)`). Its own tilt at both ends turns with it. On the last half of the way its new face is laid over the old one, from the top down (`lay`).
 - It is never stretched. Both ends are cards of 34 by 47.5, so as a rule nothing is cropped. An end of another shape crops it from the bottom up and lets go as it lands (type `cut`).
-- The new page's picture is on the way: the old card makes the trip (type `late`). It is never black or empty. A set's card always goes this way, also when its box is there already: the drawing behind it is painted a moment later than the page.
+- The new page's picture is on the way: the old card makes the trip and stands in for it until it is there (type `late`). It is never black or empty.
+- A link to a place on a page (`#seat`): the first picture waits until that place is read (`rel="expect"`), so the page never shows its top first.
 - One name, `card`, given by `js/travel.js` and nothing else. The markup says only `data-card` on a card that leads somewhere, and `data-card="own"` on the one card a page is about.
 - On a phone `#seat` leaves room above it (`scroll-margin-top`), so the card that came along is in sight.
 
